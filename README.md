@@ -2,7 +2,7 @@
 
 A header-only C++17 audio engine: synthesis, a large instrument library, effects and mastering, MIDI and SoundFont playback, a procedural composer, a sound-effect designer and a Japanese singing-voice synthesiser. No dependencies to build or link.
 
-**Documentation: [GitHub Pages]([DOCS_LINK_HERE](https://artdoesstuff.github.io/Wauvio-CPP/))**
+**Documentation: [GitHub Pages](https://artdoesstuff.github.io/Wauvio-CPP/)**
 
 ## What's inside
 
