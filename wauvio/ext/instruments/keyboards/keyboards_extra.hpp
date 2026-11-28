@@ -5,36 +5,50 @@ namespace wauvio {
     namespace instruments {
         using namespace wauvio::music;
 
-        class Clavichord : public KeyboardInstrument {
+        // Tangent strike: soft, dark, short (Bebung vibrato is not modelled).
+        class Clavichord : public StringKeyboardInstrument {
         public:
-            Clavichord() : KeyboardInstrument("Clavichord") {
-                recipe.percussive = true; recipe.osc1_shape = wauvio::osc::WaveShape::Triangle; recipe.filter_cutoff = 4200.0; recipe.noise_attack_burst = 0.12; recipe.gain = 0.8;
-                recipe.envelope = wauvio::env::DAHDSR{0.0, 0.002, 0.0, 0.35, 0.0, 0.08};
-                recipe.vibrato_rate_hz = 6.0; recipe.vibrato_depth_cents = 6.0; recipe.vibrato_delay_sec = 0.15;
+            Clavichord() : StringKeyboardInstrument("Clavichord") {
+                auto& p = recipe.plucked;
+                p.inharm_B = 0.0001; p.tau_s = 0.35; p.hf_damp = 0.5; p.stage2_mix = 0.0; p.pluck_pos = 0.15; p.comb_depth = 0.85; p.exc_tilt = 1.4;
+                p.exc_tilt_soft = 0.6; p.cutoff_hz = 3600.0; p.vel_sens = 0.8; p.res[0] = { 200.0, 3.0, 3.0 }; p.pick_db = -26.0; p.thump_db = -30.0;
+                p.attack_ms = 3.0; p.level = 0.16;
             }
         };
 
-        class Virginal : public KeyboardInstrument {
+        class Virginal : public StringKeyboardInstrument {
         public:
-            Virginal() : KeyboardInstrument("Virginal") {
-                recipe.percussive = true; recipe.osc1_shape = wauvio::osc::WaveShape::BL_Sawtooth; recipe.filter_cutoff = 6200.0; recipe.noise_attack_burst = 0.18;
-                recipe.envelope = wauvio::env::DAHDSR{0.0, 0.001, 0.0, 0.45, 0.0, 0.1};
+            Virginal() : StringKeyboardInstrument("Virginal") {
+                auto& p = recipe.plucked;
+                p.inharm_B = 6e-05; p.tau_s = 0.35; p.hf_damp = 0.25; p.stage2_mix = 0.05; p.pluck_pos = 0.15; p.comb_depth = 0.85; p.exc_tilt = 0.6;
+                p.exc_tilt_soft = 0.0; p.vel_sens = 0.1; p.cutoff_hz = 6200.0; p.res[0] = { 300.0, 3.0, 3.0 }; p.pick_db = -16.0; p.pick_hz = 5500.0;
+                p.pick_ms = 2.0; p.thump_db = -24.0; p.thump_hz = 350.0; p.attack_ms = 1.0; p.level = 0.141;
             }
         };
 
-        class Fortepiano : public KeyboardInstrument {
+        // Light strings, leather hammers, two strings per note.
+        class Fortepiano : public StringKeyboardInstrument {
         public:
-            Fortepiano() : KeyboardInstrument("Fortepiano") {
-                recipe.filter_cutoff = 5200.0; recipe.noise_attack_burst = 0.08;
-                recipe.envelope = wauvio::env::DAHDSR{0.0, 0.003, 0.0, 0.5, 0.0, 0.2};
+            Fortepiano() : StringKeyboardInstrument("Fortepiano") {
+                auto& p = recipe.plucked;
+                p.inharm_B = 0.00012; p.inharm_B_oct = 0.5; p.tau_s = 0.3; p.tau_reg_exp = 0.6; p.hf_damp = 0.6; p.stage2_mix = 0.15; p.stage2_tau_mult = 5.0;
+                p.pluck_pos = 0.125; p.comb_depth = 0.85; p.exc_tilt = 0.9; p.exc_tilt_soft = 1.6; p.cutoff_hz = 5200.0; p.cutoff_vel_gain = 1.0;
+                p.extra_strings = 1; p.course_ratio = 1.0; p.course_mix = 0.9; p.course_detune_cents = 0.8; p.course_stagger_ms = 0.0; p.res[0] = { 90.0, 3.0, 2.0 };
+                p.res[1] = { 250.0, 3.0, 1.5 }; p.res[2] = { 700.0, 2.0, 1.2 }; p.res[3] = { 3200.0, 2.0, 1.0 }; p.pick_db = -20.0; p.pick_hz = 2500.0;
+                p.pick_ms = 4.0; p.thump_db = -22.0; p.thump_hz = 80.0; p.thump_ms = 25.0; p.attack_ms = 2.0; p.level = 0.0851;
             }
         };
 
-        class Pianet : public KeyboardInstrument {
+        // Reed struck by a sticky pad (pad tick), electrostatic pickup.
+        class Pianet : public StringKeyboardInstrument {
         public:
-            Pianet() : KeyboardInstrument("Pianet") {
-                recipe.percussive = true; recipe.osc2_ratio = 3.0; recipe.osc_mix = 0.3; recipe.filter_cutoff = 3000.0; recipe.noise_attack_burst = 0.12;
-                recipe.envelope = wauvio::env::DAHDSR{0.0, 0.002, 0.0, 0.5, 0.0, 0.1};
+            Pianet() : StringKeyboardInstrument("Pianet") {
+                auto& p = recipe.plucked;
+                p.comb_depth = 0.0; p.stage2_mix = 0.0; p.stage2_tau_mult = 3.0; p.cutoff_hz = 3500.0; p.cutoff_vel_gain = 0.5; p.pick_db = -10.0;
+                p.pick_hz = 2500.0; p.pick_ms = 3.0; p.thump_db = -18.0; p.thump_hz = 150.0; p.attack_ms = 2.0; p.level = 0.1637; p.modes[0] = { 1.0, 1.0, 1.0 };
+                p.modes[1] = { 6.27, 0.12, 0.08 };
+                p.modes[2] = { 17.55, 0.03, 0.04 };
+                p.tau_s = 0.5; p.pickup_asym = 0.6;
             }
         };
 
@@ -46,52 +60,61 @@ namespace wauvio {
             }
         };
 
-        class FarfisaOrgan : public KeyboardInstrument {
+        // Transistor divider organ: square-wave (odd) 8, 4, 2 foot stops with vibrato.
+        class FarfisaOrgan : public OrganKeyboardInstrument {
         public:
-            FarfisaOrgan() : KeyboardInstrument("Farfisa Organ") {
-                recipe.osc1_shape = wauvio::osc::WaveShape::BL_Square; recipe.osc2_shape = wauvio::osc::WaveShape::BL_Square; recipe.osc2_ratio = 2.0; recipe.osc_mix = 0.5;
-                recipe.filter_cutoff = 3800.0; recipe.stereo_width = 0.2;
-                recipe.envelope = wauvio::env::DAHDSR{0.0, 0.005, 0.0, 0.02, 0.95, 0.06};
-                recipe.vibrato_rate_hz = 6.0; recipe.vibrato_depth_cents = 6.0; recipe.vibrato_delay_sec = 0.0;
-                recipe.gain = 0.32;
+            FarfisaOrgan() : OrganKeyboardInstrument("Farfisa Organ") {
+                auto& o = recipe.organ;
+                o.stops[0] = { 1.0, 1.0, 1.0, 1.0, 0.0, 14 };
+                o.stops[1] = { 2.0, 0.7, 1.0, 1.0, 0.0, 10 };
+                o.stops[2] = { 4.0, 0.3, 1.0, 1.0, 0.0, 6 };
+                o.vib_rate_hz = 6.0; o.vib_depth_cents = 10.0; o.attack_ms = 5.0; o.release_ms = 40.0; o.click_db = -30.0; o.drift_cents = 1.5;
+                o.cutoff_hz = 3800.0; o.vel_sens = 0.0; recipe.stereo_width = 0.2; o.level = 0.135;
             }
         };
 
-        class VoxContinental : public KeyboardInstrument {
+        class VoxContinental : public OrganKeyboardInstrument {
         public:
-            VoxContinental() : KeyboardInstrument("Vox Continental") {
-                recipe.osc1_shape = wauvio::osc::WaveShape::BL_Square; recipe.osc2_shape = wauvio::osc::WaveShape::Triangle; recipe.osc2_ratio = 2.0; recipe.osc_mix = 0.35;
-                recipe.filter_cutoff = 5200.0;
-                recipe.envelope = wauvio::env::DAHDSR{0.0, 0.005, 0.0, 0.02, 0.95, 0.06};
-                recipe.gain = 0.36;
+            VoxContinental() : OrganKeyboardInstrument("Vox Continental") {
+                auto& o = recipe.organ;
+                o.stops[0] = { 1.0, 1.0, 1.0, 1.0, 0.0, 14 };
+                o.stops[1] = { 2.0, 0.5, 2.0, 1.0, 0.0, 6 };
+                o.res[0] = { 1600.0, 5.0, 1.2 }; o.attack_ms = 5.0; o.release_ms = 40.0; o.click_db = -30.0; o.drift_cents = 1.0; o.cutoff_hz = 5200.0;
+                o.vel_sens = 0.0; o.level = 0.1447;
             }
         };
 
-        class Melodica : public KeyboardInstrument {
+        // Single free reed in a small cavity, breath noise.
+        class Melodica : public OrganKeyboardInstrument {
         public:
-            Melodica() : KeyboardInstrument("Melodica") {
-                recipe.osc1_shape = wauvio::osc::WaveShape::BL_Sawtooth; recipe.osc_mix = 0.3; recipe.noise_mix = 0.05; recipe.filter_cutoff = 3600.0;
-                recipe.envelope = wauvio::env::DAHDSR{0.0, 0.03, 0.0, 0.05, 0.9, 0.08};
-                recipe.vibrato_depth_cents = 4.0; recipe.vibrato_delay_sec = 0.3;
+            Melodica() : OrganKeyboardInstrument("Melodica") {
+                auto& o = recipe.organ;
+                o.stops[0] = { 1.0, 1.0, 1.1, 0.0, 0.0, 14 };
+                o.res[0] = { 1800.0, 3.0, 1.5 }; o.attack_ms = 30.0; o.release_ms = 70.0; o.wind_db = -28.0; o.wind_hz = 2500.0; o.vib_rate_hz = 5.0;
+                o.vib_depth_cents = 4.0; o.vib_delay_s = 0.3; o.am_depth = 0.04; o.cutoff_hz = 3600.0; o.vel_sens = 0.4; o.level = 0.1464;
             }
         };
 
-        class RegalOrgan : public KeyboardInstrument {
+        // Beating-reed stop: buzzy, strong formants near 1 and 2.3 kHz.
+        class RegalOrgan : public OrganKeyboardInstrument {
         public:
-            RegalOrgan() : KeyboardInstrument("Regal Organ") {
-                recipe.osc1_shape = wauvio::osc::WaveShape::BL_Square; recipe.osc2_shape = wauvio::osc::WaveShape::BL_Sawtooth; recipe.osc2_ratio = 1.0; recipe.osc_mix = 0.5;
-                recipe.filter_cutoff = 3200.0; recipe.formant1_hz = 1000.0; recipe.formant1_gain_db = 4.0;
-                recipe.envelope = wauvio::env::DAHDSR{0.0, 0.02, 0.0, 0.02, 0.95, 0.08};
-                recipe.gain = 0.4;
+            RegalOrgan() : OrganKeyboardInstrument("Regal Organ") {
+                auto& o = recipe.organ;
+                o.stops[0] = { 1.0, 1.0, 0.6, 0.0, 0.0, 20 };
+                o.res[0] = { 1000.0, 6.0, 1.2 }; o.res[1] = { 2300.0, 3.0, 1.5 }; o.attack_ms = 20.0; o.release_ms = 60.0; o.click_db = -34.0;
+                o.cutoff_hz = 4500.0; o.vel_sens = 0.0; o.level = 0.125;
             }
         };
 
-        class PositiveOrgan : public KeyboardInstrument {
+        class PositiveOrgan : public OrganKeyboardInstrument {
         public:
-            PositiveOrgan() : KeyboardInstrument("Positive Organ") {
-                recipe.osc1_shape = wauvio::osc::WaveShape::Sine; recipe.osc2_shape = wauvio::osc::WaveShape::Triangle; recipe.osc2_ratio = 2.0; recipe.osc_mix = 0.5;
-                recipe.filter_cutoff = 4200.0;
-                recipe.envelope = wauvio::env::DAHDSR{0.0, 0.04, 0.0, 0.02, 0.95, 0.12};
+            PositiveOrgan() : OrganKeyboardInstrument("Positive Organ") {
+                auto& o = recipe.organ;
+                o.stops[0] = { 1.0, 1.0, 2.0, 0.9, 0.0, 6 };
+                o.stops[1] = { 2.0, 0.5, 1.4, 0.0, 0.0, 6 };
+                o.stops[2] = { 4.0, 0.25, 1.4, 0.0, 0.0, 5 };
+                o.attack_ms = 40.0; o.onset_ms = 30.0; o.release_ms = 120.0; o.chiff_db = -30.0; o.wind_db = -44.0; o.cutoff_hz = 4500.0;
+                o.vel_sens = 0.0; o.level = 0.1398;
             }
         };
 
