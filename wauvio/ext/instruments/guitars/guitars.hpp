@@ -5,241 +5,348 @@ namespace wauvio {
     namespace instruments {
         using namespace wauvio::music;
 
-        class AcousticGuitar : public GuitarInstrument {
+        // Steel string: stiff-string partials (B=2e-4, estimate), tau(k)=tau/(1+0.35(k-1)^1.3), two-stage decay, pluck-position comb at 0.16, A0/top-plate body modes, pick click.
+        class AcousticGuitar : public PluckedModelInstrument {
         public:
-            AcousticGuitar() : GuitarInstrument("Acoustic Guitar") {
-                recipe.filter_cutoff = 4500.0; recipe.envelope.decay = 0.9;
+            AcousticGuitar() : PluckedModelInstrument("Acoustic Guitar") {
+                auto& p = recipe.plucked;
+                p.inharm_B = 0.0002; p.tau_s = 0.55; p.tau_reg_exp = 0.4; p.hf_damp = 0.35; p.stage2_mix = 0.25; p.stage2_tau_mult = 4.0;
+                p.pluck_pos = 0.16; p.comb_depth = 0.85; p.exc_tilt = 1.0; p.exc_tilt_soft = 0.8; p.res[0] = { 98.0, 4.0, 6.0 }; p.res[1] = { 200.0, 4.0, 5.0 };
+                p.res[2] = { 400.0, 2.0, 3.0 }; p.res[3] = { 2500.0, 3.0, 1.0 }; p.cutoff_hz = 7500.0; p.pick_db = -16.0; p.pick_hz = 5000.0;
+                p.pick_ms = 3.0; p.thump_db = -26.0; p.thump_hz = 200.0; p.thump_ms = 15.0; p.twang_cents = 6.0; p.twang_ms = 50.0;
             }
         };
 
-        class NylonGuitar : public GuitarInstrument {
+        // Nylon: lower stiffness, faster high-partial decay, finger/nail transient.
+        class NylonGuitar : public PluckedModelInstrument {
         public:
-            NylonGuitar() : GuitarInstrument("Nylon Guitar") {
-                recipe.filter_cutoff = 3400.0; recipe.osc1_shape = wauvio::osc::WaveShape::Triangle;
-                recipe.noise_attack_burst = 0.14; recipe.envelope.decay = 1.0;
+            NylonGuitar() : PluckedModelInstrument("Nylon Guitar") {
+                auto& p = recipe.plucked;
+                p.inharm_B = 5e-05; p.tau_s = 0.4; p.hf_damp = 0.55; p.stage2_mix = 0.2; p.pluck_pos = 0.2; p.exc_tilt = 1.5; p.exc_tilt_soft = 1.0;
+                p.res[0] = { 95.0, 4.0, 6.0 }; p.res[1] = { 190.0, 4.0, 5.0 }; p.res[2] = { 400.0, 2.0, 3.0 }; p.res[3] = { 2200.0, 2.0, 1.0 };
+                p.cutoff_hz = 4200.0; p.pick_db = -30.0; p.pick_hz = 3000.0; p.thump_db = -22.0; p.thump_hz = 150.0; p.thump_ms = 12.0; p.attack_ms = 3.0;
             }
         };
 
-        class SteelStringGuitar : public GuitarInstrument {
+        class SteelStringGuitar : public PluckedModelInstrument {
         public:
-            SteelStringGuitar() : GuitarInstrument("Steel-String Guitar") {
-                recipe.filter_cutoff = 6200.0; recipe.noise_attack_burst = 0.28; recipe.envelope.decay = 0.8;
+            SteelStringGuitar() : PluckedModelInstrument("Steel-String Guitar") {
+                auto& p = recipe.plucked;
+                p.inharm_B = 0.0002; p.tau_s = 0.6; p.tau_reg_exp = 0.4; p.hf_damp = 0.35; p.stage2_mix = 0.25; p.stage2_tau_mult = 4.0;
+                p.pluck_pos = 0.16; p.comb_depth = 0.85; p.exc_tilt = 1.0; p.exc_tilt_soft = 0.8; p.res[0] = { 98.0, 4.0, 6.0 }; p.res[1] = { 200.0, 4.0, 5.0 };
+                p.res[2] = { 400.0, 2.0, 3.0 }; p.res[3] = { 2500.0, 3.0, 1.0 }; p.cutoff_hz = 9000.0; p.pick_db = -13.0; p.pick_hz = 5000.0;
+                p.pick_ms = 3.0; p.thump_db = -26.0; p.thump_hz = 200.0; p.thump_ms = 15.0; p.twang_cents = 8.0; p.twang_ms = 50.0;
             }
         };
         using SteelGuitar = SteelStringGuitar;
 
-        class ClassicalGuitar : public GuitarInstrument {
+        class ClassicalGuitar : public PluckedModelInstrument {
         public:
-            ClassicalGuitar() : GuitarInstrument("Classical Guitar") {
-                recipe.filter_cutoff = 3200.0; recipe.osc1_shape = wauvio::osc::WaveShape::Triangle;
-                recipe.envelope.decay = 1.1; recipe.noise_attack_burst = 0.1;
+            ClassicalGuitar() : PluckedModelInstrument("Classical Guitar") {
+                auto& p = recipe.plucked;
+                p.inharm_B = 5e-05; p.tau_s = 0.45; p.hf_damp = 0.55; p.stage2_mix = 0.2; p.pluck_pos = 0.2; p.exc_tilt = 1.5; p.exc_tilt_soft = 1.0;
+                p.res[0] = { 95.0, 4.0, 6.0 }; p.res[1] = { 190.0, 4.0, 5.0 }; p.res[2] = { 400.0, 2.0, 3.0 }; p.res[3] = { 2200.0, 2.0, 1.0 };
+                p.cutoff_hz = 3800.0; p.pick_db = -30.0; p.pick_hz = 3000.0; p.thump_db = -22.0; p.thump_hz = 150.0; p.thump_ms = 12.0; p.attack_ms = 3.0;
             }
         };
 
-        class TwelveStringGuitar : public GuitarInstrument {
+        // Second string per course: octave partner on the low courses, unison on the high ones, struck a few ms later.
+        class TwelveStringGuitar : public PluckedModelInstrument {
         public:
-            TwelveStringGuitar() : GuitarInstrument("12-String Guitar") {
-                recipe.filter_cutoff = 5800.0; recipe.detune_cents = 12.0; recipe.stereo_width = 0.35;
-                recipe.envelope.decay = 1.0;
+            TwelveStringGuitar() : PluckedModelInstrument("12-String Guitar") {
+                auto& p = recipe.plucked;
+                p.inharm_B = 0.0002; p.tau_s = 0.5; p.tau_reg_exp = 0.4; p.hf_damp = 0.35; p.stage2_mix = 0.25; p.stage2_tau_mult = 4.0;
+                p.pluck_pos = 0.16; p.comb_depth = 0.85; p.exc_tilt = 1.0; p.exc_tilt_soft = 0.8; p.res[0] = { 98.0, 4.0, 6.0 }; p.res[1] = { 200.0, 4.0, 5.0 };
+                p.res[2] = { 400.0, 2.0, 3.0 }; p.res[3] = { 2500.0, 3.0, 1.0 }; p.cutoff_hz = 9000.0; p.pick_db = -16.0; p.pick_hz = 5000.0;
+                p.pick_ms = 3.0; p.thump_db = -26.0; p.thump_hz = 200.0; p.thump_ms = 15.0; p.twang_cents = 6.0; p.twang_ms = 50.0; p.extra_strings = 1;
+                p.course_ratio = 1.0; p.course_mix = 0.6; p.course_detune_cents = 6.0; p.course_stagger_ms = 3.0; p.course_octave_below_midi = 62.0;
+                recipe.stereo_width = 0.35;
             }
         };
 
-        class FingerpickedAcousticGuitar : public GuitarInstrument {
+        class FingerpickedAcousticGuitar : public PluckedModelInstrument {
         public:
-            FingerpickedAcousticGuitar() : GuitarInstrument("Fingerpicked Acoustic Guitar") {
-                recipe.filter_cutoff = 4200.0; recipe.noise_attack_burst = 0.08; recipe.envelope.decay = 1.0;
-                recipe.gain = 0.85;
+            FingerpickedAcousticGuitar() : PluckedModelInstrument("Fingerpicked Acoustic Guitar") {
+                auto& p = recipe.plucked;
+                p.inharm_B = 0.0002; p.tau_s = 0.6; p.tau_reg_exp = 0.4; p.hf_damp = 0.35; p.stage2_mix = 0.25; p.stage2_tau_mult = 4.0;
+                p.pluck_pos = 0.2; p.comb_depth = 0.85; p.exc_tilt = 1.3; p.exc_tilt_soft = 0.8; p.res[0] = { 98.0, 4.0, 6.0 }; p.res[1] = { 200.0, 4.0, 5.0 };
+                p.res[2] = { 400.0, 2.0, 3.0 }; p.res[3] = { 2500.0, 3.0, 1.0 }; p.cutoff_hz = 6500.0; p.pick_db = -26.0; p.pick_hz = 3500.0;
+                p.pick_ms = 3.0; p.thump_db = -26.0; p.thump_hz = 200.0; p.thump_ms = 15.0; p.twang_cents = 6.0; p.twang_ms = 50.0; recipe.gain = 0.85;
             }
         };
 
-        class StrummedAcousticGuitar : public GuitarInstrument {
+        class StrummedAcousticGuitar : public PluckedModelInstrument {
         public:
-            StrummedAcousticGuitar() : GuitarInstrument("Strummed Acoustic Guitar") {
-                recipe.filter_cutoff = 5000.0; recipe.detune_cents = 8.0; recipe.noise_attack_burst = 0.22;
-                recipe.envelope.decay = 0.75; recipe.stereo_width = 0.3;
+            StrummedAcousticGuitar() : PluckedModelInstrument("Strummed Acoustic Guitar") {
+                auto& p = recipe.plucked;
+                p.inharm_B = 0.0002; p.tau_s = 0.45; p.tau_reg_exp = 0.4; p.hf_damp = 0.35; p.stage2_mix = 0.25; p.stage2_tau_mult = 4.0;
+                p.pluck_pos = 0.16; p.comb_depth = 0.85; p.exc_tilt = 1.0; p.exc_tilt_soft = 0.8; p.res[0] = { 98.0, 4.0, 6.0 }; p.res[1] = { 200.0, 4.0, 5.0 };
+                p.res[2] = { 400.0, 2.0, 3.0 }; p.res[3] = { 2500.0, 3.0, 1.0 }; p.cutoff_hz = 8500.0; p.pick_db = -12.0; p.pick_hz = 5000.0;
+                p.pick_ms = 3.0; p.thump_db = -26.0; p.thump_hz = 200.0; p.thump_ms = 15.0; p.twang_cents = 6.0; p.twang_ms = 50.0; p.extra_strings = 1;
+                p.course_ratio = 1.0; p.course_mix = 0.7; p.course_detune_cents = 7.0; p.course_stagger_ms = 6.0; p.course_octave_below_midi = -1.0;
+                recipe.stereo_width = 0.3;
             }
         };
 
-        class AcousticGuitarHarmonics : public GuitarInstrument {
+        // Natural harmonic: node at the 12th fret, near-sinusoidal.
+        class AcousticGuitarHarmonics : public PluckedModelInstrument {
         public:
-            AcousticGuitarHarmonics() : GuitarInstrument("Acoustic Guitar Harmonics") {
-                recipe.filter_cutoff = 9000.0; recipe.gain = 0.55; recipe.envelope.decay = 1.4;
+            AcousticGuitarHarmonics() : PluckedModelInstrument("Acoustic Guitar Harmonics") {
+                auto& p = recipe.plucked;
+                p.inharm_B = 0.0002; p.tau_s = 0.9; p.tau_reg_exp = 0.4; p.hf_damp = 0.35; p.stage2_mix = 0.25; p.stage2_tau_mult = 4.0;
+                p.pluck_pos = 0.5; p.comb_depth = 0.85; p.exc_tilt = 2.2; p.exc_tilt_soft = 0.8; p.res[0] = { 98.0, 4.0, 6.0 }; p.res[1] = { 200.0, 4.0, 5.0 };
+                p.res[2] = { 400.0, 2.0, 3.0 }; p.res[3] = { 2500.0, 3.0, 1.0 }; p.cutoff_hz = 9000.0; p.pick_db = -16.0; p.pick_hz = 5000.0;
+                p.pick_ms = 3.0; p.thump_db = -26.0; p.thump_hz = 200.0; p.thump_ms = 15.0; p.twang_cents = 6.0; p.twang_ms = 50.0; p.level = 0.115;
                 recipe.art_pitch_shift[Articulation::Sustain] = 12.0;
             }
         };
 
-        class ElectricGuitar : public GuitarInstrument {
+        // Solid body: pickup-position comb, pickup resonance ~2.8 kHz, slow decay, light amp saturation.
+        class ElectricGuitar : public PluckedModelInstrument {
         public:
-            ElectricGuitar() : GuitarInstrument("Electric Guitar") {
-                recipe.filter_cutoff = 5200.0; recipe.osc1_shape = wauvio::osc::WaveShape::BL_Square; recipe.osc_mix = 0.35;
-                recipe.envelope.decay = 0.6;
+            ElectricGuitar() : PluckedModelInstrument("Electric Guitar") {
+                auto& p = recipe.plucked;
+                p.inharm_B = 0.00015; p.tau_s = 0.85; p.hf_damp = 0.18; p.stage2_mix = 0.15; p.pluck_pos = 0.14; p.pickup_pos = 0.22; p.pickup_depth = 0.9;
+                p.pickup_res = { 2800.0, 4.0, 1.5 }; p.cutoff_hz = 6500.0; p.pick_db = -18.0; p.pick_hz = 4500.0; p.thump_db = -34.0; p.twang_cents = 5.0;
+                p.twang_ms = 40.0; p.drive = 0.6; p.cab_lp_hz = 6000.0; p.level = 0.155;
             }
         };
 
-        class CleanElectricGuitar : public GuitarInstrument {
+        class CleanElectricGuitar : public PluckedModelInstrument {
         public:
-            CleanElectricGuitar() : GuitarInstrument("Clean Electric Guitar") {
-                recipe.filter_cutoff = 4000.0; recipe.envelope.decay = 0.85; recipe.noise_attack_burst = 0.1;
+            CleanElectricGuitar() : PluckedModelInstrument("Clean Electric Guitar") {
+                auto& p = recipe.plucked;
+                p.inharm_B = 0.00015; p.tau_s = 0.85; p.hf_damp = 0.18; p.stage2_mix = 0.15; p.pluck_pos = 0.14; p.pickup_pos = 0.22; p.pickup_depth = 0.9;
+                p.pickup_res = { 2800.0, 4.0, 1.5 }; p.cutoff_hz = 6500.0; p.pick_db = -18.0; p.pick_hz = 4500.0; p.thump_db = -34.0; p.twang_cents = 5.0;
+                p.twang_ms = 40.0;
             }
         };
 
-        class OverdrivenElectricGuitar : public GuitarInstrument {
+        // Bridge pickup into tanh drive and a cabinet low-pass: the saturated tail sustains while the string decays.
+        class OverdrivenElectricGuitar : public PluckedModelInstrument {
         public:
-            OverdrivenElectricGuitar() : GuitarInstrument("Overdriven Electric Guitar") {
-                recipe.filter_cutoff = 4800.0; recipe.osc1_shape = wauvio::osc::WaveShape::BL_Square; recipe.osc_mix = 0.45;
-                recipe.envelope.decay = 0.7;
-                distortion(1.6f);
+            OverdrivenElectricGuitar() : PluckedModelInstrument("Overdriven Electric Guitar") {
+                auto& p = recipe.plucked;
+                p.inharm_B = 0.00015; p.tau_s = 1.0; p.hf_damp = 0.18; p.stage2_mix = 0.15; p.pluck_pos = 0.14; p.pickup_pos = 0.1; p.pickup_depth = 0.9;
+                p.pickup_res = { 2800.0, 4.0, 1.5 }; p.cutoff_hz = 8000.0; p.pick_db = -18.0; p.pick_hz = 4500.0; p.thump_db = -34.0; p.twang_cents = 5.0;
+                p.twang_ms = 40.0; p.level = 0.13; p.cab_lp_hz = 5000.0; p.cab_mid_hz = 800.0; p.cab_mid_db = 3.0; p.drive = 3.0;
             }
         };
 
-        class DistortedElectricGuitar : public GuitarInstrument {
+        class DistortedElectricGuitar : public PluckedModelInstrument {
         public:
-            DistortedElectricGuitar() : GuitarInstrument("Distorted Electric Guitar") {
-                recipe.filter_cutoff = 5600.0; recipe.osc1_shape = wauvio::osc::WaveShape::BL_Square; recipe.osc_mix = 0.55;
-                recipe.envelope.decay = 0.5;
-                distortion(3.2f);
+            DistortedElectricGuitar() : PluckedModelInstrument("Distorted Electric Guitar") {
+                auto& p = recipe.plucked;
+                p.inharm_B = 0.00015; p.tau_s = 1.2; p.hf_damp = 0.18; p.stage2_mix = 0.15; p.pluck_pos = 0.14; p.pickup_pos = 0.1; p.pickup_depth = 0.9;
+                p.pickup_res = { 2800.0, 4.0, 1.5 }; p.cutoff_hz = 8000.0; p.pick_db = -18.0; p.pick_hz = 4500.0; p.thump_db = -34.0; p.twang_cents = 5.0;
+                p.twang_ms = 40.0; p.level = 0.13; p.cab_lp_hz = 4500.0; p.cab_mid_hz = 900.0; p.cab_mid_db = 4.0; p.drive = 8.0;
             }
         };
 
-        class PalmMutedElectricGuitar : public GuitarInstrument {
+        class PalmMutedElectricGuitar : public PluckedModelInstrument {
         public:
-            PalmMutedElectricGuitar() : GuitarInstrument("Palm-Muted Electric Guitar") {
-                recipe.filter_cutoff = 1900.0; recipe.envelope.decay = 0.2; recipe.noise_attack_burst = 0.28;
-                distortion(1.4f);
+            PalmMutedElectricGuitar() : PluckedModelInstrument("Palm-Muted Electric Guitar") {
+                auto& p = recipe.plucked;
+                p.inharm_B = 0.00015; p.tau_s = 0.12; p.hf_damp = 0.18; p.stage2_mix = 0.15; p.pluck_pos = 0.14; p.pickup_pos = 0.1; p.pickup_depth = 0.9;
+                p.pickup_res = { 2800.0, 4.0, 1.5 }; p.cutoff_hz = 3000.0; p.pick_db = -18.0; p.pick_hz = 4500.0; p.thump_db = -16.0; p.twang_cents = 5.0;
+                p.twang_ms = 40.0; p.level = 0.17; p.cab_lp_hz = 5000.0; p.cab_mid_hz = 800.0; p.cab_mid_db = 3.0; p.drive = 3.0; p.thump_hz = 150.0;
             }
         };
         using MutedElectricGuitar = PalmMutedElectricGuitar;
 
-        class ElectricGuitarPowerChords : public GuitarInstrument {
+        // Root + fifth + octave into the same drive: intermodulation gives the power-chord growl.
+        class ElectricGuitarPowerChords : public PluckedModelInstrument {
         public:
-            ElectricGuitarPowerChords() : GuitarInstrument("Electric Guitar Power Chords") {
-                recipe.filter_cutoff = 2600.0; recipe.osc_mix = 0.5; recipe.envelope.decay = 0.35;
-                distortion(3.4f);
+            ElectricGuitarPowerChords() : PluckedModelInstrument("Electric Guitar Power Chords") {
+                auto& p = recipe.plucked;
+                p.inharm_B = 0.00015; p.tau_s = 0.6; p.hf_damp = 0.18; p.stage2_mix = 0.15; p.pluck_pos = 0.14; p.pickup_pos = 0.1; p.pickup_depth = 0.9;
+                p.pickup_res = { 2800.0, 4.0, 1.5 }; p.cutoff_hz = 8000.0; p.pick_db = -18.0; p.pick_hz = 4500.0; p.thump_db = -34.0; p.twang_cents = 5.0;
+                p.twang_ms = 40.0; p.level = 0.13; p.cab_lp_hz = 4200.0; p.cab_mid_hz = 800.0; p.cab_mid_db = 3.0; p.drive = 6.0; p.chord_notes = 2;
+                p.chord_ratio1 = 1.4983; p.chord_ratio2 = 2.0; p.chord_mix = 0.9; p.strum_ms = 6.0;
             }
         };
 
-        class ElectricGuitarHarmonics : public GuitarInstrument {
+        class ElectricGuitarHarmonics : public PluckedModelInstrument {
         public:
-            ElectricGuitarHarmonics() : GuitarInstrument("Electric Guitar Harmonics") {
-                recipe.filter_cutoff = 8500.0; recipe.gain = 0.5; recipe.envelope.decay = 1.6;
+            ElectricGuitarHarmonics() : PluckedModelInstrument("Electric Guitar Harmonics") {
+                auto& p = recipe.plucked;
+                p.inharm_B = 0.00015; p.tau_s = 1.0; p.hf_damp = 0.18; p.stage2_mix = 0.15; p.pluck_pos = 0.5; p.pickup_pos = 0.22; p.pickup_depth = 0.9;
+                p.pickup_res = { 2800.0, 4.0, 1.5 }; p.cutoff_hz = 6500.0; p.pick_db = -18.0; p.pick_hz = 4500.0; p.thump_db = -34.0; p.twang_cents = 5.0;
+                p.twang_ms = 40.0; p.drive = 1.2; p.exc_tilt = 2.2; p.level = 0.13;
                 recipe.art_pitch_shift[Articulation::Sustain] = 12.0;
-                distortion(1.2f);
             }
         };
 
-        class Mandolin : public GuitarInstrument {
+        // Paired steel courses, short bright plectrum notes.
+        class Mandolin : public PluckedModelInstrument {
         public:
-            Mandolin() : GuitarInstrument("Mandolin") {
-                recipe.filter_cutoff = 7200.0; recipe.detune_cents = 10.0; recipe.envelope.decay = 0.35;
-                recipe.noise_attack_burst = 0.2;
+            Mandolin() : PluckedModelInstrument("Mandolin") {
+                auto& p = recipe.plucked;
+                p.inharm_B = 0.0006; p.tau_s = 0.25; p.tau_reg_exp = 0.4; p.hf_damp = 0.3; p.stage2_mix = 0.25; p.stage2_tau_mult = 4.0;
+                p.pluck_pos = 0.12; p.comb_depth = 0.85; p.exc_tilt = 0.9; p.exc_tilt_soft = 0.8; p.res[0] = { 350.0, 4.0, 5.0 }; p.res[1] = { 650.0, 3.0, 4.0 };
+                p.res[2] = { 2800.0, 4.0, 1.0 }; p.cutoff_hz = 8500.0; p.pick_db = -10.0; p.pick_hz = 5500.0; p.pick_ms = 2.0; p.thump_db = -26.0;
+                p.thump_hz = 200.0; p.thump_ms = 15.0; p.twang_cents = 5.0; p.twang_ms = 50.0; p.extra_strings = 1; p.course_ratio = 1.0;
+                p.course_mix = 0.9; p.course_detune_cents = 4.0; p.course_stagger_ms = 1.0; p.course_octave_below_midi = -1.0;
             }
         };
 
-        class Banjo : public GuitarInstrument {
+        // Membrane head: resonances near 0.5 / 1.1 / 2.5 kHz and a head thwack.
+        class Banjo : public PluckedModelInstrument {
         public:
-            Banjo() : GuitarInstrument("Banjo") {
-                recipe.filter_cutoff = 7800.0; recipe.noise_attack_burst = 0.3; recipe.envelope.decay = 0.4;
+            Banjo() : PluckedModelInstrument("Banjo") {
+                auto& p = recipe.plucked;
+                p.inharm_B = 0.0003; p.tau_s = 0.18; p.tau_reg_exp = 0.4; p.hf_damp = 0.2; p.stage2_mix = 0.1; p.stage2_tau_mult = 4.0; p.pluck_pos = 0.12;
+                p.comb_depth = 0.85; p.exc_tilt = 1.0; p.exc_tilt_soft = 0.8; p.res[0] = { 500.0, 5.0, 3.0 }; p.res[1] = { 1100.0, 6.0, 2.0 };
+                p.res[2] = { 2500.0, 4.0, 1.5 }; p.cutoff_hz = 8000.0; p.pick_db = -8.0; p.pick_hz = 5000.0; p.pick_ms = 3.0; p.thump_db = -20.0;
+                p.thump_hz = 400.0; p.thump_ms = 15.0; p.twang_cents = 8.0; p.twang_ms = 50.0;
             }
         };
 
-        class Ukulele : public GuitarInstrument {
+        class Ukulele : public PluckedModelInstrument {
         public:
-            Ukulele() : GuitarInstrument("Ukulele") {
-                recipe.filter_cutoff = 5000.0; recipe.osc1_shape = wauvio::osc::WaveShape::Triangle;
-                recipe.envelope.decay = 0.5;
+            Ukulele() : PluckedModelInstrument("Ukulele") {
+                auto& p = recipe.plucked;
+                p.inharm_B = 3e-05; p.tau_s = 0.22; p.hf_damp = 0.55; p.stage2_mix = 0.2; p.pluck_pos = 0.15; p.exc_tilt = 1.4; p.exc_tilt_soft = 1.0;
+                p.res[0] = { 280.0, 4.0, 6.0 }; p.res[1] = { 560.0, 3.0, 4.0 }; p.res[2] = { 1200.0, 2.0, 2.0 }; p.cutoff_hz = 3800.0; p.pick_db = -30.0;
+                p.pick_hz = 3000.0; p.thump_db = -22.0; p.thump_hz = 150.0; p.thump_ms = 12.0; p.attack_ms = 3.0;
             }
         };
 
-        class Harp : public GuitarInstrument {
+        // Gut/nylon strings plucked with fingertips, long decay, soundboard modes.
+        class Harp : public PluckedModelInstrument {
         public:
-            Harp() : GuitarInstrument("Harp") {
-                recipe.filter_cutoff = 8000.0; recipe.osc1_shape = wauvio::osc::WaveShape::Sine; recipe.osc_mix = 0.15;
-                recipe.envelope.decay = 1.8; recipe.stereo_width = 0.3;
+            Harp() : PluckedModelInstrument("Harp") {
+                auto& p = recipe.plucked;
+                p.inharm_B = 6e-05; p.tau_s = 0.6; p.hf_damp = 0.3; p.stage2_mix = 0.2; p.stage2_tau_mult = 3.0; p.pluck_pos = 0.2; p.exc_tilt = 1.4;
+                p.exc_tilt_soft = 1.0; p.res[0] = { 120.0, 4.0, 4.0 }; p.res[1] = { 300.0, 3.0, 3.0 }; p.res[2] = { 900.0, 2.0, 1.5 }; p.cutoff_hz = 7000.0;
+                p.pick_db = -34.0; p.thump_db = -24.0; p.thump_hz = 250.0; p.attack_ms = 4.0;
             }
         };
 
-        class Lute : public GuitarInstrument {
+        // Double courses: octave partners on the bass courses.
+        class Lute : public PluckedModelInstrument {
         public:
-            Lute() : GuitarInstrument("Lute") {
-                recipe.filter_cutoff = 4000.0; recipe.osc1_shape = wauvio::osc::WaveShape::Triangle;
-                recipe.envelope.decay = 0.9; recipe.noise_attack_burst = 0.12;
+            Lute() : PluckedModelInstrument("Lute") {
+                auto& p = recipe.plucked;
+                p.inharm_B = 8e-05; p.tau_s = 0.4; p.hf_damp = 0.55; p.stage2_mix = 0.2; p.pluck_pos = 0.2; p.exc_tilt = 1.5; p.exc_tilt_soft = 1.0;
+                p.res[0] = { 180.0, 4.0, 5.0 }; p.res[1] = { 360.0, 3.0, 4.0 }; p.res[2] = { 1200.0, 2.0, 2.0 }; p.cutoff_hz = 3800.0; p.pick_db = -30.0;
+                p.pick_hz = 3000.0; p.thump_db = -22.0; p.thump_hz = 150.0; p.thump_ms = 12.0; p.attack_ms = 3.0; p.extra_strings = 1; p.course_ratio = 1.0;
+                p.course_mix = 0.8; p.course_detune_cents = 4.0; p.course_stagger_ms = 2.0; p.course_octave_below_midi = 60.0;
             }
         };
 
-        class Theorbo : public GuitarInstrument {
+        class Theorbo : public PluckedModelInstrument {
         public:
-            Theorbo() : GuitarInstrument("Theorbo") {
-                recipe.filter_cutoff = 2200.0; recipe.osc1_shape = wauvio::osc::WaveShape::Triangle;
-                recipe.envelope.decay = 1.6; recipe.noise_attack_burst = 0.1;
+            Theorbo() : PluckedModelInstrument("Theorbo") {
+                auto& p = recipe.plucked;
+                p.inharm_B = 5e-05; p.tau_s = 0.6; p.hf_damp = 0.55; p.stage2_mix = 0.2; p.pluck_pos = 0.2; p.exc_tilt = 1.5; p.exc_tilt_soft = 1.0;
+                p.res[0] = { 110.0, 4.0, 5.0 }; p.res[1] = { 220.0, 3.0, 4.0 }; p.res[2] = { 700.0, 2.0, 2.0 }; p.cutoff_hz = 2600.0; p.pick_db = -30.0;
+                p.pick_hz = 3000.0; p.thump_db = -22.0; p.thump_hz = 150.0; p.thump_ms = 12.0; p.attack_ms = 3.0; p.extra_strings = 1; p.course_ratio = 1.0;
+                p.course_mix = 0.8; p.course_detune_cents = 4.0; p.course_stagger_ms = 2.0; p.course_octave_below_midi = 55.0;
             }
         };
 
-        class Oud : public GuitarInstrument {
+        // Plectrum, unfretted, double courses.
+        class Oud : public PluckedModelInstrument {
         public:
-            Oud() : GuitarInstrument("Oud") {
-                recipe.filter_cutoff = 3600.0; recipe.detune_cents = 14.0; recipe.envelope.decay = 1.1;
-                recipe.noise_attack_burst = 0.18; recipe.formant1_hz = 900.0; recipe.formant1_gain_db = 3.0;
+            Oud() : PluckedModelInstrument("Oud") {
+                auto& p = recipe.plucked;
+                p.inharm_B = 5e-05; p.tau_s = 0.35; p.hf_damp = 0.55; p.stage2_mix = 0.2; p.pluck_pos = 0.15; p.exc_tilt = 1.2; p.exc_tilt_soft = 1.0;
+                p.res[0] = { 130.0, 4.0, 5.0 }; p.res[1] = { 260.0, 4.0, 4.0 }; p.res[2] = { 900.0, 3.0, 2.0 }; p.cutoff_hz = 3800.0; p.pick_db = -22.0;
+                p.pick_hz = 3000.0; p.thump_db = -22.0; p.thump_hz = 150.0; p.thump_ms = 12.0; p.attack_ms = 3.0; p.extra_strings = 1; p.course_ratio = 1.0;
+                p.course_mix = 0.8; p.course_detune_cents = 5.0; p.course_stagger_ms = 1.5; p.course_octave_below_midi = -1.0;
             }
         };
 
-        class Bouzouki : public GuitarInstrument {
+        class Bouzouki : public PluckedModelInstrument {
         public:
-            Bouzouki() : GuitarInstrument("Bouzouki") {
-                recipe.filter_cutoff = 6800.0; recipe.detune_cents = 18.0; recipe.envelope.decay = 0.8;
-                recipe.noise_attack_burst = 0.22;
+            Bouzouki() : PluckedModelInstrument("Bouzouki") {
+                auto& p = recipe.plucked;
+                p.inharm_B = 0.0004; p.tau_s = 0.35; p.tau_reg_exp = 0.4; p.hf_damp = 0.35; p.stage2_mix = 0.25; p.stage2_tau_mult = 4.0;
+                p.pluck_pos = 0.16; p.comb_depth = 0.85; p.exc_tilt = 1.0; p.exc_tilt_soft = 0.8; p.res[0] = { 250.0, 4.0, 5.0 }; p.res[1] = { 500.0, 3.0, 4.0 };
+                p.res[2] = { 2400.0, 3.0, 1.0 }; p.cutoff_hz = 8000.0; p.pick_db = -12.0; p.pick_hz = 5000.0; p.pick_ms = 3.0; p.thump_db = -26.0;
+                p.thump_hz = 200.0; p.thump_ms = 15.0; p.twang_cents = 6.0; p.twang_ms = 50.0; p.extra_strings = 1; p.course_ratio = 1.0;
+                p.course_mix = 0.85; p.course_detune_cents = 4.0; p.course_stagger_ms = 1.0; p.course_octave_below_midi = 60.0;
             }
         };
 
-        class Balalaika : public GuitarInstrument {
+        class Balalaika : public PluckedModelInstrument {
         public:
-            Balalaika() : GuitarInstrument("Balalaika") {
-                recipe.filter_cutoff = 6400.0; recipe.envelope.decay = 0.3; recipe.noise_attack_burst = 0.24;
+            Balalaika() : PluckedModelInstrument("Balalaika") {
+                auto& p = recipe.plucked;
+                p.inharm_B = 0.0002; p.tau_s = 0.3; p.tau_reg_exp = 0.4; p.hf_damp = 0.35; p.stage2_mix = 0.25; p.stage2_tau_mult = 4.0;
+                p.pluck_pos = 0.16; p.comb_depth = 0.85; p.exc_tilt = 1.0; p.exc_tilt_soft = 0.8; p.res[0] = { 300.0, 4.0, 5.0 }; p.res[1] = { 800.0, 3.0, 3.0 };
+                p.res[2] = { 2000.0, 3.0, 1.2 }; p.cutoff_hz = 7500.0; p.pick_db = -14.0; p.pick_hz = 5000.0; p.pick_ms = 3.0; p.thump_db = -26.0;
+                p.thump_hz = 200.0; p.thump_ms = 15.0; p.twang_cents = 6.0; p.twang_ms = 50.0;
             }
         };
 
-        class Charango : public GuitarInstrument {
+        class Charango : public PluckedModelInstrument {
         public:
-            Charango() : GuitarInstrument("Charango") {
-                recipe.filter_cutoff = 7400.0; recipe.detune_cents = 16.0; recipe.envelope.decay = 0.45;
-                recipe.noise_attack_burst = 0.2;
+            Charango() : PluckedModelInstrument("Charango") {
+                auto& p = recipe.plucked;
+                p.inharm_B = 0.0004; p.tau_s = 0.22; p.tau_reg_exp = 0.4; p.hf_damp = 0.35; p.stage2_mix = 0.25; p.stage2_tau_mult = 4.0;
+                p.pluck_pos = 0.16; p.comb_depth = 0.85; p.exc_tilt = 1.0; p.exc_tilt_soft = 0.8; p.res[0] = { 400.0, 3.0, 5.0 }; p.res[1] = { 900.0, 4.0, 3.0 };
+                p.res[2] = { 3000.0, 3.0, 1.0 }; p.cutoff_hz = 8500.0; p.pick_db = -14.0; p.pick_hz = 5000.0; p.pick_ms = 3.0; p.thump_db = -26.0;
+                p.thump_hz = 200.0; p.thump_ms = 15.0; p.twang_cents = 6.0; p.twang_ms = 50.0; p.extra_strings = 1; p.course_ratio = 1.0;
+                p.course_mix = 0.85; p.course_detune_cents = 5.0; p.course_stagger_ms = 1.0; p.course_octave_below_midi = -1.0;
             }
         };
 
-        class Cuatro : public GuitarInstrument {
+        class Cuatro : public PluckedModelInstrument {
         public:
-            Cuatro() : GuitarInstrument("Cuatro") {
-                recipe.filter_cutoff = 6600.0; recipe.envelope.decay = 0.5; recipe.noise_attack_burst = 0.18;
+            Cuatro() : PluckedModelInstrument("Cuatro") {
+                auto& p = recipe.plucked;
+                p.inharm_B = 5e-05; p.tau_s = 0.3; p.hf_damp = 0.55; p.stage2_mix = 0.2; p.pluck_pos = 0.2; p.exc_tilt = 1.5; p.exc_tilt_soft = 1.0;
+                p.res[0] = { 95.0, 4.0, 6.0 }; p.res[1] = { 190.0, 4.0, 5.0 }; p.res[2] = { 400.0, 2.0, 3.0 }; p.res[3] = { 2200.0, 2.0, 1.0 };
+                p.cutoff_hz = 4600.0; p.pick_db = -30.0; p.pick_hz = 3000.0; p.thump_db = -22.0; p.thump_hz = 150.0; p.thump_ms = 12.0; p.attack_ms = 3.0;
             }
         };
 
-        class Autoharp : public GuitarInstrument {
+        // Shimmer from extra unison strings (stand-in for sympathetic strings).
+        class Autoharp : public PluckedModelInstrument {
         public:
-            Autoharp() : GuitarInstrument("Autoharp") {
-                recipe.filter_cutoff = 5600.0; recipe.detune_cents = 20.0; recipe.stereo_width = 0.3;
-                recipe.envelope.decay = 1.2;
+            Autoharp() : PluckedModelInstrument("Autoharp") {
+                auto& p = recipe.plucked;
+                p.inharm_B = 0.0002; p.tau_s = 0.8; p.tau_reg_exp = 0.4; p.hf_damp = 0.35; p.stage2_mix = 0.25; p.stage2_tau_mult = 4.0;
+                p.pluck_pos = 0.16; p.comb_depth = 0.85; p.exc_tilt = 1.0; p.exc_tilt_soft = 0.8; p.res[0] = { 200.0, 3.0, 3.0 }; p.res[1] = { 700.0, 3.0, 2.0 };
+                p.cutoff_hz = 6500.0; p.pick_db = -20.0; p.pick_hz = 5000.0; p.pick_ms = 3.0; p.thump_db = -26.0; p.thump_hz = 200.0; p.thump_ms = 15.0;
+                p.twang_cents = 6.0; p.twang_ms = 50.0; p.extra_strings = 2; p.course_ratio = 1.0; p.course_mix = 0.5; p.course_detune_cents = 8.0;
+                p.course_stagger_ms = 1.5; p.course_octave_below_midi = -1.0;
             }
         };
 
-        class Zither : public GuitarInstrument {
+        class Zither : public PluckedModelInstrument {
         public:
-            Zither() : GuitarInstrument("Zither") {
-                recipe.filter_cutoff = 6000.0; recipe.detune_cents = 12.0; recipe.envelope.decay = 1.0;
-                recipe.noise_attack_burst = 0.15;
+            Zither() : PluckedModelInstrument("Zither") {
+                auto& p = recipe.plucked;
+                p.inharm_B = 0.0002; p.tau_s = 0.7; p.tau_reg_exp = 0.4; p.hf_damp = 0.35; p.stage2_mix = 0.25; p.stage2_tau_mult = 4.0;
+                p.pluck_pos = 0.16; p.comb_depth = 0.85; p.exc_tilt = 1.0; p.exc_tilt_soft = 0.8; p.res[0] = { 250.0, 3.0, 3.0 }; p.cutoff_hz = 7000.0;
+                p.pick_db = -16.0; p.pick_hz = 5000.0; p.pick_ms = 3.0; p.thump_db = -26.0; p.thump_hz = 200.0; p.thump_ms = 15.0; p.twang_cents = 6.0;
+                p.twang_ms = 50.0; p.extra_strings = 1; p.course_ratio = 1.0; p.course_mix = 0.7; p.course_detune_cents = 5.0; p.course_stagger_ms = 1.5;
+                p.course_octave_below_midi = -1.0;
             }
         };
 
-        class Lyre : public GuitarInstrument {
+        class Lyre : public PluckedModelInstrument {
         public:
-            Lyre() : GuitarInstrument("Lyre") {
-                recipe.filter_cutoff = 4800.0; recipe.osc1_shape = wauvio::osc::WaveShape::Sine; recipe.osc_mix = 0.2;
-                recipe.envelope.decay = 1.3; recipe.stereo_width = 0.25;
+            Lyre() : PluckedModelInstrument("Lyre") {
+                auto& p = recipe.plucked;
+                p.inharm_B = 5e-05; p.tau_s = 0.5; p.hf_damp = 0.55; p.stage2_mix = 0.2; p.pluck_pos = 0.2; p.exc_tilt = 1.8; p.exc_tilt_soft = 1.0;
+                p.res[0] = { 200.0, 3.0, 4.0 }; p.cutoff_hz = 3200.0; p.pick_db = -30.0; p.pick_hz = 3000.0; p.thump_db = -22.0; p.thump_hz = 150.0;
+                p.thump_ms = 12.0; p.attack_ms = 3.0;
             }
         };
 
-        class AppalachianDulcimer : public GuitarInstrument {
+        class AppalachianDulcimer : public PluckedModelInstrument {
         public:
-            AppalachianDulcimer() : GuitarInstrument("Appalachian Dulcimer") {
-                recipe.filter_cutoff = 5500.0; recipe.envelope.decay = 1.0; recipe.noise_attack_burst = 0.15;
+            AppalachianDulcimer() : PluckedModelInstrument("Appalachian Dulcimer") {
+                auto& p = recipe.plucked;
+                p.inharm_B = 0.0002; p.tau_s = 0.45; p.tau_reg_exp = 0.4; p.hf_damp = 0.35; p.stage2_mix = 0.25; p.stage2_tau_mult = 4.0;
+                p.pluck_pos = 0.16; p.comb_depth = 0.85; p.exc_tilt = 1.0; p.exc_tilt_soft = 0.8; p.res[0] = { 180.0, 4.0, 5.0 }; p.res[1] = { 450.0, 3.0, 3.0 };
+                p.cutoff_hz = 6000.0; p.pick_db = -16.0; p.pick_hz = 5000.0; p.pick_ms = 3.0; p.thump_db = -26.0; p.thump_hz = 200.0; p.thump_ms = 15.0;
+                p.twang_cents = 6.0; p.twang_ms = 50.0; p.extra_strings = 1; p.course_ratio = 1.0; p.course_mix = 0.7; p.course_detune_cents = 3.0;
+                p.course_stagger_ms = 2.0; p.course_octave_below_midi = -1.0;
             }
         };
         using Dulcimer = AppalachianDulcimer;
@@ -252,65 +359,92 @@ namespace wauvio {
             }
         };
 
-        class BassGuitar : public GuitarInstrument {
+        // Wound strings (B=1e-4, estimate), pickup comb at 0.15, finger thump near 120 Hz.
+        class BassGuitar : public PluckedModelInstrument {
         public:
-            BassGuitar() : GuitarInstrument("Bass Guitar") {
-                recipe.filter_cutoff = 1800.0; recipe.osc_mix = 0.15; recipe.envelope.decay = 0.7;
+            BassGuitar() : PluckedModelInstrument("Bass Guitar") {
+                auto& p = recipe.plucked;
+                p.inharm_B = 0.0001; p.tau_s = 0.9; p.hf_damp = 0.3; p.stage2_mix = 0.25; p.pluck_pos = 0.2; p.exc_tilt = 1.2; p.exc_tilt_soft = 1.0;
+                p.pickup_pos = 0.15; p.pickup_depth = 0.85; p.pickup_res = { 1800.0, 3.0, 1.5 }; p.cutoff_hz = 3500.0; p.pick_db = -24.0;
+                p.pick_hz = 1500.0; p.thump_db = -20.0; p.thump_hz = 120.0; p.thump_ms = 20.0; p.twang_cents = 8.0; p.twang_ms = 70.0;
             }
         };
         using FingerBass = BassGuitar;
 
-        class PickBass : public GuitarInstrument {
+        class PickBass : public PluckedModelInstrument {
         public:
-            PickBass() : GuitarInstrument("Pick Bass") {
-                recipe.filter_cutoff = 2400.0; recipe.osc_mix = 0.2; recipe.envelope.decay = 0.5;
-                recipe.noise_attack_burst = 0.12;
+            PickBass() : PluckedModelInstrument("Pick Bass") {
+                auto& p = recipe.plucked;
+                p.inharm_B = 0.0001; p.tau_s = 0.7; p.hf_damp = 0.3; p.stage2_mix = 0.25; p.pluck_pos = 0.15; p.exc_tilt = 0.9; p.exc_tilt_soft = 1.0;
+                p.pickup_pos = 0.15; p.pickup_depth = 0.85; p.pickup_res = { 1800.0, 3.0, 1.5 }; p.cutoff_hz = 4500.0; p.pick_db = -14.0;
+                p.pick_hz = 2500.0; p.thump_db = -20.0; p.thump_hz = 120.0; p.thump_ms = 20.0; p.twang_cents = 8.0; p.twang_ms = 70.0;
             }
         };
 
-        class SlapBass : public GuitarInstrument {
+        class SlapBass : public PluckedModelInstrument {
         public:
-            SlapBass() : GuitarInstrument("Slap Bass") {
-                recipe.filter_cutoff = 3200.0; recipe.osc_mix = 0.3; recipe.envelope.decay = 0.3;
-                recipe.noise_attack_burst = 0.3;
+            SlapBass() : PluckedModelInstrument("Slap Bass") {
+                auto& p = recipe.plucked;
+                p.inharm_B = 0.0001; p.tau_s = 0.35; p.hf_damp = 0.15; p.stage2_mix = 0.25; p.pluck_pos = 0.2; p.exc_tilt = 0.6; p.exc_tilt_soft = 1.0;
+                p.pickup_pos = 0.15; p.pickup_depth = 0.85; p.pickup_res = { 1800.0, 3.0, 1.5 }; p.cutoff_hz = 6000.0; p.pick_db = -6.0;
+                p.pick_hz = 3500.0; p.thump_db = -12.0; p.thump_hz = 120.0; p.thump_ms = 20.0; p.twang_cents = 15.0; p.twang_ms = 70.0; p.pick_ms = 4.0;
+                p.attack_ms = 1.0;
             }
         };
 
-        class MutedBass : public GuitarInstrument {
+        class MutedBass : public PluckedModelInstrument {
         public:
-            MutedBass() : GuitarInstrument("Muted Bass") {
-                recipe.filter_cutoff = 900.0; recipe.osc_mix = 0.15; recipe.envelope.decay = 0.18;
+            MutedBass() : PluckedModelInstrument("Muted Bass") {
+                auto& p = recipe.plucked;
+                p.inharm_B = 0.0001; p.tau_s = 0.12; p.hf_damp = 0.3; p.stage2_mix = 0.25; p.pluck_pos = 0.2; p.exc_tilt = 1.2; p.exc_tilt_soft = 1.0;
+                p.pickup_pos = 0.15; p.pickup_depth = 0.85; p.pickup_res = { 1800.0, 3.0, 1.5 }; p.cutoff_hz = 1800.0; p.pick_db = -24.0;
+                p.pick_hz = 1500.0; p.thump_db = -16.0; p.thump_hz = 120.0; p.thump_ms = 20.0; p.twang_cents = 8.0; p.twang_ms = 70.0;
             }
         };
 
-        class FretlessBass : public GuitarInstrument {
+        class FretlessBass : public PluckedModelInstrument {
         public:
-            FretlessBass() : GuitarInstrument("Fretless Bass") {
-                recipe.filter_cutoff = 1500.0; recipe.vibrato_depth_cents = 8.0; recipe.envelope.decay = 0.9;
+            FretlessBass() : PluckedModelInstrument("Fretless Bass") {
+                auto& p = recipe.plucked;
+                p.inharm_B = 0.0001; p.tau_s = 1.0; p.hf_damp = 0.3; p.stage2_mix = 0.25; p.pluck_pos = 0.2; p.exc_tilt = 1.4; p.exc_tilt_soft = 1.0;
+                p.pickup_pos = 0.15; p.pickup_depth = 0.85; p.pickup_res = { 1800.0, 3.0, 1.5 }; p.cutoff_hz = 2800.0; p.pick_db = -24.0;
+                p.pick_hz = 1500.0; p.thump_db = -20.0; p.thump_hz = 120.0; p.thump_ms = 20.0; p.twang_cents = 3.0; p.twang_ms = 70.0;
             }
         };
 
-        class UprightBassPluck : public GuitarInstrument {
+        class UprightBassPluck : public PluckedModelInstrument {
         public:
-            UprightBassPluck() : GuitarInstrument("Upright Bass Pluck") {
-                recipe.filter_cutoff = 1300.0; recipe.osc_mix = 0.5; recipe.envelope.decay = 0.55;
-                recipe.noise_attack_burst = 0.1;
+            UprightBassPluck() : PluckedModelInstrument("Upright Bass Pluck") {
+                auto& p = recipe.plucked;
+                p.inharm_B = 0.0001; p.tau_s = 0.5; p.hf_damp = 0.4; p.stage2_mix = 0.25; p.pluck_pos = 0.2; p.exc_tilt = 1.2; p.exc_tilt_soft = 1.0;
+                p.pickup_pos = 0.0; p.pickup_depth = 0.85; p.cutoff_hz = 1800.0; p.pick_db = -24.0; p.pick_hz = 1200.0; p.thump_db = -14.0;
+                p.thump_hz = 90.0; p.thump_ms = 25.0; p.twang_cents = 8.0; p.twang_ms = 70.0; p.res[0] = { 60.0, 5.0, 6.0 }; p.res[1] = { 95.0, 4.0, 5.0 };
+                p.res[2] = { 300.0, 2.0, 2.0 };
             }
         };
 
-        class ResonatorGuitar : public GuitarInstrument {
+        // Metal cone: strong 1.1 kHz resonance.
+        class ResonatorGuitar : public PluckedModelInstrument {
         public:
-            ResonatorGuitar() : GuitarInstrument("Resonator Guitar") {
-                recipe.filter_cutoff = 7200.0; recipe.formant1_hz = 2200.0; recipe.formant1_gain_db = 4.0;
-                recipe.noise_attack_burst = 0.26; recipe.envelope.decay = 0.7;
+            ResonatorGuitar() : PluckedModelInstrument("Resonator Guitar") {
+                auto& p = recipe.plucked;
+                p.inharm_B = 0.0002; p.tau_s = 0.5; p.tau_reg_exp = 0.4; p.hf_damp = 0.35; p.stage2_mix = 0.25; p.stage2_tau_mult = 4.0;
+                p.pluck_pos = 0.16; p.comb_depth = 0.85; p.exc_tilt = 1.0; p.exc_tilt_soft = 0.8; p.res[0] = { 180.0, 3.0, 4.0 }; p.res[1] = { 1100.0, 6.0, 2.5 };
+                p.res[2] = { 2600.0, 5.0, 1.5 }; p.cutoff_hz = 8500.0; p.pick_db = -12.0; p.pick_hz = 5000.0; p.pick_ms = 3.0; p.thump_db = -26.0;
+                p.thump_hz = 200.0; p.thump_ms = 15.0; p.twang_cents = 6.0; p.twang_ms = 50.0;
             }
         };
 
-        class Sarod : public GuitarInstrument {
+        // Sympathetic strings approximated as extra quiet unison strings (estimate).
+        class Sarod : public PluckedModelInstrument {
         public:
-            Sarod() : GuitarInstrument("Sarod") {
-                recipe.filter_cutoff = 5600.0; recipe.detune_cents = 14.0; recipe.envelope.decay = 1.5;
-                recipe.noise_attack_burst = 0.16; recipe.gain = 0.85;
+            Sarod() : PluckedModelInstrument("Sarod") {
+                auto& p = recipe.plucked;
+                p.inharm_B = 0.0002; p.tau_s = 0.9; p.tau_reg_exp = 0.4; p.hf_damp = 0.35; p.stage2_mix = 0.25; p.stage2_tau_mult = 4.0;
+                p.pluck_pos = 0.16; p.comb_depth = 0.85; p.exc_tilt = 1.0; p.exc_tilt_soft = 0.8; p.res[0] = { 250.0, 3.0, 4.0 }; p.res[1] = { 1500.0, 4.0, 2.0 };
+                p.cutoff_hz = 7000.0; p.pick_db = -12.0; p.pick_hz = 5000.0; p.pick_ms = 3.0; p.thump_db = -26.0; p.thump_hz = 200.0; p.thump_ms = 15.0;
+                p.twang_cents = 4.0; p.twang_ms = 50.0; p.extra_strings = 2; p.course_ratio = 1.0; p.course_mix = 0.35; p.course_detune_cents = 3.0;
+                p.course_stagger_ms = 2.0; p.course_octave_below_midi = -1.0;
             }
         };
 
@@ -322,11 +456,13 @@ namespace wauvio {
             }
         };
 
-        class Kantele : public GuitarInstrument {
+        class Kantele : public PluckedModelInstrument {
         public:
-            Kantele() : GuitarInstrument("Kantele") {
-                recipe.filter_cutoff = 6600.0; recipe.osc1_shape = wauvio::osc::WaveShape::Triangle;
-                recipe.envelope.decay = 1.2; recipe.noise_attack_burst = 0.1;
+            Kantele() : PluckedModelInstrument("Kantele") {
+                auto& p = recipe.plucked;
+                p.inharm_B = 5e-05; p.tau_s = 0.8; p.hf_damp = 0.55; p.stage2_mix = 0.2; p.pluck_pos = 0.2; p.exc_tilt = 1.3; p.exc_tilt_soft = 1.0;
+                p.res[0] = { 150.0, 3.0, 4.0 }; p.res[1] = { 500.0, 2.0, 3.0 }; p.cutoff_hz = 5500.0; p.pick_db = -30.0; p.pick_hz = 3000.0;
+                p.thump_db = -22.0; p.thump_hz = 150.0; p.thump_ms = 12.0; p.attack_ms = 3.0;
             }
         };
 
