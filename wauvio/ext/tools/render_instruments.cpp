@@ -143,7 +143,7 @@ namespace {
             const std::string stem = std::string(idx) + "_" + file_safe(inst->name.empty() ? cls : inst->name);
             if (o.list) { std::printf("%s  %-14s %-28s (%s)\n", idx, family.c_str(), inst->name.c_str(), cls.c_str()); return; }
             const int sr = global_config().sample_rate;
-            const bool pitched = base != "PercussionInstrument";
+            const bool pitched = base != "PercussionInstrument" && base != "PercussionModelInstrument";   // drum-model percussion is unpitched too
             StereoBuffer track; std::vector<Segment> segs; size_t cursor = 0; const StereoBuffer* c4 = nullptr; StereoBuffer c4_copy;
             auto put = [&](const std::string& label, const StereoBuffer& b) {
                 segs.push_back({ label, static_cast<double>(cursor) / sr, static_cast<double>(b.L.size()) / sr });
