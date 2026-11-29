@@ -5,329 +5,385 @@ namespace wauvio {
     namespace instruments {
         using namespace wauvio::music;
 
-        class Kick : public PercussionInstrument {
+        class Kick : public PercussionModelInstrument {
         public:
-            Kick() : PercussionInstrument("Kick") {
-                recipe.fixed_pitch_hz = 58.0; recipe.noise_mix = 0.08; recipe.filter_cutoff = 250.0;
-                recipe.envelope = wauvio::env::DAHDSR{0.0, 0.001, 0.0, 0.28, 0.0, 0.05};
-                recipe.pitch_attack_cents = -1200.0; recipe.pitch_attack_time = 0.06;
+            Kick() : PercussionModelInstrument("Kick") {
+                auto& p = recipe.perc;
+                p.click_db = -14.0; p.click_hz = 2500.0; p.click_ms = 3.0; p.mode_vel = 0.4; p.cutoff_vel_gain = 0.5; p.f_ref = 92.0; p.modes[0] = { 0.628, 1.0, 286.0 }; p.modes[1] = { 1.0, 0.5, 260.0 }; p.modes[2] = { 1.34, 0.2, 204.4 }; p.modes[3] = { 1.441, 0.2, 192.2 }; p.modes[4] = { 1.665, 0.12, 169.7 }; p.modes[5] = { 1.831, 0.08, 156.2 }; p.modes[6] = { 1.98, 0.05, 145.7 }; p.modes[7] = { 2.197, 0.03, 132.8 };
+                p.pitch_drop = 0.35; p.drop_ms = 35.0; p.cutoff_hz = 2500.0; recipe.stereo_width = 0.05; p.level = 0.09;
             }
         };
+
         using KickDrum = Kick;
-
-        class ConcertBassDrum : public PercussionInstrument {
+        class ConcertBassDrum : public PercussionModelInstrument {
         public:
-            ConcertBassDrum() : PercussionInstrument("Concert Bass Drum") {
-                recipe.fixed_pitch_hz = 42.0; recipe.noise_mix = 0.12; recipe.filter_cutoff = 180.0;
-                recipe.envelope = wauvio::env::DAHDSR{0.0, 0.003, 0.0, 0.9, 0.0, 0.3};
-                recipe.stereo_width = 0.2;
+            ConcertBassDrum() : PercussionModelInstrument("Concert Bass Drum") {
+                auto& p = recipe.perc;
+                p.click_db = -24.0; p.click_hz = 1200.0; p.click_ms = 4.0; p.mode_vel = 0.4; p.cutoff_vel_gain = 0.5; p.f_ref = 66.0; p.modes[0] = { 0.628, 1.0, 990.0 }; p.modes[1] = { 1.0, 0.6, 900.0 }; p.modes[2] = { 1.34, 0.3, 707.5 }; p.modes[3] = { 1.441, 0.25, 665.3 }; p.modes[4] = { 1.665, 0.15, 587.5 }; p.modes[5] = { 1.831, 0.1, 540.6 }; p.modes[6] = { 1.98, 0.06, 504.5 }; p.modes[7] = { 2.197, 0.04, 459.7 };
+                p.pitch_drop = 0.04; p.drop_ms = 80.0; p.cutoff_hz = 1500.0; recipe.stereo_width = 0.2; p.level = 0.09;
             }
         };
 
-        class Snare : public PercussionInstrument {
+        class Snare : public PercussionModelInstrument {
         public:
-            Snare() : PercussionInstrument("Snare") {
-                recipe.fixed_pitch_hz = 180.0; recipe.noise_mix = 0.65; recipe.pink_noise = false;
-                recipe.filter_cutoff = 3500.0; recipe.envelope = wauvio::env::DAHDSR{0.0, 0.001, 0.0, 0.12, 0.0, 0.05};
+            Snare() : PercussionModelInstrument("Snare") {
+                auto& p = recipe.perc;
+                p.click_db = -16.0; p.click_hz = 4000.0; p.click_ms = 1.5; p.mode_vel = 0.4; p.cutoff_vel_gain = 0.5; p.f_ref = 190.0; p.modes[0] = { 0.628, 0.2, 176.0 }; p.modes[1] = { 1.0, 1.0, 160.0 }; p.modes[2] = { 1.34, 0.6, 122.5 }; p.modes[3] = { 1.441, 0.45, 114.5 }; p.modes[4] = { 1.665, 0.35, 100.1 }; p.modes[5] = { 1.831, 0.3, 91.5 }; p.modes[6] = { 1.98, 0.2, 85.0 }; p.modes[7] = { 2.197, 0.15, 77.0 };
+                p.cutoff_hz = 9000.0; p.rim_noise_gain = 1.4; p.noise[0] = { 5500.0, 0.5, -4.0, 140, 0.5, 0.0 };
+                p.noise[1] = { 2200.0, 0.8, -12.0, 112.0, 0.5, 0.0 };
+                p.level = 0.0793;
             }
         };
 
-        class ConcertSnare : public PercussionInstrument {
+        class ConcertSnare : public PercussionModelInstrument {
         public:
-            ConcertSnare() : PercussionInstrument("Concert Snare") {
-                recipe.fixed_pitch_hz = 220.0; recipe.noise_mix = 0.55; recipe.pink_noise = false;
-                recipe.filter_cutoff = 4200.0; recipe.envelope = wauvio::env::DAHDSR{0.0, 0.001, 0.0, 0.3, 0.0, 0.15};
-                recipe.stereo_width = 0.2;
+            ConcertSnare() : PercussionModelInstrument("Concert Snare") {
+                auto& p = recipe.perc;
+                p.click_db = -20.0; p.click_hz = 4000.0; p.click_ms = 1.5; p.mode_vel = 0.4; p.cutoff_vel_gain = 0.5; p.f_ref = 220.0; p.modes[0] = { 0.628, 0.2, 330.0 }; p.modes[1] = { 1.0, 1.0, 300.0 }; p.modes[2] = { 1.34, 0.6, 229.7 }; p.modes[3] = { 1.441, 0.45, 214.8 }; p.modes[4] = { 1.665, 0.35, 187.7 }; p.modes[5] = { 1.831, 0.3, 171.6 }; p.modes[6] = { 1.98, 0.2, 159.4 }; p.modes[7] = { 2.197, 0.15, 144.4 };
+                p.cutoff_hz = 10000.0; p.rim_noise_gain = 1.4; p.noise[0] = { 6000.0, 0.5, -6.0, 220, 0.5, 0.0 };
+                p.noise[1] = { 2200.0, 0.8, -14.0, 176.0, 0.5, 0.0 };
+                recipe.stereo_width = 0.2; p.level = 0.09;
             }
         };
 
-        class MarchingSnare : public PercussionInstrument {
+        class MarchingSnare : public PercussionModelInstrument {
         public:
-            MarchingSnare() : PercussionInstrument("Marching Snare") {
-                recipe.fixed_pitch_hz = 320.0; recipe.noise_mix = 0.5; recipe.pink_noise = false;
-                recipe.filter_cutoff = 5200.0; recipe.envelope = wauvio::env::DAHDSR{0.0, 0.0005, 0.0, 0.1, 0.0, 0.04};
+            MarchingSnare() : PercussionModelInstrument("Marching Snare") {
+                auto& p = recipe.perc;
+                p.click_db = -14.0; p.click_hz = 4000.0; p.click_ms = 1.5; p.mode_vel = 0.4; p.cutoff_vel_gain = 0.5; p.f_ref = 320.0; p.modes[0] = { 0.628, 0.2, 110.0 }; p.modes[1] = { 1.0, 1.0, 100.0 }; p.modes[2] = { 1.34, 0.6, 76.6 }; p.modes[3] = { 1.441, 0.45, 71.6 }; p.modes[4] = { 1.665, 0.35, 62.6 }; p.modes[5] = { 1.831, 0.3, 57.2 }; p.modes[6] = { 1.98, 0.2, 53.1 }; p.modes[7] = { 2.197, 0.15, 48.1 };
+                p.cutoff_hz = 9000.0; p.rim_noise_gain = 1.4; p.noise[0] = { 6500.0, 0.5, -3.0, 90, 0.5, 0.0 };
+                p.noise[1] = { 2200.0, 0.8, -11.0, 72.0, 0.5, 0.0 };
+                p.level = 0.0775;
             }
         };
 
-        class FieldDrum : public PercussionInstrument {
+        class FieldDrum : public PercussionModelInstrument {
         public:
-            FieldDrum() : PercussionInstrument("Field Drum") {
-                recipe.fixed_pitch_hz = 200.0; recipe.noise_mix = 0.4; recipe.filter_cutoff = 3000.0;
-                recipe.envelope = wauvio::env::DAHDSR{0.0, 0.001, 0.0, 0.4, 0.0, 0.15};
+            FieldDrum() : PercussionModelInstrument("Field Drum") {
+                auto& p = recipe.perc;
+                p.click_db = -16.0; p.click_hz = 4000.0; p.click_ms = 1.5; p.mode_vel = 0.4; p.cutoff_vel_gain = 0.5; p.f_ref = 200.0; p.modes[0] = { 0.628, 0.2, 440.0 }; p.modes[1] = { 1.0, 1.0, 400.0 }; p.modes[2] = { 1.34, 0.6, 306.3 }; p.modes[3] = { 1.441, 0.45, 286.3 }; p.modes[4] = { 1.665, 0.35, 250.2 }; p.modes[5] = { 1.831, 0.3, 228.8 }; p.modes[6] = { 1.98, 0.2, 212.5 }; p.modes[7] = { 2.197, 0.15, 192.6 };
+                p.cutoff_hz = 6000.0; p.rim_noise_gain = 1.4; p.noise[0] = { 4500.0, 0.5, -12.0, 300, 0.5, 0.0 };
+                p.noise[1] = { 2200.0, 0.8, -20.0, 240.0, 0.5, 0.0 };
+                p.level = 0.09;
             }
         };
 
-        class TenorDrum : public PercussionInstrument {
+        class TenorDrum : public PercussionModelInstrument {
         public:
-            TenorDrum() : PercussionInstrument("Tenor Drum") {
-                recipe.fixed_pitch_hz = 260.0; recipe.noise_mix = 0.25; recipe.filter_cutoff = 2600.0;
-                recipe.envelope = wauvio::env::DAHDSR{0.0, 0.001, 0.0, 0.3, 0.0, 0.1};
+            TenorDrum() : PercussionModelInstrument("Tenor Drum") {
+                auto& p = recipe.perc;
+                p.click_db = -18.0; p.click_hz = 3000.0; p.click_ms = 2.0; p.mode_vel = 0.4; p.cutoff_vel_gain = 0.5; p.f_ref = 260.0; p.modes[0] = { 0.628, 0.45, 330.0 }; p.modes[1] = { 1.0, 1.0, 300.0 }; p.modes[2] = { 1.34, 0.6, 229.7 }; p.modes[3] = { 1.441, 0.45, 214.8 }; p.modes[4] = { 1.665, 0.35, 187.7 }; p.modes[5] = { 1.831, 0.3, 171.6 }; p.modes[6] = { 1.98, 0.2, 159.4 }; p.modes[7] = { 2.197, 0.15, 144.4 };
+                p.cutoff_hz = 5000.0; p.level = 0.09;
             }
         };
 
-        class Rimshot : public PercussionInstrument {
+        class Rimshot : public PercussionModelInstrument {
         public:
-            Rimshot() : PercussionInstrument("Rimshot") {
-                recipe.fixed_pitch_hz = 900.0; recipe.noise_mix = 0.4; recipe.filter_cutoff = 5500.0;
-                recipe.envelope = wauvio::env::DAHDSR{0.0, 0.0005, 0.0, 0.05, 0.0, 0.02};
+            Rimshot() : PercussionModelInstrument("Rimshot") {
+                auto& p = recipe.perc;
+                p.click_db = -4.0; p.click_hz = 4500.0; p.click_ms = 3.0; p.mode_vel = 0.4; p.cutoff_vel_gain = 0.5; p.f_ref = 900.0; p.modes[0] = { 1.0, 1.0, 18.0 }; p.modes[1] = { 1.8, 0.7, 12.0 }; p.modes[2] = { 2.9, 0.5, 9.0 }; p.modes[3] = { 0.21, 0.5, 70.0 }; p.modes[4] = { 0.33, 0.35, 55.0 };
+                p.cutoff_hz = 9000.0; p.level = 0.0715;
             }
         };
 
-        class Tom : public PercussionInstrument {
+        class Tom : public PercussionModelInstrument {
         public:
-            Tom() : PercussionInstrument("Tom") {
-                recipe.fixed_pitch_hz = 150.0; recipe.noise_mix = 0.15; recipe.filter_cutoff = 1600.0;
-                recipe.envelope = wauvio::env::DAHDSR{0.0, 0.001, 0.0, 0.35, 0.0, 0.08};
+            Tom() : PercussionModelInstrument("Tom") {
+                auto& p = recipe.perc;
+                p.click_db = -20.0; p.click_hz = 3000.0; p.click_ms = 2.0; p.mode_vel = 0.4; p.cutoff_vel_gain = 0.5; p.f_ref = 150.0; p.modes[0] = { 0.628, 0.45, 385.0 }; p.modes[1] = { 1.0, 1.0, 350.0 }; p.modes[2] = { 1.34, 0.6, 282.7 }; p.modes[3] = { 1.441, 0.45, 267.4 }; p.modes[4] = { 1.665, 0.35, 238.8 }; p.modes[5] = { 1.831, 0.3, 221.3 }; p.modes[6] = { 1.98, 0.2, 207.6 }; p.modes[7] = { 2.197, 0.15, 190.4 };
+                p.pitch_drop = 0.06; p.drop_ms = 45.0; p.cutoff_hz = 4500.0; p.level = 0.09;
             }
         };
+
         using RackTom = Tom;
-
-        class FloorTom : public PercussionInstrument {
+        class FloorTom : public PercussionModelInstrument {
         public:
-            FloorTom() : PercussionInstrument("Floor Tom") {
-                recipe.fixed_pitch_hz = 90.0; recipe.noise_mix = 0.15; recipe.filter_cutoff = 900.0;
-                recipe.envelope = wauvio::env::DAHDSR{0.0, 0.001, 0.0, 0.45, 0.0, 0.1};
+            FloorTom() : PercussionModelInstrument("Floor Tom") {
+                auto& p = recipe.perc;
+                p.click_db = -20.0; p.click_hz = 3000.0; p.click_ms = 2.0; p.mode_vel = 0.4; p.cutoff_vel_gain = 0.5; p.f_ref = 90.0; p.modes[0] = { 0.628, 0.45, 495.0 }; p.modes[1] = { 1.0, 1.0, 450.0 }; p.modes[2] = { 1.34, 0.6, 363.5 }; p.modes[3] = { 1.441, 0.45, 343.9 }; p.modes[4] = { 1.665, 0.35, 307.1 }; p.modes[5] = { 1.831, 0.3, 284.5 }; p.modes[6] = { 1.98, 0.2, 266.9 }; p.modes[7] = { 2.197, 0.15, 244.8 };
+                p.pitch_drop = 0.08; p.drop_ms = 55.0; p.cutoff_hz = 3000.0; p.level = 0.09;
             }
         };
 
-        class ClosedHiHat : public PercussionInstrument {
+        class ClosedHiHat : public PercussionModelInstrument {
         public:
-            ClosedHiHat() : PercussionInstrument("Closed Hi-Hat") {
-                recipe.fixed_pitch_hz = 3000.0; recipe.noise_mix = 0.85; recipe.pink_noise = false;
-                recipe.filter_cutoff = 9000.0; recipe.envelope = wauvio::env::DAHDSR{0.0, 0.0005, 0.0, 0.04, 0.0, 0.02};
+            ClosedHiHat() : PercussionModelInstrument("Closed Hi-Hat") {
+                auto& p = recipe.perc;
+                p.dense_n = 40; p.dense_lo_hz = 3000; p.dense_hi_hz = 14000; p.dense_tilt = 0.0; p.dense_tau_ms = 55; p.dense_tau_hf = 0.2;
+                p.dense_seed = 3; p.bloom_ms = 0.0; p.dense_jitter = 0.9; p.dense_level = 1.0; p.f_ref = 3000.0; p.click_db = -10.0; p.click_hz = 8000.0;
+                p.click_ms = 1.0; recipe.stereo_width = 0.15; p.mode_vel = 0.6; p.level = 0.0715;
             }
         };
+
         using HiHat = ClosedHiHat;
-
-        class OpenHiHat : public PercussionInstrument {
+        class OpenHiHat : public PercussionModelInstrument {
         public:
-            OpenHiHat() : PercussionInstrument("Open Hi-Hat") {
-                recipe.fixed_pitch_hz = 3200.0; recipe.noise_mix = 0.85; recipe.pink_noise = false;
-                recipe.filter_cutoff = 9000.0; recipe.envelope = wauvio::env::DAHDSR{0.0, 0.001, 0.0, 0.35, 0.0, 0.1};
+            OpenHiHat() : PercussionModelInstrument("Open Hi-Hat") {
+                auto& p = recipe.perc;
+                p.dense_n = 40; p.dense_lo_hz = 3000; p.dense_hi_hz = 14000; p.dense_tilt = 0.0; p.dense_tau_ms = 450; p.dense_tau_hf = 0.3;
+                p.dense_seed = 3; p.bloom_ms = 20.0; p.dense_jitter = 0.9; p.dense_level = 1.0; p.f_ref = 3000.0; p.click_db = -12.0; p.click_hz = 8000.0;
+                p.click_ms = 1.0; recipe.stereo_width = 0.3; p.mode_vel = 0.6; p.level = 0.09;
             }
         };
 
-        class SuspendedCymbal : public PercussionInstrument {
+        class SuspendedCymbal : public PercussionModelInstrument {
         public:
-            SuspendedCymbal() : PercussionInstrument("Suspended Cymbal") {
-                recipe.fixed_pitch_hz = 2200.0; recipe.noise_mix = 0.75; recipe.pink_noise = false;
-                recipe.filter_cutoff = 8500.0; recipe.envelope = wauvio::env::DAHDSR{0.0, 0.003, 0.0, 2.2, 0.0, 0.8};
-                recipe.stereo_width = 0.3;
+            SuspendedCymbal() : PercussionModelInstrument("Suspended Cymbal") {
+                auto& p = recipe.perc;
+                p.dense_n = 64; p.dense_lo_hz = 600; p.dense_hi_hz = 14000; p.dense_tilt = 0.4; p.dense_tau_ms = 2200; p.dense_tau_hf = 0.55;
+                p.dense_seed = 5; p.bloom_ms = 250.0; p.dense_jitter = 0.7; p.dense_level = 1.0; p.f_ref = 1000.0; p.click_db = -16.0; p.click_hz = 6000.0;
+                p.click_ms = 2.0; recipe.stereo_width = 0.45; p.mode_vel = 0.6; p.level = 0.09;
             }
         };
 
-        class CymbalRoll : public PercussionInstrument {
+        class CymbalRoll : public PercussionModelInstrument {
         public:
-            CymbalRoll() : PercussionInstrument("Cymbal Roll") {
-                recipe.fixed_pitch_hz = 2200.0; recipe.noise_mix = 0.8; recipe.pink_noise = false;
-                recipe.filter_cutoff = 8500.0; recipe.envelope = wauvio::env::DAHDSR{0.0, 0.05, 0.0, 0.2, 0.7, 0.5};
-                recipe.stereo_width = 0.35;
+            CymbalRoll() : PercussionModelInstrument("Cymbal Roll") {
+                auto& p = recipe.perc;
+                p.dense_n = 64; p.dense_lo_hz = 600; p.dense_hi_hz = 14000; p.dense_tilt = 0.4; p.dense_tau_ms = 1800; p.dense_tau_hf = 0.5;
+                p.dense_seed = 5; p.bloom_ms = 250.0; p.dense_jitter = 0.7; p.dense_level = 1.0; p.f_ref = 1000.0; p.roll = true; recipe.stereo_width = 0.45;
+                p.mode_vel = 0.6; p.level = 0.09;
             }
         };
 
-        class CrashCymbal : public PercussionInstrument {
+        class CrashCymbal : public PercussionModelInstrument {
         public:
-            CrashCymbal() : PercussionInstrument("Crash Cymbal") {
-                recipe.fixed_pitch_hz = 2400.0; recipe.noise_mix = 0.8; recipe.pink_noise = false;
-                recipe.filter_cutoff = 8000.0; recipe.envelope = wauvio::env::DAHDSR{0.0, 0.002, 0.0, 1.6, 0.0, 0.5};
-                recipe.stereo_width = 0.3;
+            CrashCymbal() : PercussionModelInstrument("Crash Cymbal") {
+                auto& p = recipe.perc;
+                p.dense_n = 56; p.dense_lo_hz = 500; p.dense_hi_hz = 14000; p.dense_tilt = 0.4; p.dense_tau_ms = 1600; p.dense_tau_hf = 0.6;
+                p.dense_seed = 7; p.bloom_ms = 120.0; p.dense_jitter = 0.7; p.dense_level = 1.0; p.f_ref = 1000.0; p.click_db = -10.0; p.click_hz = 7000.0;
+                p.click_ms = 2.0; recipe.stereo_width = 0.4; p.mode_vel = 0.6; p.level = 0.09;
             }
         };
 
-        class RideCymbal : public PercussionInstrument {
+        class RideCymbal : public PercussionModelInstrument {
         public:
-            RideCymbal() : PercussionInstrument("Ride Cymbal") {
-                recipe.fixed_pitch_hz = 2000.0; recipe.noise_mix = 0.55; recipe.pink_noise = false;
-                recipe.filter_cutoff = 7000.0; recipe.envelope = wauvio::env::DAHDSR{0.0, 0.002, 0.0, 1.1, 0.0, 0.3};
+            RideCymbal() : PercussionModelInstrument("Ride Cymbal") {
+                auto& p = recipe.perc;
+                p.dense_n = 40; p.dense_lo_hz = 900; p.dense_hi_hz = 12000; p.dense_tilt = 0.4; p.dense_tau_ms = 1100; p.dense_tau_hf = 0.6;
+                p.dense_seed = 11; p.bloom_ms = 60.0; p.dense_jitter = 0.7; p.dense_level = 0.6; p.f_ref = 2000.0; p.modes[0] = { 1.0, 1.0, 300.0 }; p.modes[1] = { 1.9, 0.6, 250.0 }; p.modes[2] = { 3.1, 0.4, 200.0 };
+                p.click_db = -8.0; p.click_hz = 5500.0; p.click_ms = 2.0; recipe.stereo_width = 0.35; p.mode_vel = 0.5; p.level = 0.09;
             }
         };
 
-        class RideBell : public PercussionInstrument {
+        class RideBell : public PercussionModelInstrument {
         public:
-            RideBell() : PercussionInstrument("Ride Bell") {
-                recipe.fixed_pitch_hz = 2600.0; recipe.noise_mix = 0.25; recipe.filter_cutoff = 6500.0;
-                recipe.envelope = wauvio::env::DAHDSR{0.0, 0.001, 0.0, 0.6, 0.0, 0.15};
+            RideBell() : PercussionModelInstrument("Ride Bell") {
+                auto& p = recipe.perc;
+                p.dense_n = 20; p.dense_lo_hz = 1500; p.dense_hi_hz = 9000; p.dense_tilt = 0.5; p.dense_tau_ms = 500; p.dense_tau_hf = 0.5;
+                p.dense_seed = 13; p.bloom_ms = 0.0; p.dense_jitter = 0.7; p.dense_level = 0.15; p.f_ref = 2600.0; p.modes[0] = { 1.0, 1.0, 700.0 }; p.modes[1] = { 1.5, 0.8, 600.0 }; p.modes[2] = { 2.2, 0.5, 450.0 }; p.modes[3] = { 3.4, 0.3, 300.0 };
+                p.click_db = -10.0; p.click_hz = 5000.0; p.click_ms = 2.0; recipe.stereo_width = 0.3; p.level = 0.09;
             }
         };
 
-        class ChinaCymbal : public PercussionInstrument {
+        class ChinaCymbal : public PercussionModelInstrument {
         public:
-            ChinaCymbal() : PercussionInstrument("China Cymbal") {
-                recipe.fixed_pitch_hz = 2800.0; recipe.noise_mix = 0.85; recipe.pink_noise = false;
-                recipe.filter_cutoff = 9500.0; recipe.envelope = wauvio::env::DAHDSR{0.0, 0.002, 0.0, 1.0, 0.0, 0.4};
+            ChinaCymbal() : PercussionModelInstrument("China Cymbal") {
+                auto& p = recipe.perc;
+                p.dense_n = 48; p.dense_lo_hz = 700; p.dense_hi_hz = 13000; p.dense_tilt = 0.1; p.dense_tau_ms = 1000; p.dense_tau_hf = 0.4;
+                p.dense_seed = 17; p.bloom_ms = 0.0; p.dense_jitter = 1.0; p.dense_level = 1.0; p.f_ref = 1000.0; p.click_db = -10.0; p.click_hz = 6500.0;
+                recipe.stereo_width = 0.35; p.mode_vel = 0.6; p.noise[0] = { 7000.0, 0.5, -14.0, 400.0, 0.5, 0.0 };
+                p.level = 0.09;
             }
         };
 
-        class SplashCymbal : public PercussionInstrument {
+        class SplashCymbal : public PercussionModelInstrument {
         public:
-            SplashCymbal() : PercussionInstrument("Splash Cymbal") {
-                recipe.fixed_pitch_hz = 3400.0; recipe.noise_mix = 0.8; recipe.pink_noise = false;
-                recipe.filter_cutoff = 9500.0; recipe.envelope = wauvio::env::DAHDSR{0.0, 0.002, 0.0, 0.5, 0.0, 0.15};
+            SplashCymbal() : PercussionModelInstrument("Splash Cymbal") {
+                auto& p = recipe.perc;
+                p.dense_n = 40; p.dense_lo_hz = 1200; p.dense_hi_hz = 14000; p.dense_tilt = 0.3; p.dense_tau_ms = 500; p.dense_tau_hf = 0.5;
+                p.dense_seed = 19; p.bloom_ms = 30.0; p.dense_jitter = 0.8; p.dense_level = 1.0; p.f_ref = 1500.0; p.click_db = -10.0; p.click_hz = 8000.0;
+                recipe.stereo_width = 0.3; p.mode_vel = 0.6; p.level = 0.09;
             }
         };
 
-        class Gong : public PercussionInstrument {
+        class Gong : public PercussionModelInstrument {
         public:
-            Gong() : PercussionInstrument("Gong") {
-                recipe.fixed_pitch_hz = 110.0; recipe.noise_mix = 0.45; recipe.pink_noise = false;
-                recipe.filter_cutoff = 5000.0; recipe.envelope = wauvio::env::DAHDSR{0.0, 0.02, 0.0, 4.0, 0.0, 2.0};
-                recipe.pitch_instability = 8.0; recipe.stereo_width = 0.4;
+            Gong() : PercussionModelInstrument("Gong") {
+                auto& p = recipe.perc;
+                p.dense_n = 48; p.dense_lo_hz = 150; p.dense_hi_hz = 7000; p.dense_tilt = 0.6; p.dense_tau_ms = 3500; p.dense_tau_hf = 0.6;
+                p.dense_seed = 23; p.bloom_ms = 350.0; p.dense_jitter = 0.7; p.dense_level = 0.8; p.f_ref = 110.0; p.modes[0] = { 1.0, 1.0, 3500.0 }; p.modes[1] = { 1.52, 0.7, 3000.0 }; p.modes[2] = { 2.24, 0.55, 2500.0 }; p.modes[3] = { 2.76, 0.5, 2200.0 }; p.modes[4] = { 3.61, 0.35, 1800.0 };
+                p.pitch_wobble_cents = 6.0; p.click_db = -22.0; p.click_hz = 700.0; p.click_ms = 8.0; recipe.stereo_width = 0.4; p.level = 0.09;
             }
         };
+
         using TamTam = Gong;
-
-        class BrakeDrum : public PercussionInstrument {
+        class BrakeDrum : public PercussionModelInstrument {
         public:
-            BrakeDrum() : PercussionInstrument("Brake Drum") {
-                recipe.fixed_pitch_hz = 1200.0; recipe.noise_mix = 0.3; recipe.filter_cutoff = 6000.0;
-                recipe.envelope = wauvio::env::DAHDSR{0.0, 0.0005, 0.0, 1.0, 0.0, 0.4};
+            BrakeDrum() : PercussionModelInstrument("Brake Drum") {
+                auto& p = recipe.perc;
+                p.click_db = -12.0; p.click_hz = 5000.0; p.click_ms = 2.0; p.mode_vel = 0.4; p.cutoff_vel_gain = 0.5; p.f_ref = 1200.0; p.modes[0] = { 1.0, 1.0, 900.0 }; p.modes[1] = { 2.32, 0.7, 600.0 }; p.modes[2] = { 4.15, 0.5, 400.0 }; p.modes[3] = { 6.2, 0.3, 250.0 };
+                p.cutoff_hz = 9000.0; p.level = 0.09;
             }
         };
 
-        class Anvil : public PercussionInstrument {
+        class Anvil : public PercussionModelInstrument {
         public:
-            Anvil() : PercussionInstrument("Anvil") {
-                recipe.fixed_pitch_hz = 1800.0; recipe.noise_mix = 0.15; recipe.filter_cutoff = 7000.0;
-                recipe.envelope = wauvio::env::DAHDSR{0.0, 0.0003, 0.0, 0.6, 0.0, 0.2};
+            Anvil() : PercussionModelInstrument("Anvil") {
+                auto& p = recipe.perc;
+                p.click_db = -6.0; p.click_hz = 6000.0; p.click_ms = 2.0; p.mode_vel = 0.4; p.cutoff_vel_gain = 0.5; p.f_ref = 1800.0; p.modes[0] = { 1.0, 1.0, 550.0 }; p.modes[1] = { 2.4, 0.8, 380.0 }; p.modes[2] = { 4.1, 0.5, 260.0 }; p.modes[3] = { 6.4, 0.3, 160.0 }; p.modes[4] = { 8.9, 0.2, 100.0 };
+                p.cutoff_hz = 10000.0; p.level = 0.09;
             }
         };
 
-        class Ratchet : public PercussionInstrument {
+        class Ratchet : public PercussionModelInstrument {
         public:
-            Ratchet() : PercussionInstrument("Ratchet") {
-                recipe.noise_mix = 1.0; recipe.pink_noise = false; recipe.filter_cutoff = 5000.0;
-                recipe.envelope = wauvio::env::DAHDSR{0.0, 0.005, 0.0, 0.5, 0.3, 0.1};
+            Ratchet() : PercussionModelInstrument("Ratchet") {
+                auto& p = recipe.perc;
+                p.grain_n = 22; p.grain_span_ms = 450; p.grain_shape = 3; p.grain_ms = 3.0; p.grain_hz = 3500.0; p.grain_q = 1.2; p.grain_db = -3.0;
+                p.f_ref = 200.0; p.cutoff_hz = 12000.0; recipe.stereo_width = 0.15; p.level = 0.0715;
             }
         };
 
-        class Whip : public PercussionInstrument {
+        class Whip : public PercussionModelInstrument {
         public:
-            Whip() : PercussionInstrument("Whip") {
-                recipe.noise_mix = 1.0; recipe.pink_noise = false; recipe.filter_cutoff = 8000.0;
-                recipe.envelope = wauvio::env::DAHDSR{0.0, 0.0002, 0.0, 0.04, 0.0, 0.01};
+            Whip() : PercussionModelInstrument("Whip") {
+                auto& p = recipe.perc;
+                p.f_ref = 400.0; p.modes[0] = { 1.0, 0.3, 25.0 };
+                p.click_db = -2.0; p.click_hz = 6000.0; p.click_ms = 5.0; p.cutoff_hz = 14000.0; p.noise[0] = { 9000.0, 0.4, -6.0, 25.0, 0.2, 0.0 };
+                p.level = 0.0715;
             }
         };
 
-        class TempleBlocks : public PercussionInstrument {
+        class TempleBlocks : public PercussionModelInstrument {
         public:
-            TempleBlocks() : PercussionInstrument("Temple Blocks") {
-                recipe.fixed_pitch_hz = 1100.0; recipe.noise_mix = 0.08; recipe.filter_cutoff = 3800.0;
-                recipe.envelope = wauvio::env::DAHDSR{0.0, 0.0005, 0.0, 0.1, 0.0, 0.03};
+            TempleBlocks() : PercussionModelInstrument("Temple Blocks") {
+                auto& p = recipe.perc;
+                p.click_db = -18.0; p.click_hz = 3500.0; p.click_ms = 1.5; p.mode_vel = 0.4; p.cutoff_vel_gain = 0.5; p.f_ref = 1100.0; p.modes[0] = { 1.0, 1.0, 110.0 }; p.modes[1] = { 2.2, 0.45, 70.0 }; p.modes[2] = { 3.8, 0.2, 45.0 };
+                p.cutoff_hz = 6000.0; p.level = 0.09;
             }
         };
 
-        class Woodblock : public PercussionInstrument {
+        class Woodblock : public PercussionModelInstrument {
         public:
-            Woodblock() : PercussionInstrument("Woodblock") {
-                recipe.fixed_pitch_hz = 1400.0; recipe.noise_mix = 0.1; recipe.filter_cutoff = 4000.0;
-                recipe.envelope = wauvio::env::DAHDSR{0.0, 0.0005, 0.0, 0.05, 0.0, 0.02};
+            Woodblock() : PercussionModelInstrument("Woodblock") {
+                auto& p = recipe.perc;
+                p.click_db = -16.0; p.click_hz = 4000.0; p.click_ms = 1.5; p.mode_vel = 0.4; p.cutoff_vel_gain = 0.5; p.f_ref = 1400.0; p.modes[0] = { 1.0, 1.0, 60.0 }; p.modes[1] = { 2.3, 0.4, 40.0 }; p.modes[2] = { 3.9, 0.2, 25.0 };
+                p.cutoff_hz = 6500.0; p.level = 0.0775;
             }
         };
 
-        class Castanets : public PercussionInstrument {
+        class Castanets : public PercussionModelInstrument {
         public:
-            Castanets() : PercussionInstrument("Castanets") {
-                recipe.fixed_pitch_hz = 2200.0; recipe.noise_mix = 0.3; recipe.filter_cutoff = 5500.0;
-                recipe.envelope = wauvio::env::DAHDSR{0.0, 0.0003, 0.0, 0.04, 0.0, 0.02};
+            Castanets() : PercussionModelInstrument("Castanets") {
+                auto& p = recipe.perc;
+                p.click_db = -6.0; p.click_hz = 4500.0; p.click_ms = 2.0; p.mode_vel = 0.4; p.cutoff_vel_gain = 0.5; p.f_ref = 2200.0; p.modes[0] = { 1.0, 1.0, 30.0 }; p.modes[1] = { 2.1, 0.5, 20.0 }; p.modes[2] = { 3.4, 0.3, 12.0 };
+                p.click_double_ms = 9.0; p.cutoff_hz = 8000.0; p.level = 0.0715;
             }
         };
 
-        class FingerCymbals : public PercussionInstrument {
+        class FingerCymbals : public PercussionModelInstrument {
         public:
-            FingerCymbals() : PercussionInstrument("Finger Cymbals") {
-                recipe.fixed_pitch_hz = 6500.0; recipe.noise_mix = 0.1; recipe.filter_cutoff = 11000.0;
-                recipe.envelope = wauvio::env::DAHDSR{0.0, 0.001, 0.0, 1.5, 0.0, 0.4};
+            FingerCymbals() : PercussionModelInstrument("Finger Cymbals") {
+                auto& p = recipe.perc;
+                p.dense_n = 10; p.dense_lo_hz = 4000; p.dense_hi_hz = 14000; p.dense_tilt = 0.3; p.dense_tau_ms = 1100; p.dense_tau_hf = 0.3;
+                p.dense_seed = 29; p.bloom_ms = 0.0; p.dense_jitter = 0.8; p.dense_level = 0.12; p.f_ref = 6500.0; p.modes[0] = { 1.0, 1.0, 1500.0 }; p.modes[1] = { 1.012, 0.9, 1400.0 }; p.modes[2] = { 2.76, 0.4, 900.0 }; p.modes[3] = { 5.4, 0.2, 500.0 };
+                p.click_db = -14.0; p.click_hz = 9000.0; recipe.stereo_width = 0.3; p.level = 0.09;
             }
         };
 
-        class BellTree : public PercussionInstrument {
+        class BellTree : public PercussionModelInstrument {
         public:
-            BellTree() : PercussionInstrument("Bell Tree") {
-                recipe.fixed_pitch_hz = 4200.0; recipe.noise_mix = 0.05; recipe.filter_cutoff = 9500.0;
-                recipe.envelope = wauvio::env::DAHDSR{0.0, 0.01, 0.0, 1.2, 0.0, 0.4}; recipe.stereo_width = 0.4;
+            BellTree() : PercussionModelInstrument("Bell Tree") {
+                auto& p = recipe.perc;
+                p.grain_n = 14; p.grain_span_ms = 450; p.grain_shape = 0; p.grain_ms = 6.0; p.grain_hz = 5000.0; p.grain_q = 0.8; p.grain_db = -18.0;
+                p.grain_ring_hz = 1800.0; p.grain_ring_hz2 = 5200.0; p.grain_ring_rand = 0.0; p.grain_ring_db = -2.0; p.grain_ring_tau_ms = 1200.0;
+                p.f_ref = 200.0; recipe.stereo_width = 0.4; p.level = 0.09;
             }
         };
 
-        class WindChimes : public PercussionInstrument {
+        class WindChimes : public PercussionModelInstrument {
         public:
-            WindChimes() : PercussionInstrument("Wind Chimes") {
-                recipe.fixed_pitch_hz = 3800.0; recipe.noise_mix = 0.1; recipe.filter_cutoff = 9000.0;
-                recipe.envelope = wauvio::env::DAHDSR{0.0, 0.02, 0.0, 1.8, 0.2, 0.6};
-                recipe.pitch_instability = 20.0; recipe.stereo_width = 0.5;
+            WindChimes() : PercussionModelInstrument("Wind Chimes") {
+                auto& p = recipe.perc;
+                p.grain_n = 10; p.grain_span_ms = 1400; p.grain_shape = 0; p.grain_ms = 6.0; p.grain_hz = 5000.0; p.grain_q = 0.8; p.grain_db = -22.0;
+                p.grain_ring_hz = 1500.0; p.grain_ring_hz2 = 4200.0; p.grain_ring_rand = 1.0; p.grain_ring_db = -2.0; p.grain_ring_tau_ms = 1800.0;
+                p.grain_seed = 3; p.f_ref = 200.0; recipe.stereo_width = 0.5; p.level = 0.09;
             }
         };
+
         using MarkTree = WindChimes;
-
-        class RainStick : public PercussionInstrument {
+        class RainStick : public PercussionModelInstrument {
         public:
-            RainStick() : PercussionInstrument("Rain Stick") {
-                recipe.noise_mix = 1.0; recipe.pink_noise = true; recipe.filter_cutoff = 5000.0;
-                recipe.envelope = wauvio::env::DAHDSR{0.0, 0.3, 0.0, 1.5, 0.3, 1.0}; recipe.stereo_width = 0.4;
+            RainStick() : PercussionModelInstrument("Rain Stick") {
+                auto& p = recipe.perc;
+                p.grain_n = 260; p.grain_span_ms = 1800; p.grain_shape = 2; p.grain_ms = 6.0; p.grain_hz = 4500.0; p.grain_q = 0.5; p.grain_db = -3.0;
+                p.f_ref = 200.0; p.cutoff_hz = 7000.0; recipe.stereo_width = 0.4; p.level = 0.075;
             }
         };
 
-        class ThunderSheet : public PercussionInstrument {
+        class ThunderSheet : public PercussionModelInstrument {
         public:
-            ThunderSheet() : PercussionInstrument("Thunder Sheet") {
-                recipe.fixed_pitch_hz = 60.0; recipe.noise_mix = 0.6; recipe.pink_noise = true;
-                recipe.filter_cutoff = 1500.0; recipe.envelope = wauvio::env::DAHDSR{0.0, 0.1, 0.0, 2.5, 0.2, 1.5};
-                recipe.pitch_instability = 30.0; recipe.stereo_width = 0.5;
+            ThunderSheet() : PercussionModelInstrument("Thunder Sheet") {
+                auto& p = recipe.perc;
+                p.dense_n = 30; p.dense_lo_hz = 60; p.dense_hi_hz = 1500; p.dense_tilt = 0.5; p.dense_tau_ms = 2500; p.dense_tau_hf = 0.4;
+                p.dense_seed = 31; p.bloom_ms = 200.0; p.dense_jitter = 0.8; p.dense_level = 1.0; p.f_ref = 100.0; recipe.stereo_width = 0.5;
+                p.level = 0.075; p.noise[0] = { 300.0, 0.5, -4.0, 1500.0, 20.0, 150.0 };
             }
         };
 
-        class Tambourine : public PercussionInstrument {
+        class Tambourine : public PercussionModelInstrument {
         public:
-            Tambourine() : PercussionInstrument("Tambourine") {
-                recipe.fixed_pitch_hz = 4500.0; recipe.noise_mix = 0.75; recipe.pink_noise = false;
-                recipe.filter_cutoff = 8000.0; recipe.envelope = wauvio::env::DAHDSR{0.0, 0.001, 0.0, 0.2, 0.0, 0.06};
+            Tambourine() : PercussionModelInstrument("Tambourine") {
+                auto& p = recipe.perc;
+                p.grain_n = 22; p.grain_span_ms = 120; p.grain_shape = 1; p.grain_ms = 10.0; p.grain_hz = 7000.0; p.grain_q = 0.7; p.grain_db = -8.0;
+                p.grain_ring_hz = 4500.0; p.grain_ring_hz2 = 9000.0; p.grain_ring_rand = 1.0; p.grain_ring_db = -10.0; p.grain_ring_tau_ms = 160.0;
+                p.f_ref = 300.0; p.modes[0] = { 1.0, 1.0, 60.0 }; p.modes[1] = { 1.6, 0.6, 40.0 };
+                p.click_db = -14.0; p.click_hz = 5000.0; p.level = 0.09;
             }
         };
 
-        class Shaker : public PercussionInstrument {
+        class Shaker : public PercussionModelInstrument {
         public:
-            Shaker() : PercussionInstrument("Shaker") {
-                recipe.noise_mix = 1.0; recipe.pink_noise = false; recipe.filter_cutoff = 7000.0;
-                recipe.envelope = wauvio::env::DAHDSR{0.0, 0.002, 0.0, 0.1, 0.0, 0.04};
+            Shaker() : PercussionModelInstrument("Shaker") {
+                auto& p = recipe.perc;
+                p.grain_n = 36; p.grain_span_ms = 100; p.grain_shape = 2; p.grain_ms = 7.0; p.grain_hz = 7000.0; p.grain_q = 0.6; p.grain_db = -2.0;
+                p.f_ref = 200.0; p.level = 0.0715;
             }
         };
 
-        class Maracas : public PercussionInstrument {
+        class Maracas : public PercussionModelInstrument {
         public:
-            Maracas() : PercussionInstrument("Maracas") {
-                recipe.noise_mix = 1.0; recipe.pink_noise = false; recipe.filter_cutoff = 6500.0;
-                recipe.envelope = wauvio::env::DAHDSR{0.0, 0.001, 0.0, 0.08, 0.0, 0.03};
+            Maracas() : PercussionModelInstrument("Maracas") {
+                auto& p = recipe.perc;
+                p.grain_n = 28; p.grain_span_ms = 80; p.grain_shape = 2; p.grain_ms = 6.0; p.grain_hz = 6000.0; p.grain_q = 0.6; p.grain_db = -2.0;
+                p.f_ref = 200.0; p.level = 0.0715;
             }
         };
 
-        class Cowbell : public PercussionInstrument {
+        class Cowbell : public PercussionModelInstrument {
         public:
-            Cowbell() : PercussionInstrument("Cowbell") {
-                recipe.fixed_pitch_hz = 560.0; recipe.noise_mix = 0.05; recipe.filter_cutoff = 3000.0;
-                recipe.envelope = wauvio::env::DAHDSR{0.0, 0.001, 0.0, 0.2, 0.0, 0.05};
+            Cowbell() : PercussionModelInstrument("Cowbell") {
+                auto& p = recipe.perc;
+                p.click_db = -14.0; p.click_hz = 2500.0; p.click_ms = 2.0; p.mode_vel = 0.4; p.cutoff_vel_gain = 0.5; p.f_ref = 560.0; p.modes[0] = { 1.0, 1.0, 220.0 }; p.modes[1] = { 1.51, 0.8, 120.0 }; p.modes[2] = { 2.6, 0.3, 60.0 }; p.modes[3] = { 3.9, 0.15, 40.0 };
+                p.cutoff_hz = 6000.0; p.level = 0.09;
             }
         };
 
-        class Triangle : public PercussionInstrument {
+        class Triangle : public PercussionModelInstrument {
         public:
-            Triangle() : PercussionInstrument("Triangle") {
-                recipe.fixed_pitch_hz = 5200.0; recipe.noise_mix = 0.05; recipe.filter_cutoff = 10000.0;
-                recipe.envelope = wauvio::env::DAHDSR{0.0, 0.001, 0.0, 1.2, 0.0, 0.3};
+            Triangle() : PercussionModelInstrument("Triangle") {
+                auto& p = recipe.perc;
+                p.click_db = -16.0; p.click_hz = 8000.0; p.click_ms = 1.0; p.mode_vel = 0.4; p.cutoff_vel_gain = 0.5; p.f_ref = 2600.0; p.modes[0] = { 1.0, 1.0, 1800.0 }; p.modes[1] = { 1.005, 0.9, 1700.0 }; p.modes[2] = { 2.73, 0.7, 1300.0 }; p.modes[3] = { 2.74, 0.6, 1200.0 }; p.modes[4] = { 5.35, 0.5, 900.0 }; p.modes[5] = { 8.8, 0.4, 600.0 }; p.modes[6] = { 13.1, 0.25, 400.0 }; p.modes[7] = { 18.4, 0.15, 250.0 };
+                p.cutoff_hz = 14000.0; p.level = 0.09;
             }
         };
 
-        class Cabasa : public PercussionInstrument {
+        class Cabasa : public PercussionModelInstrument {
         public:
-            Cabasa() : PercussionInstrument("Cabasa") {
-                recipe.noise_mix = 1.0; recipe.pink_noise = false; recipe.filter_cutoff = 6000.0;
-                recipe.envelope = wauvio::env::DAHDSR{0.0, 0.002, 0.0, 0.15, 0.0, 0.05};
+            Cabasa() : PercussionModelInstrument("Cabasa") {
+                auto& p = recipe.perc;
+                p.grain_n = 70; p.grain_span_ms = 150; p.grain_shape = 2; p.grain_ms = 4.0; p.grain_hz = 6500.0; p.grain_q = 0.5; p.grain_db = -2.0;
+                p.f_ref = 200.0; p.level = 0.074;
             }
         };
 
-        class Guiro : public PercussionInstrument {
+        class Guiro : public PercussionModelInstrument {
         public:
-            Guiro() : PercussionInstrument("Guiro") {
-                recipe.noise_mix = 0.9; recipe.pink_noise = false; recipe.filter_cutoff = 4500.0;
-                recipe.envelope = wauvio::env::DAHDSR{0.0, 0.002, 0.0, 0.3, 0.0, 0.06};
+            Guiro() : PercussionModelInstrument("Guiro") {
+                auto& p = recipe.perc;
+                p.grain_n = 16; p.grain_span_ms = 300; p.grain_shape = 3; p.grain_ms = 4.0; p.grain_hz = 2500.0; p.grain_q = 1.5; p.grain_db = -2.0;
+                p.f_ref = 200.0; p.res[0] = { 1700.0, 5.0, 2.0 }; p.level = 0.0715;
             }
         };
 

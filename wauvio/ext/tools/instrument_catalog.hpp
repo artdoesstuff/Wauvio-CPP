@@ -159,65 +159,65 @@
     X(percussion, IndianKit, DrumKit) \
     X(percussion, AfroKit, DrumKit) \
     X(percussion, MarchingKit, DrumKit) \
-    X(percussion, Surdo, PercussionInstrument) \
-    X(percussion, Repinique, PercussionInstrument) \
-    X(percussion, Timbales, PercussionInstrument) \
-    X(percussion, Agogo, PercussionInstrument) \
-    X(percussion, Claves, PercussionInstrument) \
-    X(percussion, Cuica, PercussionInstrument) \
-    X(percussion, Pandeiro, PercussionInstrument) \
-    X(percussion, Berimbau, PercussionInstrument) \
-    X(percussion, Bongo, PercussionInstrument) \
-    X(percussion, Conga, PercussionInstrument) \
-    X(percussion, BataDrums, PercussionInstrument) \
-    X(percussion, FrameDrum, PercussionInstrument) \
-    X(percussion, Darbuka, PercussionInstrument) \
-    X(percussion, Riq, PercussionInstrument) \
-    X(percussion, Bendir, PercussionInstrument) \
-    X(percussion, Tabla, PercussionInstrument) \
-    X(percussion, Udu, PercussionInstrument) \
-    X(percussion, Cajon, PercussionInstrument) \
-    X(percussion, Djembe, PercussionInstrument) \
-    X(percussion, Taiko, PercussionInstrument) \
-    X(percussion, Kick, PercussionInstrument) \
-    X(percussion, ConcertBassDrum, PercussionInstrument) \
-    X(percussion, Snare, PercussionInstrument) \
-    X(percussion, ConcertSnare, PercussionInstrument) \
-    X(percussion, MarchingSnare, PercussionInstrument) \
-    X(percussion, FieldDrum, PercussionInstrument) \
-    X(percussion, TenorDrum, PercussionInstrument) \
-    X(percussion, Rimshot, PercussionInstrument) \
-    X(percussion, Tom, PercussionInstrument) \
-    X(percussion, FloorTom, PercussionInstrument) \
-    X(percussion, ClosedHiHat, PercussionInstrument) \
-    X(percussion, OpenHiHat, PercussionInstrument) \
-    X(percussion, SuspendedCymbal, PercussionInstrument) \
-    X(percussion, CymbalRoll, PercussionInstrument) \
-    X(percussion, CrashCymbal, PercussionInstrument) \
-    X(percussion, RideCymbal, PercussionInstrument) \
-    X(percussion, RideBell, PercussionInstrument) \
-    X(percussion, ChinaCymbal, PercussionInstrument) \
-    X(percussion, SplashCymbal, PercussionInstrument) \
-    X(percussion, Gong, PercussionInstrument) \
-    X(percussion, BrakeDrum, PercussionInstrument) \
-    X(percussion, Anvil, PercussionInstrument) \
-    X(percussion, Ratchet, PercussionInstrument) \
-    X(percussion, Whip, PercussionInstrument) \
-    X(percussion, TempleBlocks, PercussionInstrument) \
-    X(percussion, Woodblock, PercussionInstrument) \
-    X(percussion, Castanets, PercussionInstrument) \
-    X(percussion, FingerCymbals, PercussionInstrument) \
-    X(percussion, BellTree, PercussionInstrument) \
-    X(percussion, WindChimes, PercussionInstrument) \
-    X(percussion, RainStick, PercussionInstrument) \
-    X(percussion, ThunderSheet, PercussionInstrument) \
-    X(percussion, Tambourine, PercussionInstrument) \
-    X(percussion, Shaker, PercussionInstrument) \
-    X(percussion, Maracas, PercussionInstrument) \
-    X(percussion, Cowbell, PercussionInstrument) \
-    X(percussion, Triangle, PercussionInstrument) \
-    X(percussion, Cabasa, PercussionInstrument) \
-    X(percussion, Guiro, PercussionInstrument) \
+    X(percussion, Surdo, PercussionModelInstrument) \
+    X(percussion, Repinique, PercussionModelInstrument) \
+    X(percussion, Timbales, PercussionModelInstrument) \
+    X(percussion, Agogo, PercussionModelInstrument) \
+    X(percussion, Claves, PercussionModelInstrument) \
+    X(percussion, Cuica, PercussionModelInstrument) \
+    X(percussion, Pandeiro, PercussionModelInstrument) \
+    X(percussion, Berimbau, PercussionModelInstrument) \
+    X(percussion, Bongo, PercussionModelInstrument) \
+    X(percussion, Conga, PercussionModelInstrument) \
+    X(percussion, BataDrums, PercussionModelInstrument) \
+    X(percussion, FrameDrum, PercussionModelInstrument) \
+    X(percussion, Darbuka, PercussionModelInstrument) \
+    X(percussion, Riq, PercussionModelInstrument) \
+    X(percussion, Bendir, PercussionModelInstrument) \
+    X(percussion, Tabla, PercussionModelInstrument) \
+    X(percussion, Udu, PercussionModelInstrument) \
+    X(percussion, Cajon, PercussionModelInstrument) \
+    X(percussion, Djembe, PercussionModelInstrument) \
+    X(percussion, Taiko, PercussionModelInstrument) \
+    X(percussion, Kick, PercussionModelInstrument) \
+    X(percussion, ConcertBassDrum, PercussionModelInstrument) \
+    X(percussion, Snare, PercussionModelInstrument) \
+    X(percussion, ConcertSnare, PercussionModelInstrument) \
+    X(percussion, MarchingSnare, PercussionModelInstrument) \
+    X(percussion, FieldDrum, PercussionModelInstrument) \
+    X(percussion, TenorDrum, PercussionModelInstrument) \
+    X(percussion, Rimshot, PercussionModelInstrument) \
+    X(percussion, Tom, PercussionModelInstrument) \
+    X(percussion, FloorTom, PercussionModelInstrument) \
+    X(percussion, ClosedHiHat, PercussionModelInstrument) \
+    X(percussion, OpenHiHat, PercussionModelInstrument) \
+    X(percussion, SuspendedCymbal, PercussionModelInstrument) \
+    X(percussion, CymbalRoll, PercussionModelInstrument) \
+    X(percussion, CrashCymbal, PercussionModelInstrument) \
+    X(percussion, RideCymbal, PercussionModelInstrument) \
+    X(percussion, RideBell, PercussionModelInstrument) \
+    X(percussion, ChinaCymbal, PercussionModelInstrument) \
+    X(percussion, SplashCymbal, PercussionModelInstrument) \
+    X(percussion, Gong, PercussionModelInstrument) \
+    X(percussion, BrakeDrum, PercussionModelInstrument) \
+    X(percussion, Anvil, PercussionModelInstrument) \
+    X(percussion, Ratchet, PercussionModelInstrument) \
+    X(percussion, Whip, PercussionModelInstrument) \
+    X(percussion, TempleBlocks, PercussionModelInstrument) \
+    X(percussion, Woodblock, PercussionModelInstrument) \
+    X(percussion, Castanets, PercussionModelInstrument) \
+    X(percussion, FingerCymbals, PercussionModelInstrument) \
+    X(percussion, BellTree, PercussionModelInstrument) \
+    X(percussion, WindChimes, PercussionModelInstrument) \
+    X(percussion, RainStick, PercussionModelInstrument) \
+    X(percussion, ThunderSheet, PercussionModelInstrument) \
+    X(percussion, Tambourine, PercussionModelInstrument) \
+    X(percussion, Shaker, PercussionModelInstrument) \
+    X(percussion, Maracas, PercussionModelInstrument) \
+    X(percussion, Cowbell, PercussionModelInstrument) \
+    X(percussion, Triangle, PercussionModelInstrument) \
+    X(percussion, Cabasa, PercussionModelInstrument) \
+    X(percussion, Guiro, PercussionModelInstrument) \
     X(percussion, Saron, MalletInstrument) \
     X(percussion, Peking, MalletInstrument) \
     X(percussion, Demung, MalletInstrument) \
@@ -230,16 +230,16 @@
     X(percussion, ChurchBell, MalletInstrument) \
     X(percussion, Carillon, MalletInstrument) \
     X(percussion, SingingBowl, MalletInstrument) \
-    X(percussion, Daf, PercussionInstrument) \
-    X(percussion, Bodhran, PercussionInstrument) \
-    X(percussion, Tumba, PercussionInstrument) \
-    X(percussion, Dhol, PercussionInstrument) \
-    X(percussion, Dholak, PercussionInstrument) \
-    X(percussion, Mridangam, PercussionInstrument) \
-    X(percussion, Ghatam, PercussionInstrument) \
-    X(percussion, Kanjira, PercussionInstrument) \
-    X(percussion, SlitDrum, PercussionInstrument) \
-    X(percussion, SleighBells, PercussionInstrument) \
+    X(percussion, Daf, PercussionModelInstrument) \
+    X(percussion, Bodhran, PercussionModelInstrument) \
+    X(percussion, Tumba, PercussionModelInstrument) \
+    X(percussion, Dhol, PercussionModelInstrument) \
+    X(percussion, Dholak, PercussionModelInstrument) \
+    X(percussion, Mridangam, PercussionModelInstrument) \
+    X(percussion, Ghatam, PercussionModelInstrument) \
+    X(percussion, Kanjira, PercussionModelInstrument) \
+    X(percussion, SlitDrum, PercussionModelInstrument) \
+    X(percussion, SleighBells, PercussionModelInstrument) \
     X(percussion, Crotales, MalletInstrument) \
     X(percussion, Glockenspiel, MalletInstrument) \
     X(percussion, SoftGlockenspiel, MalletInstrument) \
@@ -321,29 +321,29 @@
     X(synthesized, SweepPad, SynthInstrument) \
     X(synthesized, PolySynth, SynthInstrument) \
     X(synthesized, SynthStab, SynthInstrument) \
-    X(vocals, Choir, VocalInstrument) \
-    X(vocals, MaleChoir, VocalInstrument) \
-    X(vocals, FemaleChoir, VocalInstrument) \
-    X(vocals, ChildrensChoir, VocalInstrument) \
-    X(vocals, SATBChoir, VocalInstrument) \
-    X(vocals, GregorianChoir, VocalInstrument) \
-    X(vocals, VocalPad, VocalInstrument) \
-    X(vocals, SoloVocal, VocalInstrument) \
-    X(vocals, SoloMale, VocalInstrument) \
-    X(vocals, SoloFemale, VocalInstrument) \
-    X(vocals, Soprano, VocalInstrument) \
-    X(vocals, Alto, VocalInstrument) \
-    X(vocals, Tenor, VocalInstrument) \
-    X(vocals, Baritone, VocalInstrument) \
-    X(vocals, BassVoice, VocalInstrument) \
-    X(vocals, VocalAah, VocalInstrument) \
-    X(vocals, VocalOoh, VocalInstrument) \
-    X(vocals, VocalEeh, VocalInstrument) \
-    X(vocals, VocalMmm, VocalInstrument) \
-    X(vocals, VocalHumming, VocalInstrument) \
-    X(vocals, VocalStaccato, VocalInstrument) \
-    X(vocals, Whisper, VocalInstrument) \
-    X(vocals, Breath, VocalInstrument) \
+    X(vocals, Choir, VocalModelInstrument) \
+    X(vocals, MaleChoir, VocalModelInstrument) \
+    X(vocals, FemaleChoir, VocalModelInstrument) \
+    X(vocals, ChildrensChoir, VocalModelInstrument) \
+    X(vocals, SATBChoir, VocalModelInstrument) \
+    X(vocals, GregorianChoir, VocalModelInstrument) \
+    X(vocals, VocalPad, VocalModelInstrument) \
+    X(vocals, SoloVocal, VocalModelInstrument) \
+    X(vocals, SoloMale, VocalModelInstrument) \
+    X(vocals, SoloFemale, VocalModelInstrument) \
+    X(vocals, Soprano, VocalModelInstrument) \
+    X(vocals, Alto, VocalModelInstrument) \
+    X(vocals, Tenor, VocalModelInstrument) \
+    X(vocals, Baritone, VocalModelInstrument) \
+    X(vocals, BassVoice, VocalModelInstrument) \
+    X(vocals, VocalAah, VocalModelInstrument) \
+    X(vocals, VocalOoh, VocalModelInstrument) \
+    X(vocals, VocalEeh, VocalModelInstrument) \
+    X(vocals, VocalMmm, VocalModelInstrument) \
+    X(vocals, VocalHumming, VocalModelInstrument) \
+    X(vocals, VocalStaccato, VocalModelInstrument) \
+    X(vocals, Whisper, VocalModelInstrument) \
+    X(vocals, Breath, VocalModelInstrument) \
     X(woodwinds, SopranoSaxophone, SaxophoneInstrument) \
     X(woodwinds, AltoSaxophone, SaxophoneInstrument) \
     X(woodwinds, TenorSaxophone, SaxophoneInstrument) \
