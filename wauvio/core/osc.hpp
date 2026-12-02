@@ -9,17 +9,18 @@ namespace wauvio {
         // =============================================================================
 
         namespace wave {
+            inline double wrap01(double x) noexcept { return x - std::floor(x); }
             inline float sine    (double p) noexcept { return static_cast<float>(std::sin(p)); }
-            inline float square  (double p) noexcept { return (std::fmod(p,TWO_PI) < PI) ? 1.f : -1.f; }
+            inline float square  (double p) noexcept { return (wrap01(p / TWO_PI) < 0.5) ? 1.f : -1.f; }
             inline float triangle(double p) noexcept {
-                double t = std::fmod(p / TWO_PI, 1.0);
+                double t = wrap01(p / TWO_PI);
                 return static_cast<float>(t < 0.5 ? 4.0*t - 1.0 : 3.0 - 4.0*t);
             }
             inline float sawtooth(double p) noexcept {
-                return static_cast<float>(2.0 * std::fmod(p / TWO_PI, 1.0) - 1.0);
+                return static_cast<float>(2.0 * wrap01(p / TWO_PI) - 1.0);
             }
             inline float pulse(double p, double duty = 0.5) noexcept {
-                return (std::fmod(p, TWO_PI) < TWO_PI * duty) ? 1.f : -1.f;
+                return (wrap01(p / TWO_PI) < duty) ? 1.f : -1.f;
             }
         }
 
@@ -34,6 +35,7 @@ namespace wauvio {
             /// PolyBLEP residual: smooths a unit step at normalised phase t ∈ [0,1).
             /// dt = phase_increment / TWO_PI  (one sample's worth of normalised phase)
             inline double polyblep(double t, double dt) noexcept {
+                if (dt <= 0.0) return 0.0;
                 if (t < dt) {
                     t /= dt;
                     return t + t - t * t - 1.0;
@@ -117,8 +119,12 @@ namespace wauvio {
 
                 const double dt = frequency / static_cast<double>(sample_rate);
                 phase_ += TWO_PI * dt;
-                if (phase_ >= TWO_PI) phase_ -= TWO_PI;
-                return sample_at(phase_ + phase_offset, dt) * static_cast<float>(amplitude);
+                if (phase_ >= TWO_PI || phase_ < 0.0)
+                    phase_ = TWO_PI * wave::wrap01(phase_ / TWO_PI);
+                const double p_eff = (phase_offset == 0.0)
+                    ? phase_
+                    : TWO_PI * wave::wrap01((phase_ + phase_offset) / TWO_PI);
+                return sample_at(p_eff, std::abs(dt)) * static_cast<float>(amplitude);
             }
 
             /// Begin a smooth frequency glide to `target_freq` over `seconds`.
@@ -140,7 +146,7 @@ namespace wauvio {
             /// Hard sync: reset phase when master crosses zero upward.
             void sync_reset() noexcept { phase_ = 0.0; }
 
-            void   reset()             noexcept { phase_ = 0.0; }
+            void   reset()             noexcept { phase_ = 0.0; bl_tri_prev_ = 0.0f; glide_samples_left_ = 0; }
             double phase()       const noexcept { return phase_; }
             void   set_phase(double p) noexcept { phase_ = p; }
 
@@ -303,11 +309,12 @@ namespace wauvio {
 
             /// Advance phase and return the next sample (linearly interpolated).
             float tick(double frequency, int sample_rate) noexcept {
-                phase_ = std::fmod(phase_ + frequency / sample_rate, 1.0);
+                if (sample_rate <= 0) return 0.0f;
+                phase_ = wave::wrap01(phase_ + frequency / sample_rate);
                 const double idx  = phase_ * TABLE_SIZE;
-                const size_t i0   = static_cast<size_t>(idx) % TABLE_SIZE;
-                const size_t i1   = (i0 + 1) % TABLE_SIZE;
-                const float  frac = static_cast<float>(idx - static_cast<double>(i0));
+                const size_t i0   = static_cast<size_t>(idx) & (TABLE_SIZE - 1);
+                const size_t i1   = (i0 + 1) & (TABLE_SIZE - 1);
+                const float  frac = static_cast<float>(idx - std::floor(idx));
                 return table[i0] * (1.0f - frac) + table[i1] * frac;
             }
 

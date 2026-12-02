@@ -179,11 +179,22 @@ namespace wauvio {
                     if (prof.stereo_width_override >= 0.0) recipe.stereo_width = prof.stereo_width_override;
 
                     if (prof.wobble_amount > 0.0) {
-                        wauvio::music::ModRoute route;
-                        route.source = wauvio::music::ModSource::LFO2;
-                        route.target = wauvio::music::ModTarget::FilterCutoff;
-                        route.amount = prof.wobble_amount * 3500.0;
-                        recipe.modulation.push_back(route);
+                        bool replaced = false;
+                        for (auto& existing : recipe.modulation) {
+                            if (existing.source == wauvio::music::ModSource::LFO2 &&
+                                existing.target == wauvio::music::ModTarget::FilterCutoff) {
+                                existing.amount = prof.wobble_amount * 3500.0;
+                                replaced = true;
+                                break;
+                            }
+                        }
+                        if (!replaced) {
+                            wauvio::music::ModRoute route;
+                            route.source = wauvio::music::ModSource::LFO2;
+                            route.target = wauvio::music::ModTarget::FilterCutoff;
+                            route.amount = prof.wobble_amount * 3500.0;
+                            recipe.modulation.push_back(route);
+                        }
                     }
                 }
 

@@ -21,7 +21,7 @@ namespace wauvio {
         };
 
         inline bool   is_finite(double v) noexcept { return std::isfinite(v); }
-        inline double clampd(double v, double lo, double hi) noexcept { return v < lo ? lo : (v > hi ? hi : v); }
+        inline double clampd(double v, double lo, double hi) noexcept { return !(v >= lo) ? lo : (v > hi ? hi : v); }
         inline double lerp(double a, double b, double t) noexcept { return a + (b - a) * t; }
         inline double midi_to_hz(double m) noexcept { return 440.0 * std::pow(2.0, (m - 69.0) / 12.0); }
         inline double hz_to_midi(double f) noexcept { return 69.0 + 12.0 * std::log2(std::max(f, 1e-6) / 440.0); }
@@ -78,6 +78,7 @@ namespace wauvio {
             return t[static_cast<size_t>(index)];
         }
         inline int scale_step(const std::vector<int>& deg, int k) {
+            if (deg.empty()) throw Error("scale_step: empty scale degrees");
             const int n = static_cast<int>(deg.size()); const int oct = (k >= 0) ? k / n : -((-k + n - 1) / n);
             const int idx = k - oct * n; return deg[static_cast<size_t>(idx)] + 12 * oct;
         }

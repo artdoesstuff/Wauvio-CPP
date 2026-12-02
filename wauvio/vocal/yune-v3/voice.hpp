@@ -249,7 +249,7 @@ namespace wauvio {
                 return h(i) + (h(i + 1) - h(i)) * static_cast<float>(f);
             }
 
-            inline float clamp01(float x) { return x < 0.f ? 0.f : (x > 1.f ? 1.f : x); }
+            inline float clamp01(float x) { return !(x > 0.f) ? 0.f : (x > 1.f ? 1.f : x); }
 
         }
     }

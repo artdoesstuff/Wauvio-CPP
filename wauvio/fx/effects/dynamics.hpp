@@ -45,36 +45,65 @@ namespace wauvio {
                 const double wet = std::min(1.0, std::max(0.0, mix));
                 double worst = 0.0;
 
+                ScopedFlushDenormals ftz_guard;
+                constexpr double DB_TO_LN = 0.11512925464970229; // ln(10)/20
+                const bool full_link = (link >= 0.9999);
+                const bool is_rms = (detector == Detect::RMS);
                 for (size_t i = 0; i < n; ++i) {
                     const float xl = L[i], xr = R[i];
                     float kl = kL ? kL[i] : xl, kr = kR ? kR[i] : xr;
                     if (use_hpf) { kl = hp_[0].tick(kl); kr = hp_[1].tick(kr); }
-                    double dl, dr;
-                    if (detector == Detect::RMS) {
-                        ms_[0] += rms_c * (static_cast<double>(kl) * kl - ms_[0]);
-                        ms_[1] += rms_c * (static_cast<double>(kr) * kr - ms_[1]);
-                        dl = std::sqrt(2.0 * ms_[0]); dr = std::sqrt(2.0 * ms_[1]);   // sine reads like its peak
-                    } else { dl = std::fabs(kl); dr = std::fabs(kr); }
-                    const double mx = std::max(dl, dr);
-                    const double lv[2] = { link * mx + (1.0 - link) * dl, link * mx + (1.0 - link) * dr };
-
-                    double g[2];
-                    for (int c = 0; c < 2; ++c) {
-                        const double x_db = 20.0 * std::log10(lv[c] + 1e-9);
+                    if (full_link) {
+                        double x_db;
+                        if (is_rms) {
+                            ms_[0] += rms_c * (static_cast<double>(kl) * kl - ms_[0]);
+                            ms_[1] += rms_c * (static_cast<double>(kr) * kr - ms_[1]);
+                            x_db = 10.0 * std::log10(2.0 * std::max(ms_[0], ms_[1]) + 1e-18);
+                        } else {
+                            x_db = 20.0 * std::log10(std::max(std::fabs(kl), std::fabs(kr)) + 1e-9);
+                        }
                         const double over = x_db - threshold_db;
-                        double change;                                         // dB, <= 0
+                        double change;
                         if (knee_db <= 0.0)              change = over > 0.0 ? over * (inv_r - 1.0) : 0.0;
                         else if (2.0 * over < -knee_db)  change = 0.0;
                         else if (2.0 * std::fabs(over) <= knee_db) { const double t = over + knee_db * 0.5;
                             change = (inv_r - 1.0) * t * t / (2.0 * knee_db); }
                         else                             change = over * (inv_r - 1.0);
-                        const double coef = (change < gr_[c]) ? att : rel;     // more reduction -> attack
-                        gr_[c] = coef * gr_[c] + (1.0 - coef) * change;
-                        worst = std::min(worst, gr_[c]);
-                        g[c] = std::pow(10.0, (gr_[c]) / 20.0) * mk;
+                        const double coef = (change < gr_[0]) ? att : rel;
+                        gr_[0] = coef * gr_[0] + (1.0 - coef) * change;
+                        gr_[1] = gr_[0];
+                        worst = std::min(worst, gr_[0]);
+                        const double g0 = (gr_[0] == 0.0 ? 1.0 : std::exp(gr_[0] * DB_TO_LN)) * mk;
+                        const float eff = static_cast<float>((1.0 - wet) + g0 * wet);
+                        L[i] = xl * eff;
+                        R[i] = xr * eff;
+                    } else {
+                        double dl, dr;
+                        if (is_rms) {
+                            ms_[0] += rms_c * (static_cast<double>(kl) * kl - ms_[0]);
+                            ms_[1] += rms_c * (static_cast<double>(kr) * kr - ms_[1]);
+                            dl = std::sqrt(2.0 * ms_[0]); dr = std::sqrt(2.0 * ms_[1]);
+                        } else { dl = std::fabs(kl); dr = std::fabs(kr); }
+                        const double mx = std::max(dl, dr);
+                        const double lv[2] = { link * mx + (1.0 - link) * dl, link * mx + (1.0 - link) * dr };
+                        double g[2];
+                        for (int c = 0; c < 2; ++c) {
+                            const double x_db = 20.0 * std::log10(lv[c] + 1e-9);
+                            const double over = x_db - threshold_db;
+                            double change;
+                            if (knee_db <= 0.0)              change = over > 0.0 ? over * (inv_r - 1.0) : 0.0;
+                            else if (2.0 * over < -knee_db)  change = 0.0;
+                            else if (2.0 * std::fabs(over) <= knee_db) { const double t = over + knee_db * 0.5;
+                                change = (inv_r - 1.0) * t * t / (2.0 * knee_db); }
+                            else                             change = over * (inv_r - 1.0);
+                            const double coef = (change < gr_[c]) ? att : rel;
+                            gr_[c] = coef * gr_[c] + (1.0 - coef) * change;
+                            worst = std::min(worst, gr_[c]);
+                            g[c] = (gr_[c] == 0.0 ? 1.0 : std::exp(gr_[c] * DB_TO_LN)) * mk;
+                        }
+                        L[i] = static_cast<float>(xl * (1.0 - wet) + xl * g[0] * wet);
+                        R[i] = static_cast<float>(xr * (1.0 - wet) + xr * g[1] * wet);
                     }
-                    L[i] = static_cast<float>(xl * (1.0 - wet) + xl * g[0] * wet);
-                    R[i] = static_cast<float>(xr * (1.0 - wet) + xr * g[1] * wet);
                 }
                 max_gr_db_ = -worst;
             }
@@ -333,8 +362,8 @@ namespace wauvio {
                     c.ensure_prepared(static_cast<int>(sr_));
                 }
                 const size_t BLK = 4096;
-                std::vector<float> bl[3], br[3];
-                for (int b = 0; b < 3; ++b) { bl[b].resize(BLK); br[b].resize(BLK); }
+                for (int b = 0; b < 3; ++b) { if (bl_[b].size() < BLK) { bl_[b].resize(BLK); br_[b].resize(BLK); } }
+                auto& bl = bl_; auto& br = br_;
                 double worst[3] = {0, 0, 0};
                 for (size_t off = 0; off < n; off += BLK) {
                     const size_t m = std::min(BLK, n - off);
@@ -372,6 +401,7 @@ namespace wauvio {
         private:
             Biquad xo_[2][12];
             Compressor comp_[3];
+            std::vector<float> bl_[3], br_[3];
             double gr_[3] = {0, 0, 0};
         };
     }

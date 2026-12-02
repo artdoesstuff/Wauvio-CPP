@@ -31,9 +31,11 @@ namespace wauvio {
                 } else if (!std::memcmp(d.data() + o, "data", 4)) {
                     data_off = o + 8; data_len = std::min(len, d.size() - data_off); break;
                 }
-                o += 8 + len + (len & 1);
+                const size_t step = 8 + len + (len & 1);
+                if (step < 8 || step > d.size() - o) break;
+                o += step;
             }
-            if (!ch || !data_off) throw std::runtime_error("read_wav: missing fmt/data chunk: " + path);
+            if (!ch || sr <= 0 || !data_off) throw std::runtime_error("read_wav: missing fmt/data chunk: " + path);
             const bool is_float = (fmt_tag == 3);
             if (!(fmt_tag == 1 || fmt_tag == 3) || !(bits == 8 || bits == 16 || bits == 24 || bits == 32) || (is_float && bits != 32))
                 throw std::runtime_error("read_wav: unsupported sample format in " + path);
@@ -46,7 +48,7 @@ namespace wauvio {
                     if (is_float) { float x; std::memcpy(&x, p, 4); v = x; }
                     else if (bits == 8)  v = (static_cast<int>(p[0]) - 128) / 128.0f;
                     else if (bits == 16) v = static_cast<int16_t>(p[0] | (p[1] << 8)) / 32768.0f;
-                    else if (bits == 24) { int32_t x = (p[0] << 8) | (p[1] << 16) | (static_cast<int32_t>(p[2]) << 24); v = static_cast<float>(x / 2147483648.0); }
+                    else if (bits == 24) { uint32_t u = (static_cast<uint32_t>(p[0]) << 8) | (static_cast<uint32_t>(p[1]) << 16) | (static_cast<uint32_t>(p[2]) << 24); int32_t x = static_cast<int32_t>(u); v = static_cast<float>(x / 2147483648.0); }
                     else { int32_t x = static_cast<int32_t>(static_cast<uint32_t>(p[0]) | (static_cast<uint32_t>(p[1]) << 8) |
                                                             (static_cast<uint32_t>(p[2]) << 16) | (static_cast<uint32_t>(p[3]) << 24));
                         v = static_cast<float>(x / 2147483648.0); }

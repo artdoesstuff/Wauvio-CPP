@@ -9,7 +9,6 @@ namespace wauvio {
         class Flute : public AirJetInstrument {
         public:
             Flute() : AirJetInstrument("Flute") {
-                auto& w = recipe.wind;
             }
         };
 
@@ -55,7 +54,6 @@ namespace wauvio {
         class Oboe : public DoubleReedInstrument {
         public:
             Oboe() : DoubleReedInstrument("Oboe") {
-                auto& w = recipe.wind;
             }
         };
 
@@ -91,7 +89,6 @@ namespace wauvio {
         class Clarinet : public SingleReedInstrument {
         public:
             Clarinet() : SingleReedInstrument("Clarinet") {
-                auto& w = recipe.wind;
             }
         };
 

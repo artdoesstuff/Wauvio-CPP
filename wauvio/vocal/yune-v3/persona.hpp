@@ -89,7 +89,8 @@ namespace wauvio {
                         for (const char* k : { "brightness","breathiness","tension","softness","power","resonance","femininity","vibrato_depth",
                             "vibrato_rate","vibrato_delay","vibrato_fade","portamento","pitch_response","overshoot","scoop","exit_fall","drift","micro",
                             "consonant_strength","consonant_duration","vowel_clarity","legato","attack_sharpness","release","dynamic_timbre",
-                            "formant_shift","mouth_open","growl","tremor","tremor_rate","fry","air","reg","glottal_onset","undershoot","porta_interval","mumble","grit" })
+                            "formant_shift","mouth_open","growl","tremor","tremor_rate","fry","air","reg","glottal_onset","undershoot","porta_interval","mumble","grit",
+                            "vib_am","vib_shape","vib_accel","coarticulation","prevoice_initial","vc_transition" })
                             if (style_field(k) == m) { f << k << " " << p->look.*m << "\n"; break; }
                     }
                     return true;
