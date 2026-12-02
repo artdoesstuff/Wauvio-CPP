@@ -47,10 +47,11 @@ namespace wauvio {
             out.push_back(static_cast<unsigned char>((v >> 8) & 0xFF));
         }
 
-        inline float dither_sample(float s, DitherType dither, std::mt19937& rng) {
-            if (dither == DitherType::None) return s;
+        inline float dither_sample(float s, DitherType dither, std::mt19937& rng, int bit_depth = 16) {
+            if (dither == DitherType::None || bit_depth >= 32) return s;
+            const float lsb = (bit_depth == 24) ? (1.0f / 16777216.0f) : (1.0f / 65536.0f);
             std::uniform_real_distribution<float> d(-1.0f, 1.0f);
-            return s + (d(rng) + d(rng)) * (1.0f / 65536.0f);
+            return s + (d(rng) + d(rng)) * lsb;
         }
 
         inline void write_wav_custom(const StereoBuffer& buf, const std::string& path, int sample_rate,
@@ -157,34 +158,51 @@ namespace wauvio {
     namespace music {
 
         inline StereoBuffer render_to_buffer(const Arrangement& arr, const RenderOptions& opts = RenderOptions()) {
-            auto prior_quality = default_interpolation_quality();
+            struct InterpGuard {
+                InterpolationQuality prior;
+                ~InterpGuard() { default_interpolation_quality() = prior; }
+            } guard{ default_interpolation_quality() };
             default_interpolation_quality() = opts.interpolation;
 
+            const int sr = opts.sample_rate > 0 ? opts.sample_rate : global_config().sample_rate;
             const size_t n_tracks = arr.track_count();
             std::vector<StereoBuffer> rendered(n_tracks);
 
             unsigned workers = wauvio::render_detail::resolve_worker_count(opts.worker_threads);
             if (workers <= 1 || n_tracks <= 1) {
                 for (size_t i = 0; i < n_tracks; ++i)
-                    rendered[i] = arr.track_at(i).render(opts.sample_rate);
+                    rendered[i] = arr.track_at(i).render(sr);
             } else {
                 std::atomic<size_t> next{0};
+                std::mutex err_mtx;
+                std::exception_ptr err;
                 std::vector<std::thread> pool;
                 pool.reserve(workers);
                 for (unsigned w = 0; w < workers; ++w) {
                     pool.emplace_back([&]() {
-                        size_t idx;
-                        while ((idx = next.fetch_add(1)) < n_tracks)
-                            rendered[idx] = arr.track_at(idx).render(opts.sample_rate);
+                        try {
+                            size_t idx;
+                            while ((idx = next.fetch_add(1)) < n_tracks)
+                                rendered[idx] = arr.track_at(idx).render(sr);
+                        } catch (...) {
+                            std::lock_guard<std::mutex> lk(err_mtx);
+                            if (!err) err = std::current_exception();
+                        }
                     });
                 }
                 for (auto& th : pool) th.join();
+                if (err) std::rethrow_exception(err);
             }
 
-            wauvio::seq::MasterBus bus(opts.sample_rate);
+            wauvio::seq::MasterBus bus(sr);
             for (size_t i = 0; i < n_tracks; ++i)
                 bus.schedule(std::move(rendered[i]), arr.start_time_at(i), arr.gain_at(i));
             StereoBuffer out = bus.mix_stereo();
+
+            if (opts.render_tail_sec > 0.0 && arr.has_master_reverb()) {
+                const size_t tail_samples = static_cast<size_t>(opts.render_tail_sec * sr);
+                out.resize(out.size() + tail_samples, 0.0f);
+            }
 
             if (arr.has_master_reverb()) {
                 wauvio::fx::basic::Reverb rL = arr.master_reverb_settings(), rR = arr.master_reverb_settings();
@@ -196,7 +214,6 @@ namespace wauvio {
                 for (auto& s : out.R) s = wauvio::fx::basic::distortion::soft_clip(s, 1.0f / std::max(0.05f, th));
             }
 
-            default_interpolation_quality() = prior_quality;
             return out;
         }
 

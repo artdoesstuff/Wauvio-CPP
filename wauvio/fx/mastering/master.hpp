@@ -106,8 +106,9 @@ namespace wauvio {
             double gain = std::max(-60.0, std::min(60.0, s.target_lufs - m0.integrated_lufs));
             double best_err = 1e9; StereoBuffer best = pre_buf; double best_gain = gain, best_gr = 0.0; LoudnessReport best_rep = m0;
             double ceiling = s.ceiling_dbtp;                       // tightened if the accurate meter finds an overshoot
+            StereoBuffer work;
             for (int it = 0; it < 6; ++it) {
-                StereoBuffer work = pre_buf;
+                work.L = pre_buf.L; work.R = pre_buf.R;
                 Chain lim; auto& l = lim.add<Limiter>();
                 l.input_gain_db = gain; l.ceiling_db = ceiling; l.true_peak = true; l.release_ms = 100.0; l.lookahead_ms = 5.0;
                 lim.process(work, sr, false);

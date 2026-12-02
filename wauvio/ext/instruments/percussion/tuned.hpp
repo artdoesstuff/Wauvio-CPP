@@ -56,10 +56,11 @@ namespace wauvio {
                 recipe.filter_cutoff = 8000.0;
                 recipe.vibrato_rate_hz = 4.5; recipe.vibrato_depth_cents = 10.0; recipe.vibrato_delay_sec = 0.0;
 
-        using VibraphoneWithMotor = Vibraphone;
                 recipe.gain = 1.0;
             }
         };
+
+        using VibraphoneWithMotor = Vibraphone;
 
         class VibraphoneWithoutMotor : public MalletInstrument {
         public:

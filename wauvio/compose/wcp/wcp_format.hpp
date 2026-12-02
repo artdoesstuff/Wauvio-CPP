@@ -137,7 +137,7 @@ namespace wauvio {
                     }
                     if (i < m_durs.size()) {
                         try { mn.duration_beats = std::stod(m_durs[i]); } catch (...) { return fail("bad duration '" + m_durs[i] + "'"); }
-                        if (mn.duration_beats <= 0.0) return fail("duration must be > 0");
+                        if (!std::isfinite(mn.duration_beats) || mn.duration_beats <= 0.0) return fail("duration must be finite and > 0");
                     } else if (!m_durs.empty()) {
                         try { mn.duration_beats = std::stod(m_durs.back()); } catch (...) { mn.duration_beats = 0.5; }
                     }
@@ -155,7 +155,23 @@ namespace wauvio {
             while (std::getline(in, line)) {
                 ++ln;
                 if (ln == 1 && line.compare(0, 3, "\xEF\xBB\xBF") == 0) line.erase(0, 3);
-                if (auto h = line.find('#'); h != std::string::npos) line.resize(h);
+                // Strip '#' comments only outside quotes and when not part of a sharp note (C#) or sharp Roman numeral (#iv).
+                {
+                    bool in_q = false;
+                    for (size_t idx = 0; idx < line.size(); ++idx) {
+                        if (line[idx] == '"') { in_q = !in_q; continue; }
+                        if (!in_q && line[idx] == '#') {
+                            const bool at_start = (idx == 0);
+                            const bool after_ws = (!at_start && std::isspace(static_cast<unsigned char>(line[idx - 1])));
+                            const char nxt = (idx + 1 < line.size()) ? line[idx + 1] : '\0';
+                            const bool is_roman = (nxt == 'i' || nxt == 'I' || nxt == 'v' || nxt == 'V');
+                            if (at_start || (after_ws && !is_roman)) {
+                                line.resize(idx);
+                                break;
+                            }
+                        }
+                    }
+                }
                 line = trim(line);
                 if (line.empty()) continue;
 
@@ -171,7 +187,7 @@ namespace wauvio {
                     else if (cmd == "author") out.author = unquote(rest);
                     else if (cmd == "bpm") {
                         try { out.bpm = std::stod(rest); } catch (...) { return fail("invalid bpm '" + rest + "'"); }
-                        if (out.bpm <= 10.0 || out.bpm > 400.0) return fail("bpm out of range (10..400)");
+                        if (!std::isfinite(out.bpm) || out.bpm <= 10.0 || out.bpm > 400.0) return fail("bpm out of range (10..400)");
                     } else if (cmd == "key") {
                         auto toks = split_ws(rest);
                         if (toks.empty() || !parse_pitch_class(toks[0], out.key.root))
@@ -249,7 +265,7 @@ namespace wauvio {
                                 st = core.substr(0, col);
                                 try { mn.duration_beats = std::stod(core.substr(col + 1)); }
                                 catch (...) { return fail("invalid duration in '" + tok + "'"); }
-                                if (mn.duration_beats <= 0.0) return fail("duration must be > 0 in '" + tok + "'");
+                                if (!std::isfinite(mn.duration_beats) || mn.duration_beats <= 0.0) return fail("duration must be finite and > 0 in '" + tok + "'");
                             }
                             if (st == "r" || st == "R" || st == ".") {
                                 mn.is_rest = true;

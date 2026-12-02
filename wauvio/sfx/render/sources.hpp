@@ -40,16 +40,26 @@ namespace wauvio {
                 for (auto& p : ph) p = rng.uniform();
                 double fmph = rng.uniform(), subph = 0.0;
                 const double nyq = 0.45 * sr, norm = 1.0 / std::sqrt(static_cast<double>(V));
+                std::vector<double> v_ratio(static_cast<size_t>(V), 1.0);
+                if (stacked) { for (int k = 0; k < V; ++k) v_ratio[static_cast<size_t>(k)] = s.ratios[static_cast<size_t>(k)]; }
+                double f0 = 440.0, pw = 0.5, idx = 0.0;
                 for (size_t i = 0; i < N; ++i) {
-                    const double u = unit_pos(i, Nlen);
-                    const double f0 = clampd(midi_to_hz(s.pitch.at(u)), 1.0, nyq);
-                    const double cents = s.detune_cents.at(u), pw = s.pulse_width.at(u), idx = clampd(s.fm_index.at(u), 0.0, 40.0);
+                    if ((i & 15u) == 0u) {
+                        const double u = unit_pos(i, Nlen);
+                        f0 = clampd(midi_to_hz(s.pitch.at(u)), 1.0, nyq);
+                        pw = s.pulse_width.at(u);
+                        idx = clampd(s.fm_index.at(u), 0.0, 40.0);
+                        if (!stacked && V > 1) {
+                            const double cents = s.detune_cents.at(u);
+                            const double half = (V - 1) * 0.5;
+                            for (int k = 0; k < V; ++k)
+                                v_ratio[static_cast<size_t>(k)] = std::exp2(((k - half) / half) * cents / 1200.0);
+                        }
+                    }
                     const double pm = idx > 0.0 ? std::sin(TWO_PI * fmph) * idx / TWO_PI : 0.0;
                     double acc = 0.0;
                     for (int k = 0; k < V; ++k) {
-                        double f = f0;
-                        if (stacked) f *= s.ratios[static_cast<size_t>(k)];
-                        else if (V > 1) f *= std::pow(2.0, ((k - (V - 1) * 0.5) / ((V - 1) * 0.5)) * cents / 1200.0);
+                        const double f = f0 * v_ratio[static_cast<size_t>(k)];
                         double& p = ph[static_cast<size_t>(k)];
                         const double dt = f / sr; p = wrap01(p + dt);
                         if (f >= nyq * 1.1) continue;

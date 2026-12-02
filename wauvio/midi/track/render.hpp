@@ -28,7 +28,10 @@ namespace wauvio {
             }
 
             inline StereoBuffer render_to_buffer(const MidiMusic& music, const RenderOptions& opts = RenderOptions()) {
-                auto prior_quality = wauvio::music::default_interpolation_quality();
+                struct InterpGuard {
+                    wauvio::music::InterpolationQuality prior;
+                    ~InterpGuard() { wauvio::music::default_interpolation_quality() = prior; }
+                } guard{ wauvio::music::default_interpolation_quality() };
                 wauvio::music::default_interpolation_quality() = opts.interpolation;
 
                 int sample_rate = opts.sample_rate > 0 ? opts.sample_rate : global_config().sample_rate;
@@ -43,16 +46,24 @@ namespace wauvio {
                         rendered[i] = music.render_part(i, sample_rate, total);
                 } else {
                     std::atomic<size_t> next{0};
+                    std::mutex err_mtx;
+                    std::exception_ptr err;
                     std::vector<std::thread> pool;
                     pool.reserve(workers);
                     for (unsigned w = 0; w < workers; ++w) {
                         pool.emplace_back([&]() {
-                            size_t idx;
-                            while ((idx = next.fetch_add(1)) < n_parts)
-                                rendered[idx] = music.render_part(idx, sample_rate, total);
+                            try {
+                                size_t idx;
+                                while ((idx = next.fetch_add(1)) < n_parts)
+                                    rendered[idx] = music.render_part(idx, sample_rate, total);
+                            } catch (...) {
+                                std::lock_guard<std::mutex> lk(err_mtx);
+                                if (!err) err = std::current_exception();
+                            }
                         });
                     }
                     for (auto& th : pool) th.join();
+                    if (err) std::rethrow_exception(err);
                 }
 
                 StereoBuffer mix(total, 0.0f);
@@ -62,7 +73,6 @@ namespace wauvio {
                         mix.R[s] += rendered[i].R[s];
                     }
 
-                wauvio::music::default_interpolation_quality() = prior_quality;
                 return mix;
             }
 
@@ -70,7 +80,10 @@ namespace wauvio {
                                                           const RenderOptions& opts = RenderOptions())
             {
                 std::filesystem::create_directories(output_dir);
-                auto prior_quality = wauvio::music::default_interpolation_quality();
+                struct InterpGuard {
+                    wauvio::music::InterpolationQuality prior;
+                    ~InterpGuard() { wauvio::music::default_interpolation_quality() = prior; }
+                } guard{ wauvio::music::default_interpolation_quality() };
                 wauvio::music::default_interpolation_quality() = opts.interpolation;
 
                 int sample_rate = opts.sample_rate > 0 ? opts.sample_rate : global_config().sample_rate;
@@ -99,18 +112,24 @@ namespace wauvio {
                     for (size_t i = 0; i < n_parts; ++i) render_and_write(i);
                 } else {
                     std::atomic<size_t> next{0};
+                    std::mutex err_mtx;
+                    std::exception_ptr err;
                     std::vector<std::thread> pool;
                     pool.reserve(workers);
                     for (unsigned w = 0; w < workers; ++w) {
                         pool.emplace_back([&]() {
-                            size_t idx;
-                            while ((idx = next.fetch_add(1)) < n_parts) render_and_write(idx);
+                            try {
+                                size_t idx;
+                                while ((idx = next.fetch_add(1)) < n_parts) render_and_write(idx);
+                            } catch (...) {
+                                std::lock_guard<std::mutex> lk(err_mtx);
+                                if (!err) err = std::current_exception();
+                            }
                         });
                     }
                     for (auto& th : pool) th.join();
+                    if (err) std::rethrow_exception(err);
                 }
-
-                wauvio::music::default_interpolation_quality() = prior_quality;
                 return written_paths;
             }
 
@@ -118,9 +137,12 @@ namespace wauvio {
     }
 
     inline void render(const midi::track::MidiMusic& music, const std::string& path, const RenderOptions& opts = RenderOptions()) {
-        StereoBuffer buf = midi::track::render_to_buffer(music, opts);
-        apply_render_options(buf, opts);
-        render_detail::write_wav_custom(buf, path, opts.sample_rate, opts.bit_depth, opts.dither,
-                                         opts.seed, opts.deterministic_seed_enabled);
+        const int sr = opts.sample_rate > 0 ? opts.sample_rate : global_config().sample_rate;
+        RenderOptions resolved = opts;
+        resolved.sample_rate = sr;
+        StereoBuffer buf = midi::track::render_to_buffer(music, resolved);
+        apply_render_options(buf, resolved);
+        render_detail::write_wav_custom(buf, path, sr, resolved.bit_depth, resolved.dither,
+                                         resolved.seed, resolved.deterministic_seed_enabled);
     }
 }

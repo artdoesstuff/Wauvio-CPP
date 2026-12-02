@@ -41,9 +41,10 @@ namespace wauvio {
             }
 
             double at(double u) const noexcept {
+                if (k_.size() == 1) return k_[0].v;
                 if (!std::isfinite(u)) u = 0.0;
                 u = u < 0.0 ? 0.0 : (u > 1.0 ? 1.0 : u);
-                if (k_.size() == 1 || u <= k_.front().t) return k_.front().v;
+                if (u <= k_.front().t) return k_.front().v;
                 for (size_t i = 1; i < k_.size(); ++i) {
                     if (u <= k_[i].t) {
                         const Key& a = k_[i - 1]; const Key& b = k_[i];

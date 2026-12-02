@@ -69,7 +69,8 @@ namespace wauvio {
                     double sh = h.bias + h.timing * static_cast<double>(sym3(h.seed, ii, 1));
                     sh = std::max(-0.4 * n.dur, std::min(0.4 * n.dur, sh));
                     if (conn) { SynthNote& p = ns[i - 1]; sh = std::max(-0.4 * p.dur, std::min(0.4 * p.dur, sh)); p.dur += sh; }
-                    n.start += sh; n.dur -= sh;
+                    if (n.start + sh < 0.0) sh = -n.start;
+                    n.start += sh; n.dur = std::max(0.02, n.dur - sh);
                     if (h.length > 0.0) n.dur = std::max(0.05, n.dur * (1.0 + h.length * static_cast<double>(sym3(h.seed, ii, 2))));
                     if (n.event.empty() && h.tone > 0.0) {
                         auto hold = [&](Ch c, double amt, uint32_t k) { const double v = h.tone * amt * static_cast<double>(sym3(h.seed, ii, k)); n.lanes.push_back({ c, Curve{ { 0.0, v }, { n.dur, v } } }); };
