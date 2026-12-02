@@ -105,32 +105,43 @@ namespace wauvio {
             // Returns false and sets *err on a malformed line; unknown keys are an error too, so typos are caught.
             inline bool profile_from_text(const std::string& text, VoiceProfile& out, std::string* err = nullptr) {
                 using namespace profile_detail;
+                VoiceProfile tmp = out;
                 std::istringstream in(text); std::string line; int ln = 0; Persona cur; bool open = false;
-                PersonaLibrary pl = out.personas;
+                PersonaLibrary pl = tmp.personas;
                 auto fail = [&](const std::string& m) { if (err) *err = "line " + std::to_string(ln) + ": " + m; return false; };
                 auto flush = [&]() { if (open) { pl.add(cur.name, cur.look); open = false; } };
                 bool personas_reset = false;
                 while (std::getline(in, line)) {
                     ++ln; auto h = line.find('#'); if (h != std::string::npos) line.resize(h);
                     std::istringstream is(line); std::string k; if (!(is >> k)) continue;
-                    if (k == "persona") { flush(); if (!personas_reset) { pl = PersonaLibrary(); personas_reset = true; } cur = Persona{}; is >> cur.name; if (cur.name.empty()) return fail("persona needs a name"); cur.look = out.style; open = true; continue; }
+                    if (k == "persona") { flush(); if (!personas_reset) { pl = PersonaLibrary(); personas_reset = true; } cur = Persona{}; is >> cur.name; if (cur.name.empty()) return fail("persona needs a name"); cur.look = tmp.style; open = true; continue; }
                     if (open) { float v; if (!(is >> v)) return fail("bad value for " + k); float Style::* m = style_field(k); if (!m) return fail("unknown style field '" + k + "'"); cur.look.*m = v; continue; }
                     auto rest = [&]() { std::string r; std::getline(is, r); size_t a = r.find_first_not_of(" \t"); return a == std::string::npos ? std::string() : r.substr(a); };
-                    if (k == "voice") is >> out.id; else if (k == "display") out.display = rest(); else if (k == "language") is >> out.language;
-                    else if (k == "notes") out.notes = rest(); else if (k == "natural_amount") { if (!(is >> out.natural_amount)) return fail("bad natural_amount"); }
-                    else if (k == "model_name") out.model.name = rest();
-                    else if (k == "range") { if (!(is >> out.model.range_low >> out.model.range_high >> out.model.hard_low >> out.model.hard_high)) return fail("range needs 4 integers"); }
+                    if (k == "voice") is >> tmp.id; else if (k == "display") tmp.display = rest(); else if (k == "language") is >> tmp.language;
+                    else if (k == "notes") tmp.notes = rest(); else if (k == "natural_amount") { if (!(is >> tmp.natural_amount)) return fail("bad natural_amount"); }
+                    else if (k == "model_name") tmp.model.name = rest();
+                    else if (k == "range") { if (!(is >> tmp.model.range_low >> tmp.model.range_high >> tmp.model.hard_low >> tmp.model.hard_high)) return fail("range needs 4 integers"); }
                     else if (k == "vowel") { char c; VowelTarget t; if (!(is >> c >> t.f1 >> t.f2 >> t.f3 >> t.b1 >> t.b2 >> t.b3 >> t.gain >> t.f1_track >> t.f2_track)) return fail("vowel needs a letter and 9 numbers");
-                        const char* p = std::strchr(VOW, c); if (!p || !c) return fail("vowel must be one of a i u e o"); out.model.vowel[p - VOW] = t; }
+                        const char* p = std::strchr(VOW, c); if (!p || !c) return fail("vowel must be one of a i u e o"); tmp.model.vowel[p - VOW] = t; }
                     else if (k == "locus") { std::string pl_name; LocusEq q; if (!(is >> pl_name >> q.s2 >> q.c2 >> q.s3 >> q.c3)) return fail("locus needs a place and 4 numbers (slope2 intercept2 slope3 intercept3)");
-                        int idx = -1; for (int i = 0; i < 4; ++i) if (pl_name == PLACES[i]) idx = i; if (idx < 0) return fail("locus place must be labial, alveolar, palatal or velar"); out.model.loci[idx] = q; }
-                    else if (k == "model") { std::string n; float v; if (!(is >> n >> v)) return fail("model needs name and value"); bool ok = false; for (const MF& m : model_floats()) if (n == m.name) { out.model.*(m.p) = v; ok = true; } if (!ok) return fail("unknown model field '" + n + "'"); }
-                    else if (k == "tune") { std::string n; float v; if (!(is >> n >> v)) return fail("tune needs name and value"); bool ok = false; for (const TF& t : tune_floats()) if (n == t.name) { out.model.tune.*(t.p) = v; ok = true; } if (!ok) return fail("unknown tune field '" + n + "'"); }
-                    else if (k == "style") { std::string n; float v; if (!(is >> n >> v)) return fail("style needs name and value"); if (n == "devoicing") out.style.devoicing = v != 0.f; else { float Style::* m = style_field(n); if (!m) return fail("unknown style field '" + n + "'"); out.style.*m = v; } }
-                    else if (k == "parse") { std::string n; int v; if (!(is >> n >> v)) return fail("parse needs name and 0/1"); if (n == "merge_long_vowels") out.parse.merge_long_vowels = v != 0; else if (n == "cute") out.parse.cute = v != 0; else if (n == "particles") out.parse.particles = v != 0; else return fail("unknown parse option '" + n + "'"); }
+                        int idx = -1; for (int i = 0; i < 4; ++i) if (pl_name == PLACES[i]) idx = i; if (idx < 0) return fail("locus place must be labial, alveolar, palatal or velar"); tmp.model.loci[idx] = q; }
+                    else if (k == "model") { std::string n; float v; if (!(is >> n >> v)) return fail("model needs name and value"); bool ok = false; for (const MF& m : model_floats()) if (n == m.name) { tmp.model.*(m.p) = v; ok = true; } if (!ok) return fail("unknown model field '" + n + "'"); }
+                    else if (k == "tune") { std::string n; float v; if (!(is >> n >> v)) return fail("tune needs name and value"); bool ok = false; for (const TF& t : tune_floats()) if (n == t.name) { tmp.model.tune.*(t.p) = v; ok = true; } if (!ok) return fail("unknown tune field '" + n + "'"); }
+                    else if (k == "style") { std::string n; float v; if (!(is >> n >> v)) return fail("style needs name and value"); if (n == "devoicing") tmp.style.devoicing = v != 0.f; else { float Style::* m = style_field(n); if (!m) return fail("unknown style field '" + n + "'"); tmp.style.*m = v; } }
+                    else if (k == "parse") { std::string n; int v; if (!(is >> n >> v)) return fail("parse needs name and 0/1"); if (n == "merge_long_vowels") tmp.parse.merge_long_vowels = v != 0; else if (n == "cute") tmp.parse.cute = v != 0; else if (n == "particles") tmp.parse.particles = v != 0; else return fail("unknown parse option '" + n + "'"); }
                     else return fail("unknown key '" + k + "'");
                 }
-                flush(); out.personas = pl; return true;
+                flush(); tmp.personas = pl;
+                for (int i = 0; i < 5; ++i) {
+                    const VowelTarget& vt = tmp.model.vowel[i];
+                    if (!(vt.f1 > 0.f && vt.f2 > 0.f && vt.f3 > 0.f && vt.b1 > 0.f && vt.b2 > 0.f && vt.b3 > 0.f))
+                        return fail("vowel formants and bandwidths must be finite and > 0");
+                }
+                if (!(tmp.model.f4 > 0.f && tmp.model.b4 > 0.f && tmp.model.f5 > 0.f && tmp.model.b5 > 0.f &&
+                      tmp.model.f6 > 0.f && tmp.model.b6 > 0.f && tmp.model.singer_formant_bw > 0.f))
+                    return fail("upper formants and bandwidths must be finite and > 0");
+                out = std::move(tmp);
+                return true;
             }
             // Voicebank files use the .wvc extension.
             inline constexpr const char* VOICEBANK_EXT = ".wvc";

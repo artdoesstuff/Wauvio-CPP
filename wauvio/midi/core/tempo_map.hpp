@@ -44,7 +44,9 @@ namespace wauvio {
 
             void finalize_smpte(int fps, int ticks_per_frame) {
                 smpte_mode_ = true;
-                smpte_seconds_per_tick_ = 1.0 / (static_cast<double>(fps) * static_cast<double>(ticks_per_frame));
+                const double eff_fps = (fps == 29) ? (30000.0 / 1001.0) : static_cast<double>(std::max(1, fps));
+                const double eff_tpf = static_cast<double>(std::max(1, ticks_per_frame));
+                smpte_seconds_per_tick_ = 1.0 / (eff_fps * eff_tpf);
             }
 
             double tick_to_seconds(uint64_t tick) const {
@@ -66,6 +68,7 @@ namespace wauvio {
             }
 
             uint64_t seconds_to_ticks(double seconds) const {
+                if (!std::isfinite(seconds) || seconds <= 0.0) return 0;
                 if (smpte_mode_) return static_cast<uint64_t>(std::llround(seconds / smpte_seconds_per_tick_));
                 if (segments_.empty()) return static_cast<uint64_t>(std::llround(seconds * 1e6 / 500000.0 * tpq_));
                 size_t lo = 0, hi = segments_.size();

@@ -124,8 +124,20 @@ namespace wauvio {
             inline MidiGenrePresetPtr find(const std::string& name) {
                 auto base = wauvio::music::genre::find(name);
                 if (!base) return nullptr;
+                static const std::unordered_map<std::string, MidiGenrePresetPtr> cache = [] {
+                    std::unordered_map<std::string, MidiGenrePresetPtr> m;
+                    const auto& tbl = detail::midi_table();
+                    m.reserve(tbl.size() * 2);
+                    for (const auto& e : tbl) {
+                        auto p = std::make_shared<MidiGenrePreset>(*e.second());
+                        if (auto b = wauvio::music::genre::find(e.first)) p->base = b;
+                        m.emplace(wauvio::music::genre::detail::normalize_name(e.first), std::move(p));
+                    }
+                    return m;
+                }();
                 const std::string key = wauvio::music::genre::detail::normalize_name(base->name);
-                for (auto& e : detail::midi_table()) if (wauvio::music::genre::detail::normalize_name(e.first) == key) { auto p = std::make_shared<MidiGenrePreset>(*e.second()); p->base = base; return p; }
+                auto it = cache.find(key);
+                if (it != cache.end()) return it->second;
                 return std::make_shared<MidiGenrePreset>(base);
             }
 

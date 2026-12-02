@@ -139,8 +139,9 @@ namespace wauvio {
 
             /// Seek to `seconds` into the buffer.  Clamped to [0, duration].
             void seek(double seconds) noexcept {
-                const size_t target = static_cast<size_t>(
-                    std::max(0.0, seconds) * sample_rate_ * channels_);
+                const size_t frames = static_cast<size_t>(
+                    std::max(0.0, seconds) * sample_rate_);
+                const size_t target = frames * static_cast<size_t>(std::max(1, channels_));
                 position_.store(std::min(target, pcm_.size()), std::memory_order_relaxed);
                 seek_pending_.store(true, std::memory_order_release);
             }
@@ -339,9 +340,13 @@ namespace wauvio {
                     slot  = 1 - slot;
                 }
 
-                // Drain: wait for both buffers to complete
-                for (int b = 0; b < 2; ++b) {
-                    while ((hdrs[b].dwFlags & WHDR_INQUEUE)) Sleep(1);
+                if (stopped_.load(std::memory_order_acquire)) {
+                    waveOutReset(hwo);
+                } else {
+                    // Drain: wait for both buffers to complete
+                    for (int b = 0; b < 2; ++b) {
+                        while ((hdrs[b].dwFlags & WHDR_INQUEUE)) Sleep(1);
+                    }
                 }
 
                 for (int b = 0; b < 2; ++b)
@@ -380,24 +385,43 @@ namespace wauvio {
                     registry_.emplace_back(inst);
                 }
 
-                // Spawn worker thread.  The thread holds a strong shared_ptr so the
-                // instance lives until playback finishes even if the caller discards
-                // their PlaybackHandle.
-                std::thread([inst]() mutable {
-                    inst->run();
-                    // inst falls out of scope here - ref-count drops, memory freed
-                }).detach();
+                // Spawn tracked worker thread so ~PlaybackRuntime() joins cleanly.
+                {
+                    std::lock_guard<std::mutex> lk(registry_mtx_);
+                    workers_.remove_if([](WorkerEntry& e) {
+                        if (e.done && e.done->load(std::memory_order_acquire)) {
+                            if (e.th.joinable()) e.th.join();
+                            return true;
+                        }
+                        return false;
+                    });
+                    auto done_flag = std::make_shared<std::atomic<bool>>(false);
+                    workers_.push_back(WorkerEntry{
+                        done_flag,
+                        std::thread([inst, done_flag]() mutable {
+                            inst->run();
+                            done_flag->store(true, std::memory_order_release);
+                        })
+                    });
+                }
 
                 return inst;
             }
 
-            // Request all active streams to stop (useful for clean shutdown).
+            // Request all active streams to stop and join finished workers.
             void stop_all() {
-                std::lock_guard<std::mutex> lk(registry_mtx_);
-                for (auto& w : registry_) {
-                    if (auto s = w.lock()) s->stop();
+                std::list<WorkerEntry> to_join;
+                {
+                    std::lock_guard<std::mutex> lk(registry_mtx_);
+                    for (auto& w : registry_) {
+                        if (auto s = w.lock()) s->stop();
+                    }
+                    registry_.clear();
+                    to_join.swap(workers_);
                 }
-                registry_.clear();
+                for (auto& e : to_join) {
+                    if (e.th.joinable()) e.th.join();
+                }
             }
 
             ~PlaybackRuntime() { stop_all(); }
@@ -405,8 +429,14 @@ namespace wauvio {
         private:
             PlaybackRuntime() = default;
 
+            struct WorkerEntry {
+                std::shared_ptr<std::atomic<bool>> done;
+                std::thread                        th;
+            };
+
             std::mutex                                    registry_mtx_;
             std::list<std::weak_ptr<PlaybackInstance>>    registry_;
+            std::list<WorkerEntry>                        workers_;
         };
     }
 

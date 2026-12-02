@@ -8,7 +8,10 @@ namespace wauvio {
         /// The Arrangement's own master_reverb()/limiter() are NOT applied - use fx effects instead.
         inline Mixer mixer_from_arrangement(const wauvio::music::Arrangement& arr, const RenderOptions& opts = RenderOptions()) {
             const int sr = opts.sample_rate > 0 ? opts.sample_rate : global_config().sample_rate;
-            auto prior = wauvio::music::default_interpolation_quality();
+            struct InterpGuard {
+                wauvio::music::InterpolationQuality prior;
+                ~InterpGuard() { wauvio::music::default_interpolation_quality() = prior; }
+            } guard{ wauvio::music::default_interpolation_quality() };
             wauvio::music::default_interpolation_quality() = opts.interpolation;
             const size_t n = arr.track_count();
             std::vector<StereoBuffer> rendered(n);
@@ -17,12 +20,22 @@ namespace wauvio {
                 for (size_t i = 0; i < n; ++i) rendered[i] = arr.track_at(i).render(sr);
             } else {
                 std::atomic<size_t> next{0};
+                std::mutex err_mtx;
+                std::exception_ptr err;
                 std::vector<std::thread> pool;
                 for (unsigned w = 0; w < workers; ++w)
-                    pool.emplace_back([&]() { size_t i; while ((i = next.fetch_add(1)) < n) rendered[i] = arr.track_at(i).render(sr); });
+                    pool.emplace_back([&]() {
+                        try {
+                            size_t i;
+                            while ((i = next.fetch_add(1)) < n) rendered[i] = arr.track_at(i).render(sr);
+                        } catch (...) {
+                            std::lock_guard<std::mutex> lk(err_mtx);
+                            if (!err) err = std::current_exception();
+                        }
+                    });
                 for (auto& t : pool) t.join();
+                if (err) std::rethrow_exception(err);
             }
-            wauvio::music::default_interpolation_quality() = prior;
             Mixer mix(sr);
             for (size_t i = 0; i < n; ++i) {
                 Source s; s.name = "Track " + std::to_string(i); s.audio = std::move(rendered[i]);

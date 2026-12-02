@@ -28,9 +28,12 @@ namespace wauvio {
 
         namespace detail {
             /// Cubic-interpolated resampling by `ratio` (> 1 = higher pitch and shorter).
-            inline Buffer resample(const Buffer& in, double ratio) {
-                if (in.size() < 4 || !(ratio > 0.0)) return in;
-                const size_t n = static_cast<size_t>(static_cast<double>(in.size()) / ratio); Buffer out(n);
+            inline Buffer resample(const Buffer& in, double ratio, size_t max_frames = 0) {
+                if (in.size() < 4 || !(ratio > 0.0) || !std::isfinite(ratio)) return in;
+                const double nd = static_cast<double>(in.size()) / ratio;
+                if (!std::isfinite(nd) || (max_frames > 0 && nd > static_cast<double>(max_frames)))
+                    throw Error("resampled layer exceeds max_seconds");
+                const size_t n = static_cast<size_t>(nd); Buffer out(n);
                 auto at = [&](long i) { return in[static_cast<size_t>(std::min<long>(std::max<long>(i, 0), static_cast<long>(in.size()) - 1))]; };
                 for (size_t k = 0; k < n; ++k) {
                     const double pos = static_cast<double>(k) * ratio; const long i = static_cast<long>(pos); const double f = pos - static_cast<double>(i);
@@ -73,11 +76,13 @@ namespace wauvio {
                             e.set("pitch", clampd(e.get("pitch") + it.opts.pitch, ps.min, ps.max)); resample_semis = 0.0;
                         }
                         r = e.render(child);
-                        if (resample_semis != 0.0) { const double ratio = semis_to_ratio(resample_semis); r.left = detail::resample(r.left, ratio); r.right = detail::resample(r.right, ratio); }
+                        const size_t max_fr = static_cast<size_t>(std::max(1.0, st.max_seconds * sr));
+                        if (resample_semis != 0.0) { const double ratio = semis_to_ratio(clampd(resample_semis, -48.0, 48.0)); r.left = detail::resample(r.left, ratio, max_fr); r.right = detail::resample(r.right, ratio, max_fr); }
                     } else {
+                        const size_t max_fr = static_cast<size_t>(std::max(1.0, st.max_seconds * sr));
                         r = *it.audio;
                         if (r.sample_rate != st.sample_rate) throw Error("layer audio has a different sample rate than the render settings");
-                        if (it.opts.pitch != 0.0) { const double ratio = semis_to_ratio(it.opts.pitch); r.left = detail::resample(r.left, ratio); r.right = detail::resample(r.right, ratio); }
+                        if (it.opts.pitch != 0.0) { const double ratio = semis_to_ratio(clampd(it.opts.pitch, -48.0, 48.0)); r.left = detail::resample(r.left, ratio, max_fr); r.right = detail::resample(r.right, ratio, max_fr); }
                     }
                     if (it.opts.reverse) { std::reverse(r.left.begin(), r.left.end()); std::reverse(r.right.begin(), r.right.end()); }
                     const double th = (clampd(it.opts.pan, -1.0, 1.0) + 1.0) * PI / 4.0, g = db_to_lin(it.opts.gain_db) * std::sqrt(2.0);

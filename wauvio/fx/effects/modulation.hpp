@@ -5,27 +5,37 @@ namespace wauvio {
     namespace fx {
         class FracDelay {
         public:
-            void init(size_t max_samples) { buf_.assign(max_samples + 8, 0.0f); pos_ = 0; }
+            void init(size_t max_samples) {
+                size_t sz = 16;
+                while (sz < max_samples + 8) sz <<= 1;
+                buf_.assign(sz, 0.0f);
+                mask_ = sz - 1;
+                pos_ = 0;
+            }
             void clear() { std::fill(buf_.begin(), buf_.end(), 0.0f); pos_ = 0; }
             size_t capacity() const noexcept { return buf_.size() > 8 ? buf_.size() - 8 : 0; }
-            void push(float x) noexcept { buf_[pos_] = x; pos_ = (pos_ + 1) % buf_.size(); }
+            void push(float x) noexcept { if (buf_.empty()) return; buf_[pos_] = x; pos_ = (pos_ + 1) & mask_; }
+            float read_int(size_t d) const noexcept {
+                if (buf_.empty()) return 0.0f;
+                return buf_[(pos_ - d) & mask_];
+            }
             /// Read `d` samples back (d >= 1; 1 = the most recent push). Fractional delays use
             /// Catmull-Rom interpolation.
             float read(double d) const noexcept {
                 const size_t N = buf_.size();
+                if (N <= 4) return 0.0f;
                 d = std::min(std::max(d, 1.0), static_cast<double>(N - 4));
                 const size_t i = static_cast<size_t>(d);
                 const float t = static_cast<float>(1.0 - (d - static_cast<double>(i)));   // 0 -> delay i+1, 1 -> delay i
-                const float p0 = at(i + 2), p1 = at(i + 1), p2 = at(i), p3 = at(i > 1 ? i - 1 : 1);
+                const float p0 = buf_[(pos_ - (i + 2)) & mask_];
+                const float p1 = buf_[(pos_ - (i + 1)) & mask_];
+                const float p2 = buf_[(pos_ - i) & mask_];
+                const float p3 = buf_[(pos_ - (i > 1 ? i - 1 : 1)) & mask_];
                 return 0.5f * ((2.0f * p1) + (-p0 + p2) * t + (2.0f * p0 - 5.0f * p1 + 4.0f * p2 - p3) * t * t +
                                (-p0 + 3.0f * p1 - 3.0f * p2 + p3) * t * t * t);
             }
         private:
-            float at(size_t back) const noexcept {               // back=1 -> latest sample pushed
-                const size_t N = buf_.size();
-                return buf_[(pos_ + N - (back % N)) % N];
-            }
-            std::vector<float> buf_; size_t pos_ = 0;
+            std::vector<float> buf_; size_t mask_ = 0, pos_ = 0;
         };
 
         class Tremolo : public Effect {

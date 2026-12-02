@@ -17,13 +17,15 @@ namespace wauvio {
         inline const char* category_id(Category c) {
             static const char* n[] = { "risers", "impacts", "glitch", "textures", "bass", "ear_candy", "vocal", "rhythmic", "percussion", "experimental", "tonal", "reverses",
                                        "nature", "scifi", "game", "foley", "cinematic", "action", "machines", "magic", "cartoon", "ambience" };
-            return n[static_cast<int>(c)];
+            const int idx = static_cast<int>(c);
+            return (idx >= 0 && idx < static_cast<int>(sizeof(n) / sizeof(n[0]))) ? n[idx] : "unknown";
         }
         inline const char* category_name(Category c) {
             static const char* n[] = { "Risers & Sweeps", "Impacts & Transitions", "Glitch & Digital", "Textures & Atmospheres", "Bass FX", "Ear Candy & Ornaments",
                                        "Vocal Production FX", "Rhythmic FX", "Synthetic Percussion & Cymbals", "Experimental & Extreme", "Musical Motion & Tonal FX", "Reverses, Tails & Transitions",
                                        "Nature & Weather", "Sci-Fi & Tech", "Game & UI Sounds", "Foley & Everyday Objects", "Cinematic & Horror", "Weapons & Action", "Machines & Vehicles", "Magic & Fantasy", "Cartoon & Comedy", "Ambience & Rooms" };
-            return n[static_cast<int>(c)];
+            const int idx = static_cast<int>(c);
+            return (idx >= 0 && idx < static_cast<int>(sizeof(n) / sizeof(n[0]))) ? n[idx] : "Unknown";
         }
         inline bool parse_category(std::string_view text, Category& out) {
             std::string t; for (char ch : text) t.push_back(static_cast<char>(std::tolower(static_cast<unsigned char>(ch))));
@@ -96,12 +98,17 @@ namespace wauvio {
                 if (!p.build) throw Error("preset '" + p.id + "' has no build function");
                 if (!p.find_param("duration")) throw Error("preset '" + p.id + "' must declare a 'duration' parameter");
                 for (auto& s : p.params) if (!(s.def >= s.min && s.def <= s.max)) throw Error("preset '" + p.id + "': default of '" + s.name + "' is out of range");
-                if (find(p.id)) throw Error("duplicate preset id '" + p.id + "'");
+                if (index_.find(p.id) != index_.end()) throw Error("duplicate preset id '" + p.id + "'");
+                const size_t idx = presets_.size();
+                index_.emplace(p.id, idx);
                 presets_.push_back(std::move(p));
             }
             const std::vector<Preset>& all() const noexcept { return presets_; }
             size_t size() const noexcept { return presets_.size(); }
-            const Preset* find(std::string_view id) const { for (auto& p : presets_) if (p.id == id) return &p; return nullptr; }
+            const Preset* find(std::string_view id) const {
+                auto it = index_.find(std::string(id));
+                return it == index_.end() ? nullptr : &presets_[it->second];
+            }
             std::vector<const Preset*> by_category(Category c) const { std::vector<const Preset*> v; for (auto& p : presets_) if (p.category == c) v.push_back(&p); return v; }
             std::vector<const Preset*> search(std::string_view text) const {
                 auto low = [](std::string s) { for (auto& ch : s) ch = static_cast<char>(std::tolower(static_cast<unsigned char>(ch))); return s; };
@@ -115,6 +122,7 @@ namespace wauvio {
             }
         private:
             std::vector<Preset> presets_;
+            std::unordered_map<std::string, size_t> index_;
         };
 
         const Registry& builtin_registry();
