@@ -83,12 +83,7 @@ namespace wauvio {
                 KanjiDictionary() = default;
                 // The built-in list (shared, built on first use) and a private copy of it to add to.
                 static const KanjiDictionary& builtin();
-                static KanjiDictionary with_builtin() {
-                    KanjiDictionary d;
-                    d.base_ = &builtin();
-                    d.max_len_ = d.base_->max_len_;
-                    return d;
-                }
+                static KanjiDictionary with_builtin() { return builtin(); }
 
                 // Adds or replaces one entry. The reading may be hiragana or katakana. Returns false if either side is empty.
                 bool add(const std::string& key, const std::string& reading) {
@@ -124,30 +119,19 @@ namespace wauvio {
                     std::ostringstream ss; ss << f.rdbuf();
                     return load_text(ss.str(), err);
                 }
-                size_t size() const {
-                    if (!base_) return map_.size();
-                    size_t n = base_->size();
-                    for (const auto& kv : map_) if (!base_->find(kv.first)) ++n;
-                    return n;
-                }
-                const std::string* find(const std::string& key) const {
-                    auto it = map_.find(key);
-                    if (it != map_.end()) return &it->second;
-                    return base_ ? base_->find(key) : nullptr;
-                }
+                size_t size() const { return map_.size(); }
+                const std::string* find(const std::string& key) const { auto it = map_.find(key); return it == map_.end() ? nullptr : &it->second; }
 
                 // Longest entry that starts at cps[i]. On success: *len = codepoints used, *reading = its hiragana.
                 bool longest(const std::vector<uint32_t>& cps, size_t i, size_t* len, const std::string** reading) const {
-                    const size_t lim = std::max(max_len_, base_ ? base_->max_len_ : size_t(1));
-                    size_t l = std::min(lim, cps.size() - i);
+                    size_t l = std::min(max_len_, cps.size() - i);
                     for (; l >= 1; --l) {
-                        const std::string key = kanji_detail::encode(cps, i, i + l);
-                        if (const std::string* hit = find(key)) { *len = l; *reading = hit; return true; }
+                        auto it = map_.find(kanji_detail::encode(cps, i, i + l));
+                        if (it != map_.end()) { *len = l; *reading = &it->second; return true; }
                     }
                     return false;
                 }
             private:
-                const KanjiDictionary* base_ = nullptr;
                 std::unordered_map<std::string, std::string> map_;
                 size_t max_len_ = 1;
             };

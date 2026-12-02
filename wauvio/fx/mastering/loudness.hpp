@@ -46,11 +46,10 @@ namespace wauvio {
             for (size_t i = 0; i < n; ++i) sp = std::max(sp, std::max(std::fabs(buf.L[i]), std::fabs(buf.R[i])));
             r.sample_peak_db = lin_to_db(sp);
             {   float tp = 0.0f;
-                Oversampler1 os; os.prepare(4);
                 for (int c = 0; c < 2; ++c) {
-                    os.reset();
-                    const Buffer& x = c ? buf.R : buf.L;
-                    tp = std::max(tp, os.peak_only(x.data(), n));
+                    Oversampler1 os; os.prepare(4);
+                    const Buffer& x = c ? buf.R : buf.L; Buffer tmp(n);
+                    os.process(x.data(), tmp.data(), n, [&](float* hi, size_t m) { for (size_t i = 0; i < m; ++i) tp = std::max(tp, std::fabs(hi[i])); });
                 }
                 r.true_peak_db = lin_to_db(std::max(tp, sp)); }
 

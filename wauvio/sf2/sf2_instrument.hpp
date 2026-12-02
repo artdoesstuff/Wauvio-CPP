@@ -31,8 +31,8 @@ namespace wauvio {
             inline int gen_or(const std::vector<GenListEntry>& local, const std::vector<GenListEntry>& global_zone,
                                bool has_global, Generator g, int def)
             {
-                for (auto& e : local) if (e.oper == g) return e.amount.sh_amount();
-                if (has_global) for (auto& e : global_zone) if (e.oper == g) return e.amount.sh_amount();
+                for (auto& e : local) if (e.oper == g) return e.amount.sh_amount;
+                if (has_global) for (auto& e : global_zone) if (e.oper == g) return e.amount.sh_amount;
                 return def;
             }
 
@@ -42,12 +42,12 @@ namespace wauvio {
                 key_lo = 0; key_hi = 127; vel_lo = 0; vel_hi = 127;
                 bool local_key = false, local_vel = false;
                 for (auto& e : local) {
-                    if (e.oper == Generator::KeyRange) { key_lo = e.amount.lo(); key_hi = e.amount.hi(); local_key = true; }
-                    if (e.oper == Generator::VelRange) { vel_lo = e.amount.lo(); vel_hi = e.amount.hi(); local_vel = true; }
+                    if (e.oper == Generator::KeyRange) { key_lo = e.amount.ranges.lo; key_hi = e.amount.ranges.hi; local_key = true; }
+                    if (e.oper == Generator::VelRange) { vel_lo = e.amount.ranges.lo; vel_hi = e.amount.ranges.hi; local_vel = true; }
                 }
                 if (has_global) {
-                    if (!local_key) for (auto& e : global_zone) if (e.oper == Generator::KeyRange) { key_lo = e.amount.lo(); key_hi = e.amount.hi(); }
-                    if (!local_vel) for (auto& e : global_zone) if (e.oper == Generator::VelRange) { vel_lo = e.amount.lo(); vel_hi = e.amount.hi(); }
+                    if (!local_key) for (auto& e : global_zone) if (e.oper == Generator::KeyRange) { key_lo = e.amount.ranges.lo; key_hi = e.amount.ranges.hi; }
+                    if (!local_vel) for (auto& e : global_zone) if (e.oper == Generator::VelRange) { vel_lo = e.amount.ranges.lo; vel_hi = e.amount.ranges.hi; }
                 }
             }
 
@@ -64,7 +64,6 @@ namespace wauvio {
             explicit SoundFont(const std::string& path) {
                 raw_ = parse_sf2_file(path);
                 shared_buffer_ = build_shared_buffer();
-                raw_.sample_data.reset();
                 build_preset_index();
             }
 
@@ -97,7 +96,6 @@ namespace wauvio {
             wauvio::music::InstrumentPtr create_percussion_instrument(int /*bank_msb*/, int /*bank_lsb*/, int /*gm_note*/) const override {
                 int idx = find_percussion_preset_index();
                 if (idx < 0) return nullptr;
-                std::lock_guard<std::mutex> lk(*perc_cache_mtx_);
                 if (cached_percussion_preset_idx_ == idx && cached_percussion_kit_) return cached_percussion_kit_;
                 cached_percussion_kit_ = build_instrument_for_preset(static_cast<size_t>(idx));
                 cached_percussion_preset_idx_ = idx;
@@ -114,7 +112,6 @@ namespace wauvio {
             RawSoundFont raw_;
             std::shared_ptr<const StereoBuffer> shared_buffer_;
             std::map<std::pair<int,int>, size_t> preset_index_;
-            std::shared_ptr<std::mutex> perc_cache_mtx_ = std::make_shared<std::mutex>();
             mutable wauvio::music::InstrumentPtr cached_percussion_kit_;
             mutable int cached_percussion_preset_idx_ = -1;
 
@@ -170,8 +167,8 @@ namespace wauvio {
                         continue;
                     }
 
-                    int inst_idx = pgens.back().amount.w_amount();
-                    if (inst_idx < 0 || h.inst.size() < 2 || static_cast<size_t>(inst_idx) >= h.inst.size() - 1) continue;
+                    int inst_idx = pgens.back().amount.w_amount;
+                    if (inst_idx < 0 || static_cast<size_t>(inst_idx) >= h.inst.size()) continue;
 
                     int p_key_lo, p_key_hi, p_vel_lo, p_vel_hi;
                     key_vel_range(pgens, preset_global, has_preset_global, p_key_lo, p_key_hi, p_vel_lo, p_vel_hi);
@@ -197,8 +194,8 @@ namespace wauvio {
                             continue;
                         }
 
-                        int sample_idx = igens.back().amount.w_amount();
-                        if (sample_idx < 0 || h.shdr.size() < 2 || static_cast<size_t>(sample_idx) >= h.shdr.size() - 1) continue;
+                        int sample_idx = igens.back().amount.w_amount;
+                        if (sample_idx < 0 || static_cast<size_t>(sample_idx) >= h.shdr.size()) continue;
                         const SampleHeader& sh = h.shdr[static_cast<size_t>(sample_idx)];
 
                         auto i_val = [&](Generator g, int def) -> int {
@@ -211,7 +208,7 @@ namespace wauvio {
                         int eff_key_lo = std::max(p_key_lo, i_key_lo), eff_key_hi = std::min(p_key_hi, i_key_hi);
                         int eff_vel_lo = std::max(p_vel_lo, i_vel_lo), eff_vel_hi = std::min(p_vel_hi, i_vel_hi);
                         if (eff_key_lo > eff_key_hi || eff_vel_lo > eff_vel_hi) continue;
-                        if (sh.start >= sh.end || sh.end > raw_.sample_data_frames || sh.sample_rate == 0) continue;
+                        if (sh.start >= sh.end || sh.end > raw_.sample_data_frames) continue;
 
                         wauvio::music::SampleZone zone;
                         zone.shared_audio = shared_buffer_;

@@ -20,22 +20,10 @@
 #include <thread>
 #include <vector>
 
-#if defined(__SSE__) || defined(_M_X64) || (defined(_M_IX86_FP) && _M_IX86_FP >= 1)
-#  include <xmmintrin.h>
-#  define WAUVIO_HAS_SSE_FTZ 1
-#endif
-#if defined(__SSE3__) || defined(_M_X64)
-#  include <pmmintrin.h>
-#  define WAUVIO_HAS_SSE_DAZ 1
-#endif
-
 #ifdef _WIN32
 #  define WAUVIO_WINDOWS
 #  ifndef WIN32_LEAN_AND_MEAN
 #    define WIN32_LEAN_AND_MEAN
-#  endif
-#  ifndef NOMINMAX
-#    define NOMINMAX
 #  endif
 #  include <windows.h>
 #  include <mmsystem.h>
@@ -67,37 +55,6 @@ namespace wauvio {
         return cfg;
     }
 
-    /// RAII guard enabling hardware Flush-To-Zero / Denormals-Are-Zero during DSP blocks.
-    struct ScopedFlushDenormals {
-#ifdef WAUVIO_HAS_SSE_FTZ
-        unsigned int prev_ftz;
-#ifdef WAUVIO_HAS_SSE_DAZ
-        unsigned int prev_daz;
-#endif
-        ScopedFlushDenormals() noexcept
-            : prev_ftz(_MM_GET_FLUSH_ZERO_MODE())
-#ifdef WAUVIO_HAS_SSE_DAZ
-            , prev_daz(_MM_GET_DENORMALS_ZERO_MODE())
-#endif
-        {
-            _MM_SET_FLUSH_ZERO_MODE(_MM_FLUSH_ZERO_ON);
-#ifdef WAUVIO_HAS_SSE_DAZ
-            _MM_SET_DENORMALS_ZERO_MODE(_MM_DENORMALS_ZERO_ON);
-#endif
-        }
-        ~ScopedFlushDenormals() noexcept {
-            _MM_SET_FLUSH_ZERO_MODE(prev_ftz);
-#ifdef WAUVIO_HAS_SSE_DAZ
-            _MM_SET_DENORMALS_ZERO_MODE(prev_daz);
-#endif
-        }
-#else
-        ScopedFlushDenormals() noexcept = default;
-#endif
-        ScopedFlushDenormals(const ScopedFlushDenormals&) = delete;
-        ScopedFlushDenormals& operator=(const ScopedFlushDenormals&) = delete;
-    };
-
     // =============================================================================
     //  §3  BUFFER SYSTEM
     //  Mono: std::vector<float>
@@ -115,23 +72,21 @@ namespace wauvio {
         size_t size() const noexcept { return L.size(); }
         bool   empty() const noexcept { return L.empty(); }
 
-        void resize(size_t n, float val = 0.0f) { L.resize(n, val); R.resize(n, val); }
+        void resize(size_t n, float val = 0.0f) { L.assign(n, val); R.assign(n, val); }
 
         /// Collapse to mono by averaging L+R.
         Buffer to_mono() const {
-            const size_t n = std::min(L.size(), R.size());
-            Buffer out(n);
-            for (size_t i = 0; i < n; ++i)
+            Buffer out(L.size());
+            for (size_t i = 0; i < out.size(); ++i)
                 out[i] = (L[i] + R[i]) * 0.5f;
             return out;
         }
 
         /// Interleave L/R into LRLRLR… PCM for stereo WAV output.
         Buffer interleave() const {
-            const size_t n = std::min(L.size(), R.size());
             Buffer out;
-            out.reserve(n * 2);
-            for (size_t i = 0; i < n; ++i) {
+            out.reserve(L.size() * 2);
+            for (size_t i = 0; i < L.size(); ++i) {
                 out.push_back(L[i]);
                 out.push_back(R[i]);
             }

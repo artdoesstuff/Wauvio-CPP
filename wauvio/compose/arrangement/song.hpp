@@ -508,18 +508,15 @@ namespace wauvio {
                     s.role = SectionRole::Chorus; s.name = "Draft"; s.bars = quick_bars; s.energy = 0.75;
                     return { s };
                 }
-                auto mk = [](SectionRole r, const char* n, int b, double e) {
-                    SectionSpec s; s.role = r; s.name = n; s.bars = b; s.energy = e; return s;
-                };
-                SectionSpec intro   = mk(SectionRole::Intro,     "Intro",     4, 0.35);
+                SectionSpec intro   { SectionRole::Intro,     "Intro",     4, 0.35 };
                 intro.enable_melody = false; intro.enable_drums = false;
-                SectionSpec verse   = mk(SectionRole::Verse,     "Verse 1",   4, 0.55);
-                SectionSpec chorus  = mk(SectionRole::Chorus,    "Chorus 1",  4, 0.85);
+                SectionSpec verse   { SectionRole::Verse,     "Verse 1",   4, 0.55 };
+                SectionSpec chorus  { SectionRole::Chorus,    "Chorus 1",  4, 0.85 };
                 chorus.enable_counter = true;
-                SectionSpec verse2  = mk(SectionRole::Verse,     "Verse 2",   4, 0.65);
-                SectionSpec chorus2 = mk(SectionRole::Chorus,    "Chorus 2",  4, 0.90);
+                SectionSpec verse2  { SectionRole::Verse,     "Verse 2",   4, 0.65 };
+                SectionSpec chorus2 { SectionRole::Chorus,    "Chorus 2",  4, 0.90 };
                 chorus2.enable_counter = true;
-                SectionSpec outro   = mk(SectionRole::Outro,     "Outro",     4, 0.30);
+                SectionSpec outro   { SectionRole::Outro,     "Outro",     4, 0.30 };
                 outro.enable_drums = false; outro.enable_bass = false;
                 return { intro, verse, chorus, verse2, chorus2, outro };
             }
@@ -678,7 +675,6 @@ namespace wauvio {
                             size_t ci = 0;
                             while (acc < target_beats - 1e-6 && !sec_prog.chords.empty()) {
                                 RomanChord rc = sec_prog.chords[ci % sec_prog.chords.size()];
-                                if (!std::isfinite(rc.duration_beats) || rc.duration_beats <= 0.0) rc.duration_beats = 1.0;
                                 rc.duration_beats = std::min(rc.duration_beats, target_beats - acc);
                                 fitted.push_back(rc);
                                 acc += rc.duration_beats;

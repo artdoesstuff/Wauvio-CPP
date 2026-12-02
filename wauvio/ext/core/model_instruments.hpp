@@ -225,13 +225,13 @@ namespace wauvio {
                 double b0 = 1, b1 = 0, b2 = 0, a1 = 0, a2 = 0, z1 = 0, z2 = 0;
                 static Biquad bandpass(double f0, double q, double sr) {
                     f0 = std::max(20.0, std::min(f0, 0.45 * sr));
-                    const double w = 2.0 * wauvio::PI * f0 / sr, al = std::sin(w) / (2.0 * std::max(0.1, q)), c = std::cos(w), a0 = 1.0 + al;
+                    const double w = 2.0 * M_PI * f0 / sr, al = std::sin(w) / (2.0 * std::max(0.1, q)), c = std::cos(w), a0 = 1.0 + al;
                     Biquad b; b.b0 = al / a0; b.b1 = 0.0; b.b2 = -al / a0; b.a1 = -2.0 * c / a0; b.a2 = (1.0 - al) / a0;
                     return b;
                 }
                 static Biquad lowpass(double f0, double q, double sr) {
                     f0 = std::max(20.0, std::min(f0, 0.45 * sr));
-                    const double w = 2.0 * wauvio::PI * f0 / sr, al = std::sin(w) / (2.0 * std::max(0.1, q)), c = std::cos(w), a0 = 1.0 + al;
+                    const double w = 2.0 * M_PI * f0 / sr, al = std::sin(w) / (2.0 * std::max(0.1, q)), c = std::cos(w), a0 = 1.0 + al;
                     Biquad b; b.b0 = (1.0 - c) / 2.0 / a0; b.b1 = (1.0 - c) / a0; b.b2 = (1.0 - c) / 2.0 / a0; b.a1 = -2.0 * c / a0; b.a2 = (1.0 - al) / a0;
                     return b;
                 }
@@ -244,17 +244,11 @@ namespace wauvio {
                 const double G = std::pow(10.0, r.gain_db / 20.0), x = f / r.hz - r.hz / f;
                 return 1.0 + (G - 1.0) / std::sqrt(1.0 + r.q * r.q * x * x);
             }
-            // O(1) analytical Parseval/Jury RMS calibration of a 2nd-order IIR filter under uniform [-1, 1] white noise (var = 1/3).
-            inline double bp_noise_calib(const Biquad& proto, uint32_t /*seed*/) {
-                const double b0 = proto.b0, b1 = proto.b1, b2 = proto.b2;
-                const double a1 = proto.a1, a2 = proto.a2;
-                const double denom = (1.0 - a2) * ((1.0 + a2) * (1.0 + a2) - a1 * a1);
-                if (denom <= 1e-15) return 1.0;
-                const double num = (1.0 + a2) * (b0 * b0 + b1 * b1 + b2 * b2)
-                                 - 2.0 * a1 * (b0 * b1 + b1 * b2)
-                                 + 2.0 * (a1 * a1 - a2 - a2 * a2) * b0 * b2;
-                const double var_out = std::max(1e-12, (num / denom) * (1.0 / 3.0));
-                return 1.0 / std::sqrt(var_out);
+            // rms-calibration of a band-passed white-noise source so that "breath_db" is relative to a unit-rms tone
+            inline double bp_noise_calib(const Biquad& proto, uint32_t seed) {
+                Biquad b = proto; wauvio::osc::NoiseGenerator ng(seed); double s2 = 0.0; const int N = 16384;
+                for (int i = 0; i < N; ++i) { const double y = b.tick(ng.tick_white()); if (i > 512) s2 += y * y; }
+                return 1.0 / std::sqrt(std::max(1e-12, s2 / (N - 512)));
             }
 
             inline StereoBuffer render(const TimbreRecipe& r, const Note& note, int sample_rate) {
@@ -383,7 +377,7 @@ namespace wauvio {
                     const double chiff_lin  = std::pow(10.0, w.chiff_db / 20.0) * chiff_mult;
                     const double chiff_tau  = std::max(0.002, w.chiff_ms * 0.001 / 2.5);
 
-                    double phase = 0.0, lfo_ph = 2.0 * wauvio::PI * (0.37 * v), rate_walk = 0.0, jn = 0.0, an = 0.0;
+                    double phase = 0.0, lfo_ph = 2.0 * M_PI * (0.37 * v), rate_walk = 0.0, jn = 0.0, an = 0.0;
                     double Acur[KMAX + 2], Adel[KMAX + 2], Atgt[KMAX + 2];
                     for (int k = 0; k <= KMAX + 1; ++k) { Acur[k] = 0.0; Adel[k] = 0.0; Atgt[k] = 0.0; }
                     const int BLK = 32;
@@ -395,7 +389,7 @@ namespace wauvio {
                         if (ton > 0.0) {
                             a = (ton < attack_s) ? std::pow(ton / attack_s, w.attack_shape) * (1.0 + over)
                                                  : 1.0 + over * std::exp(-(ton - attack_s) / over_tau);
-                            if (t > gate_end) { const double rel = (t - gate_end) / rel_s; a *= (rel >= 1.0) ? 0.0 : 0.5 + 0.5 * std::cos(wauvio::PI * rel); }
+                            if (t > gate_end) { const double rel = (t - gate_end) / rel_s; a *= (rel >= 1.0) ? 0.0 : 0.5 + 0.5 * std::cos(M_PI * rel); }
                         }
                         const double qb = velocity * a;
 
@@ -421,28 +415,17 @@ namespace wauvio {
                         phase += TWO_PI * f / sr; if (phase > TWO_PI) phase -= TWO_PI;
 
                         // spectrum update per block (amplitudes interpolate linearly inside the block)
-                        static thread_local int Kact_w = KMAX;
-                        static thread_local double breath_q_w = 1.0;
                         if (static_cast<int>(i % BLK) == 0) {
                             const double qs = std::max(qb, 0.0);
                             double P = spectrum(f, qs, Atgt);
                             const double comp = std::pow(P_ref / std::max(P, 1e-12), 0.5 * w.power_comp);
                             const double scale = norm * comp;
                             if (!primed) { for (int k = 1; k <= KMAX; ++k) Acur[k] = Atgt[k] * scale; primed = true; }
-                            int kmax_active = 1;
-                            for (int k = 1; k <= KMAX; ++k) {
-                                const double nxt = Atgt[k] * scale;
-                                Adel[k] = (nxt - Acur[k]) / BLK;
-                                Atgt[k] = nxt;
-                                if (std::fabs(Acur[k]) > 1e-4 || std::fabs(nxt) > 1e-4) kmax_active = k;
-                            }
-                            Kact_w = kmax_active;
-                            breath_q_w = (breath_lin > 0.0 && w.breath_follow != 0.0)
-                                ? std::pow(std::max(qb, 0.02) / 0.66, w.breath_follow) : 1.0;
+                            for (int k = 1; k <= KMAX; ++k) { const double nxt = Atgt[k] * scale; Adel[k] = (nxt - Acur[k]) / BLK; Atgt[k] = nxt; }
                         }
                         const double c1 = std::cos(phase), s1 = std::sin(phase);
                         double sk_prev = 0.0, sk = s1, tone = 0.0;
-                        for (int k = 1; k <= Kact_w; ++k) {
+                        for (int k = 1; k <= KMAX; ++k) {
                             tone += Acur[k] * sk;
                             const double sn = 2.0 * c1 * sk - sk_prev; sk_prev = sk; sk = sn;
                             Acur[k] += Adel[k];
@@ -457,7 +440,7 @@ namespace wauvio {
                         double nz = 0.0;
                         if (breath_lin > 0.0 && ton > 0.0) {
                             nz = breath_bp.tick(noise.tick_white()) * breath_cal * breath_lin
-                               * breath_q_w * (1.0 + w.breath_tone_mod * c1);
+                               * std::pow(std::max(qb, 0.02) / 0.66, w.breath_follow) * (1.0 + w.breath_tone_mod * c1);
                         }
                         double ch = 0.0;
                         if (chiff_lin > 0.0 && ton > 0.0) ch = chiff_bp.tick(chiff_noise.tick_white()) * chiff_cal * chiff_lin * std::exp(-ton / chiff_tau);
@@ -479,7 +462,7 @@ namespace wauvio {
                 }
                 const size_t f = std::min(out.L.size() / 4, static_cast<size_t>(0.006 * sample_rate));
                 for (size_t i = 0; i < f; ++i) {
-                    const float g = static_cast<float>(0.5 - 0.5 * std::cos(wauvio::PI * static_cast<double>(i) / static_cast<double>(std::max<size_t>(1, f))));
+                    const float g = static_cast<float>(0.5 - 0.5 * std::cos(M_PI * static_cast<double>(i) / static_cast<double>(std::max<size_t>(1, f))));
                     out.L[out.L.size() - 1 - i] *= g; out.R[out.R.size() - 1 - i] *= g;
                 }
                 return out;
@@ -577,7 +560,7 @@ namespace wauvio {
                     double power = 0.0;
                     for (int k = 1; k <= KMAX; ++k) {
                         if (k > K) { A[k] = 0.0; continue; }
-                        const double f = k * f0, comb = std::fabs(std::sin(wauvio::PI * k * b.pluck_pos));
+                        const double f = k * f0, comb = std::fabs(std::sin(M_PI * k * b.pluck_pos));
                         const double a = std::exp(-pluck_tilt * logk[k]) * (0.15 + 0.85 * comb) * body(f);
                         A[k] = a; power += a * a;
                     }
@@ -632,7 +615,7 @@ namespace wauvio {
                                 a = (ton < attack_s) ? std::pow(ton / attack_s, b.attack_shape) * (1.0 + over) : 1.0 + over * std::exp(-(ton - attack_s) / over_tau);
                                 if (t > gate_end) {
                                     const double rel = t - gate_end;
-                                    a *= (ring_s > 0.0) ? std::exp(-rel / ring_s) : ((rel / rel_s >= 1.0) ? 0.0 : 0.5 + 0.5 * std::cos(wauvio::PI * rel / rel_s));
+                                    a *= (ring_s > 0.0) ? std::exp(-rel / ring_s) : ((rel / rel_s >= 1.0) ? 0.0 : 0.5 + 0.5 * std::cos(M_PI * rel / rel_s));
                                 }
                             }
                         }
@@ -673,21 +656,11 @@ namespace wauvio {
                                 scale = norm * std::pow(P_ref / std::max(P, 1e-12), 0.5 * b.power_comp);
                             }
                             if (!primed) { for (int k = 1; k <= KMAX; ++k) Acur[k] = Atgt[k] * scale; primed = true; }
-                            int kmax_active = 1;
-                            for (int k = 1; k <= KMAX; ++k) {
-                                const double nxt = Atgt[k] * scale;
-                                Adel[k] = (nxt - Acur[k]) / BLK;
-                                Atgt[k] = nxt;
-                                if (std::fabs(Acur[k]) > 1e-4 || std::fabs(nxt) > 1e-4) kmax_active = k;
-                            }
-                            Acur[0] = static_cast<double>(kmax_active);
-                            Adel[0] = (!pluck && b.bow_noise_follow != 0.0)
-                                ? std::pow(std::max(qb, 0.02) / 0.66, b.bow_noise_follow) : 1.0;
+                            for (int k = 1; k <= KMAX; ++k) { const double nxt = Atgt[k] * scale; Adel[k] = (nxt - Acur[k]) / BLK; Atgt[k] = nxt; }
                         }
-                        const int Kact_b = std::clamp(static_cast<int>(Acur[0]), 1, KMAX);
                         const double c1 = std::cos(phase), s1 = std::sin(phase);
                         double sk_prev = 0.0, sk = s1, tone = 0.0;
-                        for (int k = 1; k <= Kact_b; ++k) { tone += Acur[k] * sk; const double sn = 2.0 * c1 * sk - sk_prev; sk_prev = sk; sk = sn; Acur[k] += Adel[k]; }
+                        for (int k = 1; k <= KMAX; ++k) { tone += Acur[k] * sk; const double sn = 2.0 * c1 * sk - sk_prev; sk_prev = sk; sk = sn; Acur[k] += Adel[k]; }
 
                         double am = 1.0;
                         if (!pluck) {
@@ -697,7 +670,7 @@ namespace wauvio {
                         }
                         double nz = 0.0, sc = 0.0;
                         if (!pluck && ton > 0.0) {
-                            nz = bow_bp.tick(noise.tick_white()) * bow_cal * bow_lin * Adel[0];
+                            nz = bow_bp.tick(noise.tick_white()) * bow_cal * bow_lin * std::pow(std::max(qb, 0.02) / 0.66, b.bow_noise_follow);
                             sc = scr_bp.tick(scrape_noise.tick_white()) * scr_cal * scr_lin * std::exp(-ton / scr_tau);
                             if (tremolo) sc *= 1.0 + 3.0 * (0.5 + 0.5 * std::cos(TWO_PI * 13.0 * t));
                         } else if (pluck && ton > 0.0) {
@@ -709,7 +682,7 @@ namespace wauvio {
                                          : ((tone * am + nz) * velocity * a + sc * velocity) * mod_volume;
                     }
                     const double pan = (nv == 1) ? 0.0 : std::max(-0.95, std::min(0.95, vpos * 2.0 * std::min(1.0, r.stereo_width * 1.6)));
-                    const double gl = std::cos((pan + 1.0) * wauvio::PI / 4.0), gr = std::sin((pan + 1.0) * wauvio::PI / 4.0), vs = 1.0 / std::sqrt(static_cast<double>(nv));
+                    const double gl = std::cos((pan + 1.0) * M_PI / 4.0), gr = std::sin((pan + 1.0) * M_PI / 4.0), vs = 1.0 / std::sqrt(static_cast<double>(nv));
                     for (size_t i = 0; i < n; ++i) { Lacc[i] += voice[i] * gl * vs * 1.4142135; Racc[i] += voice[i] * gr * vs * 1.4142135; }
                 }
                 const double G = r.gain * b.level;
@@ -722,7 +695,7 @@ namespace wauvio {
                 }
                 const size_t fd = std::min(out.L.size() / 4, static_cast<size_t>(0.006 * sample_rate));
                 for (size_t i = 0; i < fd; ++i) {
-                    const float g = static_cast<float>(0.5 - 0.5 * std::cos(wauvio::PI * static_cast<double>(i) / static_cast<double>(std::max<size_t>(1, fd))));
+                    const float g = static_cast<float>(0.5 - 0.5 * std::cos(M_PI * static_cast<double>(i) / static_cast<double>(std::max<size_t>(1, fd))));
                     out.L[out.L.size() - 1 - i] *= g; out.R[out.R.size() - 1 - i] *= g;
                 }
                 return out;
@@ -817,8 +790,8 @@ namespace wauvio {
                         const double Bk = (p.inharm_B_oct == 0.0) ? p.inharm_B : p.inharm_B * std::pow(2.0, p.inharm_B_oct * std::log2(std::max(20.0, f0) / 261.6256));
                         const double fk = k * f0 * std::sqrt(1.0 + Bk * k * k);
                         if (fk > 0.45 * sr) break;
-                        double a = std::pow(static_cast<double>(k), -tilt) * ((1.0 - p.comb_depth) + p.comb_depth * std::fabs(std::sin(wauvio::PI * k * pos)));
-                        if (p.pickup_pos > 0.0) a *= (1.0 - p.pickup_depth) + p.pickup_depth * std::fabs(std::sin(wauvio::PI * k * p.pickup_pos));
+                        double a = std::pow(static_cast<double>(k), -tilt) * ((1.0 - p.comb_depth) + p.comb_depth * std::fabs(std::sin(M_PI * k * pos)));
+                        if (p.pickup_pos > 0.0) a *= (1.0 - p.pickup_depth) + p.pickup_depth * std::fabs(std::sin(M_PI * k * p.pickup_pos));
                         a *= res_mag(fk, p.pickup_res);
                         for (int j = 0; j < 6; ++j) a *= res_mag(fk, p.res[j]);
                         a /= std::sqrt(1.0 + std::pow(fk / std::max(100.0, cutoff), 2.0 * p.cutoff_order));
@@ -860,7 +833,7 @@ namespace wauvio {
                             for (int k = 0; k < K; ++k) {
                                 const double w = TWO_PI * parts[k].f * fs / sr; c[k] = std::cos(w); s[k] = std::sin(w);
                                 const double e1 = std::exp(-ts / parts[k].tau), e2 = std::exp(-ts / (parts[k].tau * mult));
-                                const double rise = 0.5 - 0.5 * std::cos(wauvio::PI * std::min(1.0, ts / std::max(0.0003, p.attack_ms * 0.001)));
+                                const double rise = 0.5 - 0.5 * std::cos(M_PI * std::min(1.0, ts / std::max(0.0003, p.attack_ms * 0.001)));
                                 const double nxt = parts[k].A * ((1.0 - m2) * e1 + m2 * e2) * gate * sp.mix * rise;
                                 if (!primed) cur[k] = nxt;
                                 del[k] = (nxt - cur[k]) / BLK;
@@ -918,7 +891,7 @@ namespace wauvio {
                 }
                 const size_t fd = std::min(out.L.size() / 4, static_cast<size_t>(0.006 * sample_rate));
                 for (size_t i = 0; i < fd; ++i) {
-                    const float g = static_cast<float>(0.5 - 0.5 * std::cos(wauvio::PI * static_cast<double>(i) / static_cast<double>(std::max<size_t>(1, fd))));
+                    const float g = static_cast<float>(0.5 - 0.5 * std::cos(M_PI * static_cast<double>(i) / static_cast<double>(std::max<size_t>(1, fd))));
                     out.L[out.L.size() - 1 - i] *= g; out.R[out.R.size() - 1 - i] *= g;
                 }
                 return out;
@@ -1012,7 +985,7 @@ namespace wauvio {
                 for (size_t i = 0; i < n; ++i) {
                     const double t = static_cast<double>(i) / sr;
                     double a = (t < attack_s) ? std::pow(t / attack_s, o.attack_shape) : 1.0;
-                    if (t > gate_end) { const double rel = (t - gate_end) / rel_s; a *= (rel >= 1.0) ? 0.0 : 0.5 + 0.5 * std::cos(wauvio::PI * rel); }
+                    if (t > gate_end) { const double rel = (t - gate_end) / rel_s; a *= (rel >= 1.0) ? 0.0 : 0.5 + 0.5 * std::cos(M_PI * rel); }
                     if (!primed || static_cast<int>(i % BLK) == 0) {
                         double cents = 0.0;
                         if (o.vib_depth_cents > 0.0 && t > o.vib_delay_s) cents += o.vib_depth_cents * smooth01((t - o.vib_delay_s) / std::max(0.01, o.vib_onset_s)) * std::sin(TWO_PI * o.vib_rate_hz * t);
@@ -1060,7 +1033,7 @@ namespace wauvio {
                 }
                 const size_t fd = std::min(out.L.size() / 4, static_cast<size_t>(0.006 * sample_rate));
                 for (size_t i = 0; i < fd; ++i) {
-                    const float g = static_cast<float>(0.5 - 0.5 * std::cos(wauvio::PI * static_cast<double>(i) / static_cast<double>(std::max<size_t>(1, fd))));
+                    const float g = static_cast<float>(0.5 - 0.5 * std::cos(M_PI * static_cast<double>(i) / static_cast<double>(std::max<size_t>(1, fd))));
                     out.L[out.L.size() - 1 - i] *= g; out.R[out.R.size() - 1 - i] *= g;
                 }
                 return out;
@@ -1154,7 +1127,7 @@ namespace wauvio {
                         switch (p.grain_shape) {
                             case 0: t = span * u; break;                                              // uniform
                             case 1: t = span * (1.0 - std::pow(1.0 - u, 2.2)); a *= (1.0 - 0.7 * u); break;   // front-loaded, decaying density
-                            case 2: t = span * u; a *= std::sin(wauvio::PI * std::min(1.0, u + 0.02)); break;       // swell (shake stroke, rain stick)
+                            case 2: t = span * u; a *= std::sin(M_PI * std::min(1.0, u + 0.02)); break;       // swell (shake stroke, rain stick)
                             default: t = span * (u + 0.35 * u * u * 0.0); a = 0.8 + 0.4 * g.next(); break;   // periodic (ratchet, guiro)
                         }
                         double rhz = 0.0;
@@ -1270,7 +1243,7 @@ namespace wauvio {
                 }
                 const size_t fd = std::min(out.L.size() / 4, static_cast<size_t>(0.006 * sample_rate));
                 for (size_t i = 0; i < fd; ++i) {
-                    const float g = static_cast<float>(0.5 - 0.5 * std::cos(wauvio::PI * static_cast<double>(i) / static_cast<double>(std::max<size_t>(1, fd))));
+                    const float g = static_cast<float>(0.5 - 0.5 * std::cos(M_PI * static_cast<double>(i) / static_cast<double>(std::max<size_t>(1, fd))));
                     out.L[out.L.size() - 1 - i] *= g; out.R[out.R.size() - 1 - i] *= g;
                 }
                 return out;
@@ -1401,7 +1374,7 @@ namespace wauvio {
                         double a = 0.0;
                         if (ton > 0.0) {
                             a = (ton < attack_s) ? std::pow(ton / attack_s, v.attack_shape) * (1.0 + v.overshoot) : 1.0 + v.overshoot * std::exp(-(ton - attack_s) / 0.12);
-                            if (t > gate_end) { const double rel = t - gate_end; a *= (ring_s > 0.0) ? std::exp(-rel / ring_s) : ((rel / rel_s >= 1.0) ? 0.0 : 0.5 + 0.5 * std::cos(wauvio::PI * rel / rel_s)); }
+                            if (t > gate_end) { const double rel = t - gate_end; a *= (ring_s > 0.0) ? std::exp(-rel / ring_s) : ((rel / rel_s >= 1.0) ? 0.0 : 0.5 + 0.5 * std::cos(M_PI * rel / rel_s)); }
                         }
                         const double qb = velocity * a;
 
@@ -1426,34 +1399,24 @@ namespace wauvio {
                             const double P = spectrum(f, std::max(qb, 0.0), scale_v, Atgt);
                             const double scale = norm * std::pow(P_ref / std::max(P, 1e-12), 0.5 * v.power_comp) * voicing;
                             if (!primed) { for (int k = 1; k <= KMAX; ++k) Acur[k] = Atgt[k] * scale; primed = true; }
-                            int kmax_active = 1;
-                            for (int k = 1; k <= KMAX; ++k) {
-                                const double nxt = Atgt[k] * scale;
-                                Adel[k] = (nxt - Acur[k]) / BLK;
-                                Atgt[k] = nxt;
-                                if (std::fabs(Acur[k]) > 1e-4 || std::fabs(nxt) > 1e-4) kmax_active = k;
-                            }
-                            Acur[0] = static_cast<double>(kmax_active);
-                            Adel[0] = (noise_lin > 0.0 && v.breath_follow != 0.0)
-                                ? std::pow(std::max(qb, 0.02) / 0.66, v.breath_follow) : 1.0;
+                            for (int k = 1; k <= KMAX; ++k) { const double nxt = Atgt[k] * scale; Adel[k] = (nxt - Acur[k]) / BLK; Atgt[k] = nxt; }
                         }
-                        const int Kact_v = std::clamp(static_cast<int>(Acur[0]), 1, KMAX);
                         const double c1 = std::cos(phase), s1 = std::sin(phase);
                         double sk_prev = 0.0, sk = s1, tone = 0.0;
-                        for (int k = 1; k <= Kact_v; ++k) { tone += Acur[k] * sk; const double sn = 2.0 * c1 * sk - sk_prev; sk_prev = sk; sk = sn; Acur[k] += Adel[k]; }
+                        for (int k = 1; k <= KMAX; ++k) { tone += Acur[k] * sk; const double sn = 2.0 * c1 * sk - sk_prev; sk_prev = sk; sk = sn; Acur[k] += Adel[k]; }
                         double am = 1.0 + v.vib_am * vib_wave * vib_ramp;
                         if (v.shimmer > 0.0) { an += (jit.tick_white() - an) * 0.004; am *= 1.0 + v.shimmer * an * 40.0; }
                         double nz = 0.0;
                         if (noise_lin > 0.0 && ton > 0.0) {
                             const double w = noise.tick_white();
                             const double nsum = wgt[0] * bp[0].tick(w) * cal[0] + wgt[1] * bp[1].tick(w) * cal[1] + wgt[2] * bp[2].tick(w) * cal[2];
-                            nz = nsum * noise_lin * Adel[0] * (1.0 + v.breath_tone_mod * voicing * c1);
+                            nz = nsum * noise_lin * std::pow(std::max(qb, 0.02) / 0.66, v.breath_follow) * (1.0 + v.breath_tone_mod * voicing * c1);
                         }
                         const double mod_volume = std::max(0.0, 1.0 + eval_mod_sum(ModTarget::Volume, t));
                         voice[i] = (tone * am + nz) * velocity * a * mod_volume;
                     }
                     const double pan = (nv == 1) ? 0.0 : std::max(-0.95, std::min(0.95, vpos * 2.0 * std::min(1.0, r.stereo_width * 1.6)));
-                    const double gl = std::cos((pan + 1.0) * wauvio::PI / 4.0), gr = std::sin((pan + 1.0) * wauvio::PI / 4.0), vs = 1.0 / std::sqrt(static_cast<double>(nv));
+                    const double gl = std::cos((pan + 1.0) * M_PI / 4.0), gr = std::sin((pan + 1.0) * M_PI / 4.0), vs = 1.0 / std::sqrt(static_cast<double>(nv));
                     for (size_t i = 0; i < n; ++i) { Lacc[i] += voice[i] * gl * vs * 1.4142135; Racc[i] += voice[i] * gr * vs * 1.4142135; }
                 }
                 const double G = r.gain * v.level;
@@ -1466,7 +1429,7 @@ namespace wauvio {
                 }
                 const size_t fd = std::min(out.L.size() / 4, static_cast<size_t>(0.006 * sample_rate));
                 for (size_t i = 0; i < fd; ++i) {
-                    const float g = static_cast<float>(0.5 - 0.5 * std::cos(wauvio::PI * static_cast<double>(i) / static_cast<double>(std::max<size_t>(1, fd))));
+                    const float g = static_cast<float>(0.5 - 0.5 * std::cos(M_PI * static_cast<double>(i) / static_cast<double>(std::max<size_t>(1, fd))));
                     out.L[out.L.size() - 1 - i] *= g; out.R[out.R.size() - 1 - i] *= g;
                 }
                 return out;
@@ -1614,9 +1577,8 @@ namespace wauvio {
                 double mod_pitch_semi = eval_mod_sum(ModTarget::Pitch, t);
                 if (mod_pitch_semi != 0.0) pitch_mult *= std::pow(2.0, mod_pitch_semi / 12.0);
 
-                const double detune_mult = (r.detune_cents == 0.0) ? 1.0 : std::exp2(r.detune_cents / 1200.0);
                 osc1.frequency = base_freq * pitch_mult;
-                osc2.frequency = base_freq * r.osc2_ratio * detune_mult * pitch_mult;
+                osc2.frequency = base_freq * r.osc2_ratio * std::pow(2.0, r.detune_cents / 1200.0) * pitch_mult;
 
                 float sample;
                 if (art_click_only) {
@@ -1655,13 +1617,10 @@ namespace wauvio {
                     sample = static_cast<float>(sample * (1.0 - tremolo_depth * 0.5 + tremolo_depth * 0.5 * tlfo));
                 }
 
-                if ((i & 15u) == 0u) {
-                    double mod_filter_hz = eval_mod_sum(ModTarget::FilterCutoff, t);
-                    if (r.filter_env_amount != 0.0 || mod_filter_hz != 0.0) {
-                        double sweep = r.filter_env_amount * (1.0 - t / duration) + mod_filter_hz;
-                        filt.cutoff = std::clamp(r.filter_cutoff * filter_scale + sweep, 60.0, 0.45 * static_cast<double>(sample_rate));
-                        filt.update_coeffs(sample_rate);
-                    }
+                double mod_filter_hz = eval_mod_sum(ModTarget::FilterCutoff, t);
+                if (r.filter_env_amount != 0.0 || mod_filter_hz != 0.0) {
+                    double sweep = r.filter_env_amount * (1.0 - t / duration) + mod_filter_hz;
+                    filt.cutoff = std::max(60.0, r.filter_cutoff * filter_scale + sweep);
                 }
                 sample = filt.tick(sample, sample_rate);
 
@@ -1706,7 +1665,7 @@ namespace wauvio {
             {
                 const size_t f = std::min(out.L.size() / 4, static_cast<size_t>(0.006 * sample_rate));
                 for (size_t i = 0; i < f; ++i) {
-                    const float g = static_cast<float>(0.5 - 0.5 * std::cos(wauvio::PI * static_cast<double>(i) / static_cast<double>(std::max<size_t>(1, f))));
+                    const float g = static_cast<float>(0.5 - 0.5 * std::cos(M_PI * static_cast<double>(i) / static_cast<double>(std::max<size_t>(1, f))));
                     out.L[out.L.size() - 1 - i] *= g; out.R[out.R.size() - 1 - i] *= g;
                 }
             }
@@ -1719,11 +1678,9 @@ namespace wauvio {
 
             explicit ModeledInstrument(std::string instrument_name = "") {
                 name = std::move(instrument_name);
-            }
-
-        protected:
-            StereoBuffer render_fallback(const Note& note, int sample_rate) const override {
-                return render_timbre(recipe, note, sample_rate);
+                fallback_model = [this](const Note& note, int sample_rate) {
+                    return render_timbre(this->recipe, note, sample_rate);
+                };
             }
         };
 

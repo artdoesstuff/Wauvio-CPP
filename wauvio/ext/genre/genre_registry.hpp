@@ -134,39 +134,20 @@ namespace wauvio {
 
             inline const std::vector<GenrePresetPtr>& all() { return detail::registry_storage(); }
 
-            namespace detail {
-                inline std::unordered_map<std::string, GenrePresetPtr>& registry_index() {
-                    static std::unordered_map<std::string, GenrePresetPtr> idx = [] {
-                        std::unordered_map<std::string, GenrePresetPtr> m;
-                        const auto& v = registry_storage();
-                        m.reserve(v.size() * 3);
-                        for (const auto& p : v) m[normalize_name(p->name)] = p;
-                        for (const auto& p : v)
-                            for (const auto& a : p->aliases)
-                                m.emplace(normalize_name(a), p);
-                        return m;
-                    }();
-                    return idx;
-                }
-            }
-
             // Adds (or replaces, if the name is already taken) a preset in the registry.
             inline void add(GenrePresetPtr preset) {
                 if (!preset) return;
-                auto& v = detail::registry_storage();
-                auto& idx = detail::registry_index();
-                const std::string key = detail::normalize_name(preset->name);
-                idx[key] = preset;
-                for (const auto& a : preset->aliases) idx[detail::normalize_name(a)] = preset;
+                auto& v = detail::registry_storage(); const std::string key = detail::normalize_name(preset->name);
                 for (auto& p : v) if (detail::normalize_name(p->name) == key) { p = preset; return; }
                 v.push_back(std::move(preset));
             }
 
             // Finds a preset by name or alias; nullptr if there is none.
             inline GenrePresetPtr find(const std::string& name) {
-                const auto& idx = detail::registry_index();
-                auto it = idx.find(detail::normalize_name(name));
-                return it == idx.end() ? nullptr : it->second;
+                const std::string key = detail::normalize_name(name);
+                for (auto& p : all()) if (detail::normalize_name(p->name) == key) return p;
+                for (auto& p : all()) for (auto& a : p->aliases) if (detail::normalize_name(a) == key) return p;
+                return nullptr;
             }
 
             inline std::vector<std::string> names() { std::vector<std::string> n; for (auto& p : all()) n.push_back(p->name); return n; }

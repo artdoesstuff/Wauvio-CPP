@@ -67,36 +67,22 @@ namespace wauvio {
                 const float wd = static_cast<float>(std::min(1.0, std::max(0.0, width)));
                 const float out_scale = 0.35355339f;    // 0.5/sqrt(2): wet RMS ~= input RMS for noise input
 
-                ScopedFlushDenormals ftz_guard;
-                double lfo_s[N], lfo_c[N], lfo_ds[N], lfo_dc[N];
-                const double t0 = static_cast<double>(pos_) / sr;
-                for (int k = 0; k < N; ++k) {
-                    const double w = TWO_PI * mod_rate_hz * (0.8 + 0.05 * k);
-                    const double ph = w * t0 + k * 0.9;
-                    lfo_s[k] = std::sin(ph); lfo_c[k] = std::cos(ph);
-                    lfo_ds[k] = std::sin(w / sr); lfo_dc[k] = std::cos(w / sr);
-                }
                 for (size_t i = 0; i < n; ++i) {
                     const float xl = L[i], xr = R[i];
                     // pre-delay -> allpass diffusion
                     pre_.push(0.5f * (xl + xr));
-                    float s = pre_n > 0 ? pre_.read_int(static_cast<size_t>(pre_n)) : 0.5f * (xl + xr);
+                    float s = pre_n > 0 ? pre_.read(static_cast<double>(pre_n)) : 0.5f * (xl + xr);
                     for (int a = 0; a < 4; ++a) {
-                        const float y = ap_[a].read_int(static_cast<size_t>(ap_len_[a]));
+                        const float y = ap_[a].read(static_cast<double>(ap_len_[a]));
                         const float w = s + apg * y;
                         ap_[a].push(w);
                         s = y - apg * w;
                     }
                     // FDN
                     float y[N], f[N]; float sum = 0.0f;
+                    const double t = static_cast<double>(pos_ + i) / sr;
                     for (int k = 0; k < N; ++k) {
-                        double wob = 0.0;
-                        if (mod_s > 0.0) {
-                            wob = mod_s * lfo_s[k];
-                            const double ns = lfo_s[k] * lfo_dc[k] + lfo_c[k] * lfo_ds[k];
-                            const double nc = lfo_c[k] * lfo_dc[k] - lfo_s[k] * lfo_ds[k];
-                            lfo_s[k] = ns; lfo_c[k] = nc;
-                        }
+                        const double wob = mod_s > 0.0 ? mod_s * std::sin(TWO_PI * mod_rate_hz * (0.8 + 0.05 * k) * t + k * 0.9) : 0.0;
                         y[k] = line_[k].read(d[k] + wob);
                         lp_[k] += static_cast<float>(damp_a) * (y[k] - lp_[k]);        // damping
                         lp_[k] = flush_denormal(lp_[k]);
@@ -275,20 +261,20 @@ namespace wauvio {
             }
 
             void block() {
-                if (x_tmp_.size() != F) { x_tmp_.resize(F); acc_tmp_.resize(F); }
                 for (int c = 0; c < 2; ++c) {
-                    for (size_t k = 0; k < B; ++k) { x_tmp_[k] = prev_[c][k]; x_tmp_[B + k] = inbuf_[c][k]; }
+                    std::vector<std::complex<float>> x(F);
+                    for (size_t k = 0; k < B; ++k) { x[k] = prev_[c][k]; x[B + k] = inbuf_[c][k]; }
                     std::copy(inbuf_[c].begin(), inbuf_[c].end(), prev_[c].begin());
-                    fft(x_tmp_, false);
-                    fdl_[c][fdl_pos_] = x_tmp_;
-                    std::fill(acc_tmp_.begin(), acc_tmp_.end(), std::complex<float>(0, 0));
+                    fft(x, false);
+                    fdl_[c][fdl_pos_] = std::move(x);
+                    std::vector<std::complex<float>> acc(F, std::complex<float>(0, 0));
                     for (size_t p = 0; p < parts_; ++p) {
                         const auto& X = fdl_[c][(fdl_pos_ + parts_ - p) % parts_];
                         const auto& Hh = H_[c][p];
-                        for (size_t k = 0; k < F; ++k) acc_tmp_[k] += X[k] * Hh[k];
+                        for (size_t k = 0; k < F; ++k) acc[k] += X[k] * Hh[k];
                     }
-                    fft(acc_tmp_, true);
-                    for (size_t k = 0; k < B; ++k) outbuf_[c][k] = acc_tmp_[B + k].real();
+                    fft(acc, true);
+                    for (size_t k = 0; k < B; ++k) outbuf_[c][k] = acc[B + k].real();
                 }
                 fdl_pos_ = (fdl_pos_ + 1) % parts_;
             }
@@ -299,7 +285,6 @@ namespace wauvio {
             size_t parts_ = 0, pos_ = 0, fdl_pos_ = 0;
             std::vector<std::vector<std::complex<float>>> H_[2], fdl_[2];
             std::vector<float> inbuf_[2], outbuf_[2], prev_[2], dry_[2];
-            std::vector<std::complex<float>> x_tmp_, acc_tmp_;
         };
     }
 }

@@ -329,8 +329,8 @@ namespace wauvio {
                     int n = cand.back() + 12;
                     if (n > high_midi) n = cand.front();
                     cand.push_back(n);
+                    std::sort(cand.begin(), cand.end());
                 }
-                std::sort(cand.begin(), cand.end());
                 if (cand.back() - cand.front() > 19) continue;
 
                 double cost = 0.0;

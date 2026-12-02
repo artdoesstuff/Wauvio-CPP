@@ -12,13 +12,11 @@ namespace wauvio {
             namespace distortion {
                 /// Soft clip via hyperbolic tangent.  drive > 1 = more distortion.
                 inline float soft_clip(float x, float drive = 2.0f) noexcept {
-                    if (std::abs(drive) < 1e-6f) return x;
                     return std::tanh(x * drive) / std::tanh(drive);
                 }
 
                 /// Hard clip at ±threshold.
                 inline float hard_clip(float x, float threshold = 0.5f) noexcept {
-                    if (threshold <= 1e-6f) return 0.0f;
                     return std::max(-threshold, std::min(threshold, x)) / threshold;
                 }
 
@@ -67,7 +65,6 @@ namespace wauvio {
                 }
 
                 float tick(float x) noexcept {
-                    if (buf_.empty() || size_ == 0) return x;
                     const float delayed = buf_[head_];
                     buf_[head_] = x + delayed * feedback;
                     head_ = (head_ + 1) % size_;
@@ -120,7 +117,6 @@ namespace wauvio {
                 }
 
                 float tick(float x) noexcept {
-                    if (comb_buf_[0].empty()) return x;
                     // Comb bank
                     float comb_out = 0.0f;
                     for (int i = 0; i < 4; ++i) {
@@ -190,16 +186,15 @@ namespace wauvio {
                 }
 
                 float tick(float x) noexcept {
-                    if (buf_.size() < 2 || max_delay_ < 2) return x;
                     buf_[head_] = x;
 
                     lfo_phase_ += TWO_PI * rate_hz / sr_;
                     if (lfo_phase_ >= TWO_PI) lfo_phase_ -= TWO_PI;
 
                     const double mod    = depth_ms * 0.001 * sr_ * std::sin(lfo_phase_);
-                    const double delay  = std::clamp(delay_ms * 0.001 * sr_ + mod, 0.0, static_cast<double>(max_delay_ - 2));
+                    const double delay  = delay_ms * 0.001 * sr_ + mod;
                     const size_t d_int  = static_cast<size_t>(delay);
-                    const float  frac   = static_cast<float>(delay - static_cast<double>(d_int));
+                    const float  frac   = static_cast<float>(delay - d_int);
 
                     const size_t i0 = (head_ + max_delay_ - d_int)     % max_delay_;
                     const size_t i1 = (head_ + max_delay_ - d_int - 1) % max_delay_;
@@ -248,14 +243,13 @@ namespace wauvio {
                 }
 
                 float tick(float x) noexcept {
-                    if (buf_.size() < 2 || max_delay_ < 2) return x;
                     lfo_phase_ += TWO_PI * rate_hz / sr_;
                     if (lfo_phase_ >= TWO_PI) lfo_phase_ -= TWO_PI;
 
                     const double mod   = depth_ms * 0.001 * sr_ * std::sin(lfo_phase_);
-                    const double delay = std::clamp(delay_ms * 0.001 * sr_ + mod, 0.0, static_cast<double>(max_delay_ - 2));
+                    const double delay = delay_ms * 0.001 * sr_ + mod;
                     const size_t d_int = static_cast<size_t>(delay);
-                    const float  frac  = static_cast<float>(delay - static_cast<double>(d_int));
+                    const float  frac  = static_cast<float>(delay - d_int);
 
                     const size_t i0 = (head_ + max_delay_ - d_int)     % max_delay_;
                     const size_t i1 = (head_ + max_delay_ - d_int - 1) % max_delay_;
@@ -327,14 +321,13 @@ namespace wauvio {
                                        static_cast<float>(
                                            std::tan(PI * fc / sr_) + 1.0);
 
-                    const int n_stages = static_cast<int>(std::min<size_t>(
-                        static_cast<size_t>(std::max(0, stages)), std::min(a_.size(), z_.size())));
-                    if (n_stages == 0) return x;
+                    // Re-cache a_[] only when coefficient changes meaningfully
+                    for (auto& av : a_) av = kf;
 
                     float s = x + fb_sample_ * feedback;
-                    for (int i = 0; i < n_stages; ++i) {
-                        float out = kf * s + z_[i];
-                        z_[i] = s - kf * out;
+                    for (int i = 0; i < stages; ++i) {
+                        float out = a_[i] * s + z_[i];
+                        z_[i] = s - a_[i] * out;
                         s = out;
                     }
                     fb_sample_ = s;
@@ -386,9 +379,8 @@ namespace wauvio {
                         const float level = std::abs(trigger[i]);
                         env = (level > env) ? att_coef * env + (1.0f - att_coef) * level
                                             : rel_coef * env + (1.0f - rel_coef) * level;
-                        const float thr = std::min(threshold, 0.9999f);
-                        const float duck = (env > thr)
-                            ? 1.0f - strength * std::min(1.0f, (env - thr) / (1.0f - thr))
+                        const float duck = (env > threshold)
+                            ? 1.0f - strength * std::min(1.0f, (env - threshold) / (1.0f - threshold))
                             : 1.0f;
                         target[i] *= duck;
                     }
@@ -396,21 +388,20 @@ namespace wauvio {
 
                 /// Stereo version - applies same gain reduction to both channels.
                 void apply(StereoBuffer& target, const Buffer& trigger, int sample_rate = 0) const {
-                    if (sample_rate <= 0) sample_rate = global_config().sample_rate;
-                    const float att_coef = std::exp(-1.0f / (std::max(attack_ms,  0.01f) * 0.001f * sample_rate));
-                    const float rel_coef = std::exp(-1.0f / (std::max(release_ms, 0.01f) * 0.001f * sample_rate));
-                    const float thr = std::min(threshold, 0.9999f);
-                    const float inv_span = 1.0f / (1.0f - thr);
-                    const size_t n = std::min({target.L.size(), target.R.size(), trigger.size()});
+                    Buffer L_copy = target.L;
+                    apply(target.L, trigger, sample_rate);
+                    // Compute same gain from L, apply to R
+                    const float att_coef = std::exp(-1.0f / (attack_ms  * 0.001f * sample_rate));
+                    const float rel_coef = std::exp(-1.0f / (release_ms * 0.001f * sample_rate));
+                    const size_t n = std::min(target.R.size(), trigger.size());
                     float env = 0.0f;
                     for (size_t i = 0; i < n; ++i) {
                         const float level = std::abs(trigger[i]);
                         env = (level > env) ? att_coef * env + (1.0f - att_coef) * level
                                             : rel_coef * env + (1.0f - rel_coef) * level;
-                        const float duck = (env > thr)
-                            ? 1.0f - strength * std::min(1.0f, (env - thr) * inv_span)
+                        const float duck = (env > threshold)
+                            ? 1.0f - strength * std::min(1.0f, (env - threshold) / (1.0f - threshold))
                             : 1.0f;
-                        target.L[i] *= duck;
                         target.R[i] *= duck;
                     }
                 }

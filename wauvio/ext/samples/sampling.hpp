@@ -56,8 +56,7 @@ namespace wauvio {
                 std::memcpy(id, &raw[pos], 4);
                 uint32_t chunk_size = wav_detail::read_u32(&raw[pos + 4]);
                 size_t body = pos + 8;
-                if (static_cast<size_t>(chunk_size) > raw.size() - body)
-                    chunk_size = static_cast<uint32_t>(raw.size() - body);
+                if (body + chunk_size > raw.size()) chunk_size = static_cast<uint32_t>(raw.size() - body);
 
                 if (std::memcmp(id, "fmt ", 4) == 0 && chunk_size >= 16) {
                     format_tag      = wav_detail::read_u16(&raw[body]);
@@ -68,12 +67,10 @@ namespace wauvio {
                     data_ptr  = &raw[body];
                     data_size = chunk_size;
                 }
-                const size_t pad = chunk_size & 1u;
-                if (static_cast<size_t>(chunk_size) + pad > raw.size() - body) break;
-                pos = body + chunk_size + pad;
+                pos = body + chunk_size + (chunk_size & 1);
             }
 
-            if (!data_ptr || channels == 0 || sample_rate == 0) throw std::runtime_error("load_wav: missing fmt/data chunk: " + path);
+            if (!data_ptr || channels == 0) throw std::runtime_error("load_wav: missing fmt/data chunk: " + path);
 
             const size_t bytes_per_sample = bits_per_sample / 8;
             const size_t frame_bytes      = bytes_per_sample * channels;
@@ -203,34 +200,16 @@ namespace wauvio {
                 }
                 if (candidates.size() == 1) return candidates[0];
 
-                const size_t bucket = static_cast<size_t>(
-                    (static_cast<uint32_t>(midi_note) * 31u + static_cast<uint32_t>(art)) & 63u);
-                const uint32_t counter = rr_counters_.fetch_add(bucket);
-                return candidates[static_cast<size_t>(counter) % candidates.size()];
+                int key = midi_note * 100 + static_cast<int>(art);
+                int& counter = rr_counters_[key];
+                const SampleZone* chosen = candidates[static_cast<size_t>(counter) % candidates.size()];
+                counter++;
+                return chosen;
             }
 
         private:
-            struct CopyableAtomicCounters {
-                using Arr = std::array<std::atomic<uint32_t>, 64>;
-                std::shared_ptr<Arr> v;
-                CopyableAtomicCounters() = default;
-                CopyableAtomicCounters(const CopyableAtomicCounters&) = default;
-                CopyableAtomicCounters& operator=(const CopyableAtomicCounters&) = default;
-                uint32_t fetch_add(size_t idx) const {
-                    if (!v) {
-                        static std::mutex init_mtx;
-                        std::lock_guard<std::mutex> lk(init_mtx);
-                        if (!v) {
-                            auto p = std::make_shared<Arr>();
-                            for (auto& a : *p) a.store(0, std::memory_order_relaxed);
-                            const_cast<std::shared_ptr<Arr>&>(v) = std::move(p);
-                        }
-                    }
-                    return (*v)[idx].fetch_add(1u, std::memory_order_relaxed);
-                }
-            };
             std::vector<SampleZone> zones_;
-            mutable CopyableAtomicCounters rr_counters_;
+            mutable std::unordered_map<int, int> rr_counters_;
         };
 
         class SamplePlayer {
@@ -266,10 +245,8 @@ namespace wauvio {
                     crossfade = std::min(requested, loop_len / 4);
                 }
 
-                const size_t zone_min = std::min(start, src.size() - 1);
-                const size_t zone_max = (end > start && end <= src.size()) ? (end - 1) : (src.size() - 1);
                 auto sample_raw = [&](size_t idx, int ch) -> float {
-                    idx = std::clamp(idx, zone_min, zone_max);
+                    idx = std::min(idx, src.size() - 1);
                     return ch == 0 ? src.L[idx] : src.R[idx];
                 };
 
@@ -347,7 +324,7 @@ namespace wauvio {
                             }
                         }
                     } else if (pos >= static_cast<double>(end)) {
-                        break;
+                        pos = static_cast<double>(end) - 1e-6;
                     }
 
                     float l = read_ch(pos, 0) * static_cast<float>(expr_gain * atten_gain * velocity_gain);
@@ -389,14 +366,8 @@ namespace wauvio {
                         return SamplePlayer::render(*z, note, sample_rate, default_interpolation_quality());
                 }
                 if (fallback_model) return fallback_model(note, sample_rate);
-                return render_fallback(note, sample_rate);
-            }
-
-        protected:
-            virtual StereoBuffer render_fallback(const Note& note, int sample_rate) const {
                 return make_stereo(note.duration, sample_rate);
             }
-        public:
 
             std::vector<Articulation> supported_articulations() const override { return articulations; }
 

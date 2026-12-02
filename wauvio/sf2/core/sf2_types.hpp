@@ -63,12 +63,10 @@ namespace wauvio {
             EndOper = 60
         };
 
-        struct GenAmount {
-            uint16_t raw = 0;
-            uint16_t w_amount() const noexcept { return raw; }
-            int16_t  sh_amount() const noexcept { return static_cast<int16_t>(raw); }
-            uint8_t  lo() const noexcept { return static_cast<uint8_t>(raw & 0xFFu); }
-            uint8_t  hi() const noexcept { return static_cast<uint8_t>((raw >> 8) & 0xFFu); }
+        union GenAmount {
+            int16_t sh_amount;
+            uint16_t w_amount;
+            struct { uint8_t lo; uint8_t hi; } ranges;
         };
 
         struct GenListEntry {

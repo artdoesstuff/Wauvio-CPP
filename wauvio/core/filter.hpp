@@ -58,13 +58,10 @@ namespace wauvio {
             void reset() noexcept { s1_ = s2_ = 0.0f; }
 
             void update_coeffs(int sample_rate) noexcept {
-                if (sample_rate <= 0) sample_rate = global_config().sample_rate;
                 cached_sr_ = sample_rate;
-                const double fc = std::clamp(cutoff, 1.0, 0.45 * static_cast<double>(sample_rate));
-                const double q  = std::max(Q, 0.05);
-                const double w  = std::tan(PI * fc / sample_rate);
+                const double w  = std::tan(PI * cutoff / sample_rate);
                 g_  = static_cast<float>(w);
-                Q_  = static_cast<float>(1.0 / (2.0 * q));
+                Q_  = static_cast<float>(1.0 / (2.0 * Q));
                 h_  = 1.0f / (1.0f + 2.0f * Q_ * g_ + g_ * g_);
             }
 
@@ -85,10 +82,10 @@ namespace wauvio {
             }
             void set_cutoff(double fc, int sr = 0) {
                 if (sr <= 0) sr = global_config().sample_rate;
-                fc = std::clamp(fc, 1.0, 0.49 * static_cast<double>(sr));
                 const double rc = 1.0 / (TWO_PI * fc);
                 const double dt = 1.0 / sr;
                 alpha_ = static_cast<float>(dt / (rc + dt));
+                z1_ = 0.0f;
             }
             float tick(float x) noexcept { z1_ += alpha_ * (x - z1_); return z1_; }
             void  process(Buffer& b) noexcept { for (auto& s : b) s = tick(s); }
@@ -104,10 +101,10 @@ namespace wauvio {
             }
             void set_cutoff(double fc, int sr = 0) {
                 if (sr <= 0) sr = global_config().sample_rate;
-                fc = std::clamp(fc, 1.0, 0.49 * static_cast<double>(sr));
                 const double rc = 1.0 / (TWO_PI * fc);
                 const double dt = 1.0 / sr;
                 alpha_ = static_cast<float>(rc / (rc + dt));
+                xp_ = yp_ = 0.0f;
             }
             float tick(float x) noexcept {
                 float y = alpha_ * (yp_ + x - xp_);
@@ -158,15 +155,12 @@ namespace wauvio {
             void reset() noexcept { x1_ = x2_ = y1_ = y2_ = 0.0f; }
 
             void update_coeffs(int sample_rate) noexcept {
-                if (sample_rate <= 0) sample_rate = global_config().sample_rate;
                 cached_sr_ = sample_rate;
-                const double fc = std::clamp(freq_hz, 1.0, 0.49 * static_cast<double>(sample_rate));
-                const double q  = std::max(Q, 0.05);
-                const double A  = std::pow(10.0, std::clamp(gain_db, -60.0, 60.0) / 40.0);
-                const double w0 = TWO_PI * fc / sample_rate;
+                const double A  = std::pow(10.0, gain_db / 40.0);
+                const double w0 = TWO_PI * freq_hz / sample_rate;
                 const double cw = std::cos(w0);
                 const double sw = std::sin(w0);
-                const double alpha = sw / (2.0 * q);
+                const double alpha = sw / (2.0 * Q);
 
                 double b0 = 0.0, b1 = 0.0, b2 = 0.0, a0 = 1.0, a1 = 0.0, a2 = 0.0;
                 switch (type) {
@@ -179,23 +173,27 @@ namespace wauvio {
                         a2 =  1.0 - alpha / A;
                         break;
                     case Type::LowShelf: {
-                        const double beta = 2.0 * std::sqrt(A) * alpha;
+                        const double sqA  = std::sqrt(A);
+                        const double beta = sw * std::sqrt((A * A + 1.0) / Q - (A - 1.0) * (A - 1.0));
                         b0 =  A * ((A + 1.0) - (A - 1.0) * cw + beta);
                         b1 =  2.0 * A * ((A - 1.0) - (A + 1.0) * cw);
                         b2 =  A * ((A + 1.0) - (A - 1.0) * cw - beta);
                         a0 =       (A + 1.0) + (A - 1.0) * cw + beta;
                         a1 = -2.0 * ((A - 1.0) + (A + 1.0) * cw);
                         a2 =        (A + 1.0) + (A - 1.0) * cw - beta;
+                        (void)sqA;
                         break;
                     }
                     case Type::HighShelf: {
-                        const double beta = 2.0 * std::sqrt(A) * alpha;
+                        const double sqA  = std::sqrt(A);
+                        const double beta = sw * std::sqrt((A * A + 1.0) / Q - (A - 1.0) * (A - 1.0));
                         b0 =  A * ((A + 1.0) + (A - 1.0) * cw + beta);
                         b1 = -2.0 * A * ((A - 1.0) + (A + 1.0) * cw);
                         b2 =  A * ((A + 1.0) + (A - 1.0) * cw - beta);
                         a0 =        (A + 1.0) - (A - 1.0) * cw + beta;
                         a1 =  2.0 * ((A - 1.0) - (A + 1.0) * cw);
                         a2 =        (A + 1.0) - (A - 1.0) * cw - beta;
+                        (void)sqA;
                         break;
                     }
                 }
@@ -234,16 +232,9 @@ namespace wauvio {
 
             void process(StereoBuffer& buf, int sample_rate = 0) {
                 if (sample_rate <= 0) sample_rate = global_config().sample_rate;
-                BiquadEQ ls_r = low_shelf;  ls_r.reset();
-                BiquadEQ pk_r = peak;       pk_r.reset();
-                BiquadEQ hs_r = high_shelf; hs_r.reset();
-                const size_t n = std::min(buf.L.size(), buf.R.size());
-                for (size_t i = 0; i < n; ++i) {
+                for (size_t i = 0; i < buf.size(); ++i) {
                     buf.L[i] = tick(buf.L[i], sample_rate);
-                    float r = ls_r.tick(buf.R[i], sample_rate);
-                    r = pk_r.tick(r, sample_rate);
-                    r = hs_r.tick(r, sample_rate);
-                    buf.R[i] = r;
+                    buf.R[i] = tick(buf.R[i], sample_rate);
                 }
             }
 

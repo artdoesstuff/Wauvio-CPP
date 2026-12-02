@@ -38,14 +38,13 @@ namespace wauvio {
 
             inline void apply_mic(Buffer& b, int sr, const MicModel& m) {
                 using namespace mic_detail;
-                if (b.empty() || sr <= 0) return;
+                if (b.empty()) return;
                 if (m.proximity <= 0.f && m.air <= 0.f && m.de_ess <= 0.f && m.mouth_noise <= 0.f) return;
                 Bq lo = shelf(false, 200.0, 5.0 * m.proximity, sr), hi = shelf(true, 9000.0, 4.0 * m.air, sr);
                 Bq sib = bandpass(7000.0, 1.2, sr);
                 double env = 0.0, gain = 1.0; uint32_t rng = m.seed * 2654435761u + 1u; size_t quiet = 0;
                 const double ea = std::exp(-1.0 / (0.002 * sr)), er = std::exp(-1.0 / (0.030 * sr)), ga = std::exp(-1.0 / (0.001 * sr)), gr = std::exp(-1.0 / (0.040 * sr));
                 double slow = 0.0; const double es = std::exp(-1.0 / (0.050 * sr));
-                int click_rem = 0, click_len = 1;
                 for (size_t i = 0; i < b.size(); ++i) {
                     double x = b[i];
                     if (m.proximity > 0.f) x = lo.run(x);
@@ -63,17 +62,13 @@ namespace wauvio {
                         const double lvl = std::fabs(x);
                         quiet = lvl < 0.01 ? quiet + 1 : 0;
                         rng = rng * 1664525u + 1013904223u;
-                        const uint32_t period = static_cast<uint32_t>(std::max(1, sr * 3));
-                        if (click_rem <= 0 && quiet > static_cast<size_t>(0.02 * sr) && (rng >> 8) % period == 0) {
-                            click_len = std::max(1, static_cast<int>(0.004 * sr));
-                            click_rem = click_len;
-                        }
-                        if (click_rem > 0) {
-                            const int k = click_len - click_rem;
-                            rng = rng * 1664525u + 1013904223u;
-                            const double nz = (double((rng >> 8) & 0xFFFF) / 32768.0 - 1.0);
-                            x += 0.004 * double(m.mouth_noise) * nz * std::exp(-6.0 * k / click_len);
-                            --click_rem;
+                        if (quiet > static_cast<size_t>(0.02 * sr) && (rng >> 8) % static_cast<uint32_t>(sr * 3) == 0) {   // ~1 click per 3 s of quiet
+                            const int len = static_cast<int>(0.004 * sr);
+                            for (int k = 0; k < len && i + k < b.size(); ++k) {
+                                rng = rng * 1664525u + 1013904223u;
+                                const double nz = (double((rng >> 8) & 0xFFFF) / 32768.0 - 1.0);
+                                b[i + k] += static_cast<float>(0.004 * double(m.mouth_noise) * nz * std::exp(-6.0 * k / len));
+                            }
                         }
                     }
                     b[i] = static_cast<float>(x);

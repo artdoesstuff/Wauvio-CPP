@@ -102,9 +102,7 @@ namespace wauvio {
                 std::shared_ptr<const midi::genre::MidiGenrePreset> current_genre() const noexcept { return genre_preset_; }
 
                 size_t total_samples(int sample_rate) const {
-                    if (sample_rate <= 0) sample_rate = global_config().sample_rate;
-                    const double d = std::isfinite(duration_seconds) ? std::max(0.0, duration_seconds) : 0.0;
-                    return static_cast<size_t>((d + 2.0) * sample_rate) + 1;
+                    return static_cast<size_t>((duration_seconds + 2.0) * sample_rate) + 1;
                 }
 
                 StereoBuffer render_part(size_t part_index, int sample_rate, size_t total_len) const {
@@ -131,7 +129,6 @@ namespace wauvio {
                             note_audio = std::move(pn.audio);
                         }
 
-                        if (!std::isfinite(n.t) || n.t < 0.0 || sample_rate <= 0) continue;
                         const size_t off = static_cast<size_t>(n.t * sample_rate);
                         for (size_t i = 0; i < note_audio.size() && off + i < out.size(); ++i) {
                             out.L[off + i] += note_audio.L[i];

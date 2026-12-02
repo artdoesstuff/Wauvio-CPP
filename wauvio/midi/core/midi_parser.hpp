@@ -84,9 +84,8 @@ namespace wauvio {
             if (r.position() < header_end) r.seek(header_end);
 
             out.tracks.reserve(ntrks);
-            uint16_t mtrk_count = 0;
-            while (!r.eof() && mtrk_count < ntrks) {
-                const uint16_t t = mtrk_count;
+            for (uint16_t t = 0; t < ntrks; ++t) {
+                if (r.eof()) break;
                 if (r.remaining() < 8)
                     throw MidiParseError("Truncated file: missing chunk header for track " + std::to_string(t) +
                                           " in " + source_label);
@@ -97,30 +96,26 @@ namespace wauvio {
                 if (r.remaining() < tlen)
                     throw MidiParseError("Truncated track chunk: declared length exceeds remaining file data "
                                           "for track " + std::to_string(t) + " in " + source_label);
-                const size_t track_start = r.position();
-                const size_t track_end = track_start + tlen;
+                size_t track_end = r.position() + tlen;
 
                 if (!detail::magic_is(tmagic, "MTrk")) {
                     r.seek(track_end);
                     continue;
                 }
-                ++mtrk_count;
 
-                // Track-bounded reader prevents VLQ/data overruns into the next chunk.
-                ByteReader tr(bytes.data() + track_start, tlen);
                 ParsedTrack track;
                 uint64_t abs_tick = 0;
                 uint8_t running_status = 0;
                 bool have_running_status = false;
 
-                while (!tr.eof()) {
-                    uint32_t delta = tr.read_vlq();
+                while (r.position() < track_end) {
+                    uint32_t delta = r.read_vlq();
                     abs_tick += delta;
 
-                    if (tr.eof())
+                    if (r.position() >= track_end)
                         throw MidiParseError("Unexpected end of track data (dangling delta-time) in track " +
                                               std::to_string(t) + " of " + source_label);
-                    uint8_t first = tr.u8();
+                    uint8_t first = r.u8();
 
                     uint8_t status;
                     bool first_is_status = (first & 0x80) != 0;
@@ -137,13 +132,13 @@ namespace wauvio {
                         have_running_status = false;
                         if (r.position() >= track_end)
                             throw MidiParseError("Truncated meta event in track " + std::to_string(t) + " of " + source_label);
-                        uint8_t meta_type = tr.u8();
-                        uint32_t len = tr.read_vlq();
-                        if (tr.remaining() < len || r.position() + len > track_end)
+                        uint8_t meta_type = r.u8();
+                        uint32_t len = r.read_vlq();
+                        if (r.remaining() < len || r.position() + len > track_end)
                             throw MidiParseError("Meta event length exceeds remaining track data in track " +
                                                   std::to_string(t) + " of " + source_label);
                         std::vector<uint8_t> data(len);
-                        for (uint32_t i = 0; i < len; ++i) data[i] = tr.u8();
+                        for (uint32_t i = 0; i < len; ++i) data[i] = r.u8();
 
                         MidiEvent ev;
                         ev.abs_tick = abs_tick;
@@ -160,12 +155,12 @@ namespace wauvio {
 
                     if (status == 0xF0 || status == 0xF7) {
                         have_running_status = false;
-                        uint32_t len = tr.read_vlq();
-                        if (tr.remaining() < len || r.position() + len > track_end)
+                        uint32_t len = r.read_vlq();
+                        if (r.remaining() < len || r.position() + len > track_end)
                             throw MidiParseError("SysEx event length exceeds remaining track data in track " +
                                                   std::to_string(t) + " of " + source_label);
                         std::vector<uint8_t> sysex_data(len);
-                        for (uint32_t i = 0; i < len; ++i) sysex_data[i] = tr.u8();
+                        for (uint32_t i = 0; i < len; ++i) sysex_data[i] = r.u8();
 
                         MidiEvent sysex_ev;
                         sysex_ev.abs_tick = abs_tick;
@@ -178,8 +173,8 @@ namespace wauvio {
 
                     if (status >= 0xF1 && status <= 0xFE) {
 
-                        if (status == 0xF2) { if (tr.remaining() >= 2) tr.skip(2); }
-                        else if (status == 0xF1 || status == 0xF3) { if (tr.remaining() >= 1) tr.skip(1); }
+                        if (status == 0xF2) { if (r.position() + 2 <= track_end) r.skip(2); }
+                        else if (status == 0xF1 || status == 0xF3) { if (r.position() + 1 <= track_end) r.skip(1); }
                         if (status <= 0xF7) have_running_status = false;
                         continue;
                     }
@@ -195,9 +190,9 @@ namespace wauvio {
                     running_status = status;
                     have_running_status = true;
 
-                    uint8_t d1 = first_is_status ? tr.u8() : first;
+                    uint8_t d1 = first_is_status ? r.u8() : first;
                     uint8_t d2 = 0;
-                    if (n_data == 2) d2 = tr.u8();
+                    if (n_data == 2) d2 = r.u8();
 
                     MidiEvent ev;
                     ev.abs_tick = abs_tick;

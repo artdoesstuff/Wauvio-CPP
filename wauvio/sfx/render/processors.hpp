@@ -98,7 +98,7 @@ namespace wauvio {
             }
 
             inline void proc_stutter(Buffer& b, const StutterP& p, const ProcCtx& c) {
-                Rng rng(c.seed); const size_t seg = std::max<size_t>(16, static_cast<size_t>(clampd(p.seg_sec, 0.0, 10.0) * c.sr)); const int reps = std::max(1, std::min(p.repeats, 32));
+                Rng rng(c.seed); const size_t seg = std::max<size_t>(16, static_cast<size_t>(p.seg_sec * c.sr)); const int reps = std::max(1, std::min(p.repeats, 32));
                 size_t pos = static_cast<size_t>(clampd(p.from, 0.0, 1.0) * static_cast<double>(b.size())); const size_t end = static_cast<size_t>(clampd(p.to, 0.0, 1.0) * static_cast<double>(b.size()));
                 const size_t xf = std::min<size_t>(seg / 4, static_cast<size_t>(0.001 * c.sr));
                 while (pos + seg <= end && pos + seg <= b.size()) {
@@ -112,7 +112,7 @@ namespace wauvio {
             }
 
             inline void proc_freeze(Buffer& b, const FreezeP& p, double sr) {
-                const size_t a = static_cast<size_t>(clampd(p.at, 0.0, 1.0) * static_cast<double>(b.size())); size_t w = std::max<size_t>(64, static_cast<size_t>(clampd(p.window_sec, 0.0, 10.0) * sr));
+                const size_t a = static_cast<size_t>(clampd(p.at, 0.0, 1.0) * static_cast<double>(b.size())); size_t w = std::max<size_t>(64, static_cast<size_t>(p.window_sec * sr));
                 if (a < w) w = a;
                 if (w < 64) return;
                 std::vector<float> seg(b.begin() + static_cast<std::ptrdiff_t>(a - w), b.begin() + static_cast<std::ptrdiff_t>(a));
@@ -128,8 +128,7 @@ namespace wauvio {
                 const size_t ramp = std::max<size_t>(1, static_cast<size_t>(0.001 * c.sr));
                 const double span = static_cast<double>(b.size()) / c.sr; const int n = static_cast<int>(p.rate_per_sec * span + 0.5);
                 for (int k = 0; k < n; ++k) {
-                    const double lo_ms = clampd(p.min_ms, 0.0, 10000.0), hi_ms = clampd(std::max(lo_ms, p.max_ms), lo_ms, 10000.0);
-                    const size_t s0 = static_cast<size_t>(rng.uniform() * static_cast<double>(b.size())), len = static_cast<size_t>(rng.range(lo_ms, hi_ms) * 0.001 * c.sr);
+                    const size_t s0 = static_cast<size_t>(rng.uniform() * static_cast<double>(b.size())), len = static_cast<size_t>(rng.range(p.min_ms, std::max(p.min_ms, p.max_ms)) * 0.001 * c.sr);
                     for (size_t i = 0; i < len && s0 + i < b.size(); ++i) { const double e = std::min({ 1.0, static_cast<double>(i) / ramp, static_cast<double>(len - i) / ramp }); g[s0 + i] = std::min(g[s0 + i], static_cast<float>(1.0 - depth * e)); }
                 }
                 for (size_t i = 0; i < b.size(); ++i) b[i] *= g[i];
@@ -155,9 +154,9 @@ namespace wauvio {
                 static const double cd[4] = { 0.0297, 0.0371, 0.0411, 0.0437 }; static const double ad[2] = { 0.0050, 0.0017 };
                 const double t60 = clampd(p.t60, 0.1, 30.0), damp = clampd(p.damping, 0.0, 0.98), mix = clampd(p.mix, 0.0, 2.0);
                 struct Comb { std::vector<float> l; size_t i = 0; double g = 0, lp = 0; };
-                Comb cb[4]; for (int k = 0; k < 4; ++k) { const size_t d = std::max<size_t>(1, static_cast<size_t>(cd[k] * c.sr)); cb[k].l.assign(d, 0.0f); cb[k].g = std::pow(10.0, -3.0 * cd[k] / t60); }
-                struct Ap { std::vector<float> l; size_t i = 0; }; Ap ap[2]; for (int k = 0; k < 2; ++k) ap[k].l.assign(std::max<size_t>(1, static_cast<size_t>(ad[k] * c.sr)), 0.0f);
-                const size_t pre = static_cast<size_t>(clampd(p.predelay_ms, 0.0, 2000.0) * 0.001 * c.sr); std::vector<float> pl(pre + 1, 0.0f); size_t pi = 0;
+                Comb cb[4]; for (int k = 0; k < 4; ++k) { const size_t d = static_cast<size_t>(cd[k] * c.sr); cb[k].l.assign(d, 0.0f); cb[k].g = std::pow(10.0, -3.0 * cd[k] / t60); }
+                struct Ap { std::vector<float> l; size_t i = 0; }; Ap ap[2]; for (int k = 0; k < 2; ++k) ap[k].l.assign(static_cast<size_t>(ad[k] * c.sr), 0.0f);
+                const size_t pre = static_cast<size_t>(std::max(0.0, p.predelay_ms) * 0.001 * c.sr); std::vector<float> pl(pre + 1, 0.0f); size_t pi = 0;
                 for (size_t i = 0; i < b.size(); ++i) {
                     const float x = b[i]; pl[pi] = x; const float xin = pl[(pi + 1) % pl.size()]; pi = (pi + 1) % pl.size();
                     double acc = 0.0;
@@ -169,7 +168,7 @@ namespace wauvio {
             }
 
             inline void proc_echo(Buffer& b, const EchoP& p, const ProcCtx& c) {
-                const size_t d = std::max<size_t>(8, static_cast<size_t>(clampd(p.time_sec, 0.0, 10.0) * c.sr)); std::vector<float> line(d, 0.0f); size_t w = 0; double lp = 0.0;
+                const size_t d = std::max<size_t>(8, static_cast<size_t>(p.time_sec * c.sr)); std::vector<float> line(d, 0.0f); size_t w = 0; double lp = 0.0;
                 const double fb = clampd(p.feedback, 0.0, 0.92), damp = clampd(p.damping, 0.0, 0.98), mix = clampd(p.mix, 0.0, 2.0);
                 for (size_t i = 0; i < b.size(); ++i) { const double y = line[w]; lp = y * (1.0 - damp) + lp * damp; line[w] = static_cast<float>(b[i] + fb * lp); w = (w + 1) % d; b[i] = static_cast<float>(b[i] + mix * y); }
             }

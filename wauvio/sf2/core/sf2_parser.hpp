@@ -18,25 +18,23 @@ namespace wauvio {
         namespace parser_detail {
 
             inline void parse_info(ByteReader& r, size_t end, RawSoundFont& out) {
-                while (r.position() + 8 <= end) {
+                while (r.position() < end) {
                     std::string id = r.fourcc();
                     uint32_t size = r.u32le();
-                    if (static_cast<size_t>(size) > end - r.position())
-                        throw Sf2ParseError("INFO subchunk '" + id + "' overruns LIST bounds");
                     size_t chunk_end = r.position() + size;
+                    if (chunk_end > end) throw Sf2ParseError("INFO subchunk '" + id + "' overruns LIST bounds");
                     if (id == "INAM") out.name = r.fixed_string(size);
                     else r.skip(size);
-                    r.seek(std::min(end, chunk_end + static_cast<size_t>(size & 1u)));
+                    r.seek(chunk_end + (size & 1));
                 }
             }
 
             inline void parse_sdta(ByteReader& r, size_t end, RawSoundFont& out) {
-                while (r.position() + 8 <= end) {
+                while (r.position() < end) {
                     std::string id = r.fourcc();
                     uint32_t size = r.u32le();
-                    if (static_cast<size_t>(size) > end - r.position())
-                        throw Sf2ParseError("sdta subchunk '" + id + "' overruns LIST bounds");
                     size_t chunk_end = r.position() + size;
+                    if (chunk_end > end) throw Sf2ParseError("sdta subchunk '" + id + "' overruns LIST bounds");
 
                     if (id == "smpl") {
                         uint32_t n_samples = size / 2;
@@ -49,18 +47,17 @@ namespace wauvio {
                         out.sample_data = data;
                         out.sample_data_frames = n_samples;
                     }
-                    r.seek(std::min(end, chunk_end + static_cast<size_t>(size & 1u)));
+                    r.seek(chunk_end + (size & 1));
                 }
             }
 
             inline void parse_pdta(ByteReader& r, size_t end, RawSoundFont& out) {
                 Hydra& h = out.hydra;
-                while (r.position() + 8 <= end) {
+                while (r.position() < end) {
                     std::string id = r.fourcc();
                     uint32_t size = r.u32le();
-                    if (static_cast<size_t>(size) > end - r.position())
-                        throw Sf2ParseError("pdta subchunk '" + id + "' overruns LIST bounds");
                     size_t chunk_end = r.position() + size;
+                    if (chunk_end > end) throw Sf2ParseError("pdta subchunk '" + id + "' overruns LIST bounds");
 
                     if (id == "phdr") {
                         uint32_t n = size / 38;
@@ -104,7 +101,7 @@ namespace wauvio {
                         for (uint32_t i = 0; i < n; ++i) {
                             GenListEntry g;
                             g.oper = static_cast<Generator>(r.u16le());
-                            g.amount.raw = r.u16le();
+                            g.amount.w_amount = r.u16le();
                             vec.push_back(g);
                         }
                     } else if (id == "inst") {
@@ -134,7 +131,7 @@ namespace wauvio {
                             h.shdr.push_back(std::move(sh));
                         }
                     }
-                    r.seek(std::min(end, chunk_end + static_cast<size_t>(size & 1u)));
+                    r.seek(chunk_end + (size & 1));
                 }
             }
 
@@ -148,7 +145,7 @@ namespace wauvio {
             std::string riff_magic = r.fourcc();
             if (riff_magic != "RIFF") throw Sf2ParseError("Not a RIFF file (missing 'RIFF' magic): " + path);
             uint32_t riff_size = r.u32le();
-            if (static_cast<size_t>(riff_size) > bytes.size() - r.position())
+            if (r.position() + riff_size > bytes.size())
                 throw Sf2ParseError("RIFF chunk size exceeds file size (truncated SoundFont): " + path);
             size_t riff_end = r.position() + riff_size;
 
@@ -158,22 +155,20 @@ namespace wauvio {
             RawSoundFont out;
             bool saw_info = false, saw_sdta = false, saw_pdta = false;
 
-            while (r.position() + 8 <= riff_end) {
+            while (r.position() < riff_end) {
                 std::string id = r.fourcc();
                 uint32_t size = r.u32le();
-                if (static_cast<size_t>(size) > riff_end - r.position())
-                    throw Sf2ParseError("Top-level chunk '" + id + "' overruns file bounds: " + path);
                 size_t chunk_end = r.position() + size;
+                if (chunk_end > riff_end) throw Sf2ParseError("Top-level chunk '" + id + "' overruns file bounds: " + path);
 
                 if (id == "LIST") {
-                    if (size < 4) throw Sf2ParseError("LIST chunk too small: " + path);
                     std::string list_type = r.fourcc();
                     size_t list_body_end = chunk_end;
                     if (list_type == "INFO") { parser_detail::parse_info(r, list_body_end, out); saw_info = true; }
                     else if (list_type == "sdta") { parser_detail::parse_sdta(r, list_body_end, out); saw_sdta = true; }
                     else if (list_type == "pdta") { parser_detail::parse_pdta(r, list_body_end, out); saw_pdta = true; }
                 }
-                r.seek(std::min(riff_end, chunk_end + static_cast<size_t>(size & 1u)));
+                r.seek(chunk_end + (size & 1));
             }
 
             if (!saw_info) throw Sf2ParseError("SoundFont missing required INFO chunk: " + path);

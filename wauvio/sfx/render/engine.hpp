@@ -50,8 +50,6 @@ namespace wauvio {
         inline void validate_recipe(const Recipe& r) {
             if (!std::isfinite(r.duration) || r.duration < 0.0) throw Error("recipe duration must be finite and >= 0");
             if (!std::isfinite(r.tail) || r.tail < 0.0) throw Error("recipe tail must be finite and >= 0");
-            if (!std::isfinite(r.fade_in_ms) || r.fade_in_ms < 0.0 || !std::isfinite(r.fade_out_ms) || r.fade_out_ms < 0.0)
-                throw Error("recipe fade_in_ms and fade_out_ms must be finite and >= 0");
             if (!std::isfinite(r.bpm) || r.bpm < 20.0 || r.bpm > 400.0) throw Error("recipe bpm must be within 20..400");
             if (r.layers.empty()) throw Error("recipe has no layers");
             if (r.layers.size() > 64) throw Error("recipe has more than 64 layers");
@@ -60,8 +58,7 @@ namespace wauvio {
                 if (l.chain.size() > 32) throw Error("layer '" + l.name + "' has more than 32 processors");
                 for (double v : { l.level, l.start, l.length, l.tail, l.pan, l.width, l.fade_in_ms, l.fade_out_ms })
                     if (!std::isfinite(v)) throw Error("layer '" + l.name + "' has a non-finite setting");
-                if (l.start < 0.0 || l.tail < 0.0 || l.fade_in_ms < 0.0 || l.fade_out_ms < 0.0)
-                    throw Error("layer '" + l.name + "': start, tail, and fades must be >= 0");
+                if (l.start < 0.0 || l.tail < 0.0) throw Error("layer '" + l.name + "': start and tail must be >= 0");
             }
         }
 

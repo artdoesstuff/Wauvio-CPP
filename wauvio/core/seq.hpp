@@ -84,7 +84,7 @@ namespace wauvio {
             for (double f : freqs) {
                 if (f < 1.0) continue;
                 Instrument tmp = instr; tmp.gain = 1.0f;
-                mix_into(out, tmp.render_note({f, duration, 1.0}, sample_rate), instr.gain);
+                mix_into(out, tmp.render_note({f, duration, instr.gain}, sample_rate), instr.gain);
             }
             return out;
         }
@@ -122,11 +122,9 @@ namespace wauvio {
 
             Buffer render(int num_bars = 1, int sample_rate = 0) const {
                 if (sample_rate <= 0) sample_rate = global_config().sample_rate;
-                if (num_bars <= 0 || bpm <= 0.0 || steps_per_bar <= 0) return {};
                 const double step_dur = 60.0 / (bpm * static_cast<double>(steps_per_bar) / 4.0);
                 Buffer out = make_buffer(step_dur * steps_per_bar * num_bars, sample_rate);
                 for (auto& pat : patterns_) {
-                    if (pat.steps.empty() || !pat.sound) continue;
                     const int ns = static_cast<int>(pat.steps.size());
                     for (int bar = 0; bar < num_bars; ++bar) {
                         for (int s = 0; s < steps_per_bar; ++s) {

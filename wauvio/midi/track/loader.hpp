@@ -81,7 +81,7 @@ namespace wauvio {
                             midi::TimeSignatureEvent tse;
                             tse.tick = ev.abs_tick;
                             tse.numerator = ev.meta_data[0];
-                            tse.denominator = (ev.meta_data[1] <= 10) ? (1 << ev.meta_data[1]) : 4;
+                            tse.denominator = 1 << ev.meta_data[1];
                             time_sigs.push_back(tse);
                         } else if (ev.meta_type == 0x59 && ev.meta_data.size() >= 2) {
                             midi::KeySignatureEvent kse;

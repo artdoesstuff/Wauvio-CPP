@@ -67,74 +67,38 @@ namespace wauvio {
                 }
                 for (int i = 0; i < T; ++i) h_[static_cast<size_t>(i)] = static_cast<float>(k[static_cast<size_t>(i)] / sum);
             }
-        public:
-            /// Fast true-peak measurement: runs only upsampling stages (no downsampling or output buffer).
-            float peak_only(const float* in, size_t n) {
-                float pk = 0.0f;
-                if (stages_ == 0) {
-                    for (size_t i = 0; i < n; ++i) pk = std::max(pk, std::fabs(in[i]));
-                    return pk;
-                }
-                const size_t CHUNK = 1024;
-                for (size_t off = 0; off < n; off += CHUNK) {
-                    const size_t m = std::min(CHUNK, n - off);
-                    bufs_[0].assign(in + off, in + off + m);
-                    for (int s = 0; s < stages_; ++s) up(static_cast<size_t>(s));
-                    const auto& hi = bufs_[static_cast<size_t>(stages_)];
-                    for (float v : hi) pk = std::max(pk, std::fabs(v));
-                }
-                return pk;
-            }
-        private:
             void up(size_t s) {
                 auto& x = bufs_[s]; auto& y = bufs_[s + 1]; auto& hist = st_[s].up_hist;
                 const size_t n = x.size();
-                ext_.resize(D + n);
-                std::copy(hist.begin(), hist.end(), ext_.begin());
-                std::copy(x.begin(), x.end(), ext_.begin() + D);
-                y.resize(2 * n);
-                const float h_mid = 2.0f * h_[D];
-                const float* ep = ext_.data();
-                const float* hp = h_.data();
-                constexpr int HALF = D / 2;
+                std::vector<float> ext(D + n);
+                std::copy(hist.begin(), hist.end(), ext.begin());
+                std::copy(x.begin(), x.end(), ext.begin() + D);
+                y.assign(2 * n, 0.0f);
                 for (size_t i = 0; i < n; ++i) {
-                    const float* base = ep + D + i;
-                    // Half-band property: all even taps h_[2*j] are 0 except j == D/2 (center tap).
-                    y[2 * i] = h_mid * base[-HALF];
-                    // Odd taps are symmetric: h_[2*j+1] == h_[2*(D-1-j)+1].
-                    float b = 0.0f;
-                    for (int j = 0; j < HALF; ++j)
-                        b += hp[2 * j + 1] * (base[-j] + base[-(D - 1 - j)]);
-                    y[2 * i + 1] = 2.0f * b;
+                    double a = 0.0, b = 0.0;
+                    for (int j = 0; j <= D; ++j)     a += static_cast<double>(h_[static_cast<size_t>(2 * j)])     * ext[D + i - static_cast<size_t>(j)];
+                    for (int j = 0; j <  D; ++j)     b += static_cast<double>(h_[static_cast<size_t>(2 * j + 1)]) * ext[D + i - static_cast<size_t>(j)];
+                    y[2 * i] = static_cast<float>(2.0 * a); y[2 * i + 1] = static_cast<float>(2.0 * b);
                 }
-                std::copy(ext_.end() - D, ext_.end(), hist.begin());
+                std::copy(ext.end() - D, ext.end(), hist.begin());
             }
             void down(size_t s) {
                 auto& u = bufs_[s + 1]; auto& y = bufs_[s]; auto& hist = st_[s].dn_hist;
                 const size_t m = u.size(), n = m / 2;
-                ext_.resize(2 * D + m);
-                std::copy(hist.begin(), hist.end(), ext_.begin());
-                std::copy(u.begin(), u.end(), ext_.begin() + 2 * D);
-                y.resize(n);
-                const float h_mid = h_[D];
-                const float* ep = ext_.data();
-                const float* hp = h_.data();
-                constexpr int HALF = D / 2;
+                std::vector<float> ext(2 * D + m);
+                std::copy(hist.begin(), hist.end(), ext.begin());
+                std::copy(u.begin(), u.end(), ext.begin() + 2 * D);
+                y.assign(n, 0.0f);
                 for (size_t i = 0; i < n; ++i) {
-                    const float* base = ep + 2 * D + 2 * i;
-                    // Half-band property: center tap + 24 symmetric odd-tap pairs.
-                    float a = h_mid * base[-D];
-                    for (int j = 0; j < HALF; ++j) {
-                        const int k = 2 * j + 1;
-                        a += hp[k] * (base[-k] + base[-(T - 1 - k)]);
-                    }
-                    y[i] = a;
+                    double a = 0.0;
+                    for (int k = 0; k < T; ++k) a += static_cast<double>(h_[static_cast<size_t>(k)]) * ext[2 * D + 2 * i - static_cast<size_t>(k)];
+                    y[i] = static_cast<float>(a);
                 }
-                std::copy(ext_.end() - 2 * D, ext_.end(), hist.begin());
+                std::copy(ext.end() - 2 * D, ext.end(), hist.begin());
             }
 
             int factor_ = 1, stages_ = 0;
-            std::vector<float> h_, ext_;
+            std::vector<float> h_;
             std::vector<Stage> st_;
             std::vector<std::vector<float>> bufs_;
         };
@@ -182,60 +146,38 @@ namespace wauvio {
                 float* ch[2] = { L, R };
                 const Mode md = mode;
 
-                ScopedFlushDenormals ftz_guard;
-                const double tanh_tb = std::tanh(tb);
-                const bool need_dry = (wet < 0.9999);
                 for (int c = 0; c < 2; ++c) {
                     float* x = ch[c];
-                    std::vector<float> dry;
-                    if (need_dry) {
-                        dry.resize(n);
-                        if (lat == 0) std::copy(x, x + n, dry.begin());
-                        else { auto& ring = dry_[c]; size_t pp = dpos_;
-                            for (size_t i = 0; i < n; ++i) { dry[i] = ring[pp]; ring[pp] = x[i]; pp = (pp + 1) % ring.size(); } }
-                    } else if (lat > 0) {
-                        auto& ring = dry_[c]; size_t pp = dpos_;
-                        for (size_t i = 0; i < n; ++i) { ring[pp] = x[i]; pp = (pp + 1) % ring.size(); }
-                    }
+                    // delayed dry copy, aligned with the oversampler's latency (for the mix control)
+                    std::vector<float> dry(n);
+                    if (lat == 0) std::copy(x, x + n, dry.begin());
+                    else { auto& ring = dry_[c]; size_t pp = dpos_;
+                        for (size_t i = 0; i < n; ++i) { dry[i] = ring[pp]; ring[pp] = x[i]; pp = (pp + 1) % ring.size(); } }
                     if (tape) for (size_t i = 0; i < n; ++i) x[i] = bump_[c].tick(x[i]);
                     float lp = lp_[c];
                     os_[c].process(x, x, n, [&](float* hi, size_t m) {
-                        switch (md) {
-                        case Mode::Soft:
-                            for (size_t i = 0; i < m; ++i) hi[i] = static_cast<float>(std::tanh(static_cast<double>(hi[i]) * g));
-                            break;
-                        case Mode::Tube:
-                            for (size_t i = 0; i < m; ++i) hi[i] = static_cast<float>(std::tanh(static_cast<double>(hi[i]) * g + tb) - tanh_tb);
-                            break;
-                        case Mode::Tape:
-                            for (size_t i = 0; i < m; ++i) {
-                                float f = static_cast<float>(std::tanh(static_cast<double>(hi[i]) * g * 0.9));
-                                lp += tape_lp * (f - lp); hi[i] = lp;
+                        for (size_t i = 0; i < m; ++i) {
+                            double v = static_cast<double>(hi[i]) * g, y;
+                            switch (md) {
+                            case Mode::Soft:       y = std::tanh(v); break;
+                            case Mode::Tube:       y = std::tanh(v + tb) - std::tanh(tb); break;
+                            case Mode::Tape:       y = std::tanh(v * 0.9); break;
+                            case Mode::Hard:       y = std::max(-1.0, std::min(1.0, v)); break;
+                            case Mode::Fold:       y = std::sin(v * 1.5707963267948966); break;
+                            case Mode::Asymmetric: { const double vb = v + tb; y = vb > 0.0 ? std::tanh(vb) : vb / (1.0 + std::fabs(vb)); break; }
+                            default: y = v;
                             }
-                            break;
-                        case Mode::Hard:
-                            for (size_t i = 0; i < m; ++i) hi[i] = static_cast<float>(std::max(-1.0, std::min(1.0, static_cast<double>(hi[i]) * g)));
-                            break;
-                        case Mode::Fold:
-                            for (size_t i = 0; i < m; ++i) hi[i] = static_cast<float>(std::sin(static_cast<double>(hi[i]) * g * 1.5707963267948966));
-                            break;
-                        case Mode::Asymmetric:
-                            for (size_t i = 0; i < m; ++i) {
-                                const double vb = static_cast<double>(hi[i]) * g + tb;
-                                hi[i] = static_cast<float>(vb > 0.0 ? std::tanh(vb) : vb / (1.0 + std::fabs(vb)));
-                            }
-                            break;
-                        default: break;
+                            float f = static_cast<float>(y);
+                            if (tape) { lp += tape_lp * (f - lp); f = lp; }
+                            hi[i] = f;
                         }
                     });
                     lp_[c] = lp;
-                    const float wout = static_cast<float>(wet * outg);
-                    const float dw = static_cast<float>(1.0 - wet);
                     for (size_t i = 0; i < n; ++i) {
                         float w = x[i];
                         if (md == Mode::Tube || md == Mode::Asymmetric) w = dc_[c].tick(w);
                         if (tone_hz > 1.0) w = tone_[c].tick(w);
-                        x[i] = need_dry ? (dry[i] * dw + w * wout) : (w * wout);
+                        x[i] = static_cast<float>((dry[i] * (1.0 - wet) + w * wet * outg));
                     }
                 }
                 if (lat > 0) dpos_ = (dpos_ + n) % dry_[0].size();

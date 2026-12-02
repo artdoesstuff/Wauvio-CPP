@@ -33,22 +33,13 @@ namespace wauvio {
                 const size_t r_start = static_cast<size_t>(note_off * sr);
                 const size_t r_end   = r_start + static_cast<size_t>(release * sr);
 
-                double level_at_off = sustain;
-                if (r_start < a_end)
-                    level_at_off = a_end > 0 ? static_cast<double>(r_start) / a_end : 1.0;
-                else if (r_start < d_end && d_end > a_end)
-                    level_at_off = 1.0 - static_cast<double>(r_start - a_end) / (d_end - a_end) * (1.0 - sustain);
                 for (size_t i = 0; i < n; ++i) {
                     double env;
-                    if (i < r_start) {
-                        if      (i < a_end) env = a_end > 0 ? static_cast<double>(i) / a_end : 1.0;
-                        else if (i < d_end) env = 1.0 - static_cast<double>(i - a_end) / (d_end - a_end) * (1.0 - sustain);
-                        else                env = sustain;
-                    } else if (i < r_end) {
-                        env = level_at_off * (1.0 - static_cast<double>(i - r_start) / (r_end - r_start + 1));
-                    } else {
-                        env = 0.0;
-                    }
+                    if      (i < a_end)   env = a_end > 0 ? (double)i / a_end : 1.0;
+                    else if (i < d_end)   env = 1.0 - (double)(i-a_end)/(d_end-a_end) * (1.0-sustain);
+                    else if (i < r_start) env = sustain;
+                    else if (i < r_end)   env = sustain * (1.0 - (double)(i-r_start)/(r_end-r_start+1));
+                    else                  env = 0.0;
                     buf[i] *= static_cast<float>(env);
                 }
             }
@@ -56,17 +47,11 @@ namespace wauvio {
             /// Sample-by-sample stateful version (for voice systems).
             struct State {
                 enum Phase { ATTACK, DECAY, SUSTAIN, RELEASE, DONE } phase = ATTACK;
-                double value               = 0.0;
-                double release_start_level = 1.0;
-                double note_off            = -1.0;  ///< Call note_off() to trigger release
-                size_t sample              = 0;
+                double value    = 0.0;
+                double note_off = -1.0;  ///< Call note_off() to trigger release
+                size_t sample   = 0;
 
-                void note_off_trigger() {
-                    if (phase != DONE) {
-                        release_start_level = value;
-                        phase = RELEASE;
-                    }
-                }
+                void note_off_trigger() { phase = RELEASE; }
             };
 
             float tick(State& st, int sample_rate) const noexcept {
@@ -87,12 +72,10 @@ namespace wauvio {
                     case State::SUSTAIN:
                         st.value = sustain;
                         break;
-                    case State::RELEASE: {
-                        const double rel_base = std::max(st.release_start_level, 1e-6);
-                        st.value -= r_rate * rel_base;
+                    case State::RELEASE:
+                        st.value -= r_rate * sustain;
                         if (st.value <= 0.0) { st.value = 0.0; st.phase = State::DONE; }
                         break;
-                    }
                     case State::DONE:
                         st.value = 0.0;
                         break;

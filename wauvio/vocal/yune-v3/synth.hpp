@@ -200,12 +200,10 @@ namespace wauvio {
 
             inline PV interp_pv(const PV& a, const PV& b, double u_raw) {
                 PV o;
-                const double u_lin = smoothstep(u_raw);
                 for (int i = 0; i < N_P; ++i) {
-                    const float x = a.v[static_cast<size_t>(i)], y = b.v[static_cast<size_t>(i)];
-                    if (x == y) { o.v[static_cast<size_t>(i)] = x; continue; }
                     const ParamMotion pm = param_motion(i);
-                    const double u = (pm.speed == 1.0f) ? u_lin : smoothstep(std::pow(u_raw, static_cast<double>(pm.speed)));
+                    const double u = smoothstep(pm.speed == 1.0f ? u_raw : std::pow(u_raw, static_cast<double>(pm.speed)));
+                    const float x = a.v[static_cast<size_t>(i)], y = b.v[static_cast<size_t>(i)];
                     float r;
                     if (pm.log && x > 1e-3f && y > 1e-3f) r = x * std::pow(y / x, static_cast<float>(u));
                     else r = x + (y - x) * static_cast<float>(u);
@@ -279,14 +277,8 @@ namespace wauvio {
                 double tot = 0.0;
                 for (const Mora& m : ms) {
                     const float typ = m.geminate ? 0.7f : (m.nasal ? 0.85f : (m.longv ? 1.5f : 1.0f));
-                    const double mw = (std::isfinite(m.weight) && m.weight > 0.f) ? static_cast<double>(m.weight) : 1.0;
-                    tot += mw * (1.0 + static_cast<double>(mora_weighting) * (static_cast<double>(typ) - 1.0));
+                    tot += static_cast<double>(m.weight) * (1.0 + static_cast<double>(mora_weighting) * (static_cast<double>(typ) - 1.0));
                     cum.push_back(tot);
-                }
-                if (!(tot > 1e-9)) {
-                    cum.clear(); cum.push_back(0.0);
-                    for (size_t i = 0; i < ms.size(); ++i) cum.push_back(static_cast<double>(i + 1) / static_cast<double>(std::max<size_t>(1, ms.size())));
-                    return cum;
                 }
                 for (double& c : cum) c /= tot;
                 return cum;
@@ -819,7 +811,7 @@ namespace wauvio {
                             if (fric_a > 0) { h = fricvec(h, fric_a, fric_f, fric_bw); }
                             PV pre = h; pre[AMP] = 0; pre[ASP] = 0; pre[FRIC] = 0;
                             if (!prev_gap) { pre = kt.at(kt.last_t()); pre[VOICE] = std::min(pre[VOICE], 0.f); }
-                            kt.push(ts, pre);
+                            kt.push(ts, prev_gap ? pre : kt.at(kt.last_t()));
                             kt.push(ts + 0.018, h);
                             kt.push(std::max(ts + 0.019, T - 0.012), h);
                             PV v1 = V; v1[ASP] = V[ASP] + 0.15f; v1[VOICE] = 1; kt.push(T + 0.005, v1);
@@ -1019,11 +1011,8 @@ namespace wauvio {
                     : vm_(vm), sr_(sr), kt_(std::move(kt)), pt_(std::move(pt)), ex_(std::move(ex)), has_ex_(has_ex), seed_(seed),
                       nz_asp_(seed), nz_fric_(seed ^ 0x5bd1e995u), nz_irr_(seed ^ 0x9e3779b9u)
                 {
-                    if (sr_ <= 0) sr_ = global_config().sample_rate;
-                    const double safe_sec = (std::isfinite(total_sec) && total_sec > 0.0) ? total_sec : 0.0;
-                    total_ = static_cast<size_t>(safe_sec * sr_) + 1;
+                    total_ = static_cast<size_t>(total_sec * sr_) + 1;
                     fz1_.mode = fz2_.mode = wauvio::filter::SVFilter::Mode::BandPass; npole_.mode = wauvio::filter::SVFilter::Mode::BandPass;
-                    npole_.set_params(vm_.nasal_pole_hz, 4.0f, sr_);
                     ms_a_ = 1.f - std::exp(-1.f / (0.030f * static_cast<float>(sr_)));
                     irr_ = 0.0008f * (1.f - 0.7f * vm_.synthetic);
                     prev_ = kt_.at(0.0);
@@ -1134,17 +1123,12 @@ namespace wauvio {
                         PV rp = p; rp[TILT] = 7000.f; rp[B1] = 110.f; rp[B2] = 130.f; rp[B3] = 190.f;
                         ref_c_.set(vm_, rp, std::min(g1, nyq), std::min(g2, nyq), std::min(g3, nyq), sr_, fsc);
                     }
-                    ScopedFlushDenormals ftz_guard;
-                    const bool any_fric = (prev_[FRIC] > 0.0005f || p[FRIC] > 0.0005f);
-                    const bool any_nas  = (prev_[NASAL] > 0.001f || p[NASAL] > 0.001f);
-                    const bool any_asp  = (prev_[ASP] > 1e-5f || p[ASP] > 1e-5f);
                     const float fc = std::min(nyq, std::max(300.f, p[FRIC_F]));
                     const float fq = std::max(0.6f, fc / std::max(300.f, p[FRIC_BW]));
-                    if (any_fric) { fz1_.set_params(fc, fq, sr_); fz2_.set_params(fc, fq, sr_); }
-                    if (any_nas)  { nzn_.set(std::min(nyq, std::max(300.f, p[NZ])), vm_.nasal_zero_q, sr_); }
+                    fz1_.set_params(fc, fq, sr_); fz2_.set_params(fc, fq, sr_);
+                    nzn_.set(std::min(nyq, std::max(300.f, p[NZ])), vm_.nasal_zero_q, sr_);
+                    npole_.set_params(vm_.nasal_pole_hz, 4.0f, sr_);
                     const float fric_norm = 1.f / fq;
-                    const float blk_norm = 0.22f / std::sqrt(std::max(1e-4f, ms_ref_));
-                    const float inv_blk_norm = 1.f / std::max(0.05f, blk_norm);
 
                     for (size_t k = 0; k < blk; ++k) {
                         const float u = (static_cast<float>(k) + 0.5f) / static_cast<float>(blk);
@@ -1179,15 +1163,13 @@ namespace wauvio {
                             }
                         }
                         const float g = gt.read(static_cast<float>(ph_), p[RD] * (1.f + 0.045f * e_nat * rdj_), static_cast<float>(inc));
-                        const float pm = (any_asp || any_fric)
-                            ? (0.55f + 0.45f * std::cos(static_cast<float>(TWO_PI * (ph_ - 0.35))))
-                            : 1.0f;
-                        const float wn = any_asp ? nz_asp_.tick_white() : 0.0f;
+                        const float pm = 0.55f + 0.45f * std::cos(static_cast<float>(TWO_PI * (ph_ - 0.35)));
+                        const float wn = nz_asp_.tick_white();
 
                         // reference chain: constant, fully voiced -> loudness estimate
                         const float yr = ref_c_.tick(g, g, 0.7f, 0.5f, sr_, tn);
                         ms_ref_ += ms_a_ * (yr * yr - ms_ref_);
-                        const float norm = blk_norm;
+                        const float norm = 0.22f / std::sqrt(std::max(1e-4f, ms_ref_));
 
                         float hsrc = g * voice * shim_;
                         if (e_growl > 0.f) {                            // sub-harmonic amplitude roughness
@@ -1201,11 +1183,9 @@ namespace wauvio {
                             y += nas * vm_.nasal_pole_gain * npole_.tick(y, sr_) * 0.25f;
                             const float yn = nzn_.tick(y);
                             y += nas * vm_.nasal_zero_depth * (yn - y);
-                        } else if (k == 0 && prev_[NASAL] <= 0.001f) {
-                            npole_.reset(); nzn_.z1 = nzn_.z2 = 0.f;
                         }
                         air_lp_ += 0.35f * (wn - air_lp_);
-                        y += (wn - air_lp_) * asp * hi * air_g * pm * inv_blk_norm;
+                        y += (wn - air_lp_) * asp * hi * air_g * pm / std::max(0.05f, norm);
 
                         float o = y * norm * amp * tn.out_scale * nat_amp * vg;
                         if (e_trem > 0.f) {
@@ -1217,8 +1197,6 @@ namespace wauvio {
                             float fn = nz_fric_.tick_white();
                             fn = fz2_.tick(fz1_.tick(fn, sr_), sr_) * fric_norm;
                             o += fn * fric * tn.fric_gain * 1.6f * (1.f - 0.45f * voice * (1.f - pm));
-                        } else if (k == 0 && prev_[FRIC] <= 0.0005f) {
-                            fz1_.reset(); fz2_.reset();
                         }
                         const float yo = o - dc_x_ + 0.995f * dc_y_; dc_x_ = o; dc_y_ = yo;
                         blk_[k] = yo;
