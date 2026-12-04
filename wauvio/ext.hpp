@@ -37,3 +37,5 @@
 #include "ext/genre/genre_blend.hpp"
 #include "ext/genre/genre_presets_extra.hpp"
 #include "ext/genre/genre_registry.hpp"
+
+#include "ext/files.hpp"
