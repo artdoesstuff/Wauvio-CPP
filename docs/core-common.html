@@ -21,7 +21,45 @@
 <h2>Denormal protection (v2.9.0)</h2>
 <p><code>ScopedFlushDenormals</code> is an RAII guard that enables hardware SSE Flush-To-Zero (FTZ) and Denormals-Are-Zero (DAZ) on x86/x64 for the current scope and restores the previous MXCSR flags on destruction. Used internally by hot FX, reverb, dynamics, and vocal DSP blocks to prevent 10×–100× subnormal stalls on decaying tails.</p>
 <h2>Helper behaviour</h2><table><thead><tr><th>Function</th><th>Behaviour</th></tr></thead><tbody><tr><td><code>mix_into(dst, src, gain)</code></td><td>Adds <code>src × gain</code> into <code>dst</code> over the shorter of the two lengths (mono and stereo overloads). Does not grow <code>dst</code>.</td></tr><tr><td><code>apply_gain</code></td><td>Multiplies every sample in place.</td></tr><tr><td><code>clamp_buffer</code></td><td>Hard-limits samples to [-1, 1].</td></tr><tr><td><code>normalize(buf, target=0.9)</code></td><td>Scales so the peak (across both channels for stereo) equals <code>target</code>; does nothing if the peak is below 1e-7.</td></tr><tr><td><code>fade_in / fade_out</code></td><td>Linear ramp over <code>fade_seconds</code> (capped to buffer length).</td></tr><tr><td><code>to_pcm16</code></td><td>Clamps and converts floats to <code>int16_t</code> (×32767).</td></tr><tr><td><code>pan_mono(mono, pan, sr)</code></td><td>Constant-power pan; <code>pan</code> ∈ [-1, 1]. Angle = (pan+1)·π/4, left gain = cos, right gain = sin.</td></tr><tr><td><code>haas_widen(mono, delay_ms=12)</code></td><td>L = original, R = delayed copy (Haas effect).</td></tr><tr><td><code>mix_panned(dst, src, pan, gain)</code></td><td>Constant-power pan a mono source into a stereo bus.</td></tr><tr><td><code>mix_stereo(dst, src, gain)</code></td><td>Adds a stereo source into a stereo bus.</td></tr></tbody></table><h2>Full API listing</h2><section class="file" id="wauvio-core-common-hpp"><h3><code>wauvio/core/common.hpp</code></h3>
-<p class="muted">This header declares no public types or functions (it is an umbrella / include-only header).</p>
+<pre><code>inline constexpr double PI     = 3.14159265358979323846;
+inline constexpr double TWO_PI = 6.28318530717958647692;
+
+struct Config { int sample_rate = 44100; int channels = 1; int bits = 16; };
+inline Config&amp; global_config();
+
+struct ScopedFlushDenormals { ScopedFlushDenormals() noexcept; ~ScopedFlushDenormals() noexcept; };
+
+using Buffer = std::vector&lt;float&gt;;
+struct StereoBuffer {
+    Buffer L, R;
+    StereoBuffer() = default;
+    StereoBuffer(size_t n, float val = 0.0f);
+    size_t size() const noexcept;
+    bool   empty() const noexcept;
+    void   resize(size_t n, float val = 0.0f);
+    Buffer to_mono() const;
+    Buffer interleave() const;
+};
+
+inline Buffer       make_buffer(double seconds, int sample_rate = 0);
+inline StereoBuffer make_stereo(double seconds, int sample_rate = 0);
+inline void         mix_into(Buffer&amp; dst, const Buffer&amp; src, float gain = 1.0f);
+inline void         mix_into(StereoBuffer&amp; dst, const StereoBuffer&amp; src, float gain = 1.0f);
+inline void         apply_gain(Buffer&amp; buf, float gain);
+inline void         apply_gain(StereoBuffer&amp; buf, float gain);
+inline void         clamp_buffer(Buffer&amp; buf);
+inline void         clamp_buffer(StereoBuffer&amp; buf);
+inline void         normalize(Buffer&amp; buf, float target_peak = 0.9f);
+inline void         normalize(StereoBuffer&amp; buf, float target_peak = 0.9f);
+inline void         fade_in(Buffer&amp; buf, double fade_seconds, int sample_rate = 0);
+inline void         fade_in(StereoBuffer&amp; buf, double fade_seconds, int sample_rate = 0);
+inline void         fade_out(Buffer&amp; buf, double fade_seconds, int sample_rate = 0);
+inline void         fade_out(StereoBuffer&amp; buf, double fade_seconds, int sample_rate = 0);
+inline std::vector&lt;int16_t&gt; to_pcm16(const Buffer&amp; buf);
+inline StereoBuffer pan_mono(const Buffer&amp; mono, float pan, int sample_rate = 0);
+inline StereoBuffer haas_widen(const Buffer&amp; mono, double delay_ms = 12.0, int sample_rate = 0);
+inline void         mix_panned(StereoBuffer&amp; dst, const Buffer&amp; src, float pan, float gain = 1.0f);
+inline void         mix_stereo(StereoBuffer&amp; dst, const StereoBuffer&amp; src, float gain = 1.0f);</code></pre>
 </section>
 <div class="pager"><a href="core.html"><small>Previous</small>Core overview</a><a class="r" href="core-osc.html"><small>Next</small>osc.hpp — oscillators and noise</a></div></div><aside class="toc" id="toc" aria-label="On this page"></aside></main>
 </div>
