@@ -167,6 +167,7 @@ inline void save_midi(const MidiMusic&amp; music, const std::string&amp; path)</
 <pre><code>inline void play(const midi::track::MidiMusic&amp; music, int sample_rate = 0)
 inline PlaybackHandle play_async(const midi::track::MidiMusic&amp; music, int sample_rate = 0)</code></pre>
 </section>
+<div class="note"><strong>v2.9.0 updates:</strong> <code>load_midi()</code> clamps time-signature denominator shift exponents (<code>&lt;= 10</code>); <code>wauvio::render(MidiMusic, ...)</code> resolves <code>opts.sample_rate &lt;= 0</code> before writing WAV; <code>render_to_buffer()</code> and <code>render_stems()</code> restore interpolation quality via RAII and propagate worker thread exceptions via <code>std::exception_ptr</code>.</div>
 <div class="pager"><a href="midi-resolution.html"><small>Previous</small>Instrument resolution and General MIDI map</a><a class="r" href="midi-genre.html"><small>Next</small>MIDI genre system</a></div></div><aside class="toc" id="toc" aria-label="On this page"></aside></main>
 </div>
 <script src="nav.js"></script></body></html>

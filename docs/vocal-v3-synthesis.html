@@ -171,6 +171,7 @@ public:
     VoiceStream stream(const KeyTrack&amp; kt, const PitchTrack&amp; pt, double total_sec, uint32_t seed = 0xA17E5u,
                        const ExprTrack* ex = nullptr) const</code></pre>
 </section>
+<div class="note"><strong>v2.9.0 updates:</strong> <code>VoiceStream</code> is up to 9.9× faster at steady state via short-circuited <code>interp_pv()</code>, hoisted <code>npole_</code> setup, block-rate <code>norm</code>, gated fricative/nasal filter updates &amp; resets (eliminating stale-state clicks), and <code>ScopedFlushDenormals</code>. <code>mora_cum()</code> guards zero/non-finite weights and <code>ASPIR</code> preserves <code>pre</code> on connected notes.</div>
 <div class="pager"><a href="vocal-v3-voices.html"><small>Previous</small>v3 — Voices, personas and voicebanks</a><a class="r" href="vocal-v3-ensemble-fx.html"><small>Next</small>v3 — Ensemble, FX chain and mic</a></div></div><aside class="toc" id="toc" aria-label="On this page"></aside></main>
 </div>
 <script src="nav.js"></script></body></html>

@@ -149,6 +149,7 @@ public:
     Buffer render(double seconds, int sample_rate = 0)
     Buffer render_pink(double seconds, int sample_rate = 0)</code></pre>
 </section>
+<div class="note"><strong>v2.9.0 updates:</strong> Added <code>wave::wrap01()</code> for negative-phase safety; <code>Oscillator::tick()</code> wraps <code>phase_ + phase_offset</code> into <code>[0, 2π)</code> before PolyBLEP evaluation; <code>Oscillator::reset()</code> also resets <code>bl_tri_prev_</code> and active glides; <code>WavetableOscillator::tick()</code> handles negative frequencies safely using bitmask indexing.</div>
 <div class="pager"><a href="core-common.html"><small>Previous</small>common.hpp — buffers, config, panning</a><a class="r" href="core-env.html"><small>Next</small>env.hpp — envelopes</a></div></div><aside class="toc" id="toc" aria-label="On this page"></aside></main>
 </div>
 <script src="nav.js"></script></body></html>

@@ -141,6 +141,7 @@ public:
     using Effect::process;
     void process(float* L, float* R, size_t n) override</code></pre>
 </section>
+<div class="note"><strong>v2.9.0 updates:</strong> <code>EQ::process()</code> dirty-checks band settings before rebuilding biquads; <code>Compressor::process_sidechain()</code> fast-paths <code>stereo_link == 1.0</code> with single-detector <code>std::exp()</code> gain computation; <code>MultibandCompressor</code> reuses member scratch buffers instead of allocating 96 KB per call.</div>
 <div class="pager"><a href="fx-core.html"><small>Previous</small>Effect, Chain and DSP utilities</a><a class="r" href="fx-saturation.html"><small>Next</small>Saturation and bitcrushing</a></div></div><aside class="toc" id="toc" aria-label="On this page"></aside></main>
 </div>
 <script src="nav.js"></script></body></html>

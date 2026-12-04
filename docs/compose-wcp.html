@@ -66,6 +66,7 @@ inline std::string wcp_to_text(const WcpBank&amp; bank)
 inline bool load_wcp(const std::string&amp; path, WcpBank&amp; out, std::string* err = nullptr)
 inline bool save_wcp(const WcpBank&amp; bank, const std::string&amp; path)</code></pre>
 </section>
+<div class="note"><strong>v2.9.0 updates:</strong> <code>#</code> comment stripping now respects quoted strings, sharp note names (<code>C#</code>, <code>F#</code>), and sharp Roman numerals (<code>#ivdim</code>), so saving and reloading sharp-key <code>.wcp</code> packs round-trips cleanly. All parsed tempos and durations are validated with <code>std::isfinite()</code>.</div>
 <div class="pager"><a href="compose-building-blocks.html"><small>Previous</small>Keys, chords, progressions, motifs and melodies</a><a class="r" href="compose-songs.html"><small>Next</small>Composer, sections and songs</a></div></div><aside class="toc" id="toc" aria-label="On this page"></aside></main>
 </div>
 <script src="nav.js"></script></body></html>

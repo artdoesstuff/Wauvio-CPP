@@ -104,6 +104,7 @@ inline MidiGenrePresetPtr bossa_nova()
 inline MidiGenrePresetPtr hardcore()
 inline MidiGenrePresetPtr speedcore()</code></pre>
 </section>
+<div class="note"><strong>v2.9.0 updates:</strong> <code>midi::genre::find()</code> caches all 96 presets in a normalized <code>std::unordered_map</code> on first call, making <code>find()</code> O(1) and <code>all()</code> O(G) (2.8× faster).</div>
 <div class="pager"><a href="midi-track.html"><small>Previous</small>Loading, rendering and writing</a><a class="r" href="sf2.html"><small>Next</small>SoundFont (SF2) support</a></div></div><aside class="toc" id="toc" aria-label="On this page"></aside></main>
 </div>
 <script src="nav.js"></script></body></html>

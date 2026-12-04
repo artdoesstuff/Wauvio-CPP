@@ -1,28 +1,79 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Wauvio documentation · Wauvio Docs</title><meta name="description" content="Wauvio documentation home.">
+<title>Wauvio 2.9.0 documentation · Wauvio Docs</title><meta name="description" content="Complete C++17 documentation for Wauvio 2.9.0: synthesis, 442 modeled instruments, FX & mastering, MIDI, SoundFont, procedural composition, SFX, file conversion, and Yune vocals.">
 <script>try{var t=localStorage.getItem("wauvio-docs:theme");if(t)document.documentElement.setAttribute("data-theme",t)}catch(e){}</script>
 <link rel="stylesheet" href="style.css"></head><body>
 <div class="layout">
 <nav class="side" id="sidebar" aria-label="Documentation"><noscript><a href="index.html">Documentation index</a></noscript></nav>
-<main><div class="content"><div class="crumbs">Overview</div><h1>Wauvio documentation</h1>
+<main><div class="content wide">
 
-<p><strong>Wauvio</strong> is a header-only C++17 audio engine: oscillators and synthesis, a music layer with hundreds of modeled instruments, a full effects and mastering suite, MIDI loading and rendering, SoundFont playback, a procedural composer, a sound-effect designer with a 369-preset catalog, and a Japanese singing-voice synthesiser. This site documents every part of the engine.</p>
+<section class="hero-card">
+  <div class="hero-meta"><span class="ver-pill">Wauvio v2.9.0</span><span class="ver-pill subtle">Header-only C++17</span><span class="ver-pill subtle">0 warnings (-Werror)</span></div>
+  <h1>Wauvio documentation</h1>
+  <p class="hero-lead">A header-only C++17 audio engine: oscillators and DSP, 442 modeled instruments, an effects &amp; mastering suite, post-render file conversion, MIDI and SoundFont playback, a procedural composer, a 369-preset SFX engine, and the Yune Japanese singing-voice synthesizer.</p>
+  <div class="hero-actions">
+    <a class="btn primary" href="getting-started.html">Get started</a>
+    <a class="btn" href="changelog.html">What’s new in 2.9.0</a>
+    <a class="btn" href="showcases.html">Listen to showcases</a>
+  </div>
+  <div class="hero-stats">
+    <div><strong>8</strong><span>Modules</span></div>
+    <div><strong>442</strong><span>Instruments</span></div>
+    <div><strong>96</strong><span>Genre presets</span></div>
+    <div><strong>369</strong><span>SFX presets</span></div>
+    <div><strong>47</strong><span>Runnable examples</span></div>
+  </div>
+</section>
+
+<h2>Explore modules</h2>
+<div class="mod-grid">
+  <a class="mod-card" data-tag="core" href="core.html">
+    <div class="mod-head"><strong>Core engine</strong><code>wauvio.hpp</code></div>
+    <p>Buffers, band-limited oscillators, DAHDSR/ADSR envelopes, LFOs, filters, FM &amp; polyphony, basic FX, sequencing, WAV export, playback, and SSE FTZ/DAZ guards.</p>
+  </a>
+  <a class="mod-card" data-tag="music-layer" href="ext.html">
+    <div class="mod-head"><strong>Music layer &amp; Files</strong><code>wauvio/ext.hpp</code></div>
+    <p>Notes, dynamics, articulations, 442 modeled instruments, sampling, arrangements, 96 genre presets, WAV rendering, and FFmpeg post-render conversion (<code>wauvio/ext/files</code>).</p>
+  </a>
+  <a class="mod-card" data-tag="fx" href="fx.html">
+    <div class="mod-head"><strong>FX &amp; Mastering</strong><code>wauvio/fx.hpp</code></div>
+    <p>Parametric EQ, dynamics, half-band oversampled saturation, modulation, delay, stereo tools, FDN &amp; convolution reverb, LUFS/true-peak mastering, and mixer bridges.</p>
+  </a>
+  <a class="mod-card" data-tag="midi" href="midi.html">
+    <div class="mod-head"><strong>MIDI layer</strong><code>wauvio/midi.hpp</code></div>
+    <p>Track-bounded Standard MIDI File parser, SMPTE/tempo maps, General MIDI program resolution, O(1) genre restyling, multi-threaded rendering, stems, and MIDI export.</p>
+  </a>
+  <a class="mod-card" data-tag="sf2" href="sf2.html">
+    <div class="mod-head"><strong>SoundFont (SF2)</strong><code>wauvio/sf2.hpp</code></div>
+    <p>Hardened RIFF/SF2 parser and <code>IBankProvider</code> integration for loading <code>.sf2</code> sound banks directly into the MIDI resolver and music layer.</p>
+  </a>
+  <a class="mod-card" data-tag="compose" href="compose.html">
+    <div class="mod-head"><strong>Compose engine</strong><code>wauvio/compose.hpp</code></div>
+    <p>Procedural composer: keys, chords, voice-leading, progressions, motifs, melodies, multi-section songs, <code>.wcp</code> packs (10 bundled), MIDI export, and mastered output.</p>
+  </a>
+  <a class="mod-card" data-tag="sfx" href="sfx.html">
+    <div class="mod-head"><strong>SFX engine</strong><code>wauvio/sfx.hpp</code></div>
+    <p>Recipe-based sound-effect synthesizer, trajectories, multi-layer composites, 369 presets across 22 categories with O(1) registry lookup, and CLI tool.</p>
+  </a>
+  <a class="mod-card" data-tag="vocal" href="vocal.html">
+    <div class="mod-head"><strong>Vocal engine (Yune)</strong><code>wauvio/vocal.hpp</code></div>
+    <p>Formant-synthesis Japanese singer across three self-contained generations (<code>v1</code>, <code>v2</code>, <code>v3</code>) with kanji/ruby lyrics, <code>.wvc</code> voicebanks, personas, ensembles, and vocal FX.</p>
+  </a>
+</div>
+
 <h2>Start here</h2>
 <ul>
 <li><a href="getting-started.html">Getting started</a> — requirements, including headers, compiling, first sounds.</li>
 <li><a href="guide-concepts.html">Concepts for beginners</a> — the handful of ideas behind everything, plus troubleshooting.</li>
 <li>Guides with runnable examples: <a href="guide-core.html">Core</a>, <a href="guide-music.html">Music layer</a>, <a href="guide-fx.html">FX</a>, <a href="guide-midi.html">MIDI &amp; SoundFont</a>, <a href="guide-compose.html">Compose</a>, <a href="guide-sfx.html">SFX</a>, <a href="guide-vocal.html">Vocal</a>.</li>
-<li><a href="showcases.html">Showcases</a> — listen to what Wauvio can do.</li>
-<li><a href="changelog.html">What’s new</a> — what changed in the latest library update.</li>
-<li><a href="tools.html">Tools</a> — audition and code-generation programs that ship with the library.</li>
-<li><a href="architecture.html">Architecture</a> — modules, namespaces and how they depend on each other.</li>
+<li><a href="ext-files.html">File conversion (<code>wauvio/ext/files</code>)</a> — convert rendered WAV files to MP3, FLAC, AAC/M4A, Ogg, Opus, AIFF, ALAC, and WebM.</li>
+<li><a href="changelog.html">What’s new in 2.9.0</a> — full summary of new modules, safety/DSP fixes, and runtime speedups.</li>
+<li><a href="tools.html">Tools</a> — audition and code-generation programs shipped with the library.</li>
+<li><a href="architecture.html">Architecture</a> — modules, namespaces, and how they depend on each other.</li>
 </ul>
-<h2>Modules</h2><table><thead><tr><th>Module</th><th>Header</th><th>What it does</th><th>Docs</th></tr></thead><tbody><tr><td>Core</td><td><code>wauvio.hpp</code></td><td>Buffers, oscillators, envelopes, LFOs, filters, FM/voices, basic effects, sequencing, WAV export, playback</td><td><a href="core.html">Core engine</a></td></tr><tr><td>Music layer</td><td><code>wauvio/ext.hpp</code></td><td>Notes, dynamics, articulations, 442 instrument classes, sampling, arrangements, genre presets, render options</td><td><a href="ext.html">Music layer</a></td></tr><tr><td>FX suite</td><td><code>wauvio/fx.hpp</code></td><td>EQ, dynamics, saturation, modulation, delay, stereo, reverb, loudness mastering, mixer</td><td><a href="fx.html">FX suite</a></td></tr><tr><td>MIDI</td><td><code>wauvio/midi.hpp</code></td><td>Parse and render Standard MIDI Files, General MIDI mapping, genre restyling, MIDI writing</td><td><a href="midi.html">MIDI layer</a></td></tr><tr><td>SoundFont</td><td><code>wauvio/sf2.hpp</code></td><td>Load SF2 files as instrument banks</td><td><a href="sf2.html">SoundFont</a></td></tr><tr><td>Compose</td><td><code>wauvio/compose.hpp</code></td><td>Procedural composer: harmony, motifs, melodies and full multi-section songs; <code>.wcp</code> preset files</td><td><a href="compose.html">Compose engine</a></td></tr><tr><td>SFX</td><td><code>wauvio/sfx.hpp</code></td><td>Recipe-based sound-effect engine, presets, layering, CLI</td><td><a href="sfx.html">SFX engine</a>, <a href="sfx-catalog.html">catalog</a></td></tr><tr><td>Vocal</td><td><code>wauvio/vocal/v1.hpp</code>, <code>v2.hpp</code>, <code>v3.hpp</code>, <code>v3_fx.hpp</code></td><td>Formant-synthesis Japanese singer “Yune” and friends, three generations</td><td><a href="vocal.html">Vocal engine</a></td></tr></tbody></table>
-<h2>License</h2>
-<p>Wauvio is licensed under the GNU General Public License, version 3 (see <code>LICENSE</code> in the repository).</p>
+
 <h2>About this documentation</h2>
-<p>The <strong>guides</strong> contain 46 complete example programs (downloadable from the <code>examples/</code> folder), each compiled and run against this version of the source. The reference pages were written from the C++ sources. Each combines explanation with a <em>Full API listing</em> that is extracted directly from the headers (public declarations and their comments), so the signatures are exact. The SFX catalog was generated by compiling the headers and reading the live preset registry.</p>
+<p>The <strong>guides</strong> contain 47 complete example programs (downloadable from the <code>examples/</code> folder), all compiled and verified against <strong>Wauvio 2.9.0</strong> with <code>-std=c++17 -O2 -Wall -Wextra -Werror</code>. The reference pages document the exact C++17 public APIs, behavior notes, and performance characteristics. Wauvio is licensed under the GNU General Public License, version 3.</p>
 
 <div class="pager"><span></span><a class="r" href="getting-started.html"><small>Next</small>Getting started</a></div></div><aside class="toc" id="toc" aria-label="On this page"></aside></main>
 </div>

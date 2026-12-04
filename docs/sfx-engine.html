@@ -52,6 +52,7 @@ inline void validate_recipe(const Recipe&amp; r)
 /// settings give the same audio (floating-point results can differ across platforms).
 inline Rendered render(const Recipe&amp; r, uint64_t seed = 1, const RenderSettings&amp; st = RenderSettings())</code></pre>
 </section>
+<div class="note"><strong>v2.9.0 updates:</strong> <code>clampd()</code> safely returns <code>lo</code> on <code>NaN</code>; all processor time parameters and fades are validated/clamped before <code>size_t</code> casts; <code>Layered::render()</code> enforces <code>max_seconds</code> before resampling; <code>Traj::at()</code> fast-paths constant trajectories; <code>gen_osc()</code> computes unison detune ratios at 16-sample block rate.</div>
 <div class="pager"><a href="sfx-recipes.html"><small>Previous</small>Recipes, trajectories and modulators</a><a class="r" href="sfx-presets.html"><small>Next</small>Presets, Effect and Layered</a></div></div><aside class="toc" id="toc" aria-label="On this page"></aside></main>
 </div>
 <script src="nav.js"></script></body></html>

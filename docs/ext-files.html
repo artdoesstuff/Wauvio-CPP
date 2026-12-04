@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>File conversion (wauvio/ext/files) · Wauvio Docs</title><meta name="description" content="Convert rendered WAV files to MP3, FLAC, AAC/M4A, Ogg, Opus, AIFF, ALAC, and WebM via FFmpeg.">
+<script>try{var t=localStorage.getItem("wauvio-docs:theme");if(t)document.documentElement.setAttribute("data-theme",t)}catch(e){}</script>
+<link rel="stylesheet" href="style.css"></head><body>
+<div class="layout">
+<nav class="side" id="sidebar" aria-label="Documentation"><noscript><a href="index.html">Documentation index</a></noscript></nav>
+<main><div class="content"><div class="crumbs">Music layer (wauvio/ext)</div><h1>File conversion (wauvio/ext/files)</h1>
+
+<p>Headers <code>wauvio/ext/files.hpp</code> (included automatically by <code>wauvio/ext.hpp</code>), <code>wauvio/ext/files/file_types.hpp</code>, and <code>wauvio/ext/files/converter.hpp</code>. Namespace <code>wauvio::files</code>. Converts rendered <code>.wav</code> files on disk into compressed or lossless formats (MP3, FLAC, AAC/M4A, Ogg Vorbis, Opus, AIFF, ALAC, WebM, or re-encoded WAV) using FFmpeg.</p>
+
+<div class="note"><strong>Conversion only:</strong> <code>wauvio::files</code> operates strictly as a post-render conversion step on existing audio files. Rendering still writes WAV via <code>wauvio::render()</code>, keeping the core DSP pipeline zero-dependency. FFmpeg is invoked directly without a shell (<code>fork</code>/<code>execvp</code> on POSIX, <code>CreateProcessA</code> on Windows), so paths containing spaces, quotes, or Unicode characters are safe from command injection.</div>
+
+<div class="tryit"><strong>See it in action:</strong> <a href="examples/music_10_file_conversion.cpp">music_10_file_conversion.cpp</a></div>
+
+<h2>Supported formats</h2>
+<table><thead><tr><th>Format</th><th>Extension</th><th>FFmpeg Codec</th><th>Default Quality</th></tr></thead><tbody>
+<tr><td><code>Format::Mp3</code></td><td><code>.mp3</code></td><td><code>libmp3lame</code></td><td>320 kbps CBR (or VBR <code>0..9</code> via <code>vbr_quality</code>)</td></tr>
+<tr><td><code>Format::Flac</code></td><td><code>.flac</code></td><td><code>flac</code></td><td>Lossless, compression level <code>8</code> (<code>0..12</code>)</td></tr>
+<tr><td><code>Format::M4a</code></td><td><code>.m4a</code></td><td><code>aac</code></td><td>256 kbps + <code>-movflags +faststart</code></td></tr>
+<tr><td><code>Format::Aac</code></td><td><code>.aac</code></td><td><code>aac</code></td><td>256 kbps (raw ADTS)</td></tr>
+<tr><td><code>Format::Ogg</code></td><td><code>.ogg</code></td><td><code>libvorbis</code></td><td>192 kbps (or VBR <code>0..10</code> via <code>vbr_quality</code>)</td></tr>
+<tr><td><code>Format::Opus</code></td><td><code>.opus</code></td><td><code>libopus</code></td><td>160 kbps</td></tr>
+<tr><td><code>Format::Aiff</code></td><td><code>.aiff</code></td><td><code>pcm_s16be</code> / <code>s24be</code> / <code>s32be</code></td><td>Uncompressed big-endian PCM (default 16-bit)</td></tr>
+<tr><td><code>Format::Alac</code></td><td><code>.m4a</code></td><td><code>alac</code></td><td>Apple Lossless + <code>-movflags +faststart</code></td></tr>
+<tr><td><code>Format::Webm</code></td><td><code>.webm</code></td><td><code>libopus</code></td><td>160 kbps</td></tr>
+<tr><td><code>Format::Wav</code></td><td><code>.wav</code></td><td><code>pcm_s16le</code> / <code>s24le</code> / <code>f32le</code></td><td>Re-encode / resample / bit-depth convert</td></tr>
+<tr><td><code>Format::Auto</code></td><td>—</td><td>Inferred</td><td>Infer from destination extension via <code>format_from_extension()</code></td></tr>
+</tbody></table>
+
+<h2>Quick usage</h2>
+<pre><code>#include "wauvio/ext.hpp"
+using namespace wauvio;
+
+render(arr, "track.wav");
+
+// 1. Convert to a single file (format inferred from extension)
+files::convert("track.wav", "track.flac", files::ConvertOptions::flac(8));
+
+// 2. Auto-derive the output filename by replacing the extension
+files::convert_to("track.wav", files::Format::Mp3, files::ConvertOptions::mp3(320));
+
+// 3. Export multiple formats from one rendered WAV, attach tags, then remove the WAV
+auto opts = files::ConvertOptions::mp3(320);
+opts.metadata.title  = "Track 1";
+opts.metadata.artist = "Wauvio";
+opts.metadata.year   = "2026";
+opts.delete_source   = true;
+auto results = files::convert_many(
+    "track.wav",
+    { files::Format::Mp3, files::Format::Flac, files::Format::Ogg },
+    opts);</code></pre>
+
+<h2>Safety &amp; error handling</h2>
+<ul>
+<li>All functions throw <code>FileConvertError</code> (deriving from <code>std::runtime_error</code>) on missing inputs, identical input/output paths, <code>overwrite == false</code> collisions, unrecognized extensions with <code>Format::Auto</code>, or non-zero FFmpeg exit codes (including FFmpeg's captured <code>stderr</code>).</li>
+<li><code>delete_source = true</code> removes the source WAV only after FFmpeg exits with code <code>0</code> and produces a non-empty output file. In <code>convert_many()</code>, the source file is removed only after <em>every</em> requested format succeeds.</li>
+<li>Use <code>ffmpeg_available()</code> / <code>ffmpeg_version()</code> to check runtime availability, or set <code>opts.ffmpeg_path</code> to an explicit binary path.</li>
+</ul>
+
+<h2>Full API listing</h2>
+<section class="file" id="wauvio-ext-files-file_types-hpp"><h3><code>wauvio/ext/files/file_types.hpp</code></h3>
+<h4 id="file-types-format"><span class="ns">wauvio::files::</span>enum class Format</h4>
+<pre><code>enum class Format { Auto, Wav, Flac, Mp3, Aac, M4a, Ogg, Opus, Aiff, Alac, Webm };</code></pre>
+<h4 id="file-types-metadata"><span class="ns">wauvio::files::</span>struct Metadata</h4>
+<pre><code>struct Metadata {
+    std::string title, artist, album, album_artist, genre, year, track, comment;
+    std::vector&lt;std::pair&lt;std::string, std::string&gt;&gt; custom;
+    bool empty() const noexcept;
+};</code></pre>
+<h4 id="file-types-options"><span class="ns">wauvio::files::</span>struct ConvertOptions</h4>
+<pre><code>struct ConvertOptions {
+    Format      format           = Format::Auto;
+    int         bitrate_kbps     = 0;        // 0 = format default
+    int         vbr_quality      = -1;       // &gt;= 0 enables VBR (MP3: 0..9, Ogg: 0..10)
+    int         flac_compression = 8;        // 0..12
+    int         sample_rate      = 0;        // 0 = keep source rate
+    int         channels         = 0;        // 0 = keep source channels
+    int         bit_depth        = 0;        // 16, 24, or 32 (WAV/FLAC/AIFF)
+    bool        overwrite        = true;
+    bool        delete_source    = false;
+    std::string ffmpeg_path      = "ffmpeg";
+    Metadata    metadata;
+    std::vector&lt;std::string&gt; extra_args;
+
+    static ConvertOptions mp3(int kbps = 320);
+    static ConvertOptions mp3_vbr(int q = 0);
+    static ConvertOptions flac(int compression = 8, int bits = 0);
+    static ConvertOptions aac(int kbps = 256);
+    static ConvertOptions ogg(int kbps = 192);
+    static ConvertOptions opus(int kbps = 160);
+    static ConvertOptions aiff(int bits = 24);
+    static ConvertOptions alac();
+};</code></pre>
+<h4 id="file-types-result"><span class="ns">wauvio::files::</span>struct ConvertResult &amp; helpers</h4>
+<pre><code>struct ConvertResult {
+    std::string input_path, output_path;
+    Format      format       = Format::Auto;
+    uint64_t    input_bytes  = 0;
+    uint64_t    output_bytes = 0;
+    int         exit_code    = 0;
+    std::string stderr_log;
+    double compression_ratio() const noexcept;
+};
+
+inline const char* extension_for(Format fmt) noexcept;
+inline const char* format_name(Format fmt) noexcept;
+inline Format      format_from_extension(const std::string&amp; path_or_ext);</code></pre>
+</section>
+
+<section class="file" id="wauvio-ext-files-converter-hpp"><h3><code>wauvio/ext/files/converter.hpp</code></h3>
+<pre><code>inline bool        ffmpeg_available(const std::string&amp; ffmpeg_path = "ffmpeg");
+inline std::string ffmpeg_version(const std::string&amp; ffmpeg_path = "ffmpeg");
+
+inline ConvertResult convert(const std::string&amp; input_path,
+                             const std::string&amp; output_path,
+                             const ConvertOptions&amp; opts = ConvertOptions());
+
+inline ConvertResult convert_to(const std::string&amp; input_path,
+                                Format fmt,
+                                const ConvertOptions&amp; opts = ConvertOptions());
+
+inline std::vector&lt;ConvertResult&gt; convert_many(const std::string&amp; input_path,
+                                               const std::vector&lt;Format&gt;&amp; formats,
+                                               const ConvertOptions&amp; opts = ConvertOptions());</code></pre>
+</section>
+
+<div class="pager"><a href="ext-render.html"><small>Previous</small>Rendering and WAV output</a><a class="r" href="ext-genre.html"><small>Next</small>Genre system</a></div></div><aside class="toc" id="toc" aria-label="On this page"></aside></main>
+</div>
+<script src="nav.js"></script></body></html>

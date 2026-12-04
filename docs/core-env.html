@@ -78,6 +78,7 @@ public:
         double value = 0.0;
     float tick(State&amp; st, int sample_rate) const noexcept</code></pre>
 </section>
+<div class="note"><strong>v2.9.0 updates:</strong> <code>ADSR::State</code> now captures <code>release_start_level</code> on <code>note_off_trigger()</code> so notes with <code>sustain == 0.0</code> terminate cleanly in <code>RELEASE</code> without leaking voices, and <code>ADSR::apply()</code> tests <code>r_start</code> before attack/decay for click-free short-note release.</div>
 <div class="pager"><a href="core-osc.html"><small>Previous</small>osc.hpp — oscillators and noise</a><a class="r" href="core-mod.html"><small>Next</small>mod.hpp — LFO and automation</a></div></div><aside class="toc" id="toc" aria-label="On this page"></aside></main>
 </div>
 <script src="nav.js"></script></body></html>

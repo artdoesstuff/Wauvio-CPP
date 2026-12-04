@@ -132,6 +132,7 @@ public:
                                 int sample_rate = 0) const
 </code></pre>
 </section>
+<div class="note"><strong>v2.9.0 updates:</strong> <code>ModeledInstrument</code> overrides <code>SampledInstrument::render_fallback()</code> instead of capturing <code>[this]</code> in <code>fallback_model</code> (safe to copy/move across all 442 instruments). <code>detail_wind::bp_noise_calib()</code> uses an O(1) analytical Parseval/Jury RMS formula, Chebyshev harmonic loops prune partials below <code>-80 dB</code>, <code>render_timbre()</code> updates <code>SVFilter</code> coefficients at 16-sample block rate, and all <code>M_PI</code> macros were replaced with <code>wauvio::PI</code>.</div>
 <div class="pager"><a href="ext-core.html"><small>Previous</small>Core types — notes, instruments, arrangements</a><a class="r" href="ext-sampling.html"><small>Next</small>Sampling</a></div></div><aside class="toc" id="toc" aria-label="On this page"></aside></main>
 </div>
 <script src="nav.js"></script></body></html>

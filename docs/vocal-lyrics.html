@@ -191,6 +191,7 @@ inline std::string kanji_to_kana(const std::string&amp; text, const KanjiDiction
     inline const char* seed_stems() { return R"KJ(
 inline const KanjiDictionary&amp; KanjiDictionary::builtin()</code></pre>
 </section>
+<div class="note"><strong>v2.9.0 updates:</strong> <code>KanjiDictionary::with_builtin()</code> uses a copy-on-write pointer to the shared immutable builtin table (making <code>Singer</code> construction 3.7× faster with zero dictionary heap copies), and <code>jp_detail::cp_to_utf8()</code> now encodes 4-byte UTF-8 code points (<code>&gt;= U+10000</code>).</div>
 <div class="pager"><a href="vocal-v3-style.html"><small>Previous</small>v3 — Style, curves and lanes</a><a class="r" href="vocal-v3-expression.html"><small>Next</small>v3 — Expression, ornaments and events</a></div></div><aside class="toc" id="toc" aria-label="On this page"></aside></main>
 </div>
 <script src="nav.js"></script></body></html>

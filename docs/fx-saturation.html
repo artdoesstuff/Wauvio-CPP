@@ -65,6 +65,7 @@ public:
     using Effect::process;
     void process(float* L, float* R, size_t n) override</code></pre>
 </section>
+<div class="note"><strong>v2.9.0 updates:</strong> <code>Oversampler1</code> exploits half-band zero-tap skipping and symmetric pair folding (~4× fewer MACs), reuses an internal scratch buffer, and adds <code>peak_only(const float*, size_t)</code> for fast true-peak measurement. <code>Saturator::process()</code> hoists <code>tanh(tb)</code>, skips dry allocation when <code>mix == 1.0</code>, and runs under <code>ScopedFlushDenormals</code>.</div>
 <div class="pager"><a href="fx-eq-dynamics.html"><small>Previous</small>EQ and dynamics</a><a class="r" href="fx-modulation-delay-stereo.html"><small>Next</small>Modulation, delay and stereo</a></div></div><aside class="toc" id="toc" aria-label="On this page"></aside></main>
 </div>
 <script src="nav.js"></script></body></html>

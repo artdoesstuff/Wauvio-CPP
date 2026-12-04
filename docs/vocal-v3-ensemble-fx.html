@@ -102,6 +102,7 @@ public:
 <section class="file" id="wauvio-vocal-v3-fx-hpp"><h3><code>wauvio/vocal/v3_fx.hpp</code></h3>
 <p class="muted">This header declares no public types or functions (it is an umbrella / include-only header).</p>
 </section>
+<div class="note"><strong>v2.9.0 updates:</strong> <code>apply_mic()</code> guards <code>sr &lt;= 0</code> and uses an independent click envelope state so mouth-noise clicks no longer overwrite <code>k = 0</code> or feed back into filters.</div>
 <div class="pager"><a href="vocal-v3-synthesis.html"><small>Previous</small>v3 — Synthesis pipeline</a><a class="r" href="vocal-tools.html"><small>Next</small>Vocal tools</a></div></div><aside class="toc" id="toc" aria-label="On this page"></aside></main>
 </div>
 <script src="nav.js"></script></body></html>

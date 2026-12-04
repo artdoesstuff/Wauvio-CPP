@@ -124,6 +124,7 @@ inline std::vector&lt;Lane&gt; persona_morph_lanes(const Style&amp; cur, const P
 <pre><code>// Mio (澪): a calm, warm relative of Yune
             inline VoiceProfile voice_mio()</code></pre>
 </section>
+<div class="note"><strong>v2.9.0 updates:</strong> <code>PersonaLibrary::save()</code> now writes all 6 V3 expressive fields (<code>vib_am</code>, <code>vib_shape</code>, <code>vib_accel</code>, <code>coarticulation</code>, <code>prevoice_initial</code>, <code>vc_transition</code>). <code>profile_from_text()</code> parses into a local copy and validates positive finite formants/bandwidths before committing to <code>out</code>.</div>
 <div class="pager"><a href="vocal-v3-expression.html"><small>Previous</small>v3 — Expression, ornaments and events</a><a class="r" href="vocal-v3-synthesis.html"><small>Next</small>v3 — Synthesis pipeline</a></div></div><aside class="toc" id="toc" aria-label="On this page"></aside></main>
 </div>
 <script src="nav.js"></script></body></html>

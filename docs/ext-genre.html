@@ -169,6 +169,7 @@ inline GenrePresetPtr scaled(const GenrePresetPtr&amp; preset, double strength)<
             // Presets whose typical tempo range contains `bpm`.
             inline std::vector&lt;GenrePresetPtr&gt; for_bpm(double bpm) { std::vector&lt;GenrePresetPtr&gt; r; for (auto&amp; p : all()) if (p-&gt;bpm_max &gt; 0.0 &amp;&amp; bpm &gt;= p-&gt;bpm_min &amp;&amp; bpm &lt;= p-&gt;bpm_max) r.push_back(p); return r; }</code></pre>
 </section>
-<div class="pager"><a href="ext-render.html"><small>Previous</small>Rendering and WAV output</a><a class="r" href="ext-instruments.html"><small>Next</small>Instrument catalog</a></div></div><aside class="toc" id="toc" aria-label="On this page"></aside></main>
+<div class="note"><strong>v2.9.0 updates:</strong> <code>genre::find()</code> uses a cached O(1) normalized hash index (updated automatically by <code>genre::add()</code>), and <code>style_instrument()</code> deduplicates existing <code>LFO2 → FilterCutoff</code> wobble routes on repeated calls.</div>
+<div class="pager"><a href="ext-files.html"><small>Previous</small>File conversion (wauvio/ext/files)</a><a class="r" href="ext-instruments.html"><small>Next</small>Instrument catalog</a></div></div><aside class="toc" id="toc" aria-label="On this page"></aside></main>
 </div>
 <script src="nav.js"></script></body></html>

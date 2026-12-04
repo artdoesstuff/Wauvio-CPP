@@ -150,6 +150,7 @@ inline Behavior OneShot() { return Behavior::OneShot; }
 inline Behavior Evolving() { return Behavior::Evolving; }
 inline Behavior Sustained() { return Behavior::Sustained; }</code></pre>
 </section>
+<div class="note"><strong>v2.9.0 updates:</strong> <code>Registry</code> maintains an internal <code>std::unordered_map</code> for O(1) <code>find()</code> and duplicate checks, and <code>category_id()</code> / <code>category_name()</code> bounds-check enum values safely.</div>
 <div class="pager"><a href="sfx-engine.html"><small>Previous</small>Render engine</a><a class="r" href="sfx-params.html"><small>Next</small>Parameter dictionary</a></div></div><aside class="toc" id="toc" aria-label="On this page"></aside></main>
 </div>
 <script src="nav.js"></script></body></html>
