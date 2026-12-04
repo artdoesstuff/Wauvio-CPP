@@ -8,20 +8,34 @@
 <main><div class="content wide">
 
 <section class="hero-card">
-  <div class="hero-meta"><span class="ver-pill">Wauvio v2.9.0</span><span class="ver-pill subtle">Header-only C++17</span><span class="ver-pill subtle">0 warnings (-Werror)</span></div>
-  <h1>Wauvio documentation</h1>
-  <p class="hero-lead">A header-only C++17 audio engine: oscillators and DSP, 442 modeled instruments, an effects &amp; mastering suite, post-render file conversion, MIDI and SoundFont playback, a procedural composer, a 369-preset SFX engine, and the Yune Japanese singing-voice synthesizer.</p>
-  <div class="hero-actions">
-    <a class="btn primary" href="getting-started.html">Get started</a>
-    <a class="btn" href="changelog.html">What’s new in 2.9.0</a>
-    <a class="btn" href="showcases.html">Listen to showcases</a>
-  </div>
-  <div class="hero-stats">
-    <div><strong>8</strong><span>Modules</span></div>
-    <div><strong>442</strong><span>Instruments</span></div>
-    <div><strong>96</strong><span>Genre presets</span></div>
-    <div><strong>369</strong><span>SFX presets</span></div>
-    <div><strong>47</strong><span>Runnable examples</span></div>
+  <svg class="hero-wave" viewBox="0 0 440 210" fill="none" aria-hidden="true">
+    <defs>
+      <linearGradient id="wg" x1="0" y1="0" x2="440" y2="210" gradientUnits="userSpaceOnUse">
+        <stop offset="0%" stop-color="#818cf8"/>
+        <stop offset="55%" stop-color="#38bdf8"/>
+        <stop offset="100%" stop-color="#f472b6"/>
+      </linearGradient>
+    </defs>
+    <path d="M0 105 Q 35 45, 70 105 T 140 105 T 210 105 T 280 105 T 350 105 T 420 105" stroke="url(#wg)" stroke-width="2.5" opacity=".85"/>
+    <path d="M0 105 Q 25 20, 55 105 T 110 105 T 165 105 T 220 105 T 275 105 T 330 105 T 385 105 T 440 105" stroke="url(#wg)" stroke-width="1.6" opacity=".5"/>
+    <path d="M0 105 Q 45 165, 90 105 T 180 105 T 270 105 T 360 105 T 440 105" stroke="url(#wg)" stroke-width="1.3" opacity=".35"/>
+  </svg>
+  <div class="hero-inner">
+    <div class="hero-meta"><span class="ver-pill">Wauvio v2.9.0</span><span class="ver-pill subtle">Header-only C++17</span><span class="ver-pill subtle">Zero build dependencies</span></div>
+    <h1>Wauvio documentation</h1>
+    <p class="hero-lead">A header-only C++17 audio engine: oscillators and DSP, 442 modeled instruments, an effects &amp; mastering suite, post-render file conversion, MIDI and SoundFont playback, a procedural composer, a 369-preset SFX engine, and the Yune Japanese singing-voice synthesizer.</p>
+    <div class="hero-actions">
+      <a class="btn primary" href="getting-started.html">Get started</a>
+      <a class="btn" href="changelog.html">What’s new in 2.9.0</a>
+      <a class="btn" href="showcases.html">Listen to showcases</a>
+    </div>
+    <div class="hero-stats">
+      <div><strong>8</strong><span>Modules</span></div>
+      <div><strong>442</strong><span>Instruments</span></div>
+      <div><strong>96</strong><span>Genre presets</span></div>
+      <div><strong>369</strong><span>SFX presets</span></div>
+      <div><strong>47</strong><span>Runnable examples</span></div>
+    </div>
   </div>
 </section>
 
@@ -73,7 +87,7 @@
 </ul>
 
 <h2>About this documentation</h2>
-<p>The <strong>guides</strong> contain 47 complete example programs (downloadable from the <code>examples/</code> folder), all compiled and verified against <strong>Wauvio 2.9.0</strong> with <code>-std=c++17 -O2 -Wall -Wextra -Werror</code>. The reference pages document the exact C++17 public APIs, behavior notes, and performance characteristics. Wauvio is licensed under the GNU General Public License, version 3.</p>
+<p>The <strong>guides</strong> contain 47 complete example programs (downloadable from the <code>examples/</code> folder), compiled against <strong>Wauvio 2.9.0</strong>. The reference pages document the exact C++17 public APIs, behavior notes, and performance characteristics. Wauvio is licensed under the GNU General Public License, version 3.</p>
 
 <div class="pager"><span></span><a class="r" href="getting-started.html"><small>Next</small>Getting started</a></div></div><aside class="toc" id="toc" aria-label="On this page"></aside></main>
 </div>
