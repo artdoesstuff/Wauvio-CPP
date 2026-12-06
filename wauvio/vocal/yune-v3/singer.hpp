@@ -127,12 +127,10 @@ namespace wauvio {
                     const double a = std::max(0.0, std::min(1.0, double(amount)));
                     style_.natural = static_cast<float>(a);
                     if (a <= 0.0) { human_ = Humanize(); return *this; }
-                    // V3: timing, tuning and length are sized from a real singer (JSUT-song, measured at about 23 cents of pitch spread
-                    // and 30 ms of timing at amount 0.3, the default of the Yune voice), so amount 0.3 = 60 ms / 0.9 / 3%.
-                    // They grow linearly up to amount 0.6 (twice the singer) and stay there; tone, entry error and phrase pressure keep scaling to 1.
-                    const double h = std::min(a, 0.6);
-                    human_.on = true; human_.timing = 0.2 * h; human_.pitch = 3.0 * h; human_.length = 0.1 * h; human_.bias = 0.0;
-                    human_.entry = 0.25 * a; human_.tone = a; human_.pressure = a; human_.seed = take; seed_ = 0xA17E5u + take * 7919u; return *this;
+                    // Singing-sized humanisation (V2 scale): subtle timing/pitch life without detuning the melody.
+                    // At default a=0.3: +-5.4 ms timing, +-2.7 cents pitch, +-1.5% length; at a=0.6: +-10.8 ms, +-5.4 cents, +-3%.
+                    human_.on = true; human_.timing = 0.018 * a; human_.pitch = 0.09 * a; human_.length = 0.05 * a; human_.bias = 0.004 * a;
+                    human_.entry = 0.15 * a; human_.tone = 0.6 * a; human_.pressure = 0.7 * a; human_.seed = take; seed_ = 0xA17E5u + take * 7919u; return *this;
                 }
                 // V2: rule-based expression (vibrato shape, phrase-end, dynamics). Only fills fields left at defaults.
                 Singer& auto_expression(bool on = true, double phrase_gap = 0.30) { auto_.on = on; auto_.phrase_gap = phrase_gap; return *this; }
@@ -153,7 +151,8 @@ namespace wauvio {
                     const double k = accent >= 0 ? 0.6 : 1.0;
                     Curve c; for (int i = 0; i <= 12; ++i) { const double u = i / 12.0; c.push_back({ u * seconds, k * speech_contour(kind, u) }); }
                     if (accent >= 0) c = curve_add(c, accent_contour(notes_.back().morae, seconds, accent, accent_height_, 0.0f, 1.f));
-                    Style& st = r.style(); st.vibrato_depth = 0.f; st.scoop = 0.f; st.exit_fall = 0.f; st.mora_weighting = 1.f; st.portamento = 0.02f; st.medial_vot = 1.f;
+                    Style& st = r.style(); st.vibrato_depth = 0.f; st.scoop = 0.f; st.exit_fall = 0.f; st.mora_weighting = 1.f; st.portamento = 0.02f;
+                    st.medial_vot = 1.f; st.vc_transition = 1.f; st.coarticulation = 0.6f; st.prevoice_initial = 0.f; st.n_nasalize = 1.f;
                     r.bend(c); return r;
                 }
                 // Problems worth knowing about before rendering (empty = none).

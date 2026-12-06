@@ -88,12 +88,12 @@ namespace wauvio {
                                     { 0.25f,  2000.f, 0.40f,  2000.f },  // palatal  (ch j sh ky ...), not fitted
                                     { 0.928f,  129.f, 1.096f,  -37.f } };// velar    (k g)
 
-                // Nasal consonants / ん: the zero (anti-formant) is a real notch; poles broaden and a low nasal pole appears.
-                float nasal_zero_q     = 2.5f;     // notch Q (lower = wider)
-                float nasal_zero_depth = 0.92f;    // 1 = full-depth notch at nasal = 1
+                // Nasal consonants / ん: balanced anti-formant notch + low nasal pole without hollowing out sung nasals.
+                float nasal_zero_q     = 3.2f;     // notch Q (narrower = preserves warmth)
+                float nasal_zero_depth = 0.65f;    // moderate notch depth at nasal = 1
                 float nasal_pole_hz    = 270.f;    // extra low-frequency nasal resonance
-                float nasal_pole_gain  = 1.6f;
-                float nasal_bw_widen   = 0.9f;     // F1 bandwidth growth at nasal = 1 (F2/F3 get a fraction)
+                float nasal_pole_gain  = 1.4f;
+                float nasal_bw_widen   = 0.45f;    // F1 bandwidth growth at nasal = 1 (F2/F3 get a fraction)
 
                 // How much bigger/smaller the tract is than the reference (Yune). Used to scale locus intercepts.
                 float tract_scale() const { return 0.5f * (vowel[0].f2 / 1480.f + vowel[4].f2 / 980.f); }
@@ -186,27 +186,24 @@ namespace wauvio {
                 float porta_interval= 0.f;   // 0..1: wider intervals glide longer
                 float exit_fall_min = 0.20f; // s: shortest note that still gets the phrase-end sag
                 float bidakuon      = 0.f;   // 0..1: word-medial ガ行 as nasal [ŋ] (standard singing/speech)
-                float n_nasalize    = 1.f;   // 0..1: ん before a vowel/glide becomes a nasalised vowel instead of a closure (V3: on by default)
+                float n_nasalize    = 0.5f;  // 0..1: ん before a vowel/glide becomes a nasalised vowel instead of a closure
                 float mumble        = 0.f;   // -1 crisp .. +1 mumble: vowel centralisation + weaker consonants
                 float transition_speed = 1.f;// scale on vowel/consonant transition times (>1 snappier, <1 smoother)
                 float vv_glide      = 0.f;   // 0..1: diphthong-aware vowel->vowel glides (longer, F2 leads F1)
                 float devoice_max   = 0.11f; // s: longest i/u that may devoice between voiceless consonants
-                float mora_weighting= 1.f;   // 0..1: weight mora time by type (ん/っ shorter, ー longer); 0 = even split (V1). V3: on by default
+                float mora_weighting= 0.5f;  // 0..1: weight mora time by type (ん/っ shorter, ー longer); 0 = even split (V1)
                 float glottal_final = 0.f;   // 0..1: creak + abrupt stop before a final っ (あっ!)
                 float grit          = 0.f;   // 0..1: roughness that appears only when sung hard (velocity above ~0.65)
                 float natural       = 0.f;   // 0..1: living-voice imperfection: cycle jitter/shimmer, slow pitch/level/breath/formant wander, irregular vibrato
 
-                // ---- V3 ----
-                float vib_am         = 0.35f; // 0..1: amplitude vibrato coupled to the pitch vibrato (about 1.2 dB peak-to-peak at 0.25 st depth; a real singer measured 1.26 dB)
-                float vib_shape      = 0.f;   // 0..1: 0 = sine, 1 = clearly skewed (slow up / fast down) vibrato wave. A real singer measured symmetric (0.500), so 0
+                // ---- V3 (tuned for singing; say() enables the stronger speech values) ----
+                float vib_am         = 0.15f; // 0..1: subtle amplitude vibrato coupled to the pitch vibrato
+                float vib_shape      = 0.f;   // 0..1: 0 = sine, 1 = clearly skewed (slow up / fast down) vibrato wave
                 float vib_accel      = 0.05f; // 0..1: vibrato rate speeds up by this fraction over the first ~1.2 s of a note
-                float coarticulation = 0.6f;  // 0..1: vowels lean toward the next vowel before it arrives (across consonants too)
-                float medial_vot     = 0.f;   // 0..1: how much voiceless stops that follow a vowel directly get the SHORT (speech) VOT. 0 = sung: every syllable onset
-                                              //       keeps the full VOT (a real singer measured 33.7 ms between vowels, same as word-initial speech); say() uses 1
-                float vc_transition  = 1.f;   // 0..1: the vowel starts moving toward the next consonant's locus about 8 ms before the closure
-                                              //       (measured: real speech shows this in the last ~10 ms of the vowel, mostly after back vowels); 0 = V2
-                float prevoice_initial = 0.f; // 0..1: voicing murmur before a voiced stop that starts after a rest. 0 = none, with a short
-                                              //       voicing lag after the release (as in measured word-initial /b d g/); 1 = the V2 behaviour
+                float coarticulation = 0.25f; // 0..1: gentle vowel leaning toward the next vowel without slurring sung pitches
+                float medial_vot     = 0.f;   // 0..1: 0 = sung (full VOT on every syllable onset), 1 = speech (shorter medial VOT; say() uses 1)
+                float vc_transition  = 0.35f; // 0..1: mild vowel->consonant anticipation before closure (say() uses 1)
+                float prevoice_initial = 0.65f; // 0..1: warm voicing murmur before word-initial voiced stops in singing (say() uses 0)
             };
 
             // Per-note override container: the effective Style for the note is already

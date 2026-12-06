@@ -28,7 +28,7 @@ namespace wauvio {
                 m.rd_base = 1.10f; m.aspiration = 0.032f; m.tilt_hz_min = 2800.f; m.tilt_hz_max = 12000.f;
                 m.vib_depth_st = 0.20f; m.vib_rate_hz = 5.9f; m.vib_delay = 0.40f; m.vib_fade = 0.45f;
                 m.synthetic = 0.80f;
-                m.tune.out_scale = 0.65f; m.tune.asp_gain = 3.00f; m.tune.fric_gain = 0.30f; m.tune.upper_gain = 4.840f;
+                m.tune.out_scale = 0.54f; m.tune.asp_gain = 3.00f; m.tune.fric_gain = 0.30f; m.tune.upper_gain = 4.840f;
                 m.tune.sing_gain = 1.560f; m.tune.air_gain = 0.14f; m.tune.pre_gain = 2.0f; m.tune.f23_gain = 30.0f;
 
                 // ---- default look: the former "Sweet" persona is this voice's Normal look ----
@@ -39,9 +39,9 @@ namespace wauvio {
                 // entries, short portamento) while keeping this voice's own character relative to Yune. Formants, range,
                 // source and tilt are untouched.
                 // (was: depth 0.189, rate 6.18, delay 0.46 s, portamento 0.097, scoop 0.335) still shallower, a little later and slower than Yune
-                s.femininity = 0.57199997f; s.vibrato_depth = 0.16f; s.vibrato_rate = 5.9f;
-                s.vibrato_delay = 0.05f; s.vibrato_fade = 0.28f; s.portamento = 0.065f; s.pitch_response = 0.45f;
-                s.overshoot = 0.16499999f; s.scoop = 0.08f; s.exit_fall = 0.3f;
+                s.femininity = 0.57199997f; s.vibrato_depth = 0.19f; s.vibrato_rate = 6.0f;
+                s.vibrato_delay = 0.38f; s.vibrato_fade = 0.32f; s.portamento = 0.09f; s.pitch_response = 0.45f;
+                s.overshoot = 0.16499999f; s.scoop = 0.28f; s.exit_fall = 0.3f;
                 s.micro = 0.1f; s.consonant_strength = 0.40499997f; s.vowel_clarity = 0.65f;
                 s.legato = 0.71000004f; s.attack_sharpness = 0.35f; s.release = 0.665f;
                 s.dynamic_timbre = 0.45f; s.formant_shift = 0.54f; s.air = 0.31f;
@@ -54,7 +54,7 @@ namespace wauvio {
                 { Style l;
                 l.brightness = 0.515f; l.breathiness = 0.292f; l.tension = 0.24499999f;
                 l.softness = 0.426f; l.power = 0.025000006f; l.resonance = 0.675f;
-                l.vibrato_depth = 0.12f; l.vibrato_delay = 0.18f; l.portamento = 0.088f;
+                l.vibrato_depth = 0.12f; l.vibrato_delay = 0.42f; l.portamento = 0.09f;
                 l.pitch_response = 0.45f; l.overshoot = 0.12f; l.scoop = 0.24499999f;
                 l.exit_fall = 0.39000002f; l.micro = 0.1f; l.consonant_strength = 0.315f;
                 l.vowel_clarity = 0.65f; l.legato = 0.79999995f; l.attack_sharpness = 0.125f;

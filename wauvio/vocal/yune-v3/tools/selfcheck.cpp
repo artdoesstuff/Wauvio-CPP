@@ -162,6 +162,18 @@ int main() {
         CHECK(!same(phrase(0.3f, true, 1).render(), phrase(0.3f, true, 2).render()), "different takes give different performances");
         CHECK(same(phrase(0.f, false, 1).render(), phrase(0.f, false, 9).render()), "natural 0 ignores the take number (fully even)");
         CHECK(finite(phrase(1.f, true, 5).render()), "natural 1.0 renders finite audio");
+        // Singing tuning guard: default Singer must stay cleanly in tune (within +-15 cents of written pitch)
+        { Singer tune; tune.set_tempo(120.0); tune.note(69, 960, "あ", 0.75f); tune.note(71, 960, "い", 0.75f);
+          Buffer b = tune.render(44100);
+          auto est = [&](size_t s0, size_t len) {
+              double rv[202] = {}; int bl = 80; double best = -1;
+              for (int l = 70; l <= 130; ++l) { double c = 0, e1 = 0, e2 = 0; for (size_t i = 0; i + size_t(l) < len; ++i) { double u = b[s0+i], v = b[s0+i+l]; c += u*v; e1 += u*u; e2 += v*v; } rv[l] = c / std::sqrt(e1*e2 + 1e-12); if (rv[l] > best) { best = rv[l]; bl = l; } }
+              const double d = rv[bl - 1] - 2.0 * rv[bl] + rv[bl + 1];
+              const double off = std::fabs(d) > 1e-12 ? 0.5 * (rv[bl - 1] - rv[bl + 1]) / d : 0.0;
+              return 69.0 + 12.0 * std::log2((44100.0 / (double(bl) + off)) / 440.0);
+          };
+          const double e0 = std::fabs((est(8820, 6615) - 69.0) * 100.0), e1 = std::fabs((est(52920, 6615) - 71.0) * 100.0);
+          CHECK(e0 < 15.0 && e1 < 15.0, "default Singer stays in tune (within 15 cents of written notes)"); }
     }
     // ---- consonant timing from the control track ----
     {
@@ -175,7 +187,7 @@ int main() {
         CHECK(vot(km, 0.90, 1.02) < 0.75 * vot(ki, 0.40, 0.52), "medial_vot = 1 (speech mode): medial /k/ VOT is clearly shorter than initial /k/");
         { Singer s0; s0.natural(0.f); s0.auto_expression(false); s0.style().vibrato_depth = 0.f; s0.style().coarticulation = 0.f; s0.rest_sec(0.5); s0.note_sec(60, 1.0, "{a k a}");
           KeyTrack kd = s0.key_track(); CHECK(std::fabs(vot(kd, 0.90, 1.02) - vot(ki, 0.40, 0.52)) < 4.0, "default (medial_vot = 0): a sung /k/ between vowels keeps the full VOT"); }
-        CHECK(bi.at(0.47)[VOICE] < 0.5f, "word-initial voiced stop has no prevoicing by default");
+        CHECK(bi.at(0.47)[VOICE] < 0.5f, "prevoice_initial = 0 removes prevoicing on word-initial voiced stop");
         CHECK(bi1.at(0.47)[VOICE] >= 0.5f, "prevoice_initial = 1 restores the voiced closure");
         CHECK(bm.at(0.97)[VOICE] >= 0.5f, "medial voiced stop stays prevoiced (voicing through the closure)");
     }
