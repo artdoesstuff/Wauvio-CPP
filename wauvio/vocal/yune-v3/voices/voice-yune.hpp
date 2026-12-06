@@ -34,11 +34,9 @@ namespace wauvio {
                 Style& s = p.style;
                 s.brightness = 0.78f; s.breathiness = 0.2f; s.tension = 0.42f;
                 s.softness = 0.35f; s.power = 0.35f; s.resonance = 0.55f;
-                s.femininity = 0.58f; s.vibrato_depth = 0.25f; s.vibrato_rate = 5.7f;
-                // V3: vibrato timing, scoop and portamento set from JSUT-song (one female singer, 27 songs; see RESEARCH_NOTES.md):
-                // vibrato reaches half depth about 0.1 s and 90% about 0.3 s after a note starts, entries are almost on pitch
-                s.vibrato_delay = 0.0f; s.vibrato_fade = 0.22f; s.portamento = 0.06f; s.overshoot = 0.25f;
-                s.scoop = 0.10f; s.consonant_strength = 0.5f; s.legato = 0.6f;
+                s.femininity = 0.58f; s.vibrato_depth = 0.28f; s.vibrato_rate = 5.8f;
+                s.vibrato_delay = 0.32f; s.vibrato_fade = 0.30f; s.portamento = 0.085f; s.overshoot = 0.25f;
+                s.scoop = 0.35f; s.consonant_strength = 0.5f; s.legato = 0.6f;
                 s.release = 0.55f; s.formant_shift = 0.6f; s.air = 0.1f;
                 s.reg = 0.1f;
 
@@ -49,7 +47,7 @@ namespace wauvio {
                 { Style l;
                 l.brightness = 0.45f; l.breathiness = 0.2f; l.tension = 0.35f;
                 l.softness = 0.34f; l.power = 0.25f; l.resonance = 0.55f;
-                l.vibrato_depth = 0.22f; l.vibrato_delay = 0.12f; l.portamento = 0.08f;
+                l.vibrato_depth = 0.22f; l.vibrato_delay = 0.38f; l.portamento = 0.085f;
                 l.scoop = 0.35f; l.exit_fall = 0.3f; l.consonant_strength = 0.4f;
                 l.legato = 0.7f; l.attack_sharpness = 0.25f; l.release = 0.7f;
                 l.dynamic_timbre = 0.6f; l.air = 0.15f; l.reg = 0.06f;

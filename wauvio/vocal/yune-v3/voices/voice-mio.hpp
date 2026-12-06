@@ -36,9 +36,8 @@ namespace wauvio {
                 s.brightness = 0.68f; s.breathiness = 0.24f; s.tension = 0.36f;
                 s.softness = 0.42f; s.power = 0.30f; s.resonance = 0.58f;
                 s.femininity = 0.58f; s.vibrato_depth = 0.26f; s.vibrato_rate = 5.4f;
-                // singing technique at the V3 standard (JSUT-song): vibrato starts at once, entries almost on pitch, short portamento
-                s.vibrato_delay = 0.03f; s.vibrato_fade = 0.26f; s.portamento = 0.075f; s.overshoot = 0.25f;
-                s.scoop = 0.09f; s.consonant_strength = 0.45f; s.legato = 0.70f;
+                s.vibrato_delay = 0.34f; s.vibrato_fade = 0.32f; s.portamento = 0.09f; s.overshoot = 0.25f;
+                s.scoop = 0.30f; s.consonant_strength = 0.45f; s.legato = 0.70f;
                 s.release = 0.62f; s.formant_shift = 0.6f; s.air = 0.12f;
                 s.reg = 0.1f;
 
@@ -49,7 +48,7 @@ namespace wauvio {
                 { Style l;
                 l.brightness = 0.38f; l.breathiness = 0.26f; l.tension = 0.30f;
                 l.softness = 0.40f; l.power = 0.22f; l.resonance = 0.58f;
-                l.vibrato_depth = 0.20f; l.vibrato_delay = 0.10f; l.portamento = 0.09f;
+                l.vibrato_depth = 0.20f; l.vibrato_delay = 0.38f; l.portamento = 0.09f;
                 l.scoop = 0.30f; l.exit_fall = 0.30f; l.consonant_strength = 0.36f;
                 l.legato = 0.78f; l.attack_sharpness = 0.22f; l.release = 0.76f;
                 l.dynamic_timbre = 0.6f; l.air = 0.17f; l.reg = 0.06f;
