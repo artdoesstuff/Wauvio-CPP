@@ -188,9 +188,9 @@ namespace wauvio {
             struct ParamMotion { bool log; float speed; };
             inline ParamMotion param_motion(int i) {
                 switch (i) {
-                    case F1:      return { true, 1.18f };
-                    case F2:      return { true, 0.80f };
-                    case F3:      return { true, 0.85f };
+                    case F1:      return { true, 1.06f };
+                    case F2:      return { true, 0.92f };
+                    case F3:      return { true, 0.94f };
                     case B1: case B2: case B3: return { true, 1.0f };
                     case FRIC_F: case FRIC_BW: case NZ: case TILT: return { true, 1.0f };
                     case RF1: case RF2: case RF3: return { true, 1.0f };
@@ -818,8 +818,7 @@ namespace wauvio {
                             h[TILT] = V[TILT]; h[HI] = V[HI] * 0.5f;
                             if (fric_a > 0) { h = fricvec(h, fric_a, fric_f, fric_bw); }
                             PV pre = h; pre[AMP] = 0; pre[ASP] = 0; pre[FRIC] = 0;
-                            if (!prev_gap) { pre = kt.at(kt.last_t()); pre[VOICE] = std::min(pre[VOICE], 0.f); }
-                            kt.push(ts, pre);
+                            kt.push(ts, prev_gap ? pre : kt.at(kt.last_t()));
                             kt.push(ts + 0.018, h);
                             kt.push(std::max(ts + 0.019, T - 0.012), h);
                             PV v1 = V; v1[ASP] = V[ASP] + 0.15f; v1[VOICE] = 1; kt.push(T + 0.005, v1);
@@ -943,17 +942,18 @@ namespace wauvio {
                     q3v = std::max(0.7f, f3 / std::max(30.f, p[B3]));
                     r1.set_params(f1, q1v, sr); r2.set_params(f2, q2v, sr); r3.set_params(f3, q3v, sr);
                     q2.set_params(f2, q2v, sr); q3.set_params(f3, q3v, sr);
-                    u4.set_params(std::min(vm.f4 * fsc, nyq), vm.f4 / vm.b4, sr);
-                    u5.set_params(std::min(vm.f5 * fsc, nyq), vm.f5 / vm.b5, sr);
-                    u6.set_params(std::min(vm.f6 * fsc, nyq), vm.f6 / vm.b6, sr);
-                    sg.set_params(std::min(vm.singer_formant_hz * fsc, nyq), vm.singer_formant_hz / vm.singer_formant_bw, sr);
+                    const float ufsc = 1.f + 0.5f * (fsc - 1.f);
+                    u4.set_params(std::min(vm.f4 * ufsc, nyq), vm.f4 / vm.b4, sr);
+                    u5.set_params(std::min(vm.f5 * ufsc, nyq), vm.f5 / vm.b5, sr);
+                    u6.set_params(std::min(vm.f6 * ufsc, nyq), vm.f6 / vm.b6, sr);
+                    sg.set_params(std::min(vm.singer_formant_hz, nyq), vm.singer_formant_hz / vm.singer_formant_bw, sr);
                     k4 = vm.b4 / vm.f4; k5 = 0.70f * vm.b5 / vm.f5; k6 = 0.45f * vm.b6 / vm.f6;
                     ksg = vm.singer_formant_bw / vm.singer_formant_hz;
                     const float fs = static_cast<float>(sr);
                     pre_a  = 1.f - std::exp(-6.2831853f * 1200.f / fs);
                     tilt_a = 1.f - std::exp(-6.2831853f * std::min(nyq, std::max(200.f, p[TILT])) / fs);
                 }
-                // src: excitation entering the tract; hsrc: voiced-only excitation for the parallel parts
+                // src: excitation entering the tract; hsrc: voiced-only excitation for the parallel parts (V2-faithful phase/timbre)
                 float tick(float src, float hsrc, float hi, float sing, int sr, const Tune& tn) {
                     pre_lp += pre_a * (src - pre_lp);
                     const float emph = src + tn.pre_gain * hi * (src - pre_lp);
@@ -1025,10 +1025,12 @@ namespace wauvio {
                     fz1_.mode = fz2_.mode = wauvio::filter::SVFilter::Mode::BandPass; npole_.mode = wauvio::filter::SVFilter::Mode::BandPass;
                     npole_.set_params(vm_.nasal_pole_hz, 4.0f, sr_);
                     ms_a_ = 1.f - std::exp(-1.f / (0.030f * static_cast<float>(sr_)));
+                    air_a_ = 1.f - std::exp(-6.2831853f * 3200.f / static_cast<float>(sr_));
                     irr_ = 0.0008f * (1.f - 0.7f * vm_.synthetic);
                     prev_ = kt_.at(0.0);
                     f0_prev_ = 440.0 * std::pow(2.0, (pt_.at(0.0) - 69.0) / 12.0);
                     vg_prev_ = 1.f;
+                    norm_prev_ = 0.22f / std::sqrt(std::max(1e-4f, ms_ref_));
                 }
 
                 size_t total_samples() const noexcept { return total_; }
@@ -1066,7 +1068,7 @@ namespace wauvio {
                 float rdj_ = 0.f;
                 float air_lp_ = 0.f, dc_x_ = 0.f, dc_y_ = 0.f, jit_ = 0.f, shim_ = 1.f, ms_ref_ = 7.0f, jn_ = 0.f, sn_ = 0.f;
                 bool fry_t_ = false;
-                float ms_a_ = 0.f, irr_ = 0.f, vg_prev_ = 1.f;
+                float ms_a_ = 0.f, air_a_ = 0.35f, irr_ = 0.f, vg_prev_ = 1.f, norm_prev_ = 0.083f;
                 PV prev_;
                 double f0_prev_ = 440.0;
 
@@ -1143,8 +1145,7 @@ namespace wauvio {
                     if (any_fric) { fz1_.set_params(fc, fq, sr_); fz2_.set_params(fc, fq, sr_); }
                     if (any_nas)  { nzn_.set(std::min(nyq, std::max(300.f, p[NZ])), vm_.nasal_zero_q, sr_); }
                     const float fric_norm = 1.f / fq;
-                    const float blk_norm = 0.22f / std::sqrt(std::max(1e-4f, ms_ref_));
-                    const float inv_blk_norm = 1.f / std::max(0.05f, blk_norm);
+                    const float norm_next = 0.22f / std::sqrt(std::max(1e-4f, ms_ref_));
 
                     for (size_t k = 0; k < blk; ++k) {
                         const float u = (static_cast<float>(k) + 0.5f) / static_cast<float>(blk);
@@ -1179,15 +1180,16 @@ namespace wauvio {
                             }
                         }
                         const float g = gt.read(static_cast<float>(ph_), p[RD] * (1.f + 0.045f * e_nat * rdj_), static_cast<float>(inc));
+                        // Glottal-phase aspiration modulation applies only when voiced (voice == 0 stays pure unpitched breath at matched RMS 0.63)
                         const float pm = (any_asp || any_fric)
-                            ? (0.55f + 0.45f * std::cos(static_cast<float>(TWO_PI * (ph_ - 0.35))))
+                            ? (0.63f + voice * (-0.08f + 0.45f * std::cos(static_cast<float>(TWO_PI * (ph_ - 0.35)))))
                             : 1.0f;
                         const float wn = any_asp ? nz_asp_.tick_white() : 0.0f;
 
                         // reference chain: constant, fully voiced -> loudness estimate
                         const float yr = ref_c_.tick(g, g, 0.7f, 0.5f, sr_, tn);
                         ms_ref_ += ms_a_ * (yr * yr - ms_ref_);
-                        const float norm = blk_norm;
+                        const float norm = norm_prev_ + (norm_next - norm_prev_) * u;
 
                         float hsrc = g * voice * shim_;
                         if (e_growl > 0.f) {                            // sub-harmonic amplitude roughness
@@ -1204,8 +1206,8 @@ namespace wauvio {
                         } else if (k == 0 && prev_[NASAL] <= 0.001f) {
                             npole_.reset(); nzn_.z1 = nzn_.z2 = 0.f;
                         }
-                        air_lp_ += 0.35f * (wn - air_lp_);
-                        y += (wn - air_lp_) * asp * hi * air_g * pm * inv_blk_norm;
+                        air_lp_ += air_a_ * (wn - air_lp_);
+                        y += (wn - air_lp_) * asp * hi * air_g * pm / std::max(0.05f, norm);
 
                         float o = y * norm * amp * tn.out_scale * nat_amp * vg;
                         if (e_trem > 0.f) {
@@ -1223,7 +1225,7 @@ namespace wauvio {
                         const float yo = o - dc_x_ + 0.995f * dc_y_; dc_x_ = o; dc_y_ = yo;
                         blk_[k] = yo;
                     }
-                    prev_ = p; f0_prev_ = f0_next; vg_prev_ = vg_next;
+                    prev_ = p; f0_prev_ = f0_next; vg_prev_ = vg_next; norm_prev_ = norm_next;
                     s0_ += blk; blen_ = blk; bpos_ = 0;
                 }
             };

@@ -30,16 +30,16 @@ model vib_rate_hz 5.9
 model vib_delay 0.4
 model vib_fade 0.45
 model synthetic 0.8
-model nasal_zero_q 2.5
-model nasal_zero_depth 0.92
+model nasal_zero_q 3.2
+model nasal_zero_depth 0.65
 model nasal_pole_hz 270
-model nasal_pole_gain 1.6
-model nasal_bw_widen 0.9
+model nasal_pole_gain 1.4
+model nasal_bw_widen 0.45
 locus labial 0.496 594 0.054 2522
 locus alveolar 0.302 1385 0.713 1174
 locus palatal 0.25 2000 0.4 2000
 locus velar 0.928 129 1.096 -37
-tune out_scale 0.65
+tune out_scale 0.54
 tune asp_gain 3
 tune fric_gain 0.3
 tune upper_gain 4.84
@@ -56,14 +56,14 @@ style softness 0.435
 style power 0.114999995
 style resonance 0.675
 style femininity 0.57199997
-style vibrato_depth 0.16
-style vibrato_rate 5.9
-style vibrato_delay 0.05
-style vibrato_fade 0.28
-style portamento 0.065
+style vibrato_depth 0.19
+style vibrato_rate 6
+style vibrato_delay 0.38
+style vibrato_fade 0.32
+style portamento 0.09
 style pitch_response 0.45
 style overshoot 0.16499999
-style scoop 0.08
+style scoop 0.28
 style exit_fall 0.3
 style drift 0
 style micro 0.1
@@ -93,21 +93,21 @@ style undershoot 0
 style porta_interval 0
 style exit_fall_min 0.2
 style bidakuon 0
-style n_nasalize 1
+style n_nasalize 0.5
 style mumble 0
 style transition_speed 1
 style vv_glide 0
 style devoice_max 0.11
-style mora_weighting 1
+style mora_weighting 0.5
 style glottal_final 0
 style grit 0
 style natural 0
-style vib_am 0.35
+style vib_am 0.15
 style vib_shape 0
 style vib_accel 0.05
-style coarticulation 0.6
-style prevoice_initial 0
-style vc_transition 1
+style coarticulation 0.25
+style prevoice_initial 0.65
+style vc_transition 0.35
 style medial_vot 0
 style devoicing 1
 
@@ -124,14 +124,14 @@ persona normal
   power 0.114999995
   resonance 0.675
   femininity 0.57199997
-  vibrato_depth 0.16
-  vibrato_rate 5.9
-  vibrato_delay 0.05
-  vibrato_fade 0.28
-  portamento 0.065
+  vibrato_depth 0.19
+  vibrato_rate 6
+  vibrato_delay 0.38
+  vibrato_fade 0.32
+  portamento 0.09
   pitch_response 0.45
   overshoot 0.16499999
-  scoop 0.08
+  scoop 0.28
   exit_fall 0.3
   drift 0
   micro 0.1
@@ -155,12 +155,12 @@ persona normal
   porta_interval 0
   mumble 0
   grit 0
-  vib_am 0.35
+  vib_am 0.15
   vib_shape 0
   vib_accel 0.05
-  coarticulation 0.6
-  prevoice_initial 0
-  vc_transition 1
+  coarticulation 0.25
+  prevoice_initial 0.65
+  vc_transition 0.35
 
 persona soft
   brightness 0.515
@@ -172,9 +172,9 @@ persona soft
   femininity 0.5
   vibrato_depth 0.12
   vibrato_rate -1
-  vibrato_delay 0.18
+  vibrato_delay 0.42
   vibrato_fade -1
-  portamento 0.088
+  portamento 0.09
   pitch_response 0.45
   overshoot 0.12
   scoop 0.24499999
@@ -201,9 +201,9 @@ persona soft
   porta_interval 0
   mumble 0
   grit 0
-  vib_am 0.35
+  vib_am 0.15
   vib_shape 0
   vib_accel 0.05
-  coarticulation 0.6
-  prevoice_initial 0
-  vc_transition 1
+  coarticulation 0.25
+  prevoice_initial 0.65
+  vc_transition 0.35
