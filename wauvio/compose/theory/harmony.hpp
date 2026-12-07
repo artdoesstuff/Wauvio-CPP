@@ -269,8 +269,12 @@ namespace wauvio {
             ChordSymbol cs;
             cs.quality = rc.quality;
             cs.duration_beats = rc.duration_beats;
+            // Non-heptatonic scales (Blues, Pentatonic, WholeTone) resolve Roman degrees against 7-note diatonic reference
+            const Key deg_key = (scale_intervals(key.scale).size() == 7)
+                ? key
+                : Key(key.root, is_minor_scale(key.scale) ? ScaleType::NaturalMinor : ScaleType::Major);
             if (rc.secondary_of >= 0) {
-                const int target_pc = key.degree_pc(rc.secondary_of);
+                const int target_pc = deg_key.degree_pc(rc.secondary_of);
                 static const int maj_iv[7] = { 0, 2, 4, 5, 7, 9, 11 };
                 const int d = ((rc.degree % 7) + 7) % 7;
                 cs.root_pc = wrap_pc(target_pc + maj_iv[d] + rc.accidental);
@@ -279,7 +283,7 @@ namespace wauvio {
                 const int d = ((rc.degree % 7) + 7) % 7;
                 cs.root_pc = wrap_pc(key.root_pc() + maj_iv[d] + rc.accidental);
             } else {
-                cs.root_pc = key.degree_pc(rc.degree, 0);
+                cs.root_pc = deg_key.degree_pc(rc.degree, 0);
             }
             const auto& ivs = chord_intervals(cs.quality);
             const size_t inv_idx = std::min<size_t>(static_cast<size_t>(std::max(0, rc.inversion)), ivs.size() - 1);
@@ -290,6 +294,7 @@ namespace wauvio {
         inline std::vector<int> voice_lead(const std::vector<int>& prev_voicing, const ChordSymbol& target,
                                            int low_midi = 48, int high_midi = 72, int num_voices = 4)
         {
+            if (low_midi > high_midi) std::swap(low_midi, high_midi);
             const auto& ivs = chord_intervals(target.quality);
             std::vector<int> core_pcs;
             for (int iv : ivs) core_pcs.push_back(wrap_pc(target.root_pc + iv));

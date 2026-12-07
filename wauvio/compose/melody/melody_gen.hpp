@@ -65,7 +65,8 @@ namespace wauvio {
 
             while (beat < span_beats - 1e-6) {
                 const MotifNote& mn = motif.notes[idx % motif.notes.size()];
-                const double dur_beats = std::min(mn.duration_beats, span_beats - beat);
+                const double note_beats = (std::isfinite(mn.duration_beats) && mn.duration_beats > 1e-6) ? mn.duration_beats : 0.25;
+                const double dur_beats = std::min(note_beats, span_beats - beat);
                 const double dur_sec = dur_beats * sec_per_beat;
                 const double abs_beat = prog_beat_offset + beat;
                 const size_t cidx = prog.chord_index_at_beat(abs_beat);
@@ -94,8 +95,11 @@ namespace wauvio {
 
                 midi = melody_detail::clamp_register(midi, opts.low_midi, opts.high_midi);
 
-                const double bar_pos = std::fmod(abs_beat, static_cast<double>(std::max(1, opts.beats_per_bar)));
-                const bool strong_beat = (bar_pos < 0.05) || (opts.beats_per_bar == 4 && std::abs(bar_pos - 2.0) < 0.05);
+                const double bar_len = static_cast<double>(std::max(1, opts.beats_per_bar));
+                double bar_pos = std::fmod(abs_beat, bar_len);
+                if (bar_pos < 0.0) bar_pos += bar_len;
+                const bool strong_beat = (bar_pos < 0.05 || (bar_len - bar_pos) < 0.05) ||
+                                         (opts.beats_per_bar == 4 && std::abs(bar_pos - 2.0) < 0.05);
                 if (strong_beat && rng.chance(opts.chord_tone_strength)) {
                     midi = melody_detail::nearest_chord_tone_in_range(chord, midi, opts.low_midi, opts.high_midi);
                 }
@@ -172,9 +176,7 @@ namespace wauvio {
                     for (size_t k = phrase.size(); k-- > 0;) {
                         if (!phrase[k].is_rest()) {
                             const auto resolved = prog.resolve(key);
-                            int target_pc = (opts.resolve_on_tonic && prog.chords.back().degree == 0)
-                                            ? key.root_pc()
-                                            : resolved.back().root_pc;
+                            int target_pc = resolved.back().root_pc;
                             int cand = phrase[k].midi_note;
                             int best = cand, best_d = 99;
                             for (int m = opts.low_midi; m <= opts.high_midi; ++m) {

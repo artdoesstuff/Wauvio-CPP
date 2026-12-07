@@ -58,12 +58,12 @@ namespace wauvio {
         }
 
         inline std::vector<float> resample_linear(const std::vector<float>& in, int from_sr, int to_sr) {
-            if (from_sr == to_sr || in.empty()) return in;
+            if (from_sr <= 0 || to_sr <= 0 || from_sr == to_sr || in.empty()) return in;
             const double ratio = static_cast<double>(from_sr) / to_sr;
             const size_t n = static_cast<size_t>(std::floor(static_cast<double>(in.size()) / ratio));
             std::vector<float> out(n);
             for (size_t i = 0; i < n; ++i) {
-                const double p = i * ratio; const size_t k = static_cast<size_t>(p); const float fr = static_cast<float>(p - k);
+                const double p = i * ratio; const size_t k = std::min(static_cast<size_t>(p), in.size() - 1); const float fr = static_cast<float>(p - k);
                 const float a = in[k], b = (k + 1 < in.size()) ? in[k + 1] : in[k];
                 out[i] = a + (b - a) * fr;
             }

@@ -176,7 +176,7 @@ namespace wauvio {
             LayerSpec& add(const std::string& layer_name) { layers.emplace_back(); layers.back().name = layer_name; return layers.back(); }
             double total_seconds() const {
                 double t = duration + tail;
-                for (const auto& l : layers) { const double len = l.length < 0.0 ? duration - l.start : l.length; t = std::max(t, l.start + len + l.tail); }
+                for (const auto& l : layers) { const double len = l.length < 0.0 ? std::max(0.0, duration - l.start) : l.length; t = std::max(t, l.start + len + l.tail); }
                 return t;
             }
         };

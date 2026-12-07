@@ -8,6 +8,7 @@ namespace wauvio {
             Traj t(pick()); for (int i = 1; i < n; ++i) t.to(static_cast<double>(i) / n, pick(), Interp::Step); return t;
         }
         inline Traj env_bell(double center = 0.5, double width = 0.22, int keys = 24, double floor = 0.0008) {
+            width = std::max(width, 1e-6); keys = std::max(keys, 1);
             Traj t(std::max(floor, std::exp(-0.5 * std::pow((0.0 - center) / width, 2.0))));
             for (int i = 1; i <= keys; ++i) { const double u = static_cast<double>(i) / keys; t.to(u, std::max(floor, std::exp(-0.5 * std::pow((u - center) / width, 2.0))), Interp::Linear); }
             return t;

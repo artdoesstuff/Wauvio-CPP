@@ -52,7 +52,7 @@ namespace wauvio {
                         if (span <= 0.0) return b.v;
                         const double s = (u - a.t) / span;
                         switch (b.how) {
-                            case Interp::Step:   return a.v;
+                            case Interp::Step:   return (u >= b.t) ? b.v : a.v;
                             case Interp::Smooth: return lerp(a.v, b.v, s * s * (3.0 - 2.0 * s));
                             case Interp::Exp:    if (a.v > 0.0 && b.v > 0.0) return a.v * std::pow(b.v / a.v, s); return lerp(a.v, b.v, s);
                             default:             return lerp(a.v, b.v, s);
@@ -62,8 +62,8 @@ namespace wauvio {
                 return k_.back().v;
             }
 
-            Traj scaled(double k) const { Traj t = *this; for (auto& key : t.k_) key.v *= k; return t; }
-            Traj shifted(double d) const { Traj t = *this; for (auto& key : t.k_) key.v += d; return t; }
+            Traj scaled(double k) const { check(0.0, k); Traj t = *this; for (auto& key : t.k_) { key.v *= k; check(key.t, key.v); } return t; }
+            Traj shifted(double d) const { check(0.0, d); Traj t = *this; for (auto& key : t.k_) { key.v += d; check(key.t, key.v); } return t; }
             double min_value() const { double m = k_[0].v; for (auto& k : k_) m = std::min(m, k.v); return m; }
             double max_value() const { double m = k_[0].v; for (auto& k : k_) m = std::max(m, k.v); return m; }
             size_t key_count() const noexcept { return k_.size(); }

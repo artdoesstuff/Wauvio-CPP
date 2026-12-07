@@ -62,7 +62,7 @@ namespace wauvio {
             const double fl = std::floor(x); const double f = x - fl; const int64_t i = static_cast<int64_t>(fl);
             auto h = [&](int64_t k) { return hash01(mix_seed(seed, static_cast<uint64_t>(k))) * 2.0 - 1.0; };
             const double s = f * f * (3.0 - 2.0 * f);
-            return h(i) + (h(i + 1) - h(i)) * s;
+            const double a = h(i); return a + (h(i + 1) - a) * s;
         }
 
         inline const std::vector<std::string>& scale_names() {

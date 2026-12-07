@@ -82,7 +82,7 @@ namespace wauvio {
                         s.fry != 0.f || s.air != 0.f || s.reg != 0.f || s.reg_auto != 0.f || s.glottal_onset != 0.f || s.natural != 0.f) { need = true; break; }
                 }
                 if (!need) return tr;
-                const size_t n = static_cast<size_t>(total_seconds * 1000.0) + 2;
+                const size_t n = static_cast<size_t>(std::max(0.0, total_seconds) * 1000.0) + 2;
                 tr.data.assign(n, Expr{});
                 std::vector<double> rate_num(n, 0.0), rate_den(n, 0.0);
 

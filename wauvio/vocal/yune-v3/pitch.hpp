@@ -52,7 +52,7 @@ namespace wauvio {
                                                 const VoiceModel& voice, const Curve& phrase_curve, uint32_t seed = 0)
             {
                 PitchTrack tr;
-                const size_t n = static_cast<size_t>(total_seconds * PITCH_RATE) + 2;
+                const size_t n = static_cast<size_t>(std::max(0.0, total_seconds) * PITCH_RATE) + 2;
                 tr.midi.assign(n, notes.empty() ? 60.f : static_cast<float>(notes.front().midi));
                 tr.vib.assign(n, 0.f); tr.am.assign(n, 0.f);
                 if (notes.empty()) return tr;

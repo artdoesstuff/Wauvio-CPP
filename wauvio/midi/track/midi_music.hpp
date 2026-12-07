@@ -108,10 +108,13 @@ namespace wauvio {
                 }
 
                 StereoBuffer render_part(size_t part_index, int sample_rate, size_t total_len) const {
+                    if (sample_rate <= 0) sample_rate = global_config().sample_rate;
                     StereoBuffer out(total_len, 0.0f);
                     const MidiPart& p = parts.at(part_index);
                     for (const auto& n : p.notes) {
-                        if (n.dur <= 0.0) continue;
+                        if (!std::isfinite(n.dur) || n.dur <= 0.0 || !std::isfinite(n.t) || n.t < 0.0) continue;
+                        const double off_d = n.t * sample_rate;
+                        if (off_d >= static_cast<double>(out.size())) continue;
 
                         StereoBuffer note_audio;
                         if (p.is_percussion) {
@@ -131,9 +134,9 @@ namespace wauvio {
                             note_audio = std::move(pn.audio);
                         }
 
-                        if (!std::isfinite(n.t) || n.t < 0.0 || sample_rate <= 0) continue;
-                        const size_t off = static_cast<size_t>(n.t * sample_rate);
-                        for (size_t i = 0; i < note_audio.size() && off + i < out.size(); ++i) {
+                        const size_t off = static_cast<size_t>(off_d);
+                        const size_t n_copy = std::min(note_audio.size(), out.size() - off);
+                        for (size_t i = 0; i < n_copy; ++i) {
                             out.L[off + i] += note_audio.L[i];
                             out.R[off + i] += note_audio.R[i];
                         }

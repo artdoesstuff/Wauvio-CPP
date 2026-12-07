@@ -30,7 +30,7 @@ namespace wauvio {
 
             /// Process one sample.  Call update_coeffs() after changing params.
             float tick(float x, int sample_rate) noexcept {
-                // Lazy coefficient update if sr hasn't been cached
+                if (sample_rate <= 0) sample_rate = global_config().sample_rate;
                 if (cached_sr_ != sample_rate) update_coeffs(sample_rate);
 
                 // SVF core (TPT)
@@ -142,6 +142,7 @@ namespace wauvio {
                 : type(t), freq_hz(f), gain_db(g), Q(q) {}
 
             float tick(float x, int sample_rate) noexcept {
+                if (sample_rate <= 0) sample_rate = global_config().sample_rate;
                 if (cached_sr_ != sample_rate) update_coeffs(sample_rate);
                 float y = b0_ * x + b1_ * x1_ + b2_ * x2_ - a1_ * y1_ - a2_ * y2_;
                 x2_ = x1_;  x1_ = x;
@@ -229,29 +230,43 @@ namespace wauvio {
 
             void process(Buffer& buf, int sample_rate = 0) {
                 if (sample_rate <= 0) sample_rate = global_config().sample_rate;
+                low_shelf.update_coeffs(sample_rate);
+                peak.update_coeffs(sample_rate);
+                high_shelf.update_coeffs(sample_rate);
                 for (auto& s : buf) s = tick(s, sample_rate);
             }
 
             void process(StereoBuffer& buf, int sample_rate = 0) {
                 if (sample_rate <= 0) sample_rate = global_config().sample_rate;
-                BiquadEQ ls_r = low_shelf;  ls_r.reset();
-                BiquadEQ pk_r = peak;       pk_r.reset();
-                BiquadEQ hs_r = high_shelf; hs_r.reset();
+                low_shelf.update_coeffs(sample_rate);
+                peak.update_coeffs(sample_rate);
+                high_shelf.update_coeffs(sample_rate);
+                auto sync_band = [&](BiquadEQ& dst, const BiquadEQ& src) {
+                    dst.type = src.type; dst.freq_hz = src.freq_hz; dst.gain_db = src.gain_db; dst.Q = src.Q;
+                    dst.update_coeffs(sample_rate);
+                };
+                sync_band(low_shelf_r_, low_shelf);
+                sync_band(peak_r_, peak);
+                sync_band(high_shelf_r_, high_shelf);
                 const size_t n = std::min(buf.L.size(), buf.R.size());
                 for (size_t i = 0; i < n; ++i) {
                     buf.L[i] = tick(buf.L[i], sample_rate);
-                    float r = ls_r.tick(buf.R[i], sample_rate);
-                    r = pk_r.tick(r, sample_rate);
-                    r = hs_r.tick(r, sample_rate);
+                    float r = low_shelf_r_.tick(buf.R[i], sample_rate);
+                    r = peak_r_.tick(r, sample_rate);
+                    r = high_shelf_r_.tick(r, sample_rate);
                     buf.R[i] = r;
                 }
             }
 
             void reset() noexcept {
-                low_shelf.reset();
-                peak.reset();
-                high_shelf.reset();
+                low_shelf.reset();   low_shelf_r_.reset();
+                peak.reset();        peak_r_.reset();
+                high_shelf.reset();  high_shelf_r_.reset();
             }
+        private:
+            BiquadEQ low_shelf_r_{BiquadEQ::Type::LowShelf, 100.0, 0.0, 0.707};
+            BiquadEQ peak_r_{BiquadEQ::Type::Peak, 1000.0, 0.0, 1.0};
+            BiquadEQ high_shelf_r_{BiquadEQ::Type::HighShelf, 8000.0, 0.0, 0.707};
         };
     }
 }

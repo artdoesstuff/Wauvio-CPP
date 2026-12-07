@@ -1,0 +1,195 @@
+#ifndef MELOVIO_FORMAT_MVP_SCHEMA_HPP
+#define MELOVIO_FORMAT_MVP_SCHEMA_HPP
+#pragma once
+
+#include "Cask.hpp"
+
+#include <array>
+#include <cstdint>
+#include <filesystem>
+#include <string>
+#include <utility>
+#include <vector>
+
+namespace melovio::format {
+
+inline constexpr const char* MVP_EXT = ".mvp";
+
+struct MvpFxSlot {
+    std::uint8_t type = 0u;
+    bool bypass = false;
+    std::array<float, 8> params = {0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f};
+    std::string extra_path;
+};
+
+struct MvpEmbeddedAsset {
+    std::string display_name;
+    std::string source_path;
+    std::uint32_t sample_rate = 48000u;
+    std::vector<float> left;
+    std::vector<float> right;
+};
+
+struct MvpClip {
+    std::string name;
+    std::string audio_path;
+    std::int32_t embedded_asset_index = -1;
+    double start_sec = 0.0;
+    double duration_sec = 4.0;
+    double source_offset_sec = 0.0;
+    double fade_in_sec = 0.0;
+    double fade_out_sec = 0.0;
+    float gain = 1.0f;
+};
+
+struct MvpVocalNote {
+    double start_sec = 0.0;
+    double duration_sec = 0.5;
+    int midi_note = 69;
+    std::string lyric = "あ";
+    float velocity = 0.78f;
+    std::string ornament;
+    float ornament_depth = 1.0f;
+    float vibrato_depth = -1.0f;
+    float vibrato_rate = -1.0f;
+    float vibrato_delay = -1.0f;
+    float vibrato_fade = -1.0f;
+    float portamento = 0.06f;
+    bool speech_mode = false;
+    std::string speech_kind = "statement";
+    int speech_accent = -1;
+    std::vector<std::pair<double, double>> pitch_bend;
+};
+
+struct MvpVocalTrack {
+    int vocal_generation = 3;
+    std::string voice_id = "yune";
+    std::string external_voicebank_path;
+    std::string persona_name = "Normal";
+    float persona_amount = 1.0f;
+    float natural_amount = 0.6f;
+    bool auto_expression = true;
+    bool humanize_on = false;
+    std::string vocal_fx_preset = "natural";
+    float mic_proximity = 0.0f;
+    float mic_air = 0.0f;
+    float mic_de_ess = 0.0f;
+    float mic_mouth_noise = 0.0f;
+    int ensemble_doubles = 0;
+    int ensemble_harmony_semitones = 0;
+    float ensemble_harmony_gain = 0.55f;
+    std::vector<MvpVocalNote> notes;
+    std::vector<std::pair<double, double>> phrase_pitch_curve;
+    std::array<std::vector<std::pair<double, double>>, 13> expr_lanes;
+};
+
+struct MvpMidiNote {
+    double start_sec = 0.0;
+    double duration_sec = 0.5;
+    int midi_note = 60;
+    float velocity = 0.8f;
+};
+
+struct MvpMidiTrack {
+    std::string instrument_name = "AcousticGrandPiano";
+    std::string sf2_path;
+    int sf2_bank = 0;
+    int sf2_program = 0;
+    std::vector<MvpMidiNote> notes;
+};
+
+struct MvpTrack {
+    std::string name;
+    std::uint8_t type = 0u; ///< 0=Audio, 1=VocalSynth, 2=Midi
+    std::array<float, 4> color = {0.26f, 0.58f, 0.78f, 1.0f};
+    float gain = 0.85f;
+    float pan = 0.0f;
+    bool mute = false;
+    bool solo = false;
+    bool record_arm = false;
+    float send_reverb = 0.0f;
+    float send_delay = 0.0f;
+    std::vector<MvpClip> clips;
+    std::vector<MvpFxSlot> fx_chain;
+    MvpVocalTrack vocal;
+    MvpMidiTrack midi;
+};
+
+struct MvpMasterSettings {
+    bool enabled = false;
+    int preset = 0;
+    double target_lufs = -14.0;
+    double ceiling_dbtp = -1.0;
+    double glue = 1.0;
+    double saturation = 1.0;
+    double width = 1.0;
+    double tilt_db = 0.0;
+    bool bass_mono = true;
+};
+
+struct MvpDocument {
+    std::uint32_t schema_version = 2u;
+    std::string name = "Untitled Project";
+    std::string author;
+    double bpm = 120.0;
+    std::int32_t time_sig_num = 4;
+    std::int32_t time_sig_den = 4;
+    std::uint32_t sample_rate = 48000u;
+    float master_gain = 0.85f;
+    std::vector<MvpEmbeddedAsset> embedded_assets;
+    std::vector<MvpTrack> tracks;
+    std::vector<MvpFxSlot> master_fx_chain;
+    MvpMasterSettings master_settings;
+};
+
+inline cask::Result<void> saveMvpDocument(const std::filesystem::path& path, const MvpDocument& doc) {
+    return cask::try_save(path, doc, cask::SaveOptions{true, false});
+}
+
+inline cask::Result<MvpDocument> loadMvpDocument(const std::filesystem::path& path) {
+    return cask::try_load<MvpDocument>(path);
+}
+
+} // namespace melovio::format
+
+CASK_STRUCT(melovio::format::MvpFxSlot, type, bypass, params, extra_path)
+
+CASK_STRUCT(melovio::format::MvpEmbeddedAsset,
+            display_name, source_path, sample_rate, left, right)
+
+CASK_STRUCT(melovio::format::MvpClip,
+            name, audio_path, embedded_asset_index, start_sec, duration_sec,
+            source_offset_sec, fade_in_sec, fade_out_sec, gain)
+
+CASK_STRUCT(melovio::format::MvpVocalNote,
+            start_sec, duration_sec, midi_note, lyric, velocity,
+            ornament, ornament_depth, vibrato_depth, vibrato_rate,
+            vibrato_delay, vibrato_fade, portamento,
+            speech_mode, speech_kind, speech_accent, pitch_bend)
+
+CASK_STRUCT(melovio::format::MvpVocalTrack,
+            vocal_generation, voice_id, external_voicebank_path, persona_name, persona_amount,
+            natural_amount, auto_expression, humanize_on, vocal_fx_preset,
+            mic_proximity, mic_air, mic_de_ess, mic_mouth_noise,
+            ensemble_doubles, ensemble_harmony_semitones, ensemble_harmony_gain,
+            notes, phrase_pitch_curve, expr_lanes)
+
+CASK_STRUCT(melovio::format::MvpMidiNote,
+            start_sec, duration_sec, midi_note, velocity)
+
+CASK_STRUCT(melovio::format::MvpMidiTrack,
+            instrument_name, sf2_path, sf2_bank, sf2_program, notes)
+
+CASK_STRUCT(melovio::format::MvpTrack,
+            name, type, color, gain, pan, mute, solo, record_arm,
+            send_reverb, send_delay, clips, fx_chain, vocal, midi)
+
+CASK_STRUCT(melovio::format::MvpMasterSettings,
+            enabled, preset, target_lufs, ceiling_dbtp, glue,
+            saturation, width, tilt_db, bass_mono)
+
+CASK_STRUCT(melovio::format::MvpDocument,
+            schema_version, name, author, bpm, time_sig_num, time_sig_den,
+            sample_rate, master_gain, embedded_assets, tracks, master_fx_chain, master_settings)
+
+#endif // MELOVIO_FORMAT_MVP_SCHEMA_HPP

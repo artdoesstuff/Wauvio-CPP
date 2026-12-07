@@ -71,7 +71,10 @@ namespace wauvio {
         };
 
         inline ChordQuality diatonic_quality(const Key& key, int degree, double complexity, Rng& rng) {
-            const auto& iv = scale_intervals(key.scale);
+            const ScaleType st = (scale_intervals(key.scale).size() == 7)
+                ? key.scale
+                : (is_minor_scale(key.scale) ? ScaleType::NaturalMinor : ScaleType::Major);
+            const auto& iv = scale_intervals(st);
             const int N = static_cast<int>(iv.size());
             if (N < 5) return ChordQuality::Major;
 
@@ -155,9 +158,10 @@ namespace wauvio {
                 int& fin = degrees[static_cast<size_t>(n_chords - 1)];
                 switch (opts.cadence) {
                     case CadenceType::Authentic:
-                        if (n_chords >= 3 && fn_of(pen) == 0) pen = rng.chance(0.55) ? 3 : 1;
-                        fin = 4;
-                        if (n_chords >= 4) { degrees[static_cast<size_t>(n_chords - 2)] = 4; fin = 0; }
+                        if (n_chords >= 3 && fn_of(degrees[static_cast<size_t>(n_chords - 3)]) == 0)
+                            degrees[static_cast<size_t>(n_chords - 3)] = rng.chance(0.55) ? 3 : 1;
+                        pen = 4;
+                        fin = 0;
                         break;
                     case CadenceType::Half:
                         fin = 4;
@@ -177,11 +181,12 @@ namespace wauvio {
             ChordProgression prog;
             prog.name = "Generated Progression";
             prog.minor_bias = minor;
+            const double actual_step = std::min(step, total_beats / static_cast<double>(n_chords));
             double rem = total_beats;
             for (int i = 0; i < n_chords; ++i) {
                 RomanChord rc;
                 rc.degree = degrees[static_cast<size_t>(i)];
-                rc.duration_beats = (i + 1 == n_chords) ? rem : std::min(step, rem);
+                rc.duration_beats = (i + 1 == n_chords) ? rem : std::min(actual_step, rem);
                 rem -= rc.duration_beats;
                 rc.quality = diatonic_quality(key, rc.degree, opts.complexity, rng);
 

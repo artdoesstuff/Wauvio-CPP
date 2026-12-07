@@ -137,8 +137,11 @@ namespace wauvio {
                     if (!(vt.f1 > 0.f && vt.f2 > 0.f && vt.f3 > 0.f && vt.b1 > 0.f && vt.b2 > 0.f && vt.b3 > 0.f))
                         return fail("vowel formants and bandwidths must be finite and > 0");
                 }
-                if (!(tmp.model.f4 > 0.f && tmp.model.b4 > 0.f && tmp.model.f5 > 0.f && tmp.model.b5 > 0.f &&
-                      tmp.model.f6 > 0.f && tmp.model.b6 > 0.f && tmp.model.singer_formant_bw > 0.f))
+                if (!(std::isfinite(tmp.model.f4) && tmp.model.f4 > 0.f && std::isfinite(tmp.model.b4) && tmp.model.b4 > 0.f &&
+                      std::isfinite(tmp.model.f5) && tmp.model.f5 > 0.f && std::isfinite(tmp.model.b5) && tmp.model.b5 > 0.f &&
+                      std::isfinite(tmp.model.f6) && tmp.model.f6 > 0.f && std::isfinite(tmp.model.b6) && tmp.model.b6 > 0.f &&
+                      std::isfinite(tmp.model.singer_formant_hz) && tmp.model.singer_formant_hz > 0.f &&
+                      std::isfinite(tmp.model.singer_formant_bw) && tmp.model.singer_formant_bw > 0.f))
                     return fail("upper formants and bandwidths must be finite and > 0");
                 out = std::move(tmp);
                 return true;

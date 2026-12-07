@@ -4,7 +4,7 @@
 #include "../core/tempo_map.hpp"
 
 #include <algorithm>
-#include <cstdio>
+#include <cmath>
 #include <fstream>
 
 namespace wauvio {
@@ -14,6 +14,7 @@ namespace wauvio {
             namespace writer_detail {
 
                 inline void write_vlq(std::vector<uint8_t>& out, uint32_t value) {
+                    if (value > 0x0FFFFFFFu) value = 0x0FFFFFFFu;
                     uint32_t buffer = value & 0x7F;
                     while ((value >>= 7)) {
                         buffer <<= 8;
@@ -72,7 +73,7 @@ namespace wauvio {
 
                     void add_note_on(uint64_t tick, int channel, int note, int velocity) {
                         add(tick, {static_cast<uint8_t>(0x90 | (channel & 0x0F)),
-                                   static_cast<uint8_t>(note & 0x7F), static_cast<uint8_t>(std::max(1, velocity) & 0x7F)});
+                                   static_cast<uint8_t>(std::clamp(note, 0, 127)), static_cast<uint8_t>(std::clamp(velocity, 1, 127))});
                     }
 
                     void add_note_off(uint64_t tick, int channel, int note) {
@@ -120,12 +121,14 @@ namespace wauvio {
                     std::ofstream f(path, std::ios::binary);
                     if (!f) throw std::runtime_error("save_midi: cannot open for writing: " + path);
                     f.write(reinterpret_cast<const char*>(out.data()), static_cast<std::streamsize>(out.size()));
+                    if (!f) throw std::runtime_error("save_midi: write failed: " + path);
                 }
 
             }
 
             inline void save_midi(const wauvio::music::Arrangement& arr, const std::string& path, int ppq = 480) {
                 using namespace writer_detail;
+                ppq = std::clamp(ppq, 1, 0x7FFF);
                 double bpm = arr.tempo.bpm > 0.0 ? arr.tempo.bpm : 120.0;
                 double ticks_per_sec = ppq * bpm / 60.0;
                 uint32_t mpq = static_cast<uint32_t>(std::llround(60000000.0 / bpm));
@@ -138,7 +141,7 @@ namespace wauvio {
 
                 for (size_t ti = 0; ti < arr.track_count(); ++ti) {
                     const wauvio::music::Track& t = arr.track_at(ti);
-                    int channel = static_cast<int>(ti < 9 ? ti : ti + 1) % 16;
+                    int slot = static_cast<int>(ti % 15); int channel = slot < 9 ? slot : slot + 1;
 
                     MidiTrackBuilder tb;
                     if (!t.name.empty()) tb.add_track_name(0, t.name);
@@ -148,18 +151,18 @@ namespace wauvio {
                     double base_offset = arr.start_time_at(ti);
                     for (size_t ei = 0; ei < t.entry_count(); ++ei) {
                         double onset_sec = base_offset + onsets[ei];
-                        uint64_t onset_tick = static_cast<uint64_t>(std::llround(onset_sec * ticks_per_sec));
+                        uint64_t onset_tick = static_cast<uint64_t>(std::max(0LL, std::llround(onset_sec * ticks_per_sec)));
 
                         if (t.entry_is_chord(ei)) {
                             const wauvio::music::Chord& c = t.entry_chord(ei);
-                            uint64_t end_tick = static_cast<uint64_t>(std::llround((onset_sec + c.duration) * ticks_per_sec));
+                            uint64_t end_tick = static_cast<uint64_t>(std::max(0LL, std::llround((onset_sec + std::max(0.0, c.duration)) * ticks_per_sec)));
                             int vel = static_cast<int>(std::lround(wauvio::music::dynamics_to_velocity(c.dynamics) * 127.0));
                             for (int note : c.midi_notes) tb.add_note_on(onset_tick, channel, note, vel);
                             for (int note : c.midi_notes) tb.add_note_off(end_tick, channel, note);
                         } else {
                             const wauvio::music::Note& n = t.entry_note(ei);
                             if (n.is_rest()) continue;
-                            uint64_t end_tick = static_cast<uint64_t>(std::llround((onset_sec + n.duration) * ticks_per_sec));
+                            uint64_t end_tick = static_cast<uint64_t>(std::max(0LL, std::llround((onset_sec + std::max(0.0, n.duration)) * ticks_per_sec)));
                             int vel = static_cast<int>(std::lround(wauvio::music::dynamics_to_velocity(n.dynamics) * 127.0));
                             tb.add_note_on(onset_tick, channel, n.midi_note, vel);
                             tb.add_note_off(end_tick, channel, n.midi_note);

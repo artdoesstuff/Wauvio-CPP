@@ -20,7 +20,8 @@ namespace wauvio {
                 const bool use_hp = mono_below_hz > 1.0;
                 if (use_hp) { const BiquadCoef c = design_biquad(FilterType::HighPass, sr_, mono_below_hz, 0.70710678);
                     for (auto& b : hp_) b.set(c); }
-                const float gl = static_cast<float>(std::min(1.0, 1.0 - balance)), gr = static_cast<float>(std::min(1.0, 1.0 + balance));
+                const double bal = std::clamp(balance, -1.0, 1.0);
+                const float gl = static_cast<float>(std::min(1.0, 1.0 - bal)), gr = static_cast<float>(std::min(1.0, 1.0 + bal));
                 for (size_t i = 0; i < n; ++i) {
                     const float m = 0.5f * (L[i] + R[i]);
                     float s = 0.5f * (L[i] - R[i]);
@@ -46,7 +47,7 @@ namespace wauvio {
             using Effect::process;
             void process(float* L, float* R, size_t n) override {
                 const float g = mute ? 0.0f : static_cast<float>(db_to_lin(gain_db));
-                const double th = (pan + 1.0) * PI / 4.0;
+                const double th = (std::clamp(pan, -1.0, 1.0) + 1.0) * PI / 4.0;
                 const float pl = static_cast<float>(std::sqrt(2.0) * std::cos(th)), pr = static_cast<float>(std::sqrt(2.0) * std::sin(th));
                 for (size_t i = 0; i < n; ++i) {
                     float l = L[i], r = R[i];

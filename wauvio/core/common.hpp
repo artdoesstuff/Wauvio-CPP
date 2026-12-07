@@ -112,8 +112,8 @@ namespace wauvio {
         StereoBuffer() = default;
         StereoBuffer(size_t n, float val = 0.0f) : L(n, val), R(n, val) {}
 
-        size_t size() const noexcept { return L.size(); }
-        bool   empty() const noexcept { return L.empty(); }
+        size_t size() const noexcept { return std::min(L.size(), R.size()); }
+        bool   empty() const noexcept { return L.empty() || R.empty(); }
 
         void resize(size_t n, float val = 0.0f) { L.resize(n, val); R.resize(n, val); }
 
@@ -250,7 +250,8 @@ namespace wauvio {
     /// pan: -1.0 = full left, 0.0 = centre, 1.0 = full right
     inline StereoBuffer pan_mono(const Buffer& mono, float pan, int sample_rate = 0) {
         if (sample_rate <= 0) sample_rate = global_config().sample_rate;
-        const float angle = (pan + 1.0f) * static_cast<float>(PI) * 0.25f; // [0, π/2]
+        const float p = std::clamp(pan, -1.0f, 1.0f);
+        const float angle = (p + 1.0f) * static_cast<float>(PI) * 0.25f; // [0, π/2]
         const float gainL = std::cos(angle);
         const float gainR = std::sin(angle);
         StereoBuffer out(mono.size());
@@ -265,7 +266,7 @@ namespace wauvio {
     inline StereoBuffer haas_widen(const Buffer& mono, double delay_ms = 12.0,
                                     int sample_rate = 0) {
         if (sample_rate <= 0) sample_rate = global_config().sample_rate;
-        const size_t delay_samples = static_cast<size_t>(delay_ms * 0.001 * sample_rate);
+        const size_t delay_samples = static_cast<size_t>(std::max(0.0, delay_ms) * 0.001 * sample_rate);
         StereoBuffer out(mono.size());
         for (size_t i = 0; i < mono.size(); ++i) {
             out.L[i] = mono[i];
@@ -277,7 +278,8 @@ namespace wauvio {
     /// Mix a mono buffer into a stereo bus at given pan position.
     inline void mix_panned(StereoBuffer& dst, const Buffer& src,
                             float pan = 0.0f, float gain = 1.0f) {
-        const float angle = (pan + 1.0f) * static_cast<float>(PI) * 0.25f;
+        const float p = std::clamp(pan, -1.0f, 1.0f);
+        const float angle = (p + 1.0f) * static_cast<float>(PI) * 0.25f;
         const float gL = std::cos(angle) * gain;
         const float gR = std::sin(angle) * gain;
         size_t n = std::min(dst.size(), src.size());

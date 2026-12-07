@@ -60,7 +60,7 @@ namespace wauvio {
                   [](Rc r, Cc c) {
                       r.add("crash").noise(NoiseColor::White).hp(2000).shape(env_hit(0.002, 0.002)).len(0.35).gain(0.9).fade(0.1, 40);
                       r.add("shards").modal(modes_glass(), Traj(c.p("pitch")), c.scattered(14 + static_cast<int>(10.0 * c.p("intensity")), 3, 0.02, 0.95)).hit_notes({0.0, 7.0, -5.0, 12.0, 4.0, -9.0}).hit_jitter(0.0, 0.7).decay_scale(0.18).strike(0.5).len(c.duration).ring(c.p("tail")).gain(0.7).place(0, 0.9).reverb(0.6, 0.5, 0.15);
-                      r.add("low").osc(Wave::Sine, Traj::linear(120, 60)).shape(env_hit(0.003, 0.002)).len(0.15).gain(0.4).fade(0.3, 10);
+                      r.add("low").osc(Wave::Sine, Traj::pitch_hz(120, 60)).shape(env_hit(0.003, 0.002)).len(0.15).gain(0.4).fade(0.3, 10);
                   });
 
                 d("Metal Clang", OneShot(), "A heavy metal object struck once: a loud inharmonic clang with a long, slowly beating ring.",

@@ -36,8 +36,10 @@ namespace wauvio {
         struct BiquadCoef { double b0 = 1, b1 = 0, b2 = 0, a1 = 0, a2 = 0; };
 
         inline BiquadCoef design_biquad(FilterType t, double fs, double f0, double q, double gain_db = 0.0) {
-            f0 = std::min(std::max(f0, 1.0), fs * 0.49);
+            if (fs <= 0.0) return BiquadCoef{};
+            f0 = std::min(std::max(f0, 1.0), std::max(1.0, fs * 0.49));
             q  = std::max(q, 0.05);
+            gain_db = std::clamp(gain_db, -60.0, 60.0);
             const double w0 = TWO_PI * f0 / fs, cw = std::cos(w0), sw = std::sin(w0);
             const double alpha = sw / (2.0 * q);
             const double A = std::pow(10.0, gain_db / 40.0);
@@ -104,7 +106,7 @@ namespace wauvio {
         };
 
         inline double time_coef(double ms, double sr) noexcept {
-            return ms <= 0.0 ? 0.0 : std::exp(-1.0 / (ms * 0.001 * sr));
+            return (ms <= 0.0 || sr <= 0.0) ? 0.0 : std::exp(-1.0 / (ms * 0.001 * sr));
         }
 
         enum class LfoShape { Sine, Triangle, Square, SoftSquare };
@@ -121,7 +123,7 @@ namespace wauvio {
         }
 
         inline bool is_pow2(size_t n) noexcept { return n && !(n & (n - 1)); }
-        inline size_t next_pow2(size_t n) noexcept { size_t p = 1; while (p < n) p <<= 1; return p; }
+        inline size_t next_pow2(size_t n) noexcept { if (n > (std::numeric_limits<size_t>::max() >> 1) + 1) return 0; size_t p = 1; while (p < n) p <<= 1; return p; }
 
         inline void fft(std::vector<std::complex<float>>& a, bool inverse) {
             const size_t n = a.size();

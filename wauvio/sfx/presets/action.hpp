@@ -7,7 +7,7 @@ namespace wauvio {
             // The shared layers of a gunshot: a sharp crack, a body thump and a room tail. Used by several weapons with different sizes.
             inline void gun_core(Recipe& r, const BuildCtx& c, double crack_hz, double thump_hz, double body_len, double tail_gain) {
                 r.add("crack").noise(NoiseColor::White).hp(crack_hz).drive(2.0, DriveP::Hard, 0.5).shape(env_hit(0.0008, 0.001)).len(0.12).gain(0.9).fade(0.05, 12);
-                r.add("thump").osc(Wave::Sine, Traj::linear(thump_hz * 2.0, thump_hz)).drive(1.5).shape(env_hit(0.002, 0.002)).len(body_len).gain(0.8 * c.p("body")).fade(0.3, 20);
+                r.add("thump").osc(Wave::Sine, Traj::pitch_hz(thump_hz * 2.0, thump_hz)).drive(1.5).shape(env_hit(0.002, 0.002)).len(body_len).gain(0.8 * c.p("body")).fade(0.3, 20);
                 r.add("tail").noise(NoiseColor::Pink).lp(Traj::exp(5000, 300), 0.8, 4).shape(env_hit(0.002, 0.001)).len(c.duration).ring(c.p("tail")).reverb(0.8 + c.p("tail"), 0.5, 0.5).gain(tail_gain).place(0, 1.0).fade(0.2, 40);
             }
 

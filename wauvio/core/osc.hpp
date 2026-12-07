@@ -48,7 +48,7 @@ namespace wauvio {
 
             /// Band-limited sawtooth.  dt = freq / sample_rate.
             inline float sawtooth(double phase, double dt) noexcept {
-                double t   = phase / TWO_PI;
+                double t   = wave::wrap01(phase / TWO_PI);
                 double saw = 2.0 * t - 1.0;
                 saw -= polyblep(t, dt);
                 return static_cast<float>(saw);
@@ -56,10 +56,10 @@ namespace wauvio {
 
             /// Band-limited square.  dt = freq / sample_rate.
             inline float square(double phase, double dt) noexcept {
-                double t  = phase / TWO_PI;
+                double t  = wave::wrap01(phase / TWO_PI);
                 double sq = (t < 0.5) ? 1.0 : -1.0;
                 sq += polyblep(t, dt);
-                sq -= polyblep(std::fmod(t + 0.5, 1.0), dt);
+                sq -= polyblep(wave::wrap01(t + 0.5), dt);
                 return static_cast<float>(sq);
             }
 
@@ -67,17 +67,19 @@ namespace wauvio {
             /// Requires one sample of state; pass `prev` by reference.
             inline float triangle(double phase, double dt, float& prev) noexcept {
                 float sq    = square(phase, dt);
-                float tri   = static_cast<float>(4.0 * dt) * sq + (1.0f - static_cast<float>(4.0 * dt)) * prev;
+                const float c = std::clamp(static_cast<float>(4.0 * dt), 0.0f, 1.0f);
+                float tri   = c * sq + (1.0f - c) * prev;
                 prev = tri;
                 return tri;
             }
 
             /// Band-limited pulse with variable duty cycle.  dt = freq / sample_rate.
             inline float pulse(double phase, double dt, double duty = 0.5) noexcept {
-                double t  = phase / TWO_PI;
+                double t  = wave::wrap01(phase / TWO_PI);
+                duty = std::clamp(duty, 1e-4, 1.0 - 1e-4);
                 double pw = (t < duty) ? 1.0 : -1.0;
                 pw += polyblep(t, dt);
-                pw -= polyblep(std::fmod(t + (1.0 - duty), 1.0), dt);
+                pw -= polyblep(wave::wrap01(t + (1.0 - duty)), dt);
                 return static_cast<float>(pw);
             }
         }
@@ -117,6 +119,7 @@ namespace wauvio {
                     if (glide_samples_left_ == 0) frequency = glide_target_;
                 }
 
+                if (sample_rate <= 0) return 0.0f;
                 const double dt = frequency / static_cast<double>(sample_rate);
                 phase_ += TWO_PI * dt;
                 if (phase_ >= TWO_PI || phase_ < 0.0)
@@ -131,6 +134,13 @@ namespace wauvio {
             /// Call before the first tick() of a new note.
             void glide_to(double target_freq, double seconds, int sample_rate = 0) {
                 if (sample_rate <= 0) sample_rate = global_config().sample_rate;
+                if (seconds <= 0.0) {
+                    frequency = target_freq;
+                    glide_target_ = target_freq;
+                    glide_samples_left_ = 0;
+                    glide_step_ = 0.0;
+                    return;
+                }
                 glide_target_      = target_freq;
                 glide_samples_left_ = static_cast<int>(seconds * sample_rate);
                 glide_step_ = (glide_samples_left_ > 0)

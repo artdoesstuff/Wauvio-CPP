@@ -1,4 +1,5 @@
 #pragma once
+#include <unordered_map>
 #include "../render/engine.hpp"
 #include "../core/sfx_params.hpp"
 #include <cctype>
@@ -50,10 +51,10 @@ namespace wauvio {
             const ParamSet& params; double duration; double bpm; uint64_t seed;
             double p(const char* name) const { return params.get(name); }
             double beats(double b) const { return b * 60.0 / bpm; }
-            double beat_hz(double beats_per_cycle) const { return bpm / 60.0 / beats_per_cycle; }
+            double beat_hz(double beats_per_cycle) const { if (!(beats_per_cycle > 0.0)) throw Error("beats_per_cycle must be > 0"); return bpm / 60.0 / beats_per_cycle; }
             Rng rng(uint64_t tag) const { return Rng(mix_seed(seed, tag)); }
             double lerp01(const char* name, double a, double b) const { return a + (b - a) * p(name); }
-            static double lg(double t, double a, double b) { return a * std::pow(b / a, clampd(t, 0.0, 1.0)); }
+            static double lg(double t, double a, double b) { if (!(a > 0.0 && b > 0.0)) throw Error("BuildCtx::lg requires positive bounds"); return a * std::pow(b / a, clampd(t, 0.0, 1.0)); }
             std::vector<double> evenly(int n, double a = 0.0, double b = 1.0) const { std::vector<double> t; for (int i = 0; i < n; ++i) t.push_back(n == 1 ? a : a + (b - a) * i / n); return t; }
             std::vector<double> scattered(int n, uint64_t tag, double a = 0.0, double b = 1.0) const { Rng r = rng(tag); std::vector<double> t; for (int i = 0; i < n; ++i) t.push_back(r.range(a, b)); std::sort(t.begin(), t.end()); return t; }
             std::vector<double> chord_notes() const { return chord_intervals(static_cast<int>(p("chord"))); }
@@ -84,7 +85,7 @@ namespace wauvio {
         inline std::vector<ParamSpec> params_from(std::initializer_list<const char*> items) {
             std::vector<ParamSpec> v;
             for (const char* it : items) { std::string s = it; const size_t eq = s.find('=');
-                if (eq == std::string::npos) { v.push_back(param(s, param_dictionary().at(s).def)); } else v.push_back(param(s.substr(0, eq), std::stod(s.substr(eq + 1)))); }
+                if (eq == std::string::npos) { auto it = param_dictionary().find(s); if (it == param_dictionary().end()) throw Error("unknown common parameter '" + s + "'"); v.push_back(param(s, it->second.def)); } else v.push_back(param(s.substr(0, eq), std::stod(s.substr(eq + 1)))); }
             return v;
         }
 
@@ -148,8 +149,9 @@ namespace wauvio {
             const ParamSet& params() const noexcept { return params_; }
 
             Recipe recipe() const {
-                const double dur = duration(); const ParamSpec& ds = *preset_.find_param("duration");
-                if (dur < ds.min || dur > ds.max) { std::ostringstream o; o << "duration " << dur << " s is outside [" << ds.min << ", " << ds.max << "] for '" << preset_.id << "'"; throw Error(o.str()); }
+                const double dur = duration(); const ParamSpec* ds = preset_.find_param("duration");
+                if (!ds) throw Error("preset '" + preset_.id + "' has no 'duration' parameter");
+                if (dur < ds->min || dur > ds->max) { std::ostringstream o; o << "duration " << dur << " s is outside [" << ds->min << ", " << ds->max << "] for '" << preset_.id << "'"; throw Error(o.str()); }
                 Recipe r; r.name = preset_.name; r.duration = dur; r.bpm = bpm_;
                 BuildCtx ctx{ params_, dur, bpm_, seed_ };
                 preset_.build(r, ctx);

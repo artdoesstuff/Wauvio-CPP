@@ -1,11 +1,30 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>What’s new (v2.9.0) · Wauvio Docs</title><meta name="description" content="Changes in Wauvio 2.9.0 and earlier updates.">
+<title>What’s new (v2.10.0) · Wauvio Docs</title><meta name="description" content="Changes in Wauvio 2.10.0 and earlier updates.">
 <script>try{var t=localStorage.getItem("wauvio-docs:theme");if(t)document.documentElement.setAttribute("data-theme",t)}catch(e){}</script>
 <link rel="stylesheet" href="style.css"></head><body>
 <div class="layout">
 <nav class="side" id="sidebar" aria-label="Documentation"><noscript><a href="index.html">Documentation index</a></noscript></nav>
-<main><div class="content"><div class="crumbs">Overview</div><h1>What’s new in Wauvio 2.9.0</h1>
+<main><div class="content"><div class="crumbs">Overview</div><h1>What’s new in Wauvio 2.10.0</h1>
+
+<p><strong>Wauvio 2.10.0</strong> introduces the <code>wauvio/melovio.hpp</code> module for native Melovio Studio (<code>.mvp</code> / <code>.mvc</code>) interoperability, resolves musical, DSP, concurrency, and serialization bugs across all modules, and optimizes hot paths in automation, FX, and SFX processing.</p>
+
+<h2>New in 2.10.0</h2>
+<table><thead><tr><th>Area</th><th>Change</th><th>Docs</th></tr></thead><tbody>
+<tr><td><strong>Melovio Studio (<code>wauvio/melovio.hpp</code>)</strong></td><td>New header-only module for loading, saving, and headlessly rendering Melovio Studio <code>.mvp</code> projects (audio clips with trim &amp; linear fades, MIDI/SF2 tracks, Yune v3 vocal tracks, FX chains), exporting from <code>Singer</code> / <code>Arrangement</code> / <code>ComposedSong</code>, and loading/converting <code>.mvc</code> derived voicebanks via <code>Cask.hpp</code>.</td><td><a href="melovio.html">Melovio Studio</a></td></tr>
+</tbody></table>
+
+<h2>Key fixes &amp; improvements in 2.10.0</h2>
+<ul>
+<li><strong>Core &amp; FX:</strong> <code>StereoBuffer::size()</code> now safely uses <code>min(L.size(), R.size())</code>; <code>ParametricEQ::process()</code> keeps persistent stereo filter state and updates coefficients on edits; <code>VoiceManager::note_on()</code> applies runtime <code>filter_proto</code> updates; volume/filter automation runs in linear <em>O(N + M)</em> time; <code>Saturator::process()</code> reuses scratch memory; <code>ir::make()</code> writes directly without double allocation; <code>Reverb</code>, <code>Phaser</code>, <code>Limiter</code>, <code>Gate</code>, <code>ConvolutionReverb</code>, and loudness meters guard extreme sample rates and non-finite inputs.</li>
+<li><strong>Music layer &amp; Files:</strong> Fixed 24-bit/32-bit WAV dithering and eliminated double tail padding with <code>master_reverb</code>; made <code>default_interpolation_quality()</code> <code>thread_local</code> and eagerly initialized atomic round-robin counters in <code>MultiSample</code>; built FFmpeg <code>argv</code> before <code>fork()</code> in <code>ext/files/converter.hpp</code> for async-signal safety; made <code>ext/core/render.hpp</code> standalone-includable.</li>
+<li><strong>MIDI &amp; SoundFont:</strong> Clamped MIDI VLQ encoding to the 28-bit SMF limit, fixed <code>velocity == 128</code> wrapping to <code>NoteOff</code>, prevented channel 9 drum collisions on high track indices, fixed unreachable <code>"english horn"</code> / <code>"pan flute"</code> name matches, and scaled pitch-bend curves with <code>tempo_scale</code>. SoundFont zones now clamp loop points, treat <code>original_pitch == 255</code> as unpitched (60), and return independent percussion kit instances.</li>
+<li><strong>Compose:</strong> Fixed <code>6/8</code> and <code>2/2</code> drum-vs-melody desynchronization by passing <code>Meter::bar_beats()</code> to drum generation; fixed chord resolution and diatonic quality for non-heptatonic scales (<code>Blues</code>, <code>Pentatonic</code>, <code>WholeTone</code>); guarded invalid meters, 0-beat cadence chords, and non-positive motif durations.</li>
+<li><strong>SFX:</strong> Fixed Hz-passed-as-MIDI-note pitch bugs in <code>pistol_shot</code>, <code>rifle_shot</code>, <code>shotgun_blast</code>, and <code>glass_break</code>; fixed <code>Interp::Step</code> at <code>t = 1.0</code>; sanitized <code>NaN</code>/<code>Inf</code> in render and processor chains; added 16-sample control-rate filter updates in <code>proc_filter</code>.</li>
+<li><strong>Vocal (<code>yune-v3</code>):</strong> Clamped upper formant/bandwidth denominators in <code>TractChain::set()</code>, validated finite positive <code>singer_formant_hz</code> in <code>profile_from_text()</code>, clamped <code>mic.hpp</code> filter cutoffs below Nyquist, and guarded negative durations in pitch/expression tracks.</li>
+</ul>
+
+<h2>Earlier release — Wauvio 2.9.0</h2>
 
 <p><strong>Wauvio 2.9.0</strong> adds the <code>wauvio/ext/files</code> post-render file conversion extension, delivers 1.6×–9.9× hot-loop performance speedups across synthesis, mastering, reverb, and vocals, fixes 20 critical safety/UB/DSP bugs across all eight modules, and compiles with zero warnings under <code>g++ -std=c++17 -O2 -Wall -Wextra -Werror</code>.</p>
 

@@ -187,7 +187,7 @@ namespace wauvio {
                 const bool need_dry = (wet < 0.9999);
                 for (int c = 0; c < 2; ++c) {
                     float* x = ch[c];
-                    std::vector<float> dry;
+                    auto& dry = dry_tmp_;
                     if (need_dry) {
                         dry.resize(n);
                         if (lat == 0) std::copy(x, x + n, dry.begin());
@@ -246,7 +246,7 @@ namespace wauvio {
             DCBlocker dc_[2];
             Biquad tone_[2], bump_[2];
             float lp_[2] = {0, 0};
-            std::vector<float> dry_[2];
+            std::vector<float> dry_[2], dry_tmp_;
             size_t dpos_ = 0;
         };
 

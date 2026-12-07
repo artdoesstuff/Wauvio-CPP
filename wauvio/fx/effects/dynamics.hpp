@@ -184,7 +184,9 @@ namespace wauvio {
 
                     // instant attack, exponential release, then moving average = smooth attack ramp
                     r_ = (m < r_) ? m : rel * r_ + (1.0 - rel) * m;
+                    if (!std::isfinite(r_)) r_ = 1.0;
                     sum_ += r_ - ring_[rpos_]; ring_[rpos_] = r_; rpos_ = (rpos_ + 1) % ring_.size();
+                    if (rpos_ == 0) { double s_re = 0.0; for (double v : ring_) s_re += v; sum_ = s_re; }
                     const double G = sum_ / static_cast<double>(ring_.size());
                     worst = std::min(worst, G);
 
@@ -200,7 +202,7 @@ namespace wauvio {
             }
 
         private:
-            size_t la_samples() const { return std::max<size_t>(1, static_cast<size_t>(std::llround(lookahead_ms * 0.001 * sr_))); }
+            size_t la_samples() const { return std::max<size_t>(1, static_cast<size_t>(std::max(0LL, std::llround(std::max(0.0, lookahead_ms) * 0.001 * sr_)))); }
             size_t extra() const { return true_peak ? 7 : 0; }     // detector look-ahead beyond the pair being tested
             void build_taps() {
                 // Lanczos-8 interpolation of the point u (in samples) after h[7], using h[0..15]
@@ -237,7 +239,7 @@ namespace wauvio {
             double hysteresis_db  = 4.0;
 
             std::string name() const override { return "Gate"; }
-            void reset() override { env_ = 0.0; open_ = false; hold_ = 0; g_ = 1.0; }
+            void reset() override { env_ = 0.0; open_ = false; hold_ = 0; g_ = db_to_lin(range_db); }
 
             using Effect::process;
 
@@ -245,13 +247,14 @@ namespace wauvio {
                 const double det_rel = time_coef(10.0, sr_);
                 const double att = time_coef(attack_ms, sr_), rel = time_coef(release_ms, sr_);
                 const double floor_g = db_to_lin(range_db);
-                const long long hold_n = static_cast<long long>(hold_ms * 0.001 * sr_);
+                const double thr_open = db_to_lin(threshold_db);
+                const double thr_close = db_to_lin(threshold_db - hysteresis_db);
+                const long long hold_n = static_cast<long long>(std::max(0.0, hold_ms) * 0.001 * sr_);
                 for (size_t i = 0; i < n; ++i) {
                     const double lv = std::max(std::fabs(static_cast<double>(L[i])), std::fabs(static_cast<double>(R[i])));
                     env_ = (lv > env_) ? lv : det_rel * env_ + (1.0 - det_rel) * lv;
-                    const double e_db = lin_to_db(env_);
-                    if (e_db > threshold_db) { open_ = true; hold_ = hold_n; }
-                    else if (open_ && e_db < threshold_db - hysteresis_db) { if (hold_ > 0) --hold_; else open_ = false; }
+                    if (env_ > thr_open) { open_ = true; hold_ = hold_n; }
+                    else if (open_ && env_ < thr_close) { if (hold_ > 0) --hold_; else open_ = false; }
                     const double target = open_ ? 1.0 : floor_g;
                     const double coef = (target > g_) ? att : rel;
                     g_ = coef * g_ + (1.0 - coef) * target;
@@ -338,6 +341,7 @@ namespace wauvio {
             void reset() override {
                 for (auto& ch : xo_) for (auto& b : ch) b.reset();
                 for (auto& c : comp_) c.reset();
+                gr_[0] = gr_[1] = gr_[2] = 0.0;
             }
 
             using Effect::process;

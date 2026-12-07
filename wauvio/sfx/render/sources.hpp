@@ -116,7 +116,8 @@ namespace wauvio {
                             for (int h = 1; h <= H; ++h) {
                                 const size_t k = n * static_cast<size_t>(H) + static_cast<size_t>(h - 1);
                                 const double hh = static_cast<double>(h);
-                                const double f = f0 * hh * std::sqrt(1.0 + s.inharmonicity * hh * hh) * std::pow(2.0, spr * det[k] / 1200.0);
+                                const double B_inh = std::max(0.0, std::isfinite(s.inharmonicity) ? s.inharmonicity : 0.0);
+                                const double f = f0 * hh * std::sqrt(1.0 + B_inh * hh * hh) * (spr == 0.0 ? 1.0 : std::pow(2.0, spr * det[k] / 1200.0));
                                 if (f >= nyq) { inc[k] = 0.0; amp[k] = 0.0; continue; }
                                 inc[k] = f / sr; amp[k] = std::pow(hh, -roll);
                             }
@@ -147,7 +148,7 @@ namespace wauvio {
                         const size_t end = std::min(N, n0 + life);
                         for (size_t i = n0; i < end; ++i) { out[i] += static_cast<float>(a * im); const double nre = re * cw - im * sw; im = re * sw + im * cw; re = nre; a *= d; }
                     }
-                    const size_t sn = static_cast<size_t>(s.strike_ms * 0.001 * sr);                 // attack click
+                    const size_t sn = static_cast<size_t>(clampd(s.strike_ms, 0.0, 1000.0) * 0.001 * sr); // attack click
                     for (size_t i = 0; i < sn && n0 + i < N; ++i) out[n0 + i] += static_cast<float>(0.4 * vel * rng.bipolar() * std::exp(-4.0 * static_cast<double>(i) / std::max<double>(1.0, static_cast<double>(sn))));
                 }
                 return out;
@@ -204,8 +205,8 @@ namespace wauvio {
                     const double dens = clampd(s.density.at(u), 0.0, 400.0);
                     if (act.size() < 120 && rng.uniform() < dens / sr) {
                         const double len_ms = clampd(s.grain_ms.at(u), 3.0, 600.0);
-                        const double semis = s.grain_pitch.at(u) + s.pitch_scatter * rng.bipolar();
-                        const double p0 = wrap01(s.position.at(u) + s.position_scatter * rng.bipolar() * 0.5);
+                        const double semis = clampd(s.grain_pitch.at(u) + clampd(s.pitch_scatter, 0.0, 48.0) * rng.bipolar(), -60.0, 60.0);
+                        const double p0 = wrap01(s.position.at(u) + clampd(s.position_scatter, 0.0, 2.0) * rng.bipolar() * 0.5);
                         act.push_back({ p0 * static_cast<double>(M), semis_to_ratio(semis), 0, std::max<size_t>(8, static_cast<size_t>(len_ms * 0.001 * sr)), 0.6 + 0.4 * rng.uniform() });
                     }
                     double acc = 0.0;
@@ -232,13 +233,14 @@ namespace wauvio {
                     const double f = clampd(midi_to_hz(note), 30.0, 0.4 * sr); const size_t D = std::max<size_t>(2, static_cast<size_t>(sr / f));
                     std::vector<double> line(D); const double vel = 1.0 - s.velocity_var * rng.uniform();
                     for (auto& v : line) v = rng.bipolar();
-                    const double t60 = (0.3 + 3.0 * (1.0 - clampd(s.damping, 0.0, 1.0))) * s.t60_scale;
-                    const double g = std::pow(10.0, -3.0 * static_cast<double>(D) / (sr * std::max(0.02, t60))), c = 1.0 - 0.5 * clampd(s.damping, 0.0, 1.0);
+                    const double t60 = std::max(0.02, (0.3 + 3.0 * (1.0 - clampd(s.damping, 0.0, 1.0))) * clampd(s.t60_scale, 0.0, 100.0));
+                    const double g = std::pow(10.0, -3.0 * static_cast<double>(D) / (sr * t60)), c = 1.0 - 0.5 * clampd(s.damping, 0.0, 1.0);
                     const size_t end = std::min(N, n0 + static_cast<size_t>(std::min(4.0, t60 * 1.2) * sr)); size_t p = 0;
                     for (size_t i = n0; i < end; ++i) {
-                        const double cur = line[p], nxt = line[(p + 1) % D];
+                        const size_t pn = (p + 1 == D) ? 0 : (p + 1);
+                        const double cur = line[p], nxt = line[pn];
                         out[i] += static_cast<float>(cur * vel);
-                        line[p] = g * (c * cur + (1.0 - c) * nxt); p = (p + 1) % D;
+                        line[p] = g * (c * cur + (1.0 - c) * nxt); p = pn;
                     }
                 }
                 return out;

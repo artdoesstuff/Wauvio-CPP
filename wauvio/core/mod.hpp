@@ -28,6 +28,7 @@ namespace wauvio {
 
             /// Returns the current LFO value in [-1, 1].
             float tick(int sample_rate) noexcept {
+                if (sample_rate <= 0) return 0.0f;
                 phase_ += TWO_PI * rate_hz / static_cast<double>(sample_rate);
                 if (phase_ >= TWO_PI) phase_ -= TWO_PI;
 
@@ -52,7 +53,7 @@ namespace wauvio {
                 return tick(sample_rate) * static_cast<float>(depth);
             }
 
-            void reset() noexcept { phase_ = 0.0; }
+            void reset() noexcept { phase_ = 0.0; prev_phase_ = 0.0f; sh_value_ = 0.0f; }
 
         private:
             double phase_      = 0.0;
@@ -87,14 +88,26 @@ namespace wauvio {
         }
 
         /// Apply a volume automation curve to a buffer in-place.
+        inline float auto_eval_cursor(const std::vector<AutoPoint>& pts, double t, size_t& seg) noexcept {
+            if (pts.empty()) return 0.0f;
+            if (t <= pts.front().time_sec) return pts.front().value;
+            if (t >= pts.back().time_sec)  return pts.back().value;
+            while (seg + 2 < pts.size() && t > pts[seg + 1].time_sec) ++seg;
+            const double span = pts[seg + 1].time_sec - pts[seg].time_sec;
+            const double frac = (span > 0.0) ? std::clamp((t - pts[seg].time_sec) / span, 0.0, 1.0) : 0.0;
+            return static_cast<float>(pts[seg].value + frac * (pts[seg + 1].value - pts[seg].value));
+        }
+
+        /// Apply a volume automation curve to a buffer in-place.
         inline void apply_volume_automation(Buffer& buf,
                                              const std::vector<AutoPoint>& pts,
                                              int sample_rate = 0)
         {
             if (sample_rate <= 0) sample_rate = global_config().sample_rate;
+            const double inv_sr = 1.0 / static_cast<double>(sample_rate);
+            size_t seg = 0;
             for (size_t i = 0; i < buf.size(); ++i) {
-                const double t = static_cast<double>(i) / sample_rate;
-                buf[i] *= auto_eval(pts, t);
+                buf[i] *= auto_eval_cursor(pts, static_cast<double>(i) * inv_sr, seg);
             }
         }
 
@@ -104,9 +117,11 @@ namespace wauvio {
                                              int sample_rate = 0)
         {
             if (sample_rate <= 0) sample_rate = global_config().sample_rate;
-            for (size_t i = 0; i < buf.size(); ++i) {
-                const double t = static_cast<double>(i) / sample_rate;
-                const float  v = auto_eval(pts, t);
+            const double inv_sr = 1.0 / static_cast<double>(sample_rate);
+            const size_t n = buf.size();
+            size_t seg = 0;
+            for (size_t i = 0; i < n; ++i) {
+                const float v = auto_eval_cursor(pts, static_cast<double>(i) * inv_sr, seg);
                 buf.L[i] *= v;  buf.R[i] *= v;
             }
         }
@@ -120,12 +135,17 @@ namespace wauvio {
         {
             if (sample_rate <= 0) sample_rate = global_config().sample_rate;
             Buffer out(src.size());
-            wauvio::filter::SVFilter flt(mode, cutoff_pts.empty() ? 1000.0 : cutoff_pts.front().value, Q);
+            const double inv_sr = 1.0 / static_cast<double>(sample_rate);
+            double last_fc = cutoff_pts.empty() ? 1000.0 : static_cast<double>(std::max(20.0f, cutoff_pts.front().value));
+            wauvio::filter::SVFilter flt(mode, last_fc, Q); flt.update_coeffs(sample_rate);
+            size_t seg = 0;
             for (size_t i = 0; i < src.size(); ++i) {
-                const double t  = static_cast<double>(i) / sample_rate;
-                const float  fc = auto_eval(cutoff_pts, t);
-                flt.cutoff = static_cast<double>(std::max(20.0f, fc));
-                flt.update_coeffs(sample_rate);
+                const double fc = static_cast<double>(std::max(20.0f, auto_eval_cursor(cutoff_pts, static_cast<double>(i) * inv_sr, seg)));
+                if (fc != last_fc) {
+                    flt.cutoff = fc;
+                    flt.update_coeffs(sample_rate);
+                    last_fc = fc;
+                }
                 out[i] = flt.tick(src[i], sample_rate);
             }
             return out;

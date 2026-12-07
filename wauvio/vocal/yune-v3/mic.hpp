@@ -21,6 +21,7 @@ namespace wauvio {
                 struct Bq { double b0 = 1, b1 = 0, b2 = 0, a1 = 0, a2 = 0, z1 = 0, z2 = 0;
                     double run(double x) { const double y = b0 * x + z1; z1 = b1 * x - a1 * y + z2; z2 = b2 * x - a2 * y; return y; } };
                 inline Bq shelf(bool high, double fc, double gain_db, double sr) {          // RBJ shelf, S = 1
+                    fc = std::min(fc, 0.45 * sr);
                     const double A = std::pow(10.0, gain_db / 40.0), w = 2 * PI * fc / sr, cs = std::cos(w), sn = std::sin(w);
                     const double al = sn / 2.0 * std::sqrt(2.0), sq = 2 * std::sqrt(A) * al;
                     double b0, b1, b2, a0, a1, a2;
@@ -31,6 +32,7 @@ namespace wauvio {
                     Bq q; q.b0 = b0 / a0; q.b1 = b1 / a0; q.b2 = b2 / a0; q.a1 = a1 / a0; q.a2 = a2 / a0; return q;
                 }
                 inline Bq bandpass(double fc, double Q, double sr) {
+                    fc = std::min(fc, 0.45 * sr);
                     const double w = 2 * PI * fc / sr, al = std::sin(w) / (2 * Q), a0 = 1 + al;
                     Bq q; q.b0 = al / a0; q.b1 = 0; q.b2 = -al / a0; q.a1 = -2 * std::cos(w) / a0; q.a2 = (1 - al) / a0; return q;
                 }

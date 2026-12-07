@@ -96,6 +96,7 @@ public:
 </code></pre>
 </section>
 <div class="note"><strong>v2.9.0 updates:</strong> <code>MultiSample::find_zone()</code> uses lazy thread-safe atomic round-robin counters; <code>SamplePlayer::render()</code> hoists loop-invariant pitch ratios, clamps interpolation to <code>[zone.start, zone.end - 1]</code>, and terminates cleanly at zone end in non-looping mode instead of holding DC. <code>SampledInstrument</code> exposes a protected virtual <code>render_fallback()</code> hook.</div>
+<div class="note"><strong>v2.10.0 updates:</strong> <code>default_interpolation_quality()</code> is now <code>thread_local</code> for safe concurrent rendering, and <code>MultiSample</code> eagerly initializes atomic round-robin counters on construction.</div>
 <div class="pager"><a href="ext-modeling.html"><small>Previous</small>Modeled instruments</a><a class="r" href="ext-render.html"><small>Next</small>Rendering and WAV output</a></div></div><aside class="toc" id="toc" aria-label="On this page"></aside></main>
 </div>
 <script src="nav.js"></script></body></html>

@@ -106,7 +106,7 @@ namespace wauvio {
             Tempo() = default;
             explicit Tempo(double b) : bpm(b) {}
 
-            double beat_seconds() const noexcept { return 60.0 / bpm; }
+            double beat_seconds() const noexcept { return bpm > 0.0 ? 60.0 / bpm : 0.0; }
 
             double beats_to_seconds(double beats) const noexcept { return beats * beat_seconds(); }
         };
@@ -176,8 +176,8 @@ namespace wauvio {
         };
 
         struct ModRoute {
-            ModSource source;
-            ModTarget target;
+            ModSource source = ModSource::Velocity;
+            ModTarget target = ModTarget::Pitch;
             double    amount = 0.0;
         };
 
@@ -361,7 +361,7 @@ namespace wauvio {
                         out.L[off + i] += nb.L[i];
                         out.R[off + i] += nb.R[i];
                     }
-                    off += static_cast<size_t>(e.note.duration * sample_rate);
+                    off += static_cast<size_t>(std::max(0.0, e.note.duration) * sample_rate);
                 }
                 return out;
             }

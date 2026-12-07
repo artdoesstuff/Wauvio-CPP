@@ -75,7 +75,7 @@ namespace wauvio {
                     for (const Sc& sc : sc_) {
                         StereoBuffer& tgt = ducked[sc.target];
                         const StereoBuffer& key = buf[sc.trigger];
-                        const long long shift = std::llround((srcs_[sc.target].src.start_sec - srcs_[sc.trigger].src.start_sec) * sr_);
+                        const long long shift = std::llround((std::max(0.0, srcs_[sc.target].src.start_sec) - std::max(0.0, srcs_[sc.trigger].src.start_sec)) * sr_);
                         Buffer kl(tgt.size(), 0.0f), kr(tgt.size(), 0.0f);
                         for (size_t j = 0; j < tgt.size(); ++j) {
                             const long long k = static_cast<long long>(j) + shift;

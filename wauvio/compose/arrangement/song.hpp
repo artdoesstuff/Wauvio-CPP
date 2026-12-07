@@ -238,14 +238,14 @@ namespace wauvio {
                 wauvio::music::Melody kick, snare, hat, crash;
             };
 
-            inline DrumTracks generate_drums(DrumPattern pat, int bars, int beats_per_bar, double bpm, double energy, Rng& rng) {
+            inline DrumTracks generate_drums(DrumPattern pat, int bars, double bar_beats, double bpm, double energy, Rng& rng) {
                 using namespace wauvio::music;
                 DrumTracks dt;
                 if (pat == DrumPattern::None || bars <= 0) return dt;
 
                 const double sec_per_beat = 60.0 / std::max(20.0, bpm);
                 const double sub = 0.25;
-                const int steps_per_bar = std::max(4, beats_per_bar * 4);
+                const int steps_per_bar = std::max(4, static_cast<int>(std::lround(std::max(1.0, bar_beats) * 4.0)));
                 const double step_sec = sub * sec_per_beat;
 
                 auto push_step = [&](Melody& track, bool hit, int midi, Dynamics d) {
@@ -293,11 +293,11 @@ namespace wauvio {
                             case DrumPattern::JazzSwing:
                                 k = (s == 0 || (rng.chance(0.25) && s == 10));
                                 sn = (s == 4 || s == 12) && rng.chance(0.6);
-                                hh = (s % 4 == 0 || s == 4 || s == 7 || s == 8 || s == 12 || s == 15);
+                                hh = (s % 4 == 0 || s == 7 || s == 15);
                                 sd = Dynamics::mp;
                                 break;
                             case DrumPattern::Bossa:
-                                k = (s == 0 || s == 3 || s == 4 || s == 7 || s == 8 || s == 11 || s == 12 || s == 15) && (s % 4 == 0 || s % 4 == 3);
+                                k = (s % 4 == 0 || s % 4 == 3);
                                 sn = (s == 0 || s == 3 || s == 6 || s == 10 || s == 12);
                                 hh = (s % 2 == 0);
                                 sd = Dynamics::mp;
@@ -656,15 +656,16 @@ namespace wauvio {
 
                 for (size_t si = 0; si < specs.size(); ++si) {
                     const SectionSpec& sp = specs[si];
-                    const double target_beats = std::max(1.0, sp.bars * cfg_.meter.bar_beats());
+                    const int sec_bars = std::max(1, sp.bars);
+                    const double target_beats = std::max(1.0, sec_bars * cfg_.meter.bar_beats());
                     const double sec_len = target_beats * sec_per_beat;
 
                     ChordProgression sec_prog = sp.progression;
                     if (sec_prog.chords.empty()) {
                         if (sp.role == SectionRole::Bridge || sp.role == SectionRole::PreChorus) {
                             ProgressionOptions po;
-                            po.bars = sp.bars;
-                            po.beats_per_bar = cfg_.meter.beats_per_bar;
+                            po.bars = sec_bars;
+                            po.beats_per_bar = std::max(1, static_cast<int>(std::lround(cfg_.meter.bar_beats())));
                             po.harmonic_rhythm_beats = cfg_.meter.bar_beats();
                             po.complexity = 0.55;
                             po.start_on_tonic = false;
@@ -673,19 +674,21 @@ namespace wauvio {
                             sec_prog = generate_progression(cfg_.key, po);
                         } else {
                             sec_prog = base_prog;
-                            std::vector<RomanChord> fitted;
-                            double acc = 0.0;
-                            size_t ci = 0;
-                            while (acc < target_beats - 1e-6 && !sec_prog.chords.empty()) {
-                                RomanChord rc = sec_prog.chords[ci % sec_prog.chords.size()];
-                                if (!std::isfinite(rc.duration_beats) || rc.duration_beats <= 0.0) rc.duration_beats = 1.0;
-                                rc.duration_beats = std::min(rc.duration_beats, target_beats - acc);
-                                fitted.push_back(rc);
-                                acc += rc.duration_beats;
-                                ++ci;
-                            }
-                            sec_prog.chords = std::move(fitted);
                         }
+                    }
+                    if (!sec_prog.chords.empty() && std::abs(sec_prog.total_beats() - target_beats) > 1e-6) {
+                        std::vector<RomanChord> fitted;
+                        double acc = 0.0;
+                        size_t ci = 0;
+                        while (acc < target_beats - 1e-6) {
+                            RomanChord rc = sec_prog.chords[ci % sec_prog.chords.size()];
+                            if (!std::isfinite(rc.duration_beats) || rc.duration_beats <= 0.0) rc.duration_beats = 1.0;
+                            rc.duration_beats = std::min(rc.duration_beats, target_beats - acc);
+                            fitted.push_back(rc);
+                            acc += rc.duration_beats;
+                            ++ci;
+                        }
+                        sec_prog.chords = std::move(fitted);
                     }
 
                     ComposedSection cs;
@@ -763,7 +766,7 @@ namespace wauvio {
                         ? compose_detail::default_drums_for_mood(cfg_.mood, cfg_.meter.beats_per_bar)
                         : cfg_.drum_pattern;
                     if (sp.enable_drums && dp != DrumPattern::None) {
-                        auto dts = pattern_detail::generate_drums(dp, sp.bars, cfg_.meter.beats_per_bar, cfg_.bpm, sp.energy, rng);
+                        auto dts = pattern_detail::generate_drums(dp, sec_bars, cfg_.meter.bar_beats(), cfg_.bpm, sp.energy, rng);
                         kick_track.add(dts.kick);
                         snare_track.add(dts.snare);
                         hat_track.add(dts.hat);

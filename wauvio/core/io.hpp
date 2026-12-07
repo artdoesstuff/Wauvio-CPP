@@ -13,6 +13,8 @@ namespace wauvio {
         inline void write_wav_impl(FILE* f, const std::vector<int16_t>& pcm,
                                     int sample_rate, int channels)
         {
+            if (pcm.size() > (std::numeric_limits<uint32_t>::max() - 36u) / 2u)
+                throw std::overflow_error("write_wav_impl: audio exceeds 4 GiB WAV limit");
             const uint32_t dsz   = static_cast<uint32_t>(pcm.size() * 2u);
             const uint32_t chksz = 36u + dsz;
             const uint16_t ch    = static_cast<uint16_t>(channels);
@@ -27,7 +29,8 @@ namespace wauvio {
             ws("fmt ",  4);  w4(16u);   w2(1u);  w2(ch);
             w4(static_cast<uint32_t>(sample_rate));  w4(abps);  w2(ba);  w2(16u);
             ws("data",  4);  w4(dsz);
-            std::fwrite(pcm.data(), 2, pcm.size(), f);
+            if (std::fwrite(pcm.data(), 2, pcm.size(), f) != pcm.size())
+                throw std::runtime_error("write_wav_impl: short write to WAV file");
         }
     }
 
@@ -128,13 +131,15 @@ namespace wauvio {
 
             /// Returns the current playback position in seconds.
             double position_seconds() const noexcept {
+                if (sample_rate_ <= 0 || channels_ <= 0) return 0.0;
                 const size_t pos = position_.load(std::memory_order_relaxed);
-                return static_cast<double>(pos) / (sample_rate_ * channels_);
+                return static_cast<double>(pos) / (static_cast<double>(sample_rate_) * channels_);
             }
 
             /// Total duration of the buffer in seconds.
             double duration_seconds() const noexcept {
-                return static_cast<double>(pcm_.size()) / (sample_rate_ * channels_);
+                if (sample_rate_ <= 0 || channels_ <= 0) return 0.0;
+                return static_cast<double>(pcm_.size()) / (static_cast<double>(sample_rate_) * channels_);
             }
 
             /// Seek to `seconds` into the buffer.  Clamped to [0, duration].

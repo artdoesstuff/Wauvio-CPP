@@ -269,6 +269,7 @@ inline wauvio::music::Melody generate_countermelody(const Key&amp; key,
                                                      uint64_t seed = 99)
 </code></pre>
 </section>
+<div class="note"><strong>v2.10.0 updates:</strong> <code>resolve_chord()</code> and <code>diatonic_quality()</code> now handle non-heptatonic scales (<code>Blues</code>, <code>Pentatonic</code>, <code>WholeTone</code>) accurately; <code>Meter::bar_beats()</code> guards invalid <code>beat_unit &lt;= 0</code>; <code>voice_lead()</code> guards inverted pitch bounds; motif generation guards non-positive durations.</div>
 <div class="pager"><a href="compose.html"><small>Previous</small>Compose engine overview</a><a class="r" href="compose-wcp.html"><small>Next</small>The .wcp format</a></div></div><aside class="toc" id="toc" aria-label="On this page"></aside></main>
 </div>
 <script src="nav.js"></script></body></html>

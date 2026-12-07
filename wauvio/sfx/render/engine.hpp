@@ -27,7 +27,7 @@ namespace wauvio {
             double seconds() const noexcept { return sample_rate > 0 ? static_cast<double>(left.size()) / sample_rate : 0.0; }
 
             Stats stats() const {
-                Stats s; s.seconds = seconds(); const size_t n = left.size(); if (!n) return s;
+                Stats s; s.seconds = seconds(); const size_t n = std::min(left.size(), right.size()); if (!n) return s;
                 double sq = 0, sum = 0; size_t clip = 0;
                 for (size_t i = 0; i < n; ++i) { const double a = left[i], b = right[i];
                     s.peak = std::max({ s.peak, std::fabs(a), std::fabs(b) }); sq += a * a + b * b; sum += a + b; if (std::fabs(a) >= 0.999 || std::fabs(b) >= 0.999) ++clip; }
@@ -35,7 +35,7 @@ namespace wauvio {
                 s.crest = s.rms > 1e-12 ? s.peak / s.rms : 0.0; s.silent = s.peak < 1e-6; return s;
             }
             StereoBuffer to_stereo() const { StereoBuffer b; b.L = left; b.R = right; return b; }
-            Buffer to_mono() const { Buffer m(left.size()); for (size_t i = 0; i < m.size(); ++i) m[i] = 0.5f * (left[i] + right[i]); return m; }
+            Buffer to_mono() const { const size_t n = std::min(left.size(), right.size()); Buffer m(n); for (size_t i = 0; i < n; ++i) m[i] = 0.5f * (left[i] + right[i]); return m; }
             void save(const std::string& path) const { if (channels == 1) save_wav(to_mono(), path, sample_rate); else save_wav_stereo(to_stereo(), path, sample_rate); }
         };
 
@@ -73,7 +73,7 @@ namespace wauvio {
                 const size_t Nlen = static_cast<size_t>(std::llround(len * c.sr)), N = static_cast<size_t>(std::llround((len + L.tail) * c.sr));
                 if (N == 0) return Buffer();
                 Buffer b = generate_source(L.src, N, Nlen, c.sr, mix_seed(seed, 0x51));
-                auto peak_of = [](const Buffer& x) { float p = 0; for (float v : x) p = std::max(p, std::fabs(v)); return p; };
+                auto peak_of = [](Buffer& x) { float p = 0; for (float& v : x) { if (!std::isfinite(v)) v = 0.0f; else p = std::max(p, std::fabs(v)); } return p; };
                 float pk = peak_of(b); if (pk > 1e-9f) for (auto& v : b) v *= 0.9f / pk;                // standard level into env / chain
                 for (size_t i = 0; i < N; ++i) b[i] = static_cast<float>(b[i] * std::max(0.0, L.env.at(unit_pos(i, Nlen))));
                 uint64_t pseed = mix_seed(seed, 0x7001);

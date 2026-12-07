@@ -233,7 +233,7 @@ namespace wauvio {
 
                 if (base.tempo_scale > 0.0 && base.tempo_scale != 1.0) {
                     for (auto& part : parts)
-                        for (auto& n : part.notes) { n.t /= base.tempo_scale; n.dur /= base.tempo_scale; }
+                        for (auto& n : part.notes) { n.t /= base.tempo_scale; n.dur /= base.tempo_scale; for (auto& pt : n.pitch_bend_curve) pt.first /= base.tempo_scale; }
                     duration_seconds /= base.tempo_scale;
                 }
 

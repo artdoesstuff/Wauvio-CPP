@@ -127,6 +127,12 @@ namespace wauvio {
                     return res;
                 }
 
+                // Build argv BEFORE fork() so child never calls async-signal-unsafe malloc()
+                std::vector<char*> argv;
+                argv.reserve(args.size() + 1);
+                for (const auto& a : args) argv.push_back(const_cast<char*>(a.c_str()));
+                argv.push_back(nullptr);
+
                 const pid_t pid = ::fork();
                 if (pid < 0) {
                     const int err = errno;
@@ -141,11 +147,6 @@ namespace wauvio {
                     ::dup2(pipefd[1], STDOUT_FILENO);
                     ::dup2(pipefd[1], STDERR_FILENO);
                     ::close(pipefd[1]);
-
-                    std::vector<char*> argv;
-                    argv.reserve(args.size() + 1);
-                    for (const auto& a : args) argv.push_back(const_cast<char*>(a.c_str()));
-                    argv.push_back(nullptr);
 
                     ::execvp(argv[0], argv.data());
                     const char* msg = "execvp failed: executable not found\n";

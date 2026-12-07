@@ -6,6 +6,8 @@ namespace wauvio {
         class FracDelay {
         public:
             void init(size_t max_samples) {
+                if (max_samples > (std::numeric_limits<size_t>::max() >> 1) - 8)
+                    throw std::length_error("FracDelay: max_samples too large");
                 size_t sz = 16;
                 while (sz < max_samples + 8) sz <<= 1;
                 buf_.assign(sz, 0.0f);
@@ -24,6 +26,7 @@ namespace wauvio {
             float read(double d) const noexcept {
                 const size_t N = buf_.size();
                 if (N <= 4) return 0.0f;
+                if (!std::isfinite(d)) d = 1.0;
                 d = std::min(std::max(d, 1.0), static_cast<double>(N - 4));
                 const size_t i = static_cast<size_t>(d);
                 const float t = static_cast<float>(1.0 - (d - static_cast<double>(i)));   // 0 -> delay i+1, 1 -> delay i

@@ -60,6 +60,7 @@ inline Buffer apply_filter_automation(const Buffer&amp; src,
                                        int sample_rate = 0)
 </code></pre>
 </section>
+<div class="note"><strong>v2.10.0 updates:</strong> <code>apply_volume_automation()</code> and <code>apply_filter_automation()</code> evaluate breakpoints in linear <em>O(N + M)</em> time and skip redundant filter coefficient rebuilds on flat segments.</div>
 <div class="pager"><a href="core-env.html"><small>Previous</small>env.hpp — envelopes</a><a class="r" href="core-filter.html"><small>Next</small>filter.hpp — filters and EQ</a></div></div><aside class="toc" id="toc" aria-label="On this page"></aside></main>
 </div>
 <script src="nav.js"></script></body></html>

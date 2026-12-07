@@ -47,6 +47,7 @@ namespace wauvio {
 
             uint16_t format_tag = 1, channels = 1, bits_per_sample = 16;
             uint32_t sample_rate = 44100;
+            bool has_fmt = false;
             const unsigned char* data_ptr = nullptr;
             uint32_t data_size = 0;
 
@@ -64,6 +65,7 @@ namespace wauvio {
                     channels        = wav_detail::read_u16(&raw[body + 2]);
                     sample_rate     = wav_detail::read_u32(&raw[body + 4]);
                     bits_per_sample = wav_detail::read_u16(&raw[body + 14]);
+                    has_fmt         = true;
                 } else if (std::memcmp(id, "data", 4) == 0) {
                     data_ptr  = &raw[body];
                     data_size = chunk_size;
@@ -73,7 +75,12 @@ namespace wauvio {
                 pos = body + chunk_size + pad;
             }
 
-            if (!data_ptr || channels == 0 || sample_rate == 0) throw std::runtime_error("load_wav: missing fmt/data chunk: " + path);
+            if (!has_fmt || !data_ptr || channels == 0 || sample_rate == 0)
+                throw std::runtime_error("load_wav: missing fmt/data chunk: " + path);
+            const bool valid_pcm = (format_tag == 1 && (bits_per_sample == 8 || bits_per_sample == 16 || bits_per_sample == 24 || bits_per_sample == 32));
+            const bool valid_flt = (format_tag == 3 && bits_per_sample == 32);
+            if (!valid_pcm && !valid_flt)
+                throw std::runtime_error("load_wav: unsupported WAV format/bit depth: " + path);
 
             const size_t bytes_per_sample = bits_per_sample / 8;
             const size_t frame_bytes      = bytes_per_sample * channels;
@@ -117,7 +124,7 @@ namespace wauvio {
         enum class InterpolationQuality { Nearest, Linear, Cubic };
 
         inline InterpolationQuality& default_interpolation_quality() {
-            static InterpolationQuality q = InterpolationQuality::Linear;
+            static thread_local InterpolationQuality q = InterpolationQuality::Linear;
             return q;
         }
 
@@ -213,19 +220,12 @@ namespace wauvio {
             struct CopyableAtomicCounters {
                 using Arr = std::array<std::atomic<uint32_t>, 64>;
                 std::shared_ptr<Arr> v;
-                CopyableAtomicCounters() = default;
+                CopyableAtomicCounters() : v(std::make_shared<Arr>()) {
+                    for (auto& a : *v) a.store(0, std::memory_order_relaxed);
+                }
                 CopyableAtomicCounters(const CopyableAtomicCounters&) = default;
                 CopyableAtomicCounters& operator=(const CopyableAtomicCounters&) = default;
                 uint32_t fetch_add(size_t idx) const {
-                    if (!v) {
-                        static std::mutex init_mtx;
-                        std::lock_guard<std::mutex> lk(init_mtx);
-                        if (!v) {
-                            auto p = std::make_shared<Arr>();
-                            for (auto& a : *p) a.store(0, std::memory_order_relaxed);
-                            const_cast<std::shared_ptr<Arr>&>(v) = std::move(p);
-                        }
-                    }
                     return (*v)[idx].fetch_add(1u, std::memory_order_relaxed);
                 }
             };
@@ -321,12 +321,12 @@ namespace wauvio {
                 wauvio::filter::SVFilter filt_l(wauvio::filter::SVFilter::Mode::LowPass, std::max(20.0, zone.filter_cutoff_hz), std::max(0.1, zone.filter_q));
                 wauvio::filter::SVFilter filt_r(wauvio::filter::SVFilter::Mode::LowPass, std::max(20.0, zone.filter_cutoff_hz), std::max(0.1, zone.filter_q));
 
+                const double base_step = std::pow(2.0, (note.midi_note - zone.root_note) * zone.scale_tuning / 12.0)
+                                        * tune_ratio * sr_ratio;
+                const double const_step = base_step * const_bend_ratio;
                 for (size_t i = 0; i < n_out; ++i) {
                     double t = static_cast<double>(i) / sample_rate;
-                    double bend_ratio = has_continuous_bend ? std::pow(2.0, note.bend_at(t) / 12.0) : const_bend_ratio;
-                    double pitch_ratio = std::pow(2.0, (note.midi_note - zone.root_note) * zone.scale_tuning / 12.0)
-                                        * bend_ratio * tune_ratio;
-                    double read_step = pitch_ratio * sr_ratio;
+                    double read_step = has_continuous_bend ? (base_step * std::pow(2.0, note.bend_at(t) / 12.0)) : const_step;
 
                     if (can_loop) {
                         if (loop_mode == LoopMode::Forward) {

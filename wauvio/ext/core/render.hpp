@@ -1,6 +1,7 @@
 #pragma once
 
 #include "core.hpp"
+#include "../samples/sampling.hpp"
 
 #include <atomic>
 #include <cstdio>
@@ -61,6 +62,9 @@ namespace wauvio {
             const uint16_t channels = 2;
             const uint32_t n_frames = static_cast<uint32_t>(buf.size());
 
+            if (bit_depth != 16 && bit_depth != 24 && bit_depth != 32)
+                throw std::invalid_argument("write_wav_custom: unsupported bit depth");
+            if (sample_rate <= 0) sample_rate = global_config().sample_rate;
             uint16_t format_tag = (bit_depth == 32) ? 3 : 1;
             uint16_t bytes_per_sample = static_cast<uint16_t>(bit_depth / 8);
             uint32_t data_size = n_frames * channels * bytes_per_sample;
@@ -69,8 +73,8 @@ namespace wauvio {
             data.reserve(data_size);
 
             for (uint32_t i = 0; i < n_frames; ++i) {
-                float l = dither_sample(buf.L[i], dither, rng);
-                float r = dither_sample(buf.R[i], dither, rng);
+                float l = dither_sample(buf.L[i], dither, rng, bit_depth);
+                float r = dither_sample(buf.R[i], dither, rng, bit_depth);
                 l = std::max(-1.0f, std::min(1.0f, l));
                 r = std::max(-1.0f, std::min(1.0f, r));
 
@@ -128,7 +132,8 @@ namespace wauvio {
 
     inline void apply_render_options(StereoBuffer& buf, const RenderOptions& opts) {
         if (opts.render_tail_sec > 0.0) {
-            size_t tail_samples = static_cast<size_t>(opts.render_tail_sec * opts.sample_rate);
+            const int sr = opts.sample_rate > 0 ? opts.sample_rate : global_config().sample_rate;
+            size_t tail_samples = static_cast<size_t>(opts.render_tail_sec * sr);
             size_t old_size = buf.size();
             StereoBuffer padded(old_size + tail_samples);
             for (size_t i = 0; i < old_size; ++i) { padded.L[i] = buf.L[i]; padded.R[i] = buf.R[i]; }
@@ -221,8 +226,11 @@ namespace wauvio {
 
     inline void render(const wauvio::music::Arrangement& arr, const std::string& path, const RenderOptions& opts = RenderOptions()) {
         StereoBuffer buf = wauvio::music::render_to_buffer(arr, opts);
-        apply_render_options(buf, opts);
-        render_detail::write_wav_custom(buf, path, opts.sample_rate, opts.bit_depth, opts.dither,
+        RenderOptions post = opts;
+        if (arr.has_master_reverb()) post.render_tail_sec = 0.0;
+        apply_render_options(buf, post);
+        const int sr = opts.sample_rate > 0 ? opts.sample_rate : global_config().sample_rate;
+        render_detail::write_wav_custom(buf, path, sr, opts.bit_depth, opts.dither,
                                          opts.seed, opts.deterministic_seed_enabled);
     }
 }

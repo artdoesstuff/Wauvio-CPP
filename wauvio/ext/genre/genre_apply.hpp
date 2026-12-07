@@ -159,7 +159,7 @@ namespace wauvio {
                 if (dynamic_cast<const GuitarInstrument*>(&in)) return Family::Guitar;
                 if (dynamic_cast<const KeyboardInstrument*>(&in)) return Family::Keys;
                 if (dynamic_cast<const BowedStringInstrument*>(&in)) return Family::Strings;
-                if (dynamic_cast<const WoodwindInstrument*>(&in) || dynamic_cast<const SaxophoneInstrument*>(&in)) return Family::Winds;
+                if (dynamic_cast<const WoodwindInstrument*>(&in)) return Family::Winds;
                 if (dynamic_cast<const BrassInstrument*>(&in)) return Family::Brass;
                 if (dynamic_cast<const SynthInstrument*>(&in)) return Family::Synth;
                 if (dynamic_cast<const MalletInstrument*>(&in)) return Family::Mallet;

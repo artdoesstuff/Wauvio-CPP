@@ -11,10 +11,21 @@ namespace wauvio {
 
             inline void proc_filter(Buffer& b, const FilterP& p, const ProcCtx& c) {
                 Svf s1, s2; const double nyq = 0.45 * c.sr; const bool two = p.poles >= 4;
+                const bool is_const = (p.cutoff.key_count() == 1 && p.q.key_count() == 1 && !p.lfo.active());
+                double g = 0.0, k = 1.0;
+                if (is_const) {
+                    const double fc = clampd(p.cutoff.at(0.0), 10.0, nyq);
+                    g = std::tan(PI * fc / c.sr);
+                    k = 1.0 / clampd(p.q.at(0.0), 0.5, 30.0);
+                }
                 for (size_t i = 0; i < b.size(); ++i) {
-                    const double u = unit_pos(i, c.Nlen), t = static_cast<double>(i) / c.sr;
-                    double fc = p.cutoff.at(u); if (p.lfo.active()) fc *= std::pow(2.0, p.lfo.eval(t, c.bpm, c.seed));
-                    fc = clampd(fc, 10.0, nyq); const double q = clampd(p.q.at(u), 0.5, 30.0), g = std::tan(PI * fc / c.sr), k = 1.0 / q;
+                    if (!is_const && (i & 15u) == 0u) {
+                        const double u = unit_pos(i, c.Nlen), t = static_cast<double>(i) / c.sr;
+                        double fc = p.cutoff.at(u); if (p.lfo.active()) fc *= std::pow(2.0, p.lfo.eval(t, c.bpm, c.seed));
+                        fc = clampd(fc, 10.0, nyq);
+                        g = std::tan(PI * fc / c.sr);
+                        k = 1.0 / clampd(p.q.at(u), 0.5, 30.0);
+                    }
                     double lp, bp, hp, y = b[i];
                     auto pick = [&](Svf& s, double x, double kk) { s.tick(x, g, kk, lp, bp, hp);
                         switch (p.type) { case FilterP::LowPass: return lp; case FilterP::HighPass: return hp; case FilterP::BandPass: return bp * kk; default: return x - kk * bp; } };
@@ -57,7 +68,7 @@ namespace wauvio {
             inline void proc_gate(Buffer& b, const GateP& p, const ProcCtx& c) {
                 if (p.steps.empty()) return;
                 const double dur = p.step_sec > 0.0 ? p.step_sec : p.step_beats * 60.0 / c.bpm;
-                if (!(dur > 1e-4)) throw Error("gate step length too short");
+                if (!std::isfinite(dur) || !(dur > 1e-4)) throw Error("gate step length invalid");
                 const double depth = clampd(p.depth, 0.0, 1.0), sw = clampd(p.swing, 0.0, 0.5), a = time_coef_ms(p.smooth_ms, c.sr);
                 double g = 1.0;
                 for (size_t i = 0; i < b.size(); ++i) {
@@ -126,7 +137,8 @@ namespace wauvio {
             inline void proc_dropout(Buffer& b, const DropoutP& p, const ProcCtx& c) {
                 Rng rng(c.seed); std::vector<float> g(b.size(), 1.0f); const double depth = clampd(p.depth, 0.0, 1.0);
                 const size_t ramp = std::max<size_t>(1, static_cast<size_t>(0.001 * c.sr));
-                const double span = static_cast<double>(b.size()) / c.sr; const int n = static_cast<int>(p.rate_per_sec * span + 0.5);
+                const double span = static_cast<double>(b.size()) / c.sr; const int n = static_cast<int>(std::min(20000.0, clampd(p.rate_per_sec, 0.0, 1000.0) * span + 0.5));
+                if (n <= 0) return;
                 for (int k = 0; k < n; ++k) {
                     const double lo_ms = clampd(p.min_ms, 0.0, 10000.0), hi_ms = clampd(std::max(lo_ms, p.max_ms), lo_ms, 10000.0);
                     const size_t s0 = static_cast<size_t>(rng.uniform() * static_cast<double>(b.size())), len = static_cast<size_t>(rng.range(lo_ms, hi_ms) * 0.001 * c.sr);

@@ -1,6 +1,7 @@
 #pragma once
 
 #include <algorithm>
+#include <cmath>
 #include <cstdint>
 #include <utility>
 #include <vector>
@@ -11,6 +12,7 @@ namespace wauvio {
         class TempoMap {
         public:
             void add_tempo_event(uint64_t tick, uint32_t micros_per_quarter) {
+                if (micros_per_quarter == 0) return;
                 raw_events_.push_back({tick, micros_per_quarter});
             }
 

@@ -12,6 +12,7 @@
 #include <cctype>
 #include <map>
 #include <string>
+#include <unordered_map>
 #include <vector>
 
 namespace wauvio {

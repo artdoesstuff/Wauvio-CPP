@@ -33,7 +33,7 @@ namespace wauvio {
                 const double nd = static_cast<double>(in.size()) / ratio;
                 if (!std::isfinite(nd) || (max_frames > 0 && nd > static_cast<double>(max_frames)))
                     throw Error("resampled layer exceeds max_seconds");
-                const size_t n = static_cast<size_t>(nd); Buffer out(n);
+                const size_t n = std::max<size_t>(1, static_cast<size_t>(std::llround(nd))); Buffer out(n);
                 auto at = [&](long i) { return in[static_cast<size_t>(std::min<long>(std::max<long>(i, 0), static_cast<long>(in.size()) - 1))]; };
                 for (size_t k = 0; k < n; ++k) {
                     const double pos = static_cast<double>(k) * ratio; const long i = static_cast<long>(pos); const double f = pos - static_cast<double>(i);
@@ -82,6 +82,7 @@ namespace wauvio {
                         const size_t max_fr = static_cast<size_t>(std::max(1.0, st.max_seconds * sr));
                         r = *it.audio;
                         if (r.sample_rate != st.sample_rate) throw Error("layer audio has a different sample rate than the render settings");
+                        if (r.left.size() != r.right.size()) throw Error("layer audio left/right channel sizes differ");
                         if (it.opts.pitch != 0.0) { const double ratio = semis_to_ratio(clampd(it.opts.pitch, -48.0, 48.0)); r.left = detail::resample(r.left, ratio, max_fr); r.right = detail::resample(r.right, ratio, max_fr); }
                     }
                     if (it.opts.reverse) { std::reverse(r.left.begin(), r.left.end()); std::reverse(r.right.begin(), r.right.end()); }
@@ -90,6 +91,7 @@ namespace wauvio {
                     for (auto& v : r.left) { v *= gl; }
                     for (auto& v : r.right) { v *= gr; }
                     const double off_s = it.opts.offset_beats >= 0.0 ? it.opts.offset_beats * 60.0 / bpm_ : it.opts.offset;
+                    if (!std::isfinite(off_s) || off_s < 0.0 || off_s > st.max_seconds) throw Error("composite offset out of range");
                     const size_t off = static_cast<size_t>(std::llround(off_s * sr));
                     total = std::max(total, off + r.frames());
                     if (static_cast<double>(total) / sr > st.max_seconds) throw Error("composite exceeds max_seconds");

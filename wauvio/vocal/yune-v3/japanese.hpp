@@ -500,8 +500,6 @@ namespace wauvio {
                     }
                 };
                 auto is_vowel_start = [](const std::string& s) { return !s.empty() && std::string("aiueoAIUEO").find(s[0]) != std::string::npos; };
-                auto vowel_only = [](const std::string& s) { return !s.empty() && std::string("aiueoAIUEO").find(s[0]) != std::string::npos; };
-                (void)vowel_only;
                 std::vector<Mora> out;
                 for (size_t i = 0; i < tok.size(); ++i) {
                     std::string core; float cs, w; split_mods(tok[i], core, cs, w);

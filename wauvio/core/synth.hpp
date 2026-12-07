@@ -99,6 +99,7 @@ namespace wauvio {
                 Voice* v = find_free_voice();
                 if (!v) v = steal_voice();
                 v->filt = filter_proto;
+                v->filt.update_coeffs(global_config().sample_rate);
                 v->trigger(freq, velocity, adsr, shape1, shape2, detune_hz,
                            sample_counter_, global_config().sample_rate);
             }

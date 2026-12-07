@@ -45,6 +45,7 @@ inline void render(const StereoBuffer&amp; buf_in, const std::string&amp; path, 
 inline void render(const wauvio::music::Arrangement&amp; arr, const std::string&amp; path, const RenderOptions&amp; opts = RenderOptions())</code></pre>
 </section>
 <div class="note"><strong>Need MP3, FLAC, AAC/M4A, Ogg, or Opus?</strong> Render to WAV first, then convert with <a href="ext-files.html"><code>wauvio::files</code></a> (<code>wauvio/ext/files.hpp</code>). Worker pools restore <code>default_interpolation_quality()</code> via RAII and propagate worker exceptions cleanly.</div>
+<div class="note"><strong>v2.10.0 updates:</strong> 24-bit and 32-bit WAV output now applies bit-depth-matched dithering, <code>master_reverb</code> no longer double-pads the render tail, and <code>ext/core/render.hpp</code> compiles standalone.</div>
 <div class="pager"><a href="ext-sampling.html"><small>Previous</small>Sampling</a><a class="r" href="ext-files.html"><small>Next</small>File conversion (wauvio/ext/files)</a></div></div><aside class="toc" id="toc" aria-label="On this page"></aside></main>
 </div>
 <script src="nav.js"></script></body></html>

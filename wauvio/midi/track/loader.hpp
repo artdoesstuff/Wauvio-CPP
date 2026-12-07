@@ -285,7 +285,10 @@ namespace wauvio {
                             int effective_program = program;
                             if (program == 0 && !channel_saw_program_change[static_cast<size_t>(channel)]) {
                                 int guessed = -1;
-                                if (midi::guess_program_from_name(raw_track.name, guessed)) effective_program = guessed;
+                                if (midi::guess_program_from_name(raw_track.name, guessed)) {
+                                    effective_program = guessed;
+                                    part.gm_program = guessed;
+                                }
                             }
                             part.instrument = opts.resolver.resolve_melodic(channel, effective_program, bank_msb, bank_lsb);
                         }

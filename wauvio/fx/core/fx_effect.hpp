@@ -61,7 +61,7 @@ namespace wauvio {
                 E& ref = *p; fx_.push_back(std::move(p)); return ref;
             }
             template <class E>
-            E& add(std::unique_ptr<E> p) { E& ref = *p; fx_.push_back(std::move(p)); return ref; }
+            E& add(std::unique_ptr<E> p) { if (!p) throw std::invalid_argument("Chain::add: null effect"); E& ref = *p; fx_.push_back(std::move(p)); return ref; }
 
             size_t size() const noexcept { return fx_.size(); }
             bool   empty() const noexcept { return fx_.empty(); }

@@ -19,6 +19,7 @@ namespace wauvio {
         class KWeighting {
         public:
             void prepare(double sr) {
+                if (sr <= 0.0) return;
                 {   const double f0 = 1681.974450955533, G = 3.999843853973347, Q = 0.7071752369554196;
                     const double K = std::tan(PI * f0 / sr), Vh = std::pow(10.0, G / 20.0), Vb = std::pow(Vh, 0.4996667741545416);
                     const double a0 = 1.0 + K / Q + K * K;
@@ -55,7 +56,7 @@ namespace wauvio {
                 r.true_peak_db = lin_to_db(std::max(tp, sp)); }
 
             // K-weighted energy per 100 ms sub-block
-            const size_t hop = static_cast<size_t>(std::llround(sr * 0.1));
+            const size_t hop = std::max<size_t>(1, static_cast<size_t>(std::llround(sr * 0.1)));
             const size_t nsub = n / hop;
             if (nsub < 4) return r;
             KWeighting kl, kr; kl.prepare(sr); kr.prepare(sr);
@@ -133,10 +134,11 @@ namespace wauvio {
                 Chain c; auto& lim = c.add<Limiter>(); lim.input_gain_db = in_gain; lim.ceiling_db = ceiling_dbtp; lim.true_peak = true;
                 c.process(work, sr, false);
                 const LoudnessReport m = measure_loudness(work, sr);
+                if (!m.valid) break;
                 const double err = std::fabs(m.integrated_lufs - target_lufs);
                 if (err < best_err) { best_err = err; best = m; best_buf = std::move(work); }
                 if (err < 0.1) break;
-                in_gain += (target_lufs - m.integrated_lufs);
+                in_gain = std::clamp(in_gain + (target_lufs - m.integrated_lufs), -60.0, 60.0);
             }
             buf = std::move(best_buf);
             return best;

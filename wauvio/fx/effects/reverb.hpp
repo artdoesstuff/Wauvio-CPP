@@ -150,29 +150,34 @@ namespace wauvio {
             /// decays exponentially and gets darker over time. Same params + seed = same IR.
             inline StereoBuffer make(const Params& p, int sr) {
                 const double rt = std::max(0.1, p.rt60);
-                const double len_s = p.predelay_ms * 0.001 + rt * 1.15;
-                const size_t n = static_cast<size_t>(len_s * sr);
+                const double pre_ms = std::max(0.0, p.predelay_ms);
+                const double len_s = pre_ms * 0.001 + rt * 1.15;
+                const size_t n = static_cast<size_t>(std::max(1.0, len_s * sr));
                 StereoBuffer out(n);
                 Rng rng(p.seed);
-                std::vector<float> a(n, 0.0f), b(n, 0.0f);
-                const size_t pre = static_cast<size_t>(p.predelay_ms * 0.001 * sr);
+                const size_t pre = std::min(n, static_cast<size_t>(pre_ms * 0.001 * sr));
                 const double st = std::min(1.0, std::max(0.0, p.stereo));
                 const double k_decay = 6.907755 / rt;                       // ln(1000)/rt60
+                const double env_mul = std::exp(-k_decay / sr);
+                const double fc_mul  = std::exp(-p.hf_damping * 1.2 / sr);
+                double env_cur = 1.0, fc_cur = 16000.0;
+                const double inv_sr = 1.0 / sr;
                 float ya = 0.0f, yb = 0.0f;
                 for (size_t i = pre; i < n; ++i) {
-                    const double t = static_cast<double>(i - pre) / sr;
-                    const double env = std::exp(-k_decay * t) * std::min(1.0, t / 0.006);
-                    const double fc = 16000.0 * std::exp(-t * p.hf_damping * 1.2) + 800.0;
-                    const float c = static_cast<float>(1.0 - std::exp(-TWO_PI * std::min(fc, 0.45 * sr) / sr));
+                    const double t = static_cast<double>(i - pre) * inv_sr;
+                    const double env = env_cur * std::min(1.0, t / 0.006);
+                    const double fc = fc_cur + 800.0;
+                    const float c = static_cast<float>(1.0 - std::exp(-TWO_PI * std::min(fc, 0.45 * sr) * inv_sr));
                     const float na = static_cast<float>(rng.gaussian()), nb0 = static_cast<float>(rng.gaussian());
                     const float nb = static_cast<float>(st * nb0 + (1.0 - st) * na);
                     ya += c * (na - ya); yb += c * (nb - yb);
-                    a[i] = static_cast<float>(ya * env); b[i] = static_cast<float>(yb * env);
+                    out.L[i] = static_cast<float>(ya * env); out.R[i] = static_cast<float>(yb * env);
+                    env_cur *= env_mul; fc_cur *= fc_mul;
                 }
                 if (p.early > 0.0) {
                     const int taps = 18;
                     for (int ch = 0; ch < 2; ++ch) {
-                        auto& v = ch ? b : a;
+                        auto& v = ch ? out.R : out.L;
                         Rng er(p.seed * 7919 + static_cast<uint64_t>(ch) * 104729 + 13);
                         for (int k = 0; k < taps; ++k) {
                             const double tt = 0.003 + 0.075 * std::pow(er.uniform(), 1.4);
@@ -181,7 +186,6 @@ namespace wauvio {
                         }
                     }
                 }
-                out.L = a; out.R = b;
                 // unit energy
                 double e = 0.0; for (size_t i = 0; i < n; ++i) e += static_cast<double>(out.L[i]) * out.L[i] + static_cast<double>(out.R[i]) * out.R[i];
                 if (e > 0.0) { const float g = static_cast<float>(1.0 / std::sqrt(e * 0.5)); for (size_t i = 0; i < n; ++i) { out.L[i] *= g; out.R[i] *= g; } }
@@ -202,11 +206,11 @@ namespace wauvio {
             bool   normalize_ir = true;   ///< scale IR to unit energy so wet level ~ input level
 
             std::string name() const override { return "ConvolutionReverb"; }
-            size_t latency_samples() const override { return B; }
-            double tail_seconds() const override { return ir_seconds_ + predelay_ms * 0.001; }
+            size_t latency_samples() const override { return (use_proc_ || !ir_[0].empty()) ? B : 0; }
+            double tail_seconds() const override { return ir_seconds_ + std::max(0.0, predelay_ms) * 0.001; }
 
-            void set_ir(const StereoBuffer& ir, int ir_sr) { ir_[0] = ir.L; ir_[1] = ir.R; ir_sr_ = ir_sr; dirty_ = true; update_len(); }
-            void set_ir(const Buffer& mono, int ir_sr)     { ir_[0] = mono; ir_[1] = mono; ir_sr_ = ir_sr; dirty_ = true; update_len(); }
+            void set_ir(const StereoBuffer& ir, int ir_sr) { ir_[0] = ir.L; ir_[1] = ir.R; ir_sr_ = ir_sr; use_proc_ = false; dirty_ = true; update_len(); }
+            void set_ir(const Buffer& mono, int ir_sr)     { ir_[0] = mono; ir_[1] = mono; ir_sr_ = ir_sr; use_proc_ = false; dirty_ = true; update_len(); }
             /// Procedural IR (see ir::room() etc.). Generated at the current sample rate on prepare.
             void set_ir(const ir::Params& p) { proc_ = p; use_proc_ = true; dirty_ = true; ir_seconds_ = p.predelay_ms * 0.001 + p.rt60 * 1.15; }
             /// Load a WAV impulse response (mono or stereo; resampled to the render rate if needed).

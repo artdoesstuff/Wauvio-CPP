@@ -34,7 +34,9 @@ namespace wauvio {
 
                 /// Process a buffer in place with a chosen distortion function.
                 inline void apply_soft_clip(Buffer& buf, float drive = 2.0f) {
-                    for (auto& s : buf) s = soft_clip(s, drive);
+                    if (drive <= 0.0f) return;
+                    const float inv = 1.0f / std::tanh(drive);
+                    for (auto& s : buf) s = std::tanh(s * drive) * inv;
                 }
 
                 inline void apply_hard_clip(Buffer& buf, float threshold = 0.5f) {
@@ -106,14 +108,14 @@ namespace wauvio {
                     // Comb filter delay lengths (in samples) - prime-ish values
                     static const int comb_ms[] = { 29, 37, 41, 43 };
                     for (int i = 0; i < 4; ++i) {
-                        const int len = comb_ms[i] * sample_rate / 1000;
+                        const int len = std::max(1, comb_ms[i] * sample_rate / 1000);
                         comb_buf_[i].assign(len, 0.0f);
                         comb_head_[i] = 0;
                         comb_fb_[i]   = 0.0f;
                     }
                     static const int ap_ms[] = { 5, 13 };
                     for (int i = 0; i < 2; ++i) {
-                        const int len = ap_ms[i] * sample_rate / 1000;
+                        const int len = std::max(1, ap_ms[i] * sample_rate / 1000);
                         ap_buf_[i].assign(len, 0.0f);
                         ap_head_[i] = 0;
                     }
@@ -126,9 +128,11 @@ namespace wauvio {
                     for (int i = 0; i < 4; ++i) {
                         auto& cb = comb_buf_[i];
                         const float delayed  = cb[comb_head_[i]];
-                        const float dampened = comb_fb_[i] * (1.0f - damping) + delayed * damping;
+                        const float damp = std::clamp(damping, 0.0f, 1.0f);
+                        const float room = std::clamp(room_size, 0.0f, 0.999f);
+                        const float dampened = comb_fb_[i] * (1.0f - damp) + delayed * damp;
                         comb_fb_[i]          = dampened;
-                        cb[comb_head_[i]]    = x + dampened * room_size;
+                        cb[comb_head_[i]]    = x + dampened * room;
                         comb_head_[i]        = (comb_head_[i] + 1) % cb.size();
                         comb_out            += delayed;
                     }
@@ -154,8 +158,8 @@ namespace wauvio {
                 }
 
                 void reset() noexcept {
-                    for (auto& b : comb_buf_) std::fill(b.begin(), b.end(), 0.0f);
-                    for (auto& b : ap_buf_)   std::fill(b.begin(), b.end(), 0.0f);
+                    for (int i = 0; i < 4; ++i) { std::fill(comb_buf_[i].begin(), comb_buf_[i].end(), 0.0f); comb_fb_[i] = 0.0f; comb_head_[i] = 0; }
+                    for (int i = 0; i < 2; ++i) { std::fill(ap_buf_[i].begin(), ap_buf_[i].end(), 0.0f); ap_head_[i] = 0; }
                 }
 
             private:
@@ -308,8 +312,9 @@ namespace wauvio {
                 void init(int sample_rate = 0) {
                     if (sample_rate <= 0) sample_rate = global_config().sample_rate;
                     sr_ = sample_rate;
-                    a_.assign(static_cast<size_t>(stages), 0.0f);
-                    z_.assign(static_cast<size_t>(stages), 0.0f);
+                    const size_t ns = static_cast<size_t>(std::max(0, stages));
+                    a_.assign(ns, 0.0f);
+                    z_.assign(ns, 0.0f);
                     lfo_phase_ = 0.0;
                     fb_sample_ = 0.0f;
                 }
@@ -320,12 +325,10 @@ namespace wauvio {
 
                     // Sweep: map LFO [-1,1] → [base_hz, base_hz + range_hz]
                     const double lfo = 0.5 * (1.0 + std::sin(lfo_phase_));
-                    const double fc  = base_hz + depth * range_hz * lfo;
+                    const double fc  = std::clamp(base_hz + depth * range_hz * lfo, 1.0, 0.49 * static_cast<double>(sr_));
                     // First-order all-pass coefficient
-                    const float  kf  = static_cast<float>(
-                                           std::tan(PI * fc / sr_) - 1.0) /
-                                       static_cast<float>(
-                                           std::tan(PI * fc / sr_) + 1.0);
+                    const double t   = std::tan(PI * fc / sr_);
+                    const float  kf  = static_cast<float>((t - 1.0) / (t + 1.0));
 
                     const int n_stages = static_cast<int>(std::min<size_t>(
                         static_cast<size_t>(std::max(0, stages)), std::min(a_.size(), z_.size())));
@@ -377,8 +380,10 @@ namespace wauvio {
                 /// Both buffers must have the same length.
                 void apply(Buffer& target, const Buffer& trigger, int sample_rate = 0) const {
                     if (sample_rate <= 0) sample_rate = global_config().sample_rate;
-                    const float att_coef = std::exp(-1.0f / (attack_ms  * 0.001f * sample_rate));
-                    const float rel_coef = std::exp(-1.0f / (release_ms * 0.001f * sample_rate));
+                    const float att_coef = std::exp(-1.0f / (std::max(attack_ms,  0.01f) * 0.001f * sample_rate));
+                    const float rel_coef = std::exp(-1.0f / (std::max(release_ms, 0.01f) * 0.001f * sample_rate));
+                    const float thr = std::min(threshold, 0.9999f);
+                    const float inv_span = 1.0f / (1.0f - thr);
 
                     const size_t n = std::min(target.size(), trigger.size());
                     float env = 0.0f;
@@ -386,9 +391,8 @@ namespace wauvio {
                         const float level = std::abs(trigger[i]);
                         env = (level > env) ? att_coef * env + (1.0f - att_coef) * level
                                             : rel_coef * env + (1.0f - rel_coef) * level;
-                        const float thr = std::min(threshold, 0.9999f);
                         const float duck = (env > thr)
-                            ? 1.0f - strength * std::min(1.0f, (env - thr) / (1.0f - thr))
+                            ? 1.0f - strength * std::min(1.0f, (env - thr) * inv_span)
                             : 1.0f;
                         target[i] *= duck;
                     }

@@ -240,7 +240,7 @@ namespace wauvio {
             inline double smooth01(double x) { x = std::max(0.0, std::min(1.0, x)); return x * x * (3.0 - 2.0 * x); }
             inline double lerp(double a, double b, double t) { return a + (b - a) * t; }
             inline double res_mag(double f, const TimbreRecipe::Wind::Res& r) {
-                if (r.gain_db == 0.0 || r.hz <= 0.0) return 1.0;
+                if (r.gain_db == 0.0 || r.hz <= 0.0 || f <= 0.0) return 1.0;
                 const double G = std::pow(10.0, r.gain_db / 20.0), x = f / r.hz - r.hz / f;
                 return 1.0 + (G - 1.0) / std::sqrt(1.0 + r.q * r.q * x * x);
             }
@@ -336,7 +336,7 @@ namespace wauvio {
                         double a = std::exp(-tilt * logk[k] + (k - 1) * lg);
                         if (k == 1) a *= lerp(1.0, fund_lin, qs);
                         if ((k & 1) == 0 && w.even_low < 1.0) {
-                            const double x = smooth01((f / w.even_open_hz - 0.3) / 0.7);
+                            const double x = smooth01((f / std::max(1.0, w.even_open_hz) - 0.3) / 0.7);
                             a *= w.even_low + (1.0 - w.even_low) * x;
                         }
                         a /= std::sqrt(1.0 + std::pow(f / fc, 2.0 * w.cutoff_order));
@@ -595,7 +595,7 @@ namespace wauvio {
                 const double scoop_s = std::max(0.005, b.scoop_ms * 0.001);
                 const double onset_s = std::max(0.004, b.onset_ms * 0.001);
 
-                const int nv = (pluck) ? std::max(1, b.ensemble_voices) : std::max(1, b.ensemble_voices);
+                const int nv = std::max(1, b.ensemble_voices);
                 std::vector<double> Lacc(n, 0.0), Racc(n, 0.0), voice(n);
                 for (int v = 0; v < nv; ++v) {
                     const double vpos = (nv == 1) ? 0.0 : (static_cast<double>(v) / (nv - 1) - 0.5);        // -0.5 .. +0.5
@@ -804,7 +804,7 @@ namespace wauvio {
                         for (int j = 0; j < 6; ++j) {
                             const auto& m = p.modes[j]; if (m.ratio <= 0.0) break;
                             const double fk = f0 * m.ratio; if (fk > 0.45 * sr) break;
-                            double a = m.level * ((1.0 - p.comb_depth) + p.comb_depth * 1.0);
+                            double a = m.level;
                             a *= res_mag(fk, p.pickup_res);
                             for (int q = 0; q < 6; ++q) a *= res_mag(fk, p.res[q]);
                             a /= std::sqrt(1.0 + std::pow(fk / std::max(100.0, cutoff), 2.0 * p.cutoff_order));
@@ -883,7 +883,7 @@ namespace wauvio {
                     const double pc = bp_noise_calib(pbp, seed0), tc = bp_noise_calib(tbp, seed0 + 9u);
                     const double pl = std::pow(10.0, p.pick_db / 20.0), tl = std::pow(10.0, p.thump_db / 20.0) * thump_mult;
                     const double ptau = std::max(0.0005, p.pick_ms * 0.001 / 2.5), ttau = std::max(0.002, p.thump_ms * 0.001 / 2.5);
-                    const double ref_rms = std::sqrt(std::max(1e-12, 0.5 * E / T)) * norm * 0.0 + 1.0;   // transients are relative to a unit-rms tone, as in the other engines
+                    const double ref_rms = 1.0;   // transients are relative to a unit-rms tone, as in the other engines
                     for (size_t i = 0; i < n; ++i) {
                         const double t = static_cast<double>(i) / sr; if (t > 12.0 * std::max(ptau, ttau)) break;
                         mono[i] += (pbp.tick(n1.tick_white()) * pc * pl * std::exp(-t / ptau) + tbp.tick(n2.tick_white()) * tc * tl * std::exp(-t / ttau)) * velocity * p.level * ref_rms * 2.5;
@@ -1126,12 +1126,13 @@ namespace wauvio {
                 const int n_explicit = static_cast<int>(modes.size());
                 if (p.dense_n > 0) {
                     Lcg g(static_cast<uint32_t>(p.dense_seed + 17));
-                    const double llo = std::log(std::max(50.0, p.dense_lo_hz)), lhi = std::log(std::max(p.dense_lo_hz * 1.1, p.dense_hi_hz));
+                    const double dlo = std::max(50.0, p.dense_lo_hz);
+                    const double llo = std::log(dlo), lhi = std::log(std::max(dlo * 1.1, p.dense_hi_hz));
                     for (int i = 0; i < p.dense_n; ++i) {
                         const double u = (i + 0.5) / p.dense_n + p.dense_jitter * (g.next() - 0.5) / p.dense_n;
                         const double lf = llo + (lhi - llo) * std::max(0.0, std::min(1.0, u)), f = std::exp(lf);
                         if (f > 0.45 * sr) continue;
-                        const double rel = f / p.dense_lo_hz, ratio = f / f_ref;
+                        const double rel = f / dlo, ratio = f / std::max(1.0, f_ref);
                         double A = p.dense_level * std::pow(rel, -p.dense_tilt) * (0.4 + 1.2 * g.next());
                         A *= std::pow(vrel, p.mode_vel * std::log2(std::max(1.0, rel)));
                         const double tau = std::max(0.004, p.dense_tau_ms * 0.001 * std::pow(rel, -p.dense_tau_hf) * (0.7 + 0.6 * g.next()));
@@ -1155,12 +1156,13 @@ namespace wauvio {
                             case 0: t = span * u; break;                                              // uniform
                             case 1: t = span * (1.0 - std::pow(1.0 - u, 2.2)); a *= (1.0 - 0.7 * u); break;   // front-loaded, decaying density
                             case 2: t = span * u; a *= std::sin(wauvio::PI * std::min(1.0, u + 0.02)); break;       // swell (shake stroke, rain stick)
-                            default: t = span * (u + 0.35 * u * u * 0.0); a = 0.8 + 0.4 * g.next(); break;   // periodic (ratchet, guiro)
+                            default: t = span * u; a = 0.8 + 0.4 * g.next(); break;   // periodic (ratchet, guiro)
                         }
                         double rhz = 0.0;
                         if (p.grain_ring_hz > 0.0) {
                             const double v = (p.grain_ring_rand > 0.0) ? g.next() : (static_cast<double>(i) / std::max(1, p.grain_n - 1));
-                            rhz = p.grain_ring_hz * std::pow(std::max(1.0, p.grain_ring_hz2) / p.grain_ring_hz, v);
+                            const double hz2 = (p.grain_ring_hz2 > 0.0) ? p.grain_ring_hz2 : p.grain_ring_hz;
+                            rhz = p.grain_ring_hz * std::pow(hz2 / p.grain_ring_hz, v);
                         }
                         events.push_back({ t, a, rhz });
                     }
@@ -1343,7 +1345,8 @@ namespace wauvio {
                     static const double humA[5] = { 0.0, -20.0, -26.0, -32.0, -38.0 };
                     double a = 0.004;
                     for (int i = 0; i < 5; ++i) {
-                        const double x = f / Fh[i] - Fh[i] / f, Q = Fh[i] / std::max(20.0, Bh[i]);
+                        const double fi = std::max(20.0, Fh[i]), ff = std::max(1.0, f);
+                        const double x = ff / fi - fi / ff, Q = fi / std::max(20.0, Bh[i]);
                         a += std::pow(10.0, (hum ? humA[i] : v.A[i]) / 20.0) / std::sqrt(1.0 + Q * Q * x * x);
                     }
                     if (v.singer_db != 0.0 && !hum) a *= res_mag(f, { v.singer_hz, v.singer_db, v.singer_q });

@@ -210,6 +210,7 @@ public:
     wauvio::music::InstrumentPtr create_instrument_by_name(const std::string&amp; preset_name) const</code></pre>
 </section>
 <div class="note"><strong>v2.9.0 updates:</strong> <code>GenAmount</code> now uses a portable <code>uint16_t raw</code> field with <code>w_amount()</code>, <code>sh_amount()</code>, <code>lo()</code>, and <code>hi()</code> accessors (eliminating union type-punning UB). The RIFF/SF2 parser validates chunk overflow, <code>LIST &gt;= 4</code>, odd-chunk padding, terminal <code>EOI</code>/<code>EOS</code> sentinels, and <code>sample_rate &gt; 0</code>. <code>SoundFont</code> frees duplicate <code>raw_.sample_data</code> immediately after constructing <code>shared_buffer_</code> and guards percussion kit caching with a mutex.</div>
+<div class="note"><strong>v2.10.0 updates:</strong> Sample loop bounds are clamped to <code>[zone.start, zone.end]</code>, unpitched samples (<code>original_pitch == 255</code>) map cleanly to MIDI 60, and percussion kit lookups return independent instrument instances.</div>
 <div class="pager"><a href="midi-genre.html"><small>Previous</small>MIDI genre system</a><a class="r" href="compose.html"><small>Next</small>Compose engine overview</a></div></div><aside class="toc" id="toc" aria-label="On this page"></aside></main>
 </div>
 <script src="nav.js"></script></body></html>

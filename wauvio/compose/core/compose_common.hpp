@@ -233,7 +233,8 @@ namespace wauvio {
             }
 
             int snap_to_scale(int midi_note) const {
-                if (is_in_scale(midi_note)) return std::clamp(midi_note, 0, 127);
+                midi_note = std::clamp(midi_note, 0, 127);
+                if (is_in_scale(midi_note)) return midi_note;
                 for (int d = 1; d <= 6; ++d) {
                     if (midi_note + d <= 127 && is_in_scale(midi_note + d)) return midi_note + d;
                     if (midi_note - d >= 0   && is_in_scale(midi_note - d)) return midi_note - d;
@@ -259,7 +260,11 @@ namespace wauvio {
         struct Meter {
             int beats_per_bar = 4;
             int beat_unit     = 4;
-            double bar_beats() const noexcept { return static_cast<double>(beats_per_bar) * (4.0 / static_cast<double>(beat_unit)); }
+            double bar_beats() const noexcept {
+                const int num = std::max(1, beats_per_bar);
+                const int den = (beat_unit > 0) ? beat_unit : 4;
+                return static_cast<double>(num) * (4.0 / static_cast<double>(den));
+            }
         };
 
         inline double beats_to_seconds(double beats, double bpm) noexcept {

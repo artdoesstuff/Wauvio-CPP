@@ -4,6 +4,7 @@
 #include "../ext.hpp"
 
 #include <algorithm>
+#include <mutex>
 #include <cmath>
 #include <map>
 
@@ -97,11 +98,7 @@ namespace wauvio {
             wauvio::music::InstrumentPtr create_percussion_instrument(int /*bank_msb*/, int /*bank_lsb*/, int /*gm_note*/) const override {
                 int idx = find_percussion_preset_index();
                 if (idx < 0) return nullptr;
-                std::lock_guard<std::mutex> lk(*perc_cache_mtx_);
-                if (cached_percussion_preset_idx_ == idx && cached_percussion_kit_) return cached_percussion_kit_;
-                cached_percussion_kit_ = build_instrument_for_preset(static_cast<size_t>(idx));
-                cached_percussion_preset_idx_ = idx;
-                return cached_percussion_kit_;
+                return build_instrument_for_preset(static_cast<size_t>(idx));
             }
 
             wauvio::music::InstrumentPtr create_instrument_by_name(const std::string& preset_name) const {
@@ -211,7 +208,7 @@ namespace wauvio {
                         int eff_key_lo = std::max(p_key_lo, i_key_lo), eff_key_hi = std::min(p_key_hi, i_key_hi);
                         int eff_vel_lo = std::max(p_vel_lo, i_vel_lo), eff_vel_hi = std::min(p_vel_hi, i_vel_hi);
                         if (eff_key_lo > eff_key_hi || eff_vel_lo > eff_vel_hi) continue;
-                        if (sh.start >= sh.end || sh.end > raw_.sample_data_frames || sh.sample_rate == 0) continue;
+                        if (sh.start >= sh.end || sh.end > raw_.sample_data_frames || sh.sample_rate == 0 || sh.sample_rate > 1000000u) continue;
 
                         wauvio::music::SampleZone zone;
                         zone.shared_audio = shared_buffer_;
@@ -221,7 +218,8 @@ namespace wauvio {
                         zone.articulation = wauvio::music::Articulation::Sustain;
 
                         int overriding_root = i_val(Generator::OverridingRootKey, -1);
-                        zone.root_note = (overriding_root >= 0 && overriding_root <= 127) ? overriding_root : sh.original_pitch;
+                        int base_pitch = (sh.original_pitch <= 127) ? static_cast<int>(sh.original_pitch) : 60;
+                        zone.root_note = (overriding_root >= 0 && overriding_root <= 127) ? overriding_root : base_pitch;
 
                         zone.coarse_tune_semitones = i_val(Generator::CoarseTune, 0) + p_additive(Generator::CoarseTune);
                         zone.fine_tune_cents = i_val(Generator::FineTune, 0) + p_additive(Generator::FineTune) + sh.pitch_correction;
@@ -257,12 +255,12 @@ namespace wauvio {
                         };
                         zone.start = clamp_idx(static_cast<long>(sh.start) + start_off);
                         zone.end = clamp_idx(static_cast<long>(sh.end) + end_off);
-                        zone.loop_start = clamp_idx(static_cast<long>(sh.loop_start) + loop_start_off);
-                        zone.loop_end = clamp_idx(static_cast<long>(sh.loop_end) + loop_end_off);
                         if (zone.end <= zone.start) continue;
+                        zone.loop_start = std::max(zone.start, std::min(zone.end, clamp_idx(static_cast<long>(sh.loop_start) + loop_start_off)));
+                        zone.loop_end = std::max(zone.start, std::min(zone.end, clamp_idx(static_cast<long>(sh.loop_end) + loop_end_off)));
                         if (zone.loop_end <= zone.loop_start) { zone.loop_start = zone.start; zone.loop_end = zone.end; }
 
-                        int sample_modes = i_val(Generator::SampleModes, 0);
+                        int sample_modes = i_val(Generator::SampleModes, 0) & 3;
                         zone.loop_mode = (sample_modes == 1 || sample_modes == 3) ? wauvio::music::LoopMode::Forward : wauvio::music::LoopMode::None;
                         zone.looping = (zone.loop_mode != wauvio::music::LoopMode::None);
                         zone.loop_crossfade_samples = zone.looping ? 64 : 0;
