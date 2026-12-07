@@ -85,6 +85,7 @@ public:
     void reset() noexcept</code></pre>
 </section>
 <div class="note"><strong>v2.9.0 updates:</strong> <code>SVFilter::update_coeffs()</code> clamps cutoff to <code>[1.0, 0.45 * sr]</code> and <code>Q &gt;= 0.05</code>; <code>BiquadEQ</code> uses the standard RBJ shelf coefficient <code>2 * sqrt(A) * alpha</code> (preventing NaN at high boost/Q); <code>ParametricEQ::process(StereoBuffer&amp;)</code> runs independent L/R filter states; 1-pole <code>LowPassFilter</code>/<code>HighPassFilter::set_cutoff()</code> no longer resets filter state on cutoff modulation.</div>
+<div class="note"><strong>v2.10.0 updates:</strong> <code>ParametricEQ::process()</code> refreshes biquad coefficients after edits and keeps persistent right-channel filter state across calls; <code>SVFilter::tick()</code> and <code>BiquadEQ::tick()</code> resolve <code>sr &lt;= 0</code> before checking <code>cached_sr_</code>.</div>
 <div class="pager"><a href="core-mod.html"><small>Previous</small>mod.hpp — LFO and automation</a><a class="r" href="core-synth.html"><small>Next</small>synth.hpp — FM and polyphony</a></div></div><aside class="toc" id="toc" aria-label="On this page"></aside></main>
 </div>
 <script src="nav.js"></script></body></html>

@@ -15,7 +15,7 @@
 <h2>Buffers</h2>
 <ul>
 <li><code>Buffer</code> = <code>std::vector&lt;float&gt;</code> (mono).</li>
-<li><code>StereoBuffer</code> holds two equal-length buffers <code>L</code> and <code>R</code>. Methods: <code>size()</code>, <code>empty()</code>, <code>resize(n, val)</code> (resizes both channels while preserving existing samples), <code>to_mono()</code> (average of L and R), <code>interleave()</code> (LRLR… for WAV output).</li>
+<li><code>StereoBuffer</code> holds two equal-length buffers <code>L</code> and <code>R</code>. Methods: <code>size()</code> (returns <code>std::min(L.size(), R.size())</code>), <code>empty()</code> (<code>L.empty() || R.empty()</code>), <code>resize(n, val)</code> (resizes both channels while preserving existing samples), <code>to_mono()</code> (average of L and R), <code>interleave()</code> (LRLR… for WAV output).</li>
 <li><code>make_buffer(seconds, sr)</code> / <code>make_stereo(seconds, sr)</code> allocate silent buffers of <code>seconds × sample_rate</code> samples.</li>
 </ul>
 <h2>Denormal protection (v2.9.0)</h2>

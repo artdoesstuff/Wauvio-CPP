@@ -53,6 +53,7 @@ inline void validate_recipe(const Recipe&amp; r)
 inline Rendered render(const Recipe&amp; r, uint64_t seed = 1, const RenderSettings&amp; st = RenderSettings())</code></pre>
 </section>
 <div class="note"><strong>v2.9.0 updates:</strong> <code>clampd()</code> safely returns <code>lo</code> on <code>NaN</code>; all processor time parameters and fades are validated/clamped before <code>size_t</code> casts; <code>Layered::render()</code> enforces <code>max_seconds</code> before resampling; <code>Traj::at()</code> fast-paths constant trajectories; <code>gen_osc()</code> computes unison detune ratios at 16-sample block rate.</div>
+<div class="note"><strong>v2.10.0 updates:</strong> <code>Interp::Step</code> now reaches the final keyframe at <code>t = 1.0</code>, render/processor chains sanitize non-finite samples, <code>proc_filter</code> updates coefficients at 16-sample control rate, and <code>pistol_shot</code>/<code>rifle_shot</code>/<code>shotgun_blast</code>/<code>glass_break</code> use Hz trajectories instead of MIDI notes.</div>
 <div class="pager"><a href="sfx-recipes.html"><small>Previous</small>Recipes, trajectories and modulators</a><a class="r" href="sfx-presets.html"><small>Next</small>Presets, Effect and Layered</a></div></div><aside class="toc" id="toc" aria-label="On this page"></aside></main>
 </div>
 <script src="nav.js"></script></body></html>

@@ -72,6 +72,7 @@ public:
     void process(float* L, float* R, size_t n) override</code></pre>
 </section>
 <div class="note"><strong>v2.9.0 updates:</strong> <code>FdnReverb::process()</code> uses coupled-form quadrature oscillators (replacing 8× per-sample <code>std::sin()</code>), integer <code>FracDelay::read_int()</code> for pre-delay and allpasses, and <code>ScopedFlushDenormals</code> (4.6× faster). <code>ConvolutionReverb</code> reuses pre-allocated FFT scratch buffers across blocks.</div>
+<div class="note"><strong>v2.10.0 updates:</strong> <code>ConvolutionReverb::latency_samples()</code> returns <code>0</code> when no IR is loaded, and <code>ir::make()</code> writes directly into stereo buffers using multiplicative decay recurrences.</div>
 <div class="pager"><a href="fx-modulation-delay-stereo.html"><small>Previous</small>Modulation, delay and stereo</a><a class="r" href="fx-mastering.html"><small>Next</small>Loudness and mastering</a></div></div><aside class="toc" id="toc" aria-label="On this page"></aside></main>
 </div>
 <script src="nav.js"></script></body></html>

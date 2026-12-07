@@ -62,6 +62,7 @@ public:
     Buffer render(double seconds, int sample_rate = 0)
     int active_voices() const</code></pre>
 </section>
+<div class="note"><strong>v2.10.0 updates:</strong> <code>VoiceManager::note_on()</code> calls <code>update_coeffs()</code> on each voice’s filter so runtime edits to <code>filter_proto</code> take effect immediately.</div>
 <div class="pager"><a href="core-filter.html"><small>Previous</small>filter.hpp — filters and EQ</a><a class="r" href="core-fx-basic.html"><small>Next</small>fx_basic.hpp — basic effects</a></div></div><aside class="toc" id="toc" aria-label="On this page"></aside></main>
 </div>
 <script src="nav.js"></script></body></html>
