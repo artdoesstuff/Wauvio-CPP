@@ -95,7 +95,7 @@ namespace wauvio {
                     case Mora::Force::J:  s.surf = Surf::J;  return s;
                     case Mora::Force::CH: s.surf = Surf::CH; return s;
                     case Mora::Force::SH: s.surf = Surf::SH; return s;
-                    case Mora::Force::V:  s.surf = Surf::V;  s.palatal = false; return s;
+                    case Mora::Force::V:  s.surf = Surf::V;  return s;
                     default: break;
                 }
                 switch (m.c) {
@@ -208,7 +208,13 @@ namespace wauvio {
                         m[U'ぅ'] = Cv{ Cons::None, Vowel::U }; m[U'ぇ'] = Cv{ Cons::None, Vowel::E };
                         m[U'ぉ'] = Cv{ Cons::None, Vowel::O };
                         m[U'ゎ'] = Cv{ Cons::W, Vowel::A };
-                        m[U'ゔ'] = Cv{ Cons::B, Vowel::U };      // ヴ approximated by voiced labial
+                        m[U'ゔ'] = Cv{ Cons::B, Vowel::U };      // ヴ -> Force::V
+                        m[U'ゐ'] = Cv{ Cons::None, Vowel::I };   // archaic wi -> i
+                        m[U'ゑ'] = Cv{ Cons::None, Vowel::E };   // archaic we -> e
+                        m[U'ヵ'] = Cv{ Cons::K, Vowel::A };      // small ka
+                        m[U'ヶ'] = Cv{ Cons::K, Vowel::E };      // small ke
+                        m[U'ゕ'] = Cv{ Cons::K, Vowel::A };
+                        m[U'ゖ'] = Cv{ Cons::K, Vowel::E };
                         return m;
                     }();
                     return t;
@@ -270,6 +276,20 @@ namespace wauvio {
                     }
                     if (cp == U'っ') { m.geminate = true; out.push_back(m); continue; }
                     if (cp == U'ん') { m.nasal = true; out.push_back(m); continue; }
+                    if (cp == U'ゝ' || cp == U'ヽ' || cp == U'ゞ' || cp == U'ヾ') {
+                        if (!out.empty()) {
+                            Mora rep = out.back();
+                            rep.text = cp_to_utf8(cp);
+                            if (cp == U'ゞ' || cp == U'ヾ') {
+                                if (rep.c == Cons::K) rep.c = Cons::G;
+                                else if (rep.c == Cons::S) rep.c = Cons::Z;
+                                else if (rep.c == Cons::T) rep.c = Cons::D;
+                                else if (rep.c == Cons::H) rep.c = Cons::B;
+                            }
+                            out.push_back(rep);
+                        }
+                        continue;
+                    }
                     auto it = cv_table().find(cp);
                     if (it == cv_table().end()) continue;           // unknown symbol: skip
                     m.c = it->second.c; m.v = it->second.v;
@@ -288,7 +308,10 @@ namespace wauvio {
                     if (i + 1 < cps.size()) {
                         Vowel sv;
                         if (is_small_ya(cps[i + 1], sv)) {
-                            // y-glide only makes sense after a consonant row (i-row kana usually)
+                            // Preserve foreign palatalised digraphs: てゅ/でゅ (/tju/, /dju/), ふゅ (/ɸju/)
+                            if (cp == U'て') m.force = Mora::Force::TI;
+                            else if (cp == U'で') m.force = Mora::Force::DI;
+                            else if (cp == U'ふ') m.force = Mora::Force::F;
                             m.v = sv; m.palatal = true; m.text += cp_to_utf8(cps[i + 1]);
                             if (m.c == Cons::None || m.c == Cons::Y) { m.c = Cons::Y; m.palatal = false; }
                             ++i;
@@ -387,26 +410,28 @@ namespace wauvio {
                         Mora g; g.geminate = true; g.text = std::string(1, ch); out.push_back(g); ++i; continue;
                     }
                     // Consonant clusters
-                    struct Ent { const char* rom; Cons c; bool pal; Mora::Force f; };
+                    struct Ent { const char* rom; Cons c; bool pal; Mora::Force f; bool lab; };
                     static const Ent ents[] = {
-                        {"sh", Cons::S, true, Mora::Force::SH}, {"ch", Cons::T, true, Mora::Force::CH},
-                        {"ts", Cons::T, false, Mora::Force::TS}, {"fy", Cons::H, true, Mora::Force::F},
-                        {"ky", Cons::K, true, Mora::Force::None}, {"gy", Cons::G, true, Mora::Force::None},
-                        {"ny", Cons::N, true, Mora::Force::None}, {"hy", Cons::H, true, Mora::Force::None},
-                        {"by", Cons::B, true, Mora::Force::None}, {"py", Cons::P, true, Mora::Force::None},
-                        {"my", Cons::M, true, Mora::Force::None}, {"ry", Cons::R, true, Mora::Force::None},
-                        {"sy", Cons::S, true, Mora::Force::SH}, {"zy", Cons::Z, true, Mora::Force::J},
-                        {"jy", Cons::Z, true, Mora::Force::J}, {"ty", Cons::T, true, Mora::Force::CH},
-                        {"dy", Cons::D, true, Mora::Force::J}, {"j", Cons::Z, true, Mora::Force::J},
-                        {"k", Cons::K, false, Mora::Force::None}, {"g", Cons::G, false, Mora::Force::None},
-                        {"s", Cons::S, false, Mora::Force::None}, {"z", Cons::Z, false, Mora::Force::None},
-                        {"t", Cons::T, false, Mora::Force::None}, {"d", Cons::D, false, Mora::Force::None},
-                        {"n", Cons::N, false, Mora::Force::None}, {"h", Cons::H, false, Mora::Force::None},
-                        {"f", Cons::H, false, Mora::Force::F},    {"b", Cons::B, false, Mora::Force::None},
-                        {"v", Cons::B, false, Mora::Force::V},
-                        {"p", Cons::P, false, Mora::Force::None}, {"m", Cons::M, false, Mora::Force::None},
-                        {"r", Cons::R, false, Mora::Force::None}, {"y", Cons::Y, false, Mora::Force::None},
-                        {"w", Cons::W, false, Mora::Force::None},
+                        {"sh", Cons::S, true, Mora::Force::SH, false}, {"ch", Cons::T, true, Mora::Force::CH, false},
+                        {"ts", Cons::T, false, Mora::Force::TS, false}, {"fy", Cons::H, true, Mora::Force::F, false},
+                        {"kw", Cons::K, false, Mora::Force::None, true}, {"gw", Cons::G, false, Mora::Force::None, true},
+                        {"ky", Cons::K, true, Mora::Force::None, false}, {"gy", Cons::G, true, Mora::Force::None, false},
+                        {"ny", Cons::N, true, Mora::Force::None, false}, {"hy", Cons::H, true, Mora::Force::None, false},
+                        {"by", Cons::B, true, Mora::Force::None, false}, {"py", Cons::P, true, Mora::Force::None, false},
+                        {"my", Cons::M, true, Mora::Force::None, false}, {"ry", Cons::R, true, Mora::Force::None, false},
+                        {"sy", Cons::S, true, Mora::Force::SH, false}, {"zy", Cons::Z, true, Mora::Force::J, false},
+                        {"jy", Cons::Z, true, Mora::Force::J, false}, {"ty", Cons::T, true, Mora::Force::TI, false},
+                        {"dy", Cons::D, true, Mora::Force::DI, false}, {"vy", Cons::B, true, Mora::Force::V, false},
+                        {"j", Cons::Z, true, Mora::Force::J, false},
+                        {"k", Cons::K, false, Mora::Force::None, false}, {"g", Cons::G, false, Mora::Force::None, false},
+                        {"s", Cons::S, false, Mora::Force::None, false}, {"z", Cons::Z, false, Mora::Force::None, false},
+                        {"t", Cons::T, false, Mora::Force::None, false}, {"d", Cons::D, false, Mora::Force::None, false},
+                        {"n", Cons::N, false, Mora::Force::None, false}, {"h", Cons::H, false, Mora::Force::None, false},
+                        {"f", Cons::H, false, Mora::Force::F, false},    {"b", Cons::B, false, Mora::Force::None, false},
+                        {"v", Cons::B, false, Mora::Force::V, false},
+                        {"p", Cons::P, false, Mora::Force::None, false}, {"m", Cons::M, false, Mora::Force::None, false},
+                        {"r", Cons::R, false, Mora::Force::None, false}, {"y", Cons::Y, false, Mora::Force::None, false},
+                        {"w", Cons::W, false, Mora::Force::None, false},
                     };
                     bool done = false;
                     for (const Ent& e : ents) {
@@ -416,18 +441,30 @@ namespace wauvio {
                         Vowel ev;
                         if (j < s.size() && vowel_of(s[j], ev)) {
                             m.c = e.c; m.palatal = e.pal && L == 2 && e.rom[1] == 'y';
+                            m.labial = e.lab;
                             m.v = ev; m.force = e.f; m.text = s.substr(i, L + 1);
-                            if (std::string(e.rom) == "sh" || std::string(e.rom) == "ch" || std::string(e.rom) == "j") {
-                                m.palatal = (ev != Vowel::I && ev != Vowel::E) ? true : false;
-                                if (ev == Vowel::E) m.palatal = false;
+                            const std::string rs(e.rom);
+                            if (rs == "sh" || rs == "ch" || rs == "j") {
+                                m.palatal = (ev != Vowel::I && ev != Vowel::E);
                             }
-                            if (std::string(e.rom) == "ts") m.palatal = false;
-                            if (std::string(e.rom) == "f") m.palatal = false;
-                            if (m.c == Cons::Y) m.palatal = false;
+                            if (rs == "ts" || rs == "f" || m.c == Cons::Y) m.palatal = false;
+                            // Foreign Hepburn syllables: ti/tu -> てぃ/とぅ, di/du -> でぃ/どぅ, si/zi -> すぃ/ずぃ
+                            if (rs == "t" && (ev == Vowel::I || ev == Vowel::U)) m.force = Mora::Force::TI;
+                            if (rs == "d" && (ev == Vowel::I || ev == Vowel::U)) m.force = Mora::Force::DI;
+                            if (rs == "s" && ev == Vowel::I) m.force = Mora::Force::S;
+                            if (rs == "z" && ev == Vowel::I) m.force = Mora::Force::Z;
                             // "shi" "chi" "ji": palatal handled by surface()
                             if (m.c == Cons::S && m.force == Mora::Force::SH && !m.palatal) m.force = Mora::Force::None;
                             if (m.c == Cons::T && m.force == Mora::Force::CH && !m.palatal && ev == Vowel::I) m.force = Mora::Force::None;
                             out.push_back(m); i = j + 1; done = true; break;
+                        }
+                    }
+                    // Bare or trailing consonant (e.g. "t" in "ma" "wa" "t" "te", or "wat" before "te") -> sokuon っ
+                    if (!done && std::string("tkpscgdbzfhj").find(ch) != std::string::npos) {
+                        const bool at_end = (i + 1 >= s.size()) || (s[i + 1] == ' ' || s[i + 1] == '|' || s[i + 1] == ',' || s[i + 1] == '/' || s[i + 1] == '	');
+                        if (at_end) {
+                            Mora g; g.geminate = true; g.text = std::string(1, ch);
+                            out.push_back(g); ++i; done = true;
                         }
                     }
                     if (!done) ++i;      // skip unknown
