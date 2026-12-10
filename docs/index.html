@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Wauvio 2.10.0 documentation · Wauvio Docs</title><meta name="description" content="Complete C++17 documentation for Wauvio 2.10.0: synthesis, 442 modeled instruments, FX & mastering, MIDI, SoundFont, procedural composition, SFX, file conversion, Yune vocals, and Melovio Studio integration.">
+<title>Wauvio 2.11.0 documentation · Wauvio Docs</title><meta name="description" content="Complete C++17 documentation for Wauvio 2.11.0: synthesis, 442 modeled instruments, FX & mastering, MIDI, SoundFont, procedural composition, SFX, file conversion, Yune vocals, and Melovio Studio integration.">
 <script>try{var t=localStorage.getItem("wauvio-docs:theme");if(t)document.documentElement.setAttribute("data-theme",t)}catch(e){}</script>
 <link rel="stylesheet" href="style.css"></head><body>
 <div class="layout">
@@ -21,12 +21,12 @@
     <path d="M0 105 Q 45 165, 90 105 T 180 105 T 270 105 T 360 105 T 440 105" stroke="url(#wg)" stroke-width="1.3" opacity=".35"/>
   </svg>
   <div class="hero-inner">
-    <div class="hero-meta"><span class="ver-pill">Wauvio v2.10.0</span><span class="ver-pill subtle">Header-only C++17</span><span class="ver-pill subtle">Zero build dependencies</span></div>
+    <div class="hero-meta"><span class="ver-pill">Wauvio v2.11.0</span><span class="ver-pill subtle">Header-only C++17</span><span class="ver-pill subtle">Zero build dependencies</span></div>
     <h1>Wauvio documentation</h1>
     <p class="hero-lead">A header-only C++17 audio engine: oscillators and DSP, 442 modeled instruments, an effects &amp; mastering suite, post-render file conversion, MIDI and SoundFont playback, a procedural composer, a 369-preset SFX engine, the Yune Japanese singing-voice synthesizer, and native Melovio Studio (<code>.mvp</code> / <code>.mvc</code>) interoperability.</p>
     <div class="hero-actions">
       <a class="btn primary" href="getting-started.html">Get started</a>
-      <a class="btn" href="changelog.html">What’s new in 2.10.0</a>
+      <a class="btn" href="changelog.html">What’s new in 2.11.0</a>
       <a class="btn" href="showcases.html">Listen to showcases</a>
     </div>
     <div class="hero-stats">
@@ -71,7 +71,7 @@
   </a>
   <a class="mod-card" data-tag="vocal" href="vocal.html">
     <div class="mod-head"><strong>Vocal engine (Yune)</strong><code>wauvio/vocal.hpp</code></div>
-    <p>Formant-synthesis Japanese singer across three self-contained generations (<code>v1</code>, <code>v2</code>, <code>v3</code>) with kanji/ruby lyrics, <code>.wvc</code> voicebanks, personas, ensembles, and vocal FX.</p>
+    <p>Japanese singing-voice engine across four generations (<code>v1</code>–<code>v3</code> formant synthesis and <code>v4</code> hybrid <code>WVB2</code> spectral voicebanks) with kanji/ruby lyrics, personas, ensembles, and vocal FX.</p>
   </a>
   <a class="mod-card" data-tag="melovio" href="melovio.html">
     <div class="mod-head"><strong>Melovio Studio</strong><code>wauvio/melovio.hpp</code></div>
@@ -86,13 +86,13 @@
 <li>Guides with runnable examples: <a href="guide-core.html">Core</a>, <a href="guide-music.html">Music layer</a>, <a href="guide-fx.html">FX</a>, <a href="guide-midi.html">MIDI &amp; SoundFont</a>, <a href="guide-compose.html">Compose</a>, <a href="guide-sfx.html">SFX</a>, <a href="guide-vocal.html">Vocal</a>.</li>
 <li><a href="ext-files.html">File conversion (<code>wauvio/ext/files</code>)</a> — convert rendered WAV files to MP3, FLAC, AAC/M4A, Ogg, Opus, AIFF, ALAC, and WebM.</li>
 <li><a href="melovio.html">Melovio Studio (<code>wauvio/melovio.hpp</code>)</a> — load, render, and export <code>.mvp</code> projects and <code>.mvc</code> derived voicebanks.</li>
-<li><a href="changelog.html">What’s new in 2.10.0</a> — new modules, behavioral fixes, and engine hardening.</li>
+<li><a href="changelog.html">What’s new in 2.11.0</a> — new modules, behavioral fixes, and engine hardening.</li>
 <li><a href="tools.html">Tools</a> — audition and code-generation programs shipped with the library.</li>
 <li><a href="architecture.html">Architecture</a> — modules, namespaces, and how they depend on each other.</li>
 </ul>
 
 <h2>About this documentation</h2>
-<p>The <strong>guides</strong> contain 47 complete example programs (downloadable from the <code>examples/</code> folder), compiled against <strong>Wauvio 2.10.0</strong>. The reference pages document the exact C++17 public APIs, behavior notes, and performance characteristics. Wauvio is licensed under the GNU General Public License, version 3.</p>
+<p>The <strong>guides</strong> contain 47 complete example programs (downloadable from the <code>examples/</code> folder), compiled against <strong>Wauvio 2.11.0</strong>. The reference pages document the exact C++17 public APIs, behavior notes, and performance characteristics. The Wauvio engine source code is licensed under GPL-3.0; all official voicebanks are licensed separately under the proprietary <code>VOICEBANK_EULA.md</code> (the repository’s GPL-3.0 license does not apply to voicebanks).</p>
 
 <div class="pager"><span></span><a class="r" href="getting-started.html"><small>Next</small>Getting started</a></div></div><aside class="toc" id="toc" aria-label="On this page"></aside></main>
 </div>

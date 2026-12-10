@@ -23,59 +23,57 @@ namespace wauvio {
             // Engine gains. Lives inside VoiceModel (V2) so two singers can be tuned
             // independently and rendering is thread-safe.
             struct Tune {
-                float out_scale     = 0.65f;   // overall level of voiced signal
-                float asp_gain      = 3.00f;   // aspiration noise level into the tract
-                float fric_gain     = 0.30f;   // frication level scale
-                float upper_gain    = 4.40f;   // parallel upper-formant bank (V3: the former hidden x2.2 is folded in)
-                float sing_gain     = 2.40f;   // singer's formant           (V3: the former hidden x1.2 is folded in)
+                float out_scale     = 0.50f;   // overall level of voiced signal
+                float asp_gain      = 1.50f;   // aspiration noise level into the tract
+                float fric_gain     = 0.25f;   // frication level scale
+                float upper_gain    = 2.00f;   // parallel upper-formant bank
+                float sing_gain     = 1.20f;   // singer's formant
                 float air_gain      = 0.10f;   // un-filtered breath "air"
                 float pre_gain      = 1.0f;    // source pre-emphasis amount (x brightness)
-                float f23_gain      = 30.0f;   // parallel boost of the moving F2/F3 (x brightness)
+                float f23_gain      = 12.0f;   // parallel boost of the moving F2/F3 (x brightness)
             };
 
             // Consonant loci (V3). The F2/F3 a consonant's burst/closure points toward are written as locus
             // equations, F_locus = slope * F_vowel + intercept (Sussman-style), one set per place of articulation.
-            // Intercepts are for the reference (Yune-sized) tract and are scaled to the voice by VoiceModel::tract_scale().
+            // Intercepts are scaled to the voice by VoiceModel::tract_scale().
             struct LocusEq { float s2, c2, s3, c3; };
             enum Place { LABIAL = 0, ALVEOLAR = 1, PALATAL = 2, VELAR = 3 };
 
-            // Identity of the singer. The "Yune" character lives here; personas (see persona.hpp)
-            // are bounded variations expressed through Style, not edits of this struct.
+            // Acoustic voice model. Defaults are neutral textbook values; load an external .wvc/.wvb voicebank for a character voice.
             struct VoiceModel {
-                std::string name = "Wauvio Japanese Female (default)";
+                std::string name = "Neutral Generic";
                 Tune tune;
 
                 // Range (MIDI notes)
-                int range_low = 52, range_high = 88;       // E3 .. E6 comfortable
-                int hard_low = 40,  hard_high = 96;
+                int range_low = 48, range_high = 84;
+                int hard_low = 36,  hard_high = 96;
 
-                // Japanese vowels, female, deliberately peripheral for clarity.
+                // Neutral textbook 5-vowel acoustic template (no character voicebank tuning).
                 VowelTarget vowel[5] = {
-                    /* a */ { 880, 1480, 3000, 135, 130, 190, 1.00f, 0.85f, 0.0f },
-                    /* i */ { 330, 2850, 3500,  95, 150, 200, 1.00f, 0.45f, 0.0f },
-                    /* u */ { 370, 1450, 2750, 100, 125, 180, 1.00f, 0.45f, 0.0f },
-                    /* e */ { 560, 2450, 3200, 110, 135, 190, 1.00f, 0.75f, 0.0f },
-                    /* o */ { 570,  980, 2800, 110, 120, 180, 1.00f, 0.75f, 0.0f },
+                    /* a */ { 730, 1090, 2440, 100, 110, 170, 1.00f, 0.50f, 0.0f },
+                    /* i */ { 270, 2290, 3010,  80, 120, 180, 1.00f, 0.35f, 0.0f },
+                    /* u */ { 300,  870, 2240,  85, 110, 170, 1.00f, 0.35f, 0.0f },
+                    /* e */ { 530, 1840, 2480,  90, 115, 175, 1.00f, 0.50f, 0.0f },
+                    /* o */ { 570,  840, 2410,  90, 110, 175, 1.00f, 0.50f, 0.0f },
                 };
-                // Fixed upper formants / brightness structure
-                float f4 = 4300.f, f5 = 5600.f, f6 = 7200.f;
-                float b4 = 260.f,  b5 = 320.f,  b6 = 500.f;
-                float singer_formant_hz = 3100.f, singer_formant_bw = 600.f;
+                // Neutral upper formant defaults
+                float f4 = 3500.f, f5 = 4500.f, f6 = 5500.f;
+                float b4 = 250.f,  b5 = 300.f,  b6 = 400.f;
+                float singer_formant_hz = 2800.f, singer_formant_bw = 500.f;
 
-                // Glottal source defaults (Rd parameter of the LF model; lower = tenser/brighter)
-                float rd_base      = 0.95f;
-                float aspiration   = 0.020f;    // steady aspiration level at breathiness 0
-                float tilt_hz_min  = 2600.f;    // source low-pass at brightness 0
-                float tilt_hz_max  = 11000.f;   // ... at brightness 1
+                // Glottal source defaults
+                float rd_base      = 1.00f;
+                float aspiration   = 0.015f;
+                float tilt_hz_min  = 2400.f;
+                float tilt_hz_max  = 9000.f;
 
                 // Vibrato defaults
-                float vib_depth_st = 0.32f;     // semitones, peak
-                float vib_rate_hz  = 5.7f;
-                float vib_delay    = 0.30f;     // s before vibrato begins
-                float vib_fade     = 0.35f;     // s to reach full depth
+                float vib_depth_st = 0.25f;
+                float vib_rate_hz  = 5.5f;
+                float vib_delay    = 0.30f;
+                float vib_fade     = 0.35f;
 
-                // Timbre of the synthetic character
-                float synthetic    = 0.65f;     // 0..1: tighter bandwidths, steadier source, brighter uppers
+                float synthetic    = 0.50f;
 
                 // Consonant loci per place (labial, alveolar, palatal, velar): slope2, intercept2, slope3, intercept3
                 // Fitted to real speech (V3): the engine's control track, read 6 ms after release the way F2/F3 onsets are

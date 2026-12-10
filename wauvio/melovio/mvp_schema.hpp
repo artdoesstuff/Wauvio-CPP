@@ -63,7 +63,7 @@ struct MvpVocalNote {
 
 struct MvpVocalTrack {
     int vocal_generation = 3;
-    std::string voice_id = "yune";
+    std::string voice_id;
     std::string external_voicebank_path;
     std::string persona_name = "Normal";
     float persona_amount = 1.0f;

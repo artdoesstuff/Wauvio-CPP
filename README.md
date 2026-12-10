@@ -15,7 +15,7 @@ A header-only C++17 audio engine: synthesis, a large instrument library, effects
 | SoundFont | `wauvio/sf2.hpp` | Use `.sf2` files as instrument banks |
 | Compose | `wauvio/compose.hpp` | Generate chords, melodies and full songs from a key, tempo and mood |
 | SFX | `wauvio/sfx.hpp` | Sound-effect engine with a 369-preset catalog and CLI |
-| Vocal | `wauvio/vocal/v3.hpp` | Singing and speech synthesis (Yune and other voices), kanji lyrics |
+| Vocal | `wauvio/vocal/v3.hpp`, `wauvio/vocal/v4.hpp` | Singing and speech synthesis (Yune v1–v3 formant & v4 hybrid spectral `.wvb`), kanji lyrics |
 | Melovio | `wauvio/melovio.hpp` | Load, render, and export Melovio Studio `.mvp` projects and `.mvc` derived voicebanks |
 
 ## Quick start
@@ -46,4 +46,5 @@ g++ -std=c++17 -O2 -I/path/to/wauvio my_program.cpp -o my_program
 
 ## License
 
-GPL-3.0. See [LICENSE](LICENSE).
+- **Wauvio engine source code:** GPL-3.0. See [LICENSE](LICENSE).
+- **Voicebanks (all generations — `.wvc`, `.wvb`, `.mvc`, and all external voicebank files):** Licensed separately under a **proprietary End-User License Agreement**. See [VOICEBANK_EULA.md](VOICEBANK_EULA.md). **The repository's GPL-3.0 license does not apply to the voicebanks.**

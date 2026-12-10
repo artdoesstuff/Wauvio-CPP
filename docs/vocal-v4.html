@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>v4 — Hybrid spectral engine · Wauvio Docs</title><meta name="description" content="Yune v4 hybrid core + WVB2 spectral-residual singing voice engine.">
+<script>try{var t=localStorage.getItem("wauvio-docs:theme");if(t)document.documentElement.setAttribute("data-theme",t)}catch(e){}</script>
+<link rel="stylesheet" href="style.css"></head><body>
+<div class="layout">
+<nav class="side" id="sidebar" aria-label="Documentation"><noscript><a href="index.html">Documentation index</a></noscript></nav>
+<main><div class="content"><div class="crumbs">Vocal engine (wauvio/vocal)</div><h1>v4 — Hybrid spectral engine (<code>yune-v4</code>)</h1>
+
+<p>Header <code>"wauvio/vocal/v4.hpp"</code> introduces <code>wauvio::vocal::v4</code>, a hybrid singing-voice engine that pairs Yune v3’s continuous pitch, expression, and articulation core with compact <code>WVB2</code> spectral-residual voicebanks (<code>.wvb</code>). Storing log-spectral envelopes and band aperiodicity instead of raw PCM allows smooth pitch shifting, sustaining, and vowel-to-vowel glides without splicing pops, while automatically falling back to v3 islands for events (<code>&lt;laugh&gt;</code>, <code>&lt;sigh&gt;</code>, …) or unbanked voices.</p>
+
+<div class="note"><strong>Voicebank licensing:</strong> All official <code>.wvb</code>, <code>.wvc</code>, and <code>.mvc</code> voicebanks are licensed separately under the proprietary <code>VOICEBANK_EULA.md</code>. The repository’s GPL-3.0 license applies only to the Wauvio engine source code and does <strong>not</strong> apply to the voicebanks.</div>
+
+<h2>Quick start</h2>
+<pre><code>#include "wauvio/vocal/v4.hpp"
+using namespace wauvio::vocal;
+
+int main() {
+    v4::Voice voice;
+    std::string err;
+    if (!v4::make_voice("wauvio/vocal/yune-v4/voicebanks/yune.wvb", voice, &amp;err)) {
+        // Falls back cleanly if you pass a built-in v3 name like "yune" instead
+        return 1;
+    }
+
+    v4::Singer s(voice);
+    s.set_tempo(120.0);
+    s.natural();
+    s.auto_expression();
+    s.note(69, 480, "さ");
+    s.note(71, 480, "く");
+    s.note(72, 960, "ら");
+    s.save("sakura_v4.wav");
+}</code></pre>
+
+<h2>Loading voices (<code>v4::make_voice</code>)</h2>
+<ul>
+<li><code>v4::make_voice(path_or_id, out, &amp;err, opt)</code> — if the string ends in <code>.wvb</code>, opens and CRC-verifies the <code>WVB2</code> bank (loading its embedded <code>VoiceProfile</code>); otherwise resolves a built-in v3 voice ID or <code>.wvc</code> file with <code>out.bank == nullptr</code> (rendering via v3).</li>
+<li><code>WvbBank</code> stores internal table offsets rather than raw interior pointers, so bank handles are safe to copy, move, and share across multiple <code>v4::Singer</code> instances via <code>std::shared_ptr&lt;const WvbBank&gt;</code>.</li>
+</ul>
+
+<h2><code>v4::Singer</code> &amp; <code>SingerOptions</code></h2>
+<p><code>v4::Singer</code> mirrors the <code>v3::Singer</code> note, lyric, kanji, persona, lane, and curve API (<code>note</code>, <code>note_sec</code>, <code>note_at</code>, <code>rest</code>, <code>say</code>, <code>event</code>, <code>style()</code>, <code>natural()</code>, <code>humanize()</code>, <code>auto_expression()</code>, <code>phrase_arc()</code>, <code>lane()</code>, <code>render()</code>, <code>stream()</code>, <code>save()</code>), plus v4-specific controls via <code>options()</code>:</p>
+<table><thead><tr><th>Field</th><th>Default</th><th>Role</th></tr></thead><tbody>
+<tr><td><code>realism_amount</code></td><td><code>1.0f</code></td><td>Blend between pure v3 + residual (<code>0</code>) and full studio vocal realism (<code>1</code>).</td></tr>
+<tr><td><code>residual_amount</code></td><td><code>1.0f</code></td><td>Strength of the <code>WVB2</code> spectral-detail residual imprint.</td></tr>
+<tr><td><code>crossfade_s</code></td><td><code>0.020</code></td><td>Spectral residual crossfade between consecutive tokens (seconds).</td></tr>
+<tr><td><code>vowel_glide_s</code></td><td><code>0.075</code></td><td>Legato vowel-to-vowel spectral glide window (seconds).</td></tr>
+<tr><td><code>island_fade_s</code></td><td><code>0.020</code></td><td>Crossfade duration across v4 ↔ v3 fallback islands (seconds).</td></tr>
+<tr><td><code>room_air</code></td><td><code>0.065f</code></td><td>Subtle treated vocal-booth early reflections (<code>0</code> = dry).</td></tr>
+<tr><td><code>phrase_breath</code></td><td><code>true</code></td><td>Inserts soft vocal breath intakes before phrases.</td></tr>
+<tr><td><code>force_v3</code></td><td><code>false</code></td><td>Forces rendering through the v3 engine even when a <code>.wvb</code> bank is attached.</td></tr>
+</tbody></table>
+<p>Passing a <code>v4::RenderReport*</code> to <code>render()</code> reports <code>notes_total</code>, <code>notes_v4</code>, <code>notes_v3</code>, <code>units_used</code>, <code>islands</code>, and any <code>fallback_reasons</code>.</p>
+
+<h2>Baking <code>.wvb</code> voicebanks (<code>bake_bank</code>)</h2>
+<p><code>wauvio/vocal/yune-v4/tools/bake_bank.cpp</code> builds a compact <code>WVB2</code> bank from a Yune v3 voice profile, with optional vowel spectral imprinting from recorded vowel WAVs:</p>
+<pre><code>g++ -std=c++17 -O2 -pthread -I. wauvio/vocal/yune-v4/tools/bake_bank.cpp -o bake_bank
+./bake_bank --out yune.wvb --voice yune --step 4 --threads 4 --progress
+# Optional: imprint vowel spectra from a directory of a/i/u/e/o WAVs
+./bake_bank --out custom.wvb --voice yune --imprint-vowels ./vowels_dir --imprint-strength 0.65</code></pre>
+
+<div class="pager"><a href="vocal.html"><small>Previous</small>Vocal engine overview</a><a class="r" href="vocal-v3.html"><small>Next</small>v3 — Singer API</a></div></div><aside class="toc" id="toc" aria-label="On this page"></aside></main>
+</div>
+<script src="nav.js"></script></body></html>

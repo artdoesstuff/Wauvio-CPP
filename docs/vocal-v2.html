@@ -20,7 +20,7 @@
 <h3>Voices</h3>
 <ul>
 <li><strong>Voice profiles.</strong> v1 has one hard-wired voice; v2 adds <code>VoiceProfile</code> (model, default look, lyric defaults, personas, recommended <code>natural</code> strength), <code>Singer::set_profile()</code> and a <code>Singer(VoiceProfile)</code> constructor. <code>Singer()</code> defaults to Yune. <code>SingerInstrument</code> gains a <code>profile</code> member (replacing v1’s <code>voice_model</code>). See <a href="vocal-v3-voices.html">Voices, personas and voicebanks</a>.</li>
-<li><strong>Five built-in voices:</strong> <code>yune</code>, <code>yune-old</code>, <code>reiha</code>, <code>koharu</code>, <code>itsuki</code> (v3 later adds <code>mio</code> and <code>akari</code>).</li>
+<li><strong>Five bundled <code>.wvc</code> voicebanks:</strong> <code>yune</code>, <code>yune-old</code>, <code>reiha</code>, <code>koharu</code>, <code>itsuki</code> (v3 later adds <code>mio</code> and <code>akari</code>), loaded from disk via <code>make_voice()</code>.</li>
 <li><strong><code>.wvc</code> voicebanks</strong> — export/load voices as text (<code>save_profile</code>, <code>load_profile</code>, <code>make_voice</code>); shipped in <code>yune-v2/voicebanks/</code>.</li>
 <li><strong>Personas</strong> — named, bounded variations of a voice’s look (<code>PersonaLibrary</code>, <code>Singer::persona</code>, <code>persona_blend</code>, <code>persona_lane</code>, per-note <code>persona</code>/<code>persona_morph</code>).</li>
 <li><strong>VoiceModel changes:</strong> <code>name</code> becomes a <code>std::string</code>, and the engine gains per-voice gains in a <code>Tune</code> struct (<code>out_scale</code>, <code>asp_gain</code>, <code>fric_gain</code>, <code>upper_gain</code>, <code>sing_gain</code>, <code>air_gain</code>, <code>pre_gain</code>, <code>f23_gain</code>), so voices tune independently and rendering is thread-safe.</li>
@@ -93,7 +93,7 @@ public:
 <h4 id="wauvio-vocal-yune-v2-singer-hpp-wauvio-vocal-v2-singer"><span class="ns">wauvio::vocal::v2::</span>class Singer</h4>
 <pre><code>class Singer
 public:
-    Singer() { set_profile(voice_yune()); }          // Yune is the default voice
+    Singer() { set_profile(default_profile()); }     // neutral generic default voice
     explicit Singer(const VoiceProfile&amp; p) { set_profile(p); }
     // Switch character: model, default look, lyric defaults and personas all come from the profile.
     // Call before adding notes (the default look applies to notes added afterwards).
@@ -171,7 +171,7 @@ class SingerInstrument : public wauvio::music::Instrument
 public:
     std::string lyric = "あ";
     Style style;
-    VoiceProfile profile = voice_yune();   // which character sings (default Yune)
+    VoiceProfile profile = default_profile(); // which character sings (load via make_voice())
     SingerInstrument() { name = "Japanese Female Singer"; }
     explicit SingerInstrument(std::string lyr) : lyric(std::move(lyr)) { name = "Japanese Female Singer"; }
     StereoBuffer render_note(const wauvio::music::Note&amp; n, int sample_rate = 0) const override
@@ -369,13 +369,12 @@ inline std::vector&lt;SynthNote&gt; expand_event(const SynthNote&amp; par, const
 </section>
 <section class="file" id="wauvio-vocal-yune-v2-voices-voices-hpp"><h3><code>wauvio/vocal/yune-v2/voices/voices.hpp</code></h3>
 <h4 id="wauvio-vocal-yune-v2-voices-voices-hpp-free-functions-constants-and-aliases">Free functions, constants and aliases</h4>
-<pre><code>// Built-in voices. builtin_voices() lives in voices_registry.hpp, which `voice_tool gen` rebuilds from voices/ (headers)
-// and voicebanks/ (.wvc files). To add a voice: drop its .wvc into voicebanks/ and run `voice_tool gen` (it writes
-// voices/voice-&lt;name&gt;.hpp if there is none), or write voices/voice-&lt;name&gt;.hpp by hand and run it to register it.
-            inline std::vector&lt;std::string&gt; voice_ids() { std::vector&lt;std::string&gt; o; for (auto&amp; kv : builtin_voices()) o.push_back(kv.first); return o; }
-            // "yune" -&gt; built-in voice; anything else is read as a .wvc file path. Returns false (and *err) if neither works.
-            inline bool make_voice(const std::string&amp; id_or_path, VoiceProfile&amp; out, std::string* err = nullptr)</code></pre>
-</section><p class="muted">Voice definition headers: <code>voice-itsuki.hpp</code>, <code>voice-koharu.hpp</code>, <code>voice-reiha.hpp</code>, <code>voice-yune-old.hpp</code>, <code>voice-yune.hpp</code>.</p>
+<pre><code>// Disk-backed voicebanks. voice_ids() scans the voicebanks/ directory for *.wvc files.
+// Use set_voicebank_dir() or WAUVIO_VOICEBANKS_DIR if your voicebanks live in a custom folder.
+            inline std::vector&lt;std::string&gt; voice_ids();
+            // "yune" -&gt; loads voicebanks/voice-yune.wvc (or yune.wvc); anything else is read as a .wvc file path.
+            inline bool make_voice(const std::string&amp; id_or_path, VoiceProfile&amp; out, std::string* err = nullptr);</code></pre>
+</section><p class="muted">External voicebanks under <code>wauvio/vocal/yune-v2/voicebanks/</code>: <code>voice-itsuki.wvc</code>, <code>voice-koharu.wvc</code>, <code>voice-reiha.wvc</code>, <code>voice-yune-old.wvc</code>, <code>voice-yune.wvc</code> (licensed separately under <code>VOICEBANK_EULA.md</code>).</p>
 <div class="pager"><a href="vocal-tools.html"><small>Previous</small>Vocal tools</a><a class="r" href="vocal-v1.html"><small>Next</small>v1 — the original singer</a></div></div><aside class="toc" id="toc" aria-label="On this page"></aside></main>
 </div>
 <script src="nav.js"></script></body></html>

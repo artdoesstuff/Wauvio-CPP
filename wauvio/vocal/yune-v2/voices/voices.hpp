@@ -1,21 +1,36 @@
 #pragma once
-// Built-in voices. builtin_voices() lives in voices_registry.hpp, which `voice_tool gen` rebuilds from voices/ (headers)
-// and voicebanks/ (.wvc files). To add a voice: drop its .wvc into voicebanks/ and run `voice_tool gen` (it writes
-// voices/voice-<name>.hpp if there is none), or write voices/voice-<name>.hpp by hand and run it to register it.
+// External voicebank loader. No character voicebanks are compiled into headers;
+// pass a .wvc file path or a voicebank ID located in the configured voicebanks directory.
 #include "voices_registry.hpp"
+
+#include <filesystem>
 
 namespace wauvio {
     namespace vocal {
         namespace v2 {
 
-            inline std::vector<std::string> voice_ids() { std::vector<std::string> o; for (auto& kv : builtin_voices()) o.push_back(kv.first); return o; }
-
-            // "yune" -> built-in voice; anything else is read as a .wvc file path. Returns false (and *err) if neither works.
+            /// Loads a voicebank from an explicit .wvc path or resolves a voicebank ID (e.g. "yune") from disk.
             inline bool make_voice(const std::string& id_or_path, VoiceProfile& out, std::string* err = nullptr) {
-                for (auto& kv : builtin_voices()) if (kv.first == id_or_path) { out = kv.second(); return true; }
-                VoiceProfile p = voice_yune();               // files override a complete base, so a partial file still works
-                if (!load_profile(id_or_path, p, err)) return false;
-                out = std::move(p); return true;
+                namespace fs = std::filesystem;
+                std::error_code ec;
+                std::string path;
+                if (fs::is_regular_file(id_or_path, ec)) {
+                    path = id_or_path;
+                } else {
+                    path = find_voicebank_path(id_or_path);
+                    if (path.empty()) {
+                        if (id_or_path.size() >= 4 && id_or_path.substr(id_or_path.size() - 4) == ".wvc") {
+                            path = id_or_path;
+                        } else {
+                            if (err) *err = "voicebank '" + id_or_path + "' not found on disk; pass a .wvc file path or call set_voicebank_dir()";
+                            return false;
+                        }
+                    }
+                }
+                VoiceProfile p = default_profile();
+                if (!load_profile(path, p, err)) return false;
+                out = std::move(p);
+                return true;
             }
 
         }

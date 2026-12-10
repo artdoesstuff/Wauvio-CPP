@@ -10,14 +10,14 @@ namespace wauvio {
     namespace vocal {
         namespace v1 {
             struct Tune {
-                float out_scale     = 0.65f;   // overall level of voiced signal
-                float asp_gain      = 3.00f;   // aspiration noise level into the tract
-                float fric_gain     = 0.30f;   // frication level scale
-                float upper_gain    = 2.00f;   // parallel upper-formant bank
-                float sing_gain     = 2.00f;   // singer's formant
+                float out_scale     = 0.50f;   // overall level of voiced signal
+                float asp_gain      = 1.50f;   // aspiration noise level into the tract
+                float fric_gain     = 0.25f;   // frication level scale
+                float upper_gain    = 1.00f;   // parallel upper-formant bank
+                float sing_gain     = 1.00f;   // singer's formant
                 float air_gain      = 0.10f;   // un-filtered breath "air"
                 float pre_gain      = 1.0f;    // source pre-emphasis amount (x brightness)
-                float f23_gain      = 30.0f;    // parallel boost of the moving F2/F3 (x brightness)
+                float f23_gain      = 12.0f;   // parallel boost of the moving F2/F3 (x brightness)
             };
             inline Tune& tune() { static Tune t; return t; }
 

@@ -16,7 +16,7 @@ namespace wauvio {
             ///   e.add(lead, "lead");                                  // centre
             ///   e.add_double(lead, 2);                                // two other takes, detuned and spread left/right
             ///   e.add_harmony(lead, +4, "third", -0.4f, 0.6f);        // a third above, a little left, quieter
-            ///   e.add_harmony(lead, -5, "low",   0.4f, 0.6f, &voice_itsuki());   // a fourth below, sung by another voice
+            ///   e.add_harmony(lead, -5, "low",   0.4f, 0.6f, &tenor_profile);   // a fourth below, sung by another voice
             ///   StereoBuffer mix = e.render_stereo();
             ///
             /// Every part is an independent monophonic Singer, so each keeps its own coarticulation, pitch tracker and

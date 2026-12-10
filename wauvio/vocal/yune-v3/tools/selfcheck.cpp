@@ -106,7 +106,7 @@ int main() {
         VoiceProfile p; std::string e;
         CHECK(make_voice("yune", p, &e), "built-in voice loads");
         p.model.loci[2].s2 = 0.3125f; p.model.nasal_zero_q = 3.5f; p.style.vib_am = 0.8f; p.parse.particles = true;
-        VoiceProfile q = voice_yune();
+        VoiceProfile q = default_profile();
         CHECK(profile_from_text(profile_to_text(p), q, &e), ("profile text parses: " + e).c_str());
         CHECK(q.model.loci[2].s2 == 0.3125f && q.model.nasal_zero_q == 3.5f && q.style.vib_am == 0.8f && q.parse.particles,
               "new V3 fields survive a .wvc round trip");

@@ -165,9 +165,9 @@ int main(int argc, char** argv) {
       { Ensemble e; e.add(lead, "lead"); e.add_double(lead, 2); putS("v3_ensemble_2_lead_plus_2_doubles", e.render_stereo()); }
       { Ensemble e; e.add(lead, "lead"); e.add_harmony(lead, 4, "third", -0.5f, 0.55f); e.add_harmony(lead, -5, "low", 0.5f, 0.55f); putS("v3_ensemble_3_harmony_third_and_low", e.render_stereo()); }
       { Ensemble e; e.add(lead, "lead"); e.add_double(lead, 2); e.add_harmony(lead, 4, "third", -0.5f, 0.55f); e.add_harmony(lead, -5, "low", 0.5f, 0.55f);
-        const VoiceProfile kh = voice_koharu(); e.add_harmony(lead, 7, "fifth_koharu", -0.25f, 0.4f, &kh);
+        VoiceProfile kh; make_voice("koharu", kh); e.add_harmony(lead, 7, "fifth_koharu", -0.25f, 0.4f, &kh);
         putS("v3_ensemble_4_full_choir_5_voices_3_timbres", e.render_stereo()); }
-      { const VoiceProfile mio = voice_mio(), akari = voice_akari();        // the Yune family: Yune leads, Akari a third above, Mio a fourth below
+      { VoiceProfile mio, akari; make_voice("mio", mio); make_voice("akari", akari);        // the Yune family: Yune leads, Akari a third above, Mio a fourth below
         Ensemble e; e.add(lead, "yune_lead"); e.add_harmony(lead, 4, "akari_third", -0.45f, 0.65f, &akari); e.add_harmony(lead, -5, "mio_low", 0.45f, 0.65f, &mio);
         putS("v3_ensemble_5_trio_yune_akari_mio", e.render_stereo()); }
       for (const std::string& preset : vocal_chain_presets()) putS("v3_chain_" + preset + "_lead", process_vocal(lead.render(), preset, nullptr, 0, 120.0));
