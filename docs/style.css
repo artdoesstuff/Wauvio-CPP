@@ -1,4 +1,4 @@
-/* Wauvio docs — flagship studio-audio stylesheet (v2.10.0) */
+/* Wauvio docs — flagship studio-audio stylesheet (v2.11.0) */
 @import url("https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Space+Grotesk:wght@600;700&display=swap");
 
 :root{
@@ -254,7 +254,7 @@ aside.toc a:hover{color:var(--fg)}aside.toc a.act{border-left-color:var(--accent
 @media (prefers-color-scheme:dark){:root:not([data-theme=light]) .tags span,:root:not([data-theme=light]) .filters button{color:hsl(var(--h) 90% 80%)}}
 .tags span::before,.filters button[data-tag]::before{content:"";width:6.5px;height:6.5px;border-radius:50%;background:hsl(var(--h) 82% 56%)}
 [data-tag=core]{--h:215}[data-tag=music-layer]{--h:258}[data-tag=midi]{--h:152}[data-tag=sf2]{--h:174}[data-tag=fx]{--h:28}
-[data-tag=mastering]{--h:12}[data-tag=compose]{--h:198}[data-tag=sfx]{--h:340}[data-tag=vocal]{--h:318}[data-tag=yune-v1]{--h:48}[data-tag=yune-v2]{--h:190}[data-tag=yune-v3]{--h:120}[data-tag=melovio]{--h:286}
+[data-tag=mastering]{--h:12}[data-tag=compose]{--h:198}[data-tag=sfx]{--h:340}[data-tag=vocal]{--h:318}[data-tag=yune-v1]{--h:48}[data-tag=yune-v2]{--h:190}[data-tag=yune-v3]{--h:120}[data-tag=yune-v4]{--h:300}[data-tag=melovio]{--h:286}
 .filters{display:flex;flex-wrap:wrap;gap:8px;margin:1.4em 0 .5em}
 .filters button{appearance:none;cursor:pointer;transition:.15s}
 .filters button:hover{transform:translateY(-1px);border-color:hsl(var(--h) 85% 55%/.6)}

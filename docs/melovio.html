@@ -13,7 +13,7 @@
 <ul>
 <li><strong>Project I/O &amp; offline rendering (<code>wauvio::melovio</code>):</strong> Load, inspect, edit, save, and headlessly render <code>.mvp</code> projects to a <code>StereoBuffer</code> — supporting audio clips (with <code>source_offset_sec</code> trim, <code>duration_sec</code>, and linear <code>fade_in_sec</code>/<code>fade_out_sec</code>), MIDI tracks (modeled instruments and SF2 banks), Yune v3 vocal tracks, per-track and master FX chains, and mixer routing.</li>
 <li><strong>Direct export from Wauvio objects:</strong> Export a <code>vocal::v3::Singer</code>, <code>music::Arrangement</code>, or <code>compose::ComposedSong</code> directly to a <code>.mvp</code> file ready to open in Melovio Studio.</li>
-<li><strong>Derived voicebanks (<code>.mvc</code>):</strong> Load <code>.mvc</code> voicebanks directly into <code>vocal::v3::VoiceProfile</code>, load either <code>.mvc</code> or <code>.wvc</code> through a single call, or translate <code>.mvc</code> to plain-text <code>.wvc</code>.</li>
+<li><strong>Derived voicebanks (<code>.mvc</code>):</strong> Load <code>.mvc</code> voicebanks directly into <code>vocal::v3::VoiceProfile</code>, load either <code>.mvc</code> or <code>.wvc</code> through a single call, or translate bidirectionally between <code>.mvc</code> and plain-text <code>.wvc</code>.</li>
 </ul>
 
 <h2>Quick example — render a project</h2>
@@ -49,8 +49,9 @@ int main() {
         wauvio::vocal::v3::Singer singer(prof);
         // ...
     }
-    // Convert .mvc to plain-text .wvc
+    // Convert .mvc &lt;-&gt; plain-text .wvc
     wauvio::vocal::v3::translate_mvc_to_wvc("custom.mvc", "custom.wvc", &amp;err);
+    wauvio::vocal::v3::translate_wvc_to_mvc("custom.wvc", "custom_copy.mvc", &amp;err);
 }</code></pre>
 
 <h2>API reference</h2>
@@ -70,12 +71,13 @@ int main() {
 <tr><td><code>load_mvc(path, out, err = nullptr)</code></td><td>Parses a <code>.mvc</code> derived voicebank into a <code>VoiceProfile</code> with safe formant clamping.</td></tr>
 <tr><td><code>load_voicebank(path, out, err = nullptr)</code></td><td>Unified loader accepting either <code>.mvc</code> or <code>.wvc</code> by file extension.</td></tr>
 <tr><td><code>translate_mvc_to_wvc(mvc_path, wvc_out_path, err = nullptr)</code></td><td>Resolves a <code>.mvc</code> voicebank and writes an equivalent plain-text <code>.wvc</code> file.</td></tr>
+<tr><td><code>translate_wvc_to_mvc(wvc_path, mvc_out_path, err = nullptr)</code></td><td>Loads a plain-text <code>.wvc</code> voicebank and writes a self-contained <code>.mvc</code> (Cask binary) file with embedded base profile text.</td></tr>
 </tbody></table>
 
 <h3>Schemas &amp; resolver (<code>melovio::format</code>)</h3>
 <ul>
 <li><code>wauvio/melovio/mvp_schema.hpp</code> — <code>MvpDocument</code>, <code>MvpTrack</code>, <code>MvpClip</code>, <code>MvpEmbeddedAsset</code>, <code>MvpFxSlot</code>, <code>MvpVocalTrack</code>, <code>MvpVocalNote</code>, <code>MvpMidiTrack</code>, <code>MvpMidiNote</code>, <code>MvpMasterSettings</code>, plus <code>saveMvpDocument()</code> / <code>loadMvpDocument()</code>.</li>
-<li><code>wauvio/melovio/mvc_schema.hpp</code> &amp; <code>mvc_resolver.hpp</code> — <code>MvcVoice</code>, <code>MvcModelOverrides</code>, <code>MvcTuneOverrides</code>, <code>MvcPostDefaults</code>, <code>makeMvcFromBase()</code>, <code>resolveMvcToProfile()</code>, <code>saveMvc()</code>, <code>loadMvc()</code>, <code>exportMvcToWvc()</code>.</li>
+<li><code>wauvio/melovio/mvc_schema.hpp</code> &amp; <code>mvc_resolver.hpp</code> — <code>MvcVoice</code>, <code>MvcModelOverrides</code>, <code>MvcTuneOverrides</code>, <code>MvcPostDefaults</code>, <code>makeMvcFromProfile()</code>, <code>makeMvcFromBase()</code>, <code>resolveMvcToProfile()</code>, <code>saveMvc()</code>, <code>loadMvc()</code>, <code>exportMvcToWvc()</code>, <code>exportWvcToMvc()</code>.</li>
 <li><code>wauvio/melovio/Cask.hpp</code> — <code>cask::try_save()</code>, <code>cask::try_load&lt;T&gt;()</code>, <code>CASK_STRUCT(...)</code> binary serialization with CRC-32 and LZ77 compression.</li>
 </ul>
 

@@ -49,6 +49,13 @@ namespace wauvio {
                 return true;
             }
 
+            /// Translates a plain-text Wauvio .wvc voicebank into a self-contained Melovio .mvc file.
+            inline bool translate_wvc_to_mvc(const std::string& wvc_path,
+                                             const std::string& mvc_out_path,
+                                             std::string* err = nullptr) {
+                return ::melovio::format::exportWvcToMvc(wvc_path, mvc_out_path, err);
+            }
+
         } // namespace v3
     } // namespace vocal
 

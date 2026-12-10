@@ -74,7 +74,7 @@ namespace wauvio {
 
             class Singer {
             public:
-                Singer() { set_profile(voice_yune()); }          // Yune is the default voice
+                Singer() { set_profile(default_profile()); }          // Yune is the default voice
                 explicit Singer(const VoiceProfile& p) { set_profile(p); }
 
                 // Switch character: model, default look, lyric defaults and personas all come from the profile.
@@ -382,7 +382,7 @@ namespace wauvio {
             public:
                 std::string lyric = "あ";
                 Style style;
-                VoiceProfile profile = voice_yune();   // which character sings (default Yune)
+                VoiceProfile profile = default_profile();   // which character sings (default Yune)
 
                 SingerInstrument() { name = "Japanese Female Singer"; }
                 explicit SingerInstrument(std::string lyr) : lyric(std::move(lyr)) { name = "Japanese Female Singer"; }

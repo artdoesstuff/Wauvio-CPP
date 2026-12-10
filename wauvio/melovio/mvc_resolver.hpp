@@ -23,21 +23,23 @@ inline bool isMvcPath(const std::string& path) {
 }
 
 inline wauvio::vocal::v3::VoiceProfile findBuiltinVoiceProfile(const std::string& base_id) {
-    for (const auto& kv : wauvio::vocal::v3::builtin_voices()) {
-        if (kv.first == base_id) return kv.second();
-    }
-    return wauvio::vocal::v3::voice_yune();
+    wauvio::vocal::v3::VoiceProfile prof;
+    if (!base_id.empty() && wauvio::vocal::v3::make_voice(base_id, prof)) return prof;
+    return wauvio::vocal::v3::default_profile();
 }
 
-/// Initializes an MvcVoice derived from a built-in Yune V3 voice.
-inline MvcVoice makeMvcFromBase(const std::string& base_id) {
-    const auto base = findBuiltinVoiceProfile(base_id);
+/// Builds an MvcVoice from any VoiceProfile. When embed_wvc is true, embeds the
+/// serialized .wvc profile text so custom vowel formants and personas are preserved standalone.
+inline MvcVoice makeMvcFromProfile(const wauvio::vocal::v3::VoiceProfile& base, bool embed_wvc = true) {
     MvcVoice mvc;
-    mvc.base_voice_id = base.id;
-    mvc.id = base.id + "_custom";
-    mvc.display_name = base.display + " (Derived)";
+    mvc.base_voice_id = embed_wvc ? std::string() : base.id;
+    if (embed_wvc) {
+        mvc.embedded_base_wvc = wauvio::vocal::v3::profile_to_text(base);
+    }
+    mvc.id = base.id.empty() ? "custom_voice" : base.id;
+    mvc.display_name = base.display.empty() ? mvc.id : base.display;
     mvc.language = base.language;
-    mvc.notes = "Derived from " + base.display;
+    mvc.notes = base.notes;
     mvc.natural_amount = base.natural_amount;
 
     mvc.model.f4 = base.model.f4;
@@ -81,6 +83,17 @@ inline MvcVoice makeMvcFromBase(const std::string& base_id) {
     mvc.style_overrides["air"] = base.style.air;
     mvc.style_overrides["reg"] = base.style.reg;
 
+    return mvc;
+}
+
+/// Initializes an MvcVoice derived from a Yune V3 voice ID or .wvc path.
+inline MvcVoice makeMvcFromBase(const std::string& base_id) {
+    const auto base = findBuiltinVoiceProfile(base_id);
+    MvcVoice mvc = makeMvcFromProfile(base, false);
+    mvc.base_voice_id = base.id;
+    mvc.id = base.id.empty() ? "custom_voice" : (base.id + "_custom");
+    mvc.display_name = base.display.empty() ? "Custom Voice" : (base.display + " (Derived)");
+    mvc.notes = base.display.empty() ? std::string() : ("Derived from " + base.display);
     return mvc;
 }
 
@@ -180,6 +193,23 @@ inline cask::Result<MvcVoice> loadMvc(const std::filesystem::path& path) {
 inline bool exportMvcToWvc(const std::filesystem::path& path, const MvcVoice& mvc) {
     const auto profile = resolveMvcToProfile(mvc);
     return wauvio::vocal::v3::save_profile(profile, path.string());
+}
+
+/// Loads a plain-text .wvc voicebank and exports a self-contained .mvc (Cask binary) file.
+inline bool exportWvcToMvc(const std::filesystem::path& wvc_path,
+                           const std::filesystem::path& mvc_out_path,
+                           std::string* err = nullptr) {
+    wauvio::vocal::v3::VoiceProfile profile;
+    if (!wauvio::vocal::v3::load_profile(wvc_path.string(), profile, err)) {
+        return false;
+    }
+    const MvcVoice mvc = makeMvcFromProfile(profile, true);
+    const auto r = saveMvc(mvc_out_path, mvc);
+    if (!r.ok()) {
+        if (err) *err = r.error();
+        return false;
+    }
+    return true;
 }
 
 /// Unified loader accepting either Melovio .mvc (Cask binary) or Wauvio .wvc (plain text).

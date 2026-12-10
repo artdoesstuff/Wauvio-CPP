@@ -1,4 +1,4 @@
-// Same melody, every built-in voice. Voices differ in tract (formants), range and default look.
+// Same melody, every installed .wvc voicebank. Voices differ in tract (formants), range and default look.
 #include "wauvio/vocal/v3.hpp"
 #include <cstdio>
 using namespace wauvio::vocal::v3;

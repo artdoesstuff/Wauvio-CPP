@@ -58,7 +58,7 @@ public:
 <h4 id="wauvio-vocal-yune-v3-singer-hpp-wauvio-vocal-v3-singer"><span class="ns">wauvio::vocal::v3::</span>class Singer</h4>
 <pre><code>class Singer
 public:
-    Singer() { set_profile(voice_yune()); }          // Yune is the default voice
+    Singer() { set_profile(default_profile()); }     // neutral generic default voice
     explicit Singer(const VoiceProfile&amp; p) { set_profile(p); }
     // Switch character: model, default look, lyric defaults and personas all come from the profile.
     // Call before adding notes (the default look applies to notes added afterwards).
@@ -153,12 +153,12 @@ class SingerInstrument : public wauvio::music::Instrument
 public:
     std::string lyric = "あ";
     Style style;
-    VoiceProfile profile = voice_yune();   // which character sings (default Yune)
+    VoiceProfile profile = default_profile(); // which character sings (load via make_voice())
     SingerInstrument() { name = "Japanese Female Singer"; }
     explicit SingerInstrument(std::string lyr) : lyric(std::move(lyr)) { name = "Japanese Female Singer"; }
     StereoBuffer render_note(const wauvio::music::Note&amp; n, int sample_rate = 0) const override
     std::vector&lt;wauvio::music::Articulation&gt; supported_articulations() const override</code></pre>
 </section>
-<div class="pager"><a href="vocal.html"><small>Previous</small>Vocal engine overview</a><a class="r" href="vocal-v3-style.html"><small>Next</small>v3 — Style, curves and lanes</a></div></div><aside class="toc" id="toc" aria-label="On this page"></aside></main>
+<div class="pager"><a href="vocal-v4.html"><small>Previous</small>v4 — Hybrid spectral engine</a><a class="r" href="vocal-v3-style.html"><small>Next</small>v3 — Style, curves and lanes</a></div></div><aside class="toc" id="toc" aria-label="On this page"></aside></main>
 </div>
 <script src="nav.js"></script></body></html>

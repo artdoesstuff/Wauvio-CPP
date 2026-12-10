@@ -23,39 +23,39 @@ struct MvcModelOverrides {
     std::array<float, 5> vowel_f2_delta = {0.f, 0.f, 0.f, 0.f, 0.f};
     std::array<float, 5> vowel_f3_delta = {0.f, 0.f, 0.f, 0.f, 0.f};
 
-    float f4 = 4300.f;
-    float f5 = 5600.f;
-    float f6 = 7200.f;
-    float singer_formant_hz = 3100.f;
-    float singer_formant_bw = 600.f;
+    float f4 = 3500.f;
+    float f5 = 4500.f;
+    float f6 = 5500.f;
+    float singer_formant_hz = 2800.f;
+    float singer_formant_bw = 500.f;
 
-    float rd_base = 0.95f;
-    float aspiration = 0.020f;
-    float tilt_hz_min = 2600.f;
-    float tilt_hz_max = 11000.f;
-    float synthetic = 0.65f;
+    float rd_base = 1.00f;
+    float aspiration = 0.015f;
+    float tilt_hz_min = 2400.f;
+    float tilt_hz_max = 9000.f;
+    float synthetic = 0.50f;
 
-    float vib_depth_st = 0.32f;
-    float vib_rate_hz = 5.7f;
+    float vib_depth_st = 0.25f;
+    float vib_rate_hz = 5.5f;
     float vib_delay = 0.30f;
     float vib_fade = 0.35f;
 
-    int range_low = 55;
-    int range_high = 81;
-    int hard_low = 48;
-    int hard_high = 88;
+    int range_low = 48;
+    int range_high = 84;
+    int hard_low = 36;
+    int hard_high = 96;
 };
 
 /// Engine-level Tune gain overrides (mirrors wauvio::vocal::v3::Tune).
 struct MvcTuneOverrides {
-    float out_scale = 0.65f;
-    float asp_gain = 3.00f;
-    float fric_gain = 0.30f;
-    float upper_gain = 4.40f;
-    float sing_gain = 2.40f;
+    float out_scale = 0.50f;
+    float asp_gain = 1.50f;
+    float fric_gain = 0.25f;
+    float upper_gain = 2.00f;
+    float sing_gain = 1.20f;
     float air_gain = 0.10f;
     float pre_gain = 1.0f;
-    float f23_gain = 30.0f;
+    float f23_gain = 12.0f;
 };
 
 /// Default Melovio post-processing stage bundled with an .mvc voice.
@@ -79,7 +79,7 @@ struct MvcVoice {
     std::vector<std::string> tags;
 
     /// Built-in Yune V3 base voice ID ("yune", "akari", "itsuki", "koharu", "mio", "reiha", "yune-old").
-    std::string base_voice_id = "yune";
+    std::string base_voice_id;
     /// Optional embedded .wvc text if derived from a non-builtin external bank.
     std::string embedded_base_wvc;
 

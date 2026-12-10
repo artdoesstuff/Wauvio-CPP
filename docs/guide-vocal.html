@@ -102,7 +102,7 @@ int main() {
     wauvio::StereoBuffer finished = process_vocal(dry, &quot;pop&quot;, &amp;mic, 44100, 110);
     wauvio::normalize(finished, 0.9);
     wauvio::save_wav_stereo(finished, &quot;vocal_05_polish.wav&quot;);
-}</code></pre><p class="muted"><a href="examples/vocal_05_polish.cpp" download>Download vocal_05_polish.cpp</a></p><p><strong>Try this:</strong> compare the four presets on the same line.</p><h2 id="vocal_06_voices">6. Compare the built-in voices</h2><p>Each voice has its own character and range. <code>voice_ids()</code> lists them, <code>make_voice</code> loads one (or a <code>.wvc</code> voicebank file). See <a href="vocal-v3-voices.html">Voices</a> for how to make your own.</p><pre><code>// Same melody, every built-in voice. Voices differ in tract (formants), range and default look.
+}</code></pre><p class="muted"><a href="examples/vocal_05_polish.cpp" download>Download vocal_05_polish.cpp</a></p><p><strong>Try this:</strong> compare the four presets on the same line.</p><h2 id="vocal_06_voices">6. Compare the bundled voicebanks</h2><p>Each voicebank has its own character and range. <code>voice_ids()</code> scans the voicebank folder for installed <code>.wvc</code> files and <code>make_voice</code> loads one by ID or path. See <a href="vocal-v3-voices.html">Voices</a> for how to make your own.</p><pre><code>// Same melody, every installed .wvc voicebank. Voices differ in tract (formants), range and default look.
 #include &quot;wauvio/vocal/v3.hpp&quot;
 #include &lt;cstdio&gt;
 using namespace wauvio::vocal::v3;

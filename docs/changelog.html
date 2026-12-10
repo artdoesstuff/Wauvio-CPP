@@ -1,11 +1,22 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>What’s new (v2.10.0) · Wauvio Docs</title><meta name="description" content="Changes in Wauvio 2.10.0 and earlier updates.">
+<title>What’s new (v2.11.0) · Wauvio Docs</title><meta name="description" content="Changes in Wauvio 2.11.0 and earlier updates.">
 <script>try{var t=localStorage.getItem("wauvio-docs:theme");if(t)document.documentElement.setAttribute("data-theme",t)}catch(e){}</script>
 <link rel="stylesheet" href="style.css"></head><body>
 <div class="layout">
 <nav class="side" id="sidebar" aria-label="Documentation"><noscript><a href="index.html">Documentation index</a></noscript></nav>
-<main><div class="content"><div class="crumbs">Overview</div><h1>What’s new in Wauvio 2.10.0</h1>
+<main><div class="content"><div class="crumbs">Overview</div><h1>What’s new in Wauvio 2.11.0</h1>
+
+<p><strong>Wauvio 2.11.0</strong> introduces <strong>Yune v4</strong> (<code>wauvio/vocal/v4.hpp</code>), a hybrid vocal synthesis engine pairing Yune v3’s continuous pitch and articulation core with compact <code>WVB2</code> spectral-residual voicebanks (<code>.wvb</code>), and establishes dedicated proprietary licensing (<code>VOICEBANK_EULA.md</code>) for all official voicebanks separate from the repository’s GPL-3.0 code license.</p>
+
+<h2>New in 2.11.0</h2>
+<table><thead><tr><th>Area</th><th>Change</th><th>Docs</th></tr></thead><tbody>
+<tr><td><strong>Yune v4 (<code>wauvio/vocal/v4.hpp</code>)</strong></td><td>New hybrid spectral singing engine (<code>wauvio::vocal::v4</code>) with <code>WVB2</code> <code>.wvb</code> voicebank loading (<code>WvbBank</code>, <code>make_voice</code>), spectral-residual synthesis (<code>hnm.hpp</code>), <code>v4::Singer</code> with vocal-booth room air, phrase breath intakes, <code>phrase_arc()</code>, streaming (<code>Stream</code>), automatic v3 fallback islands, and the <code>bake_bank</code> CLI (with optional <code>--imprint-vowels</code>).</td><td><a href="vocal-v4.html">v4 — Hybrid spectral engine</a></td></tr>
+<tr><td><strong>Bidirectional <code>.wvc</code> &harr; <code>.mvc</code> export</strong></td><td>Added <code>makeMvcFromProfile()</code>, <code>exportWvcToMvc()</code>, and <code>wauvio::vocal::v3::translate_wvc_to_mvc()</code> for exporting standalone <code>.wvc</code> voicebanks into self-contained Melovio <code>.mvc</code> files.</td><td><a href="melovio.html">Melovio</a></td></tr>
+<tr><td><strong>Voicebank licensing &amp; header separation (<code>VOICEBANK_EULA.md</code>)</strong></td><td>All official voicebanks across all generations (<code>.wvc</code>, <code>.wvb</code>, <code>.mvc</code>) are licensed separately under a proprietary End-User License Agreement, and all 12 compiled <code>voice-*.hpp</code> character headers plus <code>voice_gen.hpp</code> have been removed so every C++ header is pure GPL-3.0 engine code with neutral generic defaults. Voicebanks load dynamically from disk via <code>voice_ids()</code>, <code>make_voice()</code>, and <code>set_voicebank_dir()</code> / <code>WAUVIO_VOICEBANKS_DIR</code>.</td><td><a href="vocal.html">Vocal overview</a>, <a href="vocal-v3-voices.html">Voices</a>, <a href="vocal-v4.html">v4</a></td></tr>
+</tbody></table>
+
+<h2>Earlier release — Wauvio 2.10.0</h2>
 
 <p><strong>Wauvio 2.10.0</strong> introduces the <code>wauvio/melovio.hpp</code> module for native Melovio Studio (<code>.mvp</code> / <code>.mvc</code>) interoperability, resolves musical, DSP, concurrency, and serialization bugs across all modules, and optimizes hot paths in automation, FX, and SFX processing.</p>
 

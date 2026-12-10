@@ -1,0 +1,24 @@
+PROPRIETARY VOICEBANK LICENSE NOTICE
+====================================
+
+All voicebanks across all formats (.wvc, .wvb, .mvc, and any future formats)
+and any custom derivative voicebanks are proprietary assets licensed
+exclusively under VOICEBANK_EULA.md at the repository root.
+
+The repository's GNU General Public License v3.0 (LICENSE) applies ONLY to the
+Wauvio engine source code and does NOT apply to any voicebanks.
+
+Key terms (see ../../../../VOICEBANK_EULA.md for full text):
+- Individuals and studios may commercially release and monetize finished audio
+  outputs (songs, videos, games, etc.) royalty-free when rendered through an
+  Authorized Runtime.
+- Official Runtime Lock-In: Voicebanks and custom derivatives may ONLY be
+  loaded, executed, or rendered inside official builds from the Wauvio-CPP
+  and Melovio-Studio repositories, or compliant local third-party applications
+  that use an unmodified official Wauvio-CPP release as the sole loader and
+  renderer (no forks, no direct parsing, no bundling, no hosted SaaS/APIs).
+- Companies/studios/organizations may not extract/analyze/repurpose voicebank
+  data or tuning parameters, nor run/embed voicebanks outside Authorized
+  Runtimes.
+- Derivatives are permitted strictly to create standalone custom voicebanks
+  under these same terms.
