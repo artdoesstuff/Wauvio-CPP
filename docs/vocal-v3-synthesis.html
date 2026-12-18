@@ -11,7 +11,7 @@
 <h2>Pipeline</h2>
 <ol>
 <li><strong>Notes → events.</strong> <code>Singer::prepare_notes()</code> sorts notes, expands event tags into ordinary notes (per-event deterministic seeds) and applies humanisation, auto-expression and pressure. <code>SynthNote</code> holds <code>start</code>, <code>dur</code>, <code>midi</code>, <code>vel</code>, <code>style</code>, <code>morae</code>, <code>art</code>, <code>bend</code>, <code>glide_from</code>, <code>lanes</code>, <code>event</code>.</li>
-<li><strong>Articulation.</strong> <code>build_events()</code> and the <code>Articulator</code> turn morae into a <code>KeyTrack</code>: key-frames of <code>PV</code> parameter vectors (indices <code>F1 F2 F3 B1 B2 B3 TRK AMP VOICE ASP FRIC FRIC_F FRIC_BW …</code>). Mora timing comes from <code>mora_cum()</code>. Vowel formants, consonant loci (v3), coarticulation, voiceless-vowel devoicing, nasals, bursts and frication are all expressed as key-frames; each parameter has its own motion law (<code>param_motion</code>: log or linear, with a speed).</li>
+<li><strong>Articulation.</strong> <code>build_events()</code> and the <code>Articulator</code> turn morae into a <code>KeyTrack</code>: key-frames of <code>PV</code> parameter vectors (indices <code>F1 F2 F3 B1 B2 B3 TRK AMP VOICE ASP FRIC FRIC_F FRIC_BW … ELIS</code>). Mora timing comes from <code>mora_cum()</code>. Vowel formants, consonant loci (v3), V3.6 Japanese vocal elision (hiatus gliding, intervocalic <code>[ɦ]</code>/tap/stop lenition, graded <code>i</code>/<code>u</code> elision), coarticulation, nasals, bursts and frication are all expressed as key-frames; each parameter has its own motion law (<code>param_motion</code>: log or linear, with a speed).</li>
 <li><strong>Pitch and expression.</strong> <code>build_pitch_track()</code> and <code>build_expr_track()</code> produce millisecond-rate tracks.</li>
 <li><strong>Rendering.</strong> <code>VoiceRenderer(vm, sr)</code> produces audio from the three tracks via <code>render(...)</code> (whole buffer) or <code>stream(...)</code> (<code>VoiceStream</code>). The voice is a glottal source (LF-model-style, using precomputed <code>GlottalTables</code>) through a formant tract chain with a parallel upper-formant bank, singer’s formant, nasal anti-formant (notch), aspiration and frication noise, optional growl/fry/tremor/air and per-sample expression (<code>apply_expr</code>).</li>
 </ol>
@@ -41,6 +41,7 @@ enum PIdx { F1, F2, F3, B1, B2, B3, TRK, AMP, VOICE, ASP, FRIC, FRIC_F, FRIC_BW,
             RF1, RF2, RF3, RTRK,      // formants of the vowel this state belongs to (loudness reference)
             TRK2, RTRK2,              // F2 follows F0 (very high notes)
             FSC,                      // V3: tract-size scale applied to the fixed upper formants (F4..F6, singer's formant)
+            ELIS,                     // V3.6: elision amount (drives voiced formant/timbre slew continuity in VoiceStream)
             N_P };</code></pre>
 <h4 id="wauvio-vocal-yune-v3-synth-hpp-wauvio-vocal-v3-pv"><span class="ns">wauvio::vocal::v3::</span>struct PV</h4>
 <pre><code>struct PV
@@ -96,6 +97,7 @@ struct SynthNote
     NoteKind kind = NoteKind::Normal;
     float bid = 1.f;                // ガ行 nasalisation amount (Surf::NG from bidakuon)
     bool  next_vowel = false;       // the next sounding mora starts with a vowel/glide/h (for ん nasalisation)
+    float elide = 0.f;              // V3.6: graded high-vowel (i/u) elision amount (0..1)
 /// Cumulative mora boundaries (0..1, size = morae + 1) for one note. Uniform split when mora_weighting is 0
 /// and no explicit weights are given; otherwise weighted by mora type (ん/っ shorter, ー longer).
 inline std::vector&lt;double&gt; mora_cum(const std::vector&lt;Mora&gt;&amp; ms, float mora_weighting)
@@ -171,6 +173,7 @@ public:
     VoiceStream stream(const KeyTrack&amp; kt, const PitchTrack&amp; pt, double total_sec, uint32_t seed = 0xA17E5u,
                        const ExprTrack* ex = nullptr) const</code></pre>
 </section>
+<div class="note"><strong>v2.11.1 (Yune V3.6) updates:</strong> Added Japanese vocal elision (<code>Style::elision</code>, default <code>0.55f</code>) across six connected-singing mechanisms: vowel-to-vowel hiatus &amp; diphthong gliding, intervocalic voiced <code>[ɦ]</code> for <code>は</code>/<code>ひ</code>, liquid intervocalic tap for <code>ら行</code>, intervocalic voiced stop lenition (<code>[β/ð/ɣ]</code>) plus fast medial voiceless stop softening (&lt; 280 ms), graded high-vowel (<code>i</code>/<code>u</code>) elision, and active coarticulation/<code>ん</code> nasalization boost with elision-gated voiced formant/timbre slew in <code>VoiceStream::render_block()</code>. Setting <code>elision = 0.0f</code> preserves V3.5 per-mora behavior.</div>
 <div class="note"><strong>v2.9.0 updates:</strong> <code>VoiceStream</code> is up to 9.9× faster at steady state via short-circuited <code>interp_pv()</code>, hoisted <code>npole_</code> setup, block-rate <code>norm</code>, gated fricative/nasal filter updates &amp; resets (eliminating stale-state clicks), and <code>ScopedFlushDenormals</code>. <code>mora_cum()</code> guards zero/non-finite weights and <code>ASPIR</code> preserves <code>pre</code> on connected notes.</div>
 <div class="pager"><a href="vocal-v3-voices.html"><small>Previous</small>v3 — Voices, personas and voicebanks</a><a class="r" href="vocal-v3-ensemble-fx.html"><small>Next</small>v3 — Ensemble, FX chain and mic</a></div></div><aside class="toc" id="toc" aria-label="On this page"></aside></main>
 </div>

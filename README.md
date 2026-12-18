@@ -15,7 +15,7 @@ A header-only C++17 audio engine: synthesis, a large instrument library, effects
 | SoundFont | `wauvio/sf2.hpp` | Use `.sf2` files as instrument banks |
 | Compose | `wauvio/compose.hpp` | Generate chords, melodies and full songs from a key, tempo and mood |
 | SFX | `wauvio/sfx.hpp` | Sound-effect engine with a 369-preset catalog and CLI |
-| Vocal | `wauvio/vocal/v3.hpp`, `wauvio/vocal/v4.hpp` | Singing and speech synthesis (Yune v1–v3 formant & v4 hybrid spectral `.wvb`), kanji lyrics |
+| Vocal | `wauvio/vocal/v3.hpp` (recommended), `wauvio/vocal/v4.hpp` (optional) | Japanese singing and speech synthesis (Yune v3.6 formant + vocal elision; v1–v2 legacy; v4 optional hybrid spectral `.wvb`), kanji lyrics |
 | Melovio | `wauvio/melovio.hpp` | Load, render, and export Melovio Studio `.mvp` projects and `.mvc` derived voicebanks |
 
 ## Quick start

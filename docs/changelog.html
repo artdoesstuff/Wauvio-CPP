@@ -1,11 +1,21 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>What’s new (v2.11.0) · Wauvio Docs</title><meta name="description" content="Changes in Wauvio 2.11.0 and earlier updates.">
+<title>What’s new (v2.11.1) · Wauvio Docs</title><meta name="description" content="Changes in Wauvio 2.11.1 and earlier updates.">
 <script>try{var t=localStorage.getItem("wauvio-docs:theme");if(t)document.documentElement.setAttribute("data-theme",t)}catch(e){}</script>
 <link rel="stylesheet" href="style.css"></head><body>
 <div class="layout">
 <nav class="side" id="sidebar" aria-label="Documentation"><noscript><a href="index.html">Documentation index</a></noscript></nav>
-<main><div class="content"><div class="crumbs">Overview</div><h1>What’s new in Wauvio 2.11.0</h1>
+<main><div class="content"><div class="crumbs">Overview</div><h1>What’s new in Wauvio 2.11.1</h1>
+
+<p><strong>Wauvio 2.11.1</strong> (Yune V3.6 / Wauvio Vocal 2.9) focuses the vocal engine on natural, native-like Japanese singing in <strong><code>yune-v3</code></strong> by introducing <strong>Japanese Vocal Elision</strong> (<code>Style::elision</code>, <code>Singer::elision()</code>, and <code>.wvc</code>/persona serialization), while marking <strong><code>yune-v4</code></strong> as an optional experimental engine (development paused; <code>yune-v3</code> remains the recommended production choice).</p>
+
+<h2>New in 2.11.1</h2>
+<table><thead><tr><th>Area</th><th>Change</th><th>Docs</th></tr></thead><tbody>
+<tr><td><strong>Yune v3.6 — Japanese Vocal Elision (<code>yune-v3</code>)</strong></td><td>Added <code>Style::elision</code> (default <code>0.55f</code>; <code>0.0f</code> preserves V3.5 per-mora articulation), <code>Singer::elision(amount)</code>, persona and <code>.wvc</code> <code>style elision</code> serialization, and six connected-singing articulation upgrades: vowel-to-vowel hiatus &amp; diphthong gliding (suppressing artificial re-articulation dips), intervocalic voiced <code>[ɦ]</code> for <code>は</code>/<code>ひ</code>, liquid intervocalic tap for <code>ら行</code>, intervocalic voiced stop lenition (<code>[β/ð/ɣ]</code>) with fast medial voiceless stop softening, graded Japanese high-vowel (<code>i</code>/<code>u</code>) elision, and active coarticulation/<code>ん</code> nasalization boost with subtle elision-gated formant &amp; timbre slew in <code>VoiceStream</code>. Verified by 5 new <code>selfcheck</code> tests (87 checks total).</td><td><a href="vocal-v3.html">v3 Singer API</a>, <a href="vocal-v3-style.html">Style</a>, <a href="vocal-v3-synthesis.html">Synthesis</a></td></tr>
+<tr><td><strong>Vocal engine recommendation (<code>v3</code> vs <code>v4</code>)</strong></td><td>Reaffirmed <code>yune-v3</code> (<code>wauvio::vocal::current</code>) as the recommended Japanese vocal engine for production use. <code>yune-v4</code> remains in the library as an optional experimental engine with further development paused.</td><td><a href="vocal.html">Vocal overview</a>, <a href="vocal-v4.html">v4 (optional)</a></td></tr>
+</tbody></table>
+
+<h2>Earlier release — Wauvio 2.11.0</h2>
 
 <p><strong>Wauvio 2.11.0</strong> introduces <strong>Yune v4</strong> (<code>wauvio/vocal/v4.hpp</code>), a hybrid vocal synthesis engine pairing Yune v3’s continuous pitch and articulation core with compact <code>WVB2</code> spectral-residual voicebanks (<code>.wvb</code>), and establishes dedicated proprietary licensing (<code>VOICEBANK_EULA.md</code>) for all official voicebanks separate from the repository’s GPL-3.0 code license.</p>
 
