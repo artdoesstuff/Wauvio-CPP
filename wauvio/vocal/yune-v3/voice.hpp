@@ -202,6 +202,9 @@ namespace wauvio {
                 float medial_vot     = 0.f;   // 0..1: 0 = sung (full VOT on every syllable onset), 1 = speech (shorter medial VOT; say() uses 1)
                 float vc_transition  = 0.35f; // 0..1: mild vowel->consonant anticipation before closure (say() uses 1)
                 float prevoice_initial = 0.65f; // 0..1: warm voicing murmur before word-initial voiced stops in singing (say() uses 0)
+
+                // ---- V3.6 (native Japanese connected singing & vocal elision) ----
+                float elision        = 0.55f; // 0..1: natural Japanese vocal elision (vowel hiatus gliding, intervocalic lenition, voiced [ɦ], liquid tap, soft i/u reduction); 0 = V3.5
             };
 
             // Per-note override container: the effective Style for the note is already
@@ -231,7 +234,7 @@ namespace wauvio {
                     {"bidakuon",&Style::bidakuon},{"n_nasalize",&Style::n_nasalize},{"mumble",&Style::mumble},
                     {"transition_speed",&Style::transition_speed},{"vv_glide",&Style::vv_glide},{"devoice_max",&Style::devoice_max},
                     {"mora_weighting",&Style::mora_weighting},{"glottal_final",&Style::glottal_final},{"grit",&Style::grit},{"natural",&Style::natural},{"human",&Style::natural},
-                    {"vib_am",&Style::vib_am},{"vib_shape",&Style::vib_shape},{"vib_accel",&Style::vib_accel},{"coarticulation",&Style::coarticulation},{"prevoice_initial",&Style::prevoice_initial},{"vc_transition",&Style::vc_transition},{"medial_vot",&Style::medial_vot} };
+                    {"vib_am",&Style::vib_am},{"vib_shape",&Style::vib_shape},{"vib_accel",&Style::vib_accel},{"coarticulation",&Style::coarticulation},{"prevoice_initial",&Style::prevoice_initial},{"vc_transition",&Style::vc_transition},{"medial_vot",&Style::medial_vot},{"elision",&Style::elision} };
                 auto it = m.find(k); return it == m.end() ? nullptr : it->second;
             }
 
