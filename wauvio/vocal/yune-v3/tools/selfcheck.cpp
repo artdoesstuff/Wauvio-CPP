@@ -200,6 +200,48 @@ int main() {
         CHECK(f2_before_closure(0.f) < 1.005f, "vc_transition = 0: F2 has not moved 8 ms before the vowel ends (V2 behaviour)");
         CHECK(f2_before_closure(1.f) > 1.10f, "vc_transition = 1: F2 of /o/ has risen toward /k/ by the end of the vowel");
     }
+    // ---- V3.6 Japanese vocal elision ----
+    {
+        // 1. Vowel hiatus (さ -> い) suppresses the artificial re-articulation dip when elision > 0
+        auto min_hiatus_amp = [](float el) {
+            Singer s; s.natural(0.f); s.auto_expression(false); s.elision(el);
+            s.style().legato = 0.5f; s.note_sec(64, 0.25, "さ"); s.note_sec(66, 0.25, "い");
+            KeyTrack kt = s.key_track();
+            float a_ref = kt.at(0.15)[AMP], a_min = a_ref;
+            for (double t = 0.20; t <= 0.32; t += 0.001) a_min = std::min(a_min, kt.at(t)[AMP]);
+            return a_min / std::max(1e-5f, a_ref);
+        };
+        CHECK(min_hiatus_amp(0.8f) > min_hiatus_amp(0.0f) + 0.10f, "V3.6 elision smooths vowel-to-vowel hiatus (さ->い) dip");
+
+        // 2. Intervocalic /h/ stays partially voiced [ɦ] under elision
+        auto min_medial_h_voice = [](float el) {
+            Singer s; s.natural(0.f); s.auto_expression(false); s.elision(el);
+            s.note_sec(64, 0.25, "の"); s.note_sec(66, 0.25, "は");
+            KeyTrack kt = s.key_track();
+            float vmin = 1.f;
+            for (double t = 0.16; t <= 0.26; t += 0.001) vmin = std::min(vmin, kt.at(t)[VOICE]);
+            return vmin;
+        };
+        CHECK(min_medial_h_voice(0.0f) < 0.05f, "elision = 0: intervocalic /h/ drops voicing to 0 (V3.5 behaviour)");
+        CHECK(min_medial_h_voice(0.8f) > 0.30f, "V3.6 elision voices intervocalic /h/ as [ɦ]");
+
+        // 3. Intervocalic tap /r/ stays fuller (no deep amplitude hole) under elision
+        auto min_tap_amp = [](float el) {
+            Singer s; s.natural(0.f); s.auto_expression(false); s.elision(el);
+            s.note_sec(64, 0.25, "く"); s.note_sec(66, 0.25, "ら");
+            KeyTrack kt = s.key_track();
+            float a_ref = kt.at(0.15)[AMP], a_min = a_ref;
+            for (double t = 0.20; t <= 0.27; t += 0.001) a_min = std::min(a_min, kt.at(t)[AMP]);
+            return a_min / std::max(1e-5f, a_ref);
+        };
+        CHECK(min_tap_amp(0.8f) > min_tap_amp(0.0f) + 0.15f, "V3.6 elision keeps intervocalic tap /r/ connected");
+
+        // 4. .wvc round-trip preserves style elision
+        VoiceProfile vp, vp2 = default_profile(); std::string err;
+        make_voice("yune", vp, &err); vp.style.elision = 0.82f;
+        CHECK(profile_from_text(profile_to_text(vp), vp2, &err) && std::fabs(vp2.style.elision - 0.82f) < 1e-3f,
+              "V3.6 style elision survives .wvc round trip");
+    }
     // ---- source: no NaN/inf at extreme pitches ----
     for (int midi : { 40, 60, 84, 96 }) {
         Singer s; s.note_sec(midi, 0.5, "あ");

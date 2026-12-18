@@ -168,6 +168,7 @@ namespace wauvio {
                         TRK2, RTRK2,              // F2 follows F0 (very high notes)
                         FSC,                      // V3: tract-size scale applied to the fixed upper formants (F4..F6, singer's formant)
                         CF0,                      // V3: consonant-induced F0 micro-perturbation (semitones, decays to 0 after release)
+                        ELIS,                     // V3.6: vocal elision amount (0..1) for voiced vocal-tract continuity
                         N_P };
 
             struct PV {
@@ -260,6 +261,7 @@ namespace wauvio {
                 wauvio::music::Articulation art = wauvio::music::Articulation::Sustain;
                 Vowel v = Vowel::A;
                 bool devoiced = false;
+                float elide   = 0.f;            // V3.6: 0..1 graded soft high-vowel elision (i/u between voiceless consonants)
                 bool first_in_note = false;
                 Surf next_surf = Surf::None;    // for ん place assimilation
                 NoteKind kind = NoteKind::Normal;
@@ -334,17 +336,29 @@ namespace wauvio {
                     }
                     evs[i].next_surf = ns; evs[i].next_vowel = nv;
                 }
-                // devoicing of short i/u between voiceless consonants
+                // devoicing & V3.6 graded vocal elision of short i/u between voiceless consonants (or phrase-final)
                 for (size_t i = 0; i < evs.size(); ++i) {
                     Ev& e = evs[i];
                     if (!e.st.devoicing || e.m.longv || e.m.nasal || e.m.geminate) continue;
                     if (e.v != Vowel::I && e.v != Vowel::U) continue;
                     if (!is_obstruent_unvoiced(e.sm.surf)) continue;
-                    if (e.t1 - e.t0 > static_cast<double>(e.st.devoice_max)) continue;
                     const Surf ns = e.next_surf;
-                    bool next_ok = (ns == Surf::None) || is_obstruent_unvoiced(ns) || ns == Surf::GEM;
-                    // only if the next sounding mora actually follows closely (or phrase ends)
-                    if (next_ok) e.devoiced = true;
+                    const bool next_ok = (ns == Surf::None) || is_obstruent_unvoiced(ns) || ns == Surf::GEM;
+                    if (!next_ok) continue;
+                    const double dur = e.t1 - e.t0;
+                    const float elis = clamp01(e.st.elision);
+                    const double dmax = static_cast<double>(e.st.devoice_max);
+                    if (dur <= dmax) {
+                        e.devoiced = true;
+                        e.elide = elis;
+                    } else if (elis > 0.f) {
+                        // V3.6: soft graded reduction for slightly longer high vowels (e.g. fast 8th-note すき/して/です)
+                        const double soft_max = dmax * (1.0 + 0.55 * static_cast<double>(elis));
+                        if (dur <= soft_max) {
+                            const double u = 1.0 - (dur - dmax) / std::max(1e-4, soft_max - dmax);
+                            e.elide = static_cast<float>(u) * elis;
+                        }
+                    }
                 }
                 return evs;
             }
@@ -440,6 +454,7 @@ namespace wauvio {
                     p[TRK2] = vt.f2_track; p[RTRK2] = p[TRK2];
                     p[FSC] = sf;                                              // V3: tract-size scale for F4..F6 / singer's formant
                     p[CF0] = 0.f;
+                    p[ELIS] = clamp01(s.elision);
                     const float loud = (e.vel - 0.5f) * s.dynamic_timbre;
                     p[AMP] = vel_amp(e) * vt.gain * (1.f + 0.07f * s.natural * vary(seed_, e.t0, 61u));   // V3: per-syllable level
                     p[VOICE] = 1.f;
@@ -457,7 +472,25 @@ namespace wauvio {
                     using A = wauvio::music::Articulation;
                     if (e.art == A::Whisper) { p[VOICE] = 0.f; p[ASP] = 1.1f; p[AMP] *= 1.3f; }
                     else if (e.art == A::Breath) { p[VOICE] = 0.55f; p[ASP] = 0.65f; }
-                    if (e.devoiced) { p[VOICE] = 0.f; p[ASP] = 0.9f; p[AMP] *= 0.75f; }
+                    if (e.devoiced) {
+                        if (e.elide > 0.f) {
+                            // V3.6: softer whispered/semi-voiced Japanese elision instead of harsh white noise
+                            p[VOICE] = 0.14f * e.elide;
+                            p[ASP]   = 0.90f - 0.36f * e.elide;
+                            p[AMP]  *= 0.75f - 0.13f * e.elide;
+                            p[TILT] *= 1.f - 0.18f * e.elide;
+                            p[SING] *= 1.f - 0.65f * e.elide;
+                        } else {
+                            p[VOICE] = 0.f; p[ASP] = 0.9f; p[AMP] *= 0.75f;
+                        }
+                    } else if (e.elide > 0.05f) {
+                        // V3.6: gentle partial elision of short i/u (e.g. すき -> s'ki) preserving sung pitch
+                        p[VOICE] = 1.f - 0.62f * e.elide;
+                        p[ASP]   = std::min(0.85f, p[ASP] + 0.34f * e.elide);
+                        p[AMP]  *= 1.f - 0.28f * e.elide;
+                        p[RD]    = std::min(2.45f, p[RD] + 0.45f * e.elide);
+                        p[SING] *= 1.f - 0.50f * e.elide;
+                    }
                     return p;
                 }
 
@@ -533,20 +566,25 @@ namespace wauvio {
                             // vowel -> vowel (or long-vowel continuation)
                             const bool same = prev->v == e.v;
                             const PV pv = vowel_state(*prev, prev->v);
+                            const float elis = clamp01(st.elision);
+                            const float eff_vv = std::max(st.vv_glide, 0.72f * elis);
                             double trvv = same ? 0.025 : std::min(0.095, 0.45 * std::min(prev->t1 - prev->t0, share));
-                            if (!same && st.vv_glide > 0.f)                    // diphthong-aware: longer glide
-                                trvv = std::max(trvv, std::min(0.095 + 0.07 * static_cast<double>(st.vv_glide), 0.6 * std::min(prev->t1 - prev->t0, share)));
+                            if (!same && eff_vv > 0.f)                         // diphthong/hiatus-aware: longer smooth glide
+                                trvv = std::max(trvv, std::min(0.095 + 0.07 * static_cast<double>(eff_vv), 0.62 * std::min(prev->t1 - prev->t0, share)));
                             trvv = std::max(0.012, trvv);
                             if (st.transition_speed != 1.f) trvv /= std::max(0.2, static_cast<double>(st.transition_speed));
                             kt.push(std::max(kt.last_t(), T - 0.25 * trvv), kt.at(std::max(kt.last_t(), T - 0.25 * trvv)));
-                            // re-articulation dip when notes change on the same vowel (not for ー)
+                            // re-articulation dip when notes change (V3.6: elision suppresses artificial chop across vowel hiatus)
                             if (!e.m.longv && e.first_in_note) {
-                                const float dip = 0.55f * (1.f - st.legato);
-                                PV d = lerp_pv(pv, V, 0.5f); d[AMP] *= (1.f - dip);
-                                kt.push(T + 0.25 * trvv, d);
+                                float dip = 0.55f * (1.f - st.legato);
+                                if (elis > 0.f) dip *= same ? (1.f - 0.45f * elis) : (1.f - 0.88f * elis);
+                                if (dip > 0.02f) {
+                                    PV d = lerp_pv(pv, V, 0.5f); d[AMP] *= (1.f - dip);
+                                    kt.push(T + 0.25 * trvv, d);
+                                }
                             }
-                            if (!same) {                                        // natural tongue-leads-jaw glide (subtle by default, stronger with vv_glide)
-                                const float lead = 0.05f + 0.07f * clamp01(st.vv_glide);
+                            if (!same) {                                        // natural tongue-leads-jaw glide
+                                const float lead = 0.05f + 0.07f * clamp01(eff_vv);
                                 PV a = kt.at(kt.last_t()), mid = a;
                                 for (int i = 0; i < N_P; ++i) {
                                     float fr = 0.5f;
@@ -592,10 +630,11 @@ namespace wauvio {
                 void emit_nasal_mora(KeyTrack& kt, const Ev& e, const Ev* prev, const Ev* next, bool next_contig, const PV& Vown) const {
                     const Style& st = e.st;
                     PV N = nasal_state(e, e.next_surf, prev ? vowel_state(*prev, prev->v) : Vown);
-                    if (st.n_nasalize > 0.f && e.next_vowel) {              // ん before a vowel/glide: nasalised vowel, not a full closure
+                    const float eff_nnas = st.n_nasalize > 0.f ? std::min(1.f, st.n_nasalize + 0.30f * clamp01(st.elision)) : 0.f;
+                    if (eff_nnas > 0.f && e.next_vowel) {                   // ん before a vowel/glide: nasalised vowel, not a full closure
                         PV Vn = prev ? vowel_state(*prev, prev->v) : Vown;
                         Vn[NASAL] = 0.7f; Vn[NZ] = 1250.f; Vn[AMP] = N[AMP];
-                        N = lerp_pv(N, Vn, st.n_nasalize);
+                        N = lerp_pv(N, Vn, eff_nnas);
                     }
                     const bool prev_contig = prev && (e.t0 - prev->t1 < 0.006);
                     const double tr = std::min(0.05, 0.35 * (e.t1 - e.t0));
@@ -706,10 +745,26 @@ namespace wauvio {
                     // V3 (measured on one Japanese speaker): voiceless stops inside a phrase have a much shorter VOT than at
                     // the start of one (about 13 / 17 / 28 ms for p / t / k against 22 / 27 / 46 ms), so the aspiration part
                     // is shortened when the stop follows a vowel directly (not after a rest, not after a geminate).
+                    const float elis = clamp01(st.elision);
                     const bool medial_stop = prev && (T - prev->t1) < 0.030 && !prev->m.geminate;
                     if (kind == STOP && !voiced && medial_stop) {
                         const double med = (pl == VELAR) ? 0.018 : (pl == ALVEOLAR ? 0.008 : 0.005);
-                        sp.rel += (med - sp.rel) * static_cast<double>(std::min(1.f, std::max(0.f, st.medial_vot)));   // 0 in singing (measured), 1 in say()
+                        // V3.6: on fast connected notes (< 280 ms), elision softens medial stop VOT & closure
+                        const double fast_u = (elis > 0.f && gem_extra == 0.0 && share < 0.28) ? std::min(1.0, (0.28 - share) / 0.12) : 0.0;
+                        const double eff_mvot = std::max(static_cast<double>(clamp01(st.medial_vot)), 0.55 * static_cast<double>(elis) * fast_u);
+                        sp.rel += (med - sp.rel) * eff_mvot;
+                        if (fast_u > 0.0) {
+                            sp.clo *= 1.0 - 0.22 * static_cast<double>(elis) * fast_u;
+                            burst_a *= static_cast<float>(1.0 - 0.20 * static_cast<double>(elis) * fast_u);
+                        }
+                    }
+                    if (kind == STOP && voiced && medial_stop && gem_extra == 0.0 && elis > 0.f) {
+                        // V3.6: Japanese intervocalic voiced stop lenition (b/d/g -> soft [β/ð/ɣ])
+                        sp.clo *= 1.0 - 0.34 * static_cast<double>(elis);
+                        burst_a *= 1.f - 0.38f * elis;
+                    }
+                    if (kind == TAP && medial_stop && elis > 0.f) {
+                        sp.rel *= 1.0 - 0.22 * static_cast<double>(elis);
                     }
                     double total = (sp.clo + sp.bur + sp.rel) * dscale;
                     if (kind == GLIDE) total = 0.030;
@@ -750,7 +805,8 @@ namespace wauvio {
                         if (st.coarticulation > 0.f && prev && prev->v != e.v && !prev->m.nasal && !prev->m.geminate && kind != GLIDE) {
                             const double ta = std::max(kt.last_t(), ts - 0.12);
                             if (ta < ts - 0.012) kt.push(ta, kt.at(kt.last_t()));
-                            const float amt = 0.20f * st.coarticulation;
+                            const float eff_coart = std::min(1.f, st.coarticulation + 0.35f * elis);
+                            const float amt = 0.22f * eff_coart;
                             for (int i : { static_cast<int>(F1), static_cast<int>(F2), static_cast<int>(F3) }) from[i] += (V[i] - from[i]) * amt;
                         }
                         // V3 VC transition: the vowel's formants start moving toward the consonant's locus a few ms BEFORE the
@@ -775,8 +831,10 @@ namespace wauvio {
                     PV closed = silent_like(L);
                     closed[FRIC_F] = fric_f; closed[FRIC_BW] = fric_bw; closed[NZ] = 1500;
                     // voiced closure ("voice bar") : low, muffled, quiet voicing
-                    PV bar = L; bar[AMP] = AV * 0.42f; bar[VOICE] = 1; bar[ASP] = 0; bar[FRIC] = 0;
-                    bar[TILT] = 600; bar[HI] = 0; bar[SING] = 0; bar[F1] = 230; bar[B1] = 120; bar[TRK] = 1.f;
+                    const float lenit = (!prev_gap && voiced && gem_extra == 0.0) ? elis : 0.f;
+                    PV bar = L; bar[AMP] = AV * (0.42f + 0.24f * lenit); bar[VOICE] = 1; bar[ASP] = 0; bar[FRIC] = 0;
+                    bar[TILT] = 600.f + 1150.f * lenit; bar[HI] = 0.24f * lenit; bar[SING] = 0.15f * lenit;
+                    bar[F1] = 230.f + 55.f * lenit; bar[B1] = 120.f; bar[TRK] = 1.f;
                     bar[FRIC_F] = fric_f; bar[FRIC_BW] = fric_bw;
 
                     double tr_in = std::min(0.040 * (1.15 - 0.3 * st.vowel_clarity), 0.45 * share);
@@ -846,7 +904,11 @@ namespace wauvio {
                         }
                         case ASPIR: {
                             // h / ç / ɸ : breath noise shaped by the *following* vowel's formants
-                            PV h = V; h[VOICE] = 0; h[ASP] = std::min(1.2f, asp_a * vs); h[AMP] = AV * 0.85f;
+                            const bool medial_h = (!prev_gap && elis > 0.f && (sf == Surf::H || sf == Surf::HY));
+                            PV h = V;
+                            h[VOICE] = medial_h ? (0.54f * elis) : 0.f;
+                            h[ASP]   = std::min(1.2f, asp_a * vs * (medial_h ? (1.f - 0.30f * elis) : 1.f));
+                            h[AMP]   = AV * (medial_h ? (0.85f + 0.09f * elis) : 0.85f);
                             if (kind == ASPIR && sf == Surf::HY) { h[F2] = 0.5f * (V[F2] + 2600.f); h[B2] = 110.f; }
                             if (sf == Surf::FU) { h[F1] = 330; h[F2] = 1100; h[F3] = 2600; h[TRK] = 0; }
                             h[TILT] = V[TILT]; h[HI] = V[HI] * 0.5f;
@@ -870,11 +932,12 @@ namespace wauvio {
                             break;
                         }
                         case TAP: {
-                            PV d = L; d[F1] = 340; d[AMP] = AV * 0.28f; d[VOICE] = 1; d[ASP] = V[ASP]; d[FRIC] = 0;
-                            d[TILT] = V[TILT] * 0.6f; d[HI] = V[HI] * 0.4f; d[SING] = 0; d[RD] = V[RD];
+                            const float rt = (!prev_gap) ? elis : 0.f;
+                            PV d = L; d[F1] = 340.f + 35.f * rt; d[AMP] = AV * (0.28f + 0.36f * rt); d[VOICE] = 1; d[ASP] = V[ASP]; d[FRIC] = 0;
+                            d[TILT] = V[TILT] * (0.60f + 0.24f * rt); d[HI] = V[HI] * (0.40f + 0.30f * rt); d[SING] = V[SING] * 0.35f * rt; d[RD] = V[RD];
                             const double tm = ts + 0.45 * lead;
                             kt.push(tm, d);
-                            PV b = d; b = fricvec(b, 0.20f, 3800, 3000); b[AMP] = AV * 0.30f;
+                            PV b = d; b = fricvec(b, 0.20f * (1.f - 0.55f * rt), 3800, 3000); b[AMP] = AV * (0.30f + 0.36f * rt);
                             kt.push(tm + 0.006, b);
                             PV r = blend_formants(L, V, 0.55f); r[AMP] = AV * 0.9f; r[VOICE] = 1; r[ASP] = V[ASP];
                             r[TILT] = V[TILT]; r[HI] = V[HI]; r[SING] = V[SING]; r[RD] = V[RD];
@@ -1173,6 +1236,19 @@ namespace wauvio {
                     if (p[NASAL] > 0.001f) {
                         const float nb = p[NASAL] * vm_.nasal_bw_widen;
                         p[B1] *= 1.f + nb; p[B2] *= 1.f + 0.5f * nb; p[B3] *= 1.f + 0.3f * nb;
+                    }
+                    // V3.6: subtle voiced vocal-tract continuity when elision > 0 (0 = bit-identical V3.5)
+                    if (s0 > 0 && p[ELIS] > 0.01f && p[VOICE] > 0.45f && prev_[VOICE] > 0.45f) {
+                        const float tau_f = 0.012f * p[ELIS];
+                        const float af = 1.f - std::exp(-static_cast<float>(blk) / (tau_f * sr));
+                        for (int idx : { (int)F1, (int)F2, (int)F3, (int)B1, (int)B2, (int)B3 }) {
+                            if (prev_[idx] > 10.f) p[idx] = prev_[idx] + (p[idx] - prev_[idx]) * af;
+                        }
+                        const float tau_t = 0.010f * p[ELIS];
+                        const float at = 1.f - std::exp(-static_cast<float>(blk) / (tau_t * sr));
+                        for (int idx : { (int)RD, (int)TILT, (int)HI, (int)SING }) {
+                            p[idx] = prev_[idx] + (p[idx] - prev_[idx]) * at;
+                        }
                     }
 
                     float f1 = p[F1], f2 = p[F2], f3 = p[F3];

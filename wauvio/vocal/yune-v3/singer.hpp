@@ -132,6 +132,8 @@ namespace wauvio {
                     human_.on = true; human_.timing = 0.018 * a; human_.pitch = 0.09 * a; human_.length = 0.05 * a; human_.bias = 0.004 * a;
                     human_.entry = 0.15 * a; human_.tone = 0.6 * a; human_.pressure = 0.7 * a; human_.seed = take; seed_ = 0xA17E5u + take * 7919u; return *this;
                 }
+                // V3.6: native Japanese vocal elision (0 = V3.5 mora-by-mora, 0.55 = default singing, 0.85..1.0 = ultra-fluid).
+                Singer& elision(float amount = 0.55f) { style_.elision = clamp01(amount); return *this; }
                 // V2: rule-based expression (vibrato shape, phrase-end, dynamics). Only fills fields left at defaults.
                 Singer& auto_expression(bool on = true, double phrase_gap = 0.30) { auto_.on = on; auto_.phrase_gap = phrase_gap; return *this; }
                 AutoExpr& auto_expression_options() { return auto_; }

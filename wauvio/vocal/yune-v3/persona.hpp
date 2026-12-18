@@ -30,7 +30,7 @@ namespace wauvio {
                     &Style::formant_shift, &Style::mouth_open, &Style::growl, &Style::tremor, &Style::tremor_rate,
                     &Style::fry, &Style::air, &Style::reg, &Style::glottal_onset, &Style::undershoot, &Style::porta_interval,
                     &Style::mumble, &Style::grit,
-                    &Style::vib_am, &Style::vib_shape, &Style::vib_accel, &Style::coarticulation, &Style::prevoice_initial, &Style::vc_transition };
+                    &Style::vib_am, &Style::vib_shape, &Style::vib_accel, &Style::coarticulation, &Style::prevoice_initial, &Style::vc_transition, &Style::elision };
                 return f;
             }
 
@@ -90,7 +90,7 @@ namespace wauvio {
                             "vibrato_rate","vibrato_delay","vibrato_fade","portamento","pitch_response","overshoot","scoop","exit_fall","drift","micro",
                             "consonant_strength","consonant_duration","vowel_clarity","legato","attack_sharpness","release","dynamic_timbre",
                             "formant_shift","mouth_open","growl","tremor","tremor_rate","fry","air","reg","glottal_onset","undershoot","porta_interval","mumble","grit",
-                            "vib_am","vib_shape","vib_accel","coarticulation","prevoice_initial","vc_transition" })
+                            "vib_am","vib_shape","vib_accel","coarticulation","prevoice_initial","vc_transition","elision" })
                             if (style_field(k) == m) { f << k << " " << p->look.*m << "\n"; break; }
                     }
                     return true;
