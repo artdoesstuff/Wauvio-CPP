@@ -82,6 +82,12 @@ inline MvcVoice makeMvcFromProfile(const wauvio::vocal::v3::VoiceProfile& base, 
     mvc.style_overrides["fry"] = base.style.fry;
     mvc.style_overrides["air"] = base.style.air;
     mvc.style_overrides["reg"] = base.style.reg;
+    mvc.style_overrides["reg_auto"] = base.style.reg_auto;
+    mvc.style_overrides["elision"] = base.style.elision;
+    mvc.style_overrides["phrase_shaping"] = base.style.phrase_shaping;
+    mvc.style_overrides["fast_clarity"] = base.style.fast_clarity;
+    mvc.style_overrides["fricative_polish"] = base.style.fricative_polish;
+    mvc.style_overrides["body_warmth"] = base.style.body_warmth;
 
     return mvc;
 }

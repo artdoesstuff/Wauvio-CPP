@@ -169,6 +169,9 @@ namespace wauvio {
                         FSC,                      // V3: tract-size scale applied to the fixed upper formants (F4..F6, singer's formant)
                         CF0,                      // V3: consonant-induced F0 micro-perturbation (semitones, decays to 0 after release)
                         ELIS,                     // V3.6: vocal elision amount (0..1) for voiced vocal-tract continuity
+                        PSHAPE,                   // V3.7: phrase shaping / smooth voice-adaptive passaggio (0..1)
+                        FPOL,                     // V3.7: dual-band fricative & sibilant polish (0..1)
+                        BWARM,                    // V3.7: lightweight time-domain vocal-body warmth & Klatt-honk relief (0..1)
                         N_P };
 
             struct PV {
@@ -439,8 +442,13 @@ namespace wauvio {
                         const float k = 0.35f * s.mumble;
                         p[F1] += (500.f * sf - p[F1]) * k; p[F2] += (1500.f * sf - p[F2]) * k;
                     }
+                    const float fast_cl = clamp01(s.fast_clarity);
+                    const double ev_share = std::max(0.0, e.t1 - e.t0);
+                    const float fast_u = (fast_cl > 0.f && ev_share < 0.22)
+                        ? static_cast<float>(std::min(1.0, (0.22 - ev_share) / 0.13)) * fast_cl : 0.f;
+                    const float fast_bw = 1.f - 0.08f * fast_u;
                     const float soft_bw = 1.f + 0.08f * std::max(0.f, 0.6f - e.vel);
-                    p[B1] = vt.b1 * bws * soft_bw; p[B2] = vt.b2 * bws * soft_bw; p[B3] = vt.b3 * bws;
+                    p[B1] = vt.b1 * bws * soft_bw * fast_bw; p[B2] = vt.b2 * bws * soft_bw * fast_bw; p[B3] = vt.b3 * bws;
                     p[TRK] = vt.f1_track * (0.6f + 0.4f * s.vowel_clarity);
                     p[RF1] = p[F1]; p[RF2] = p[F2]; p[RF3] = p[F3]; p[RTRK] = p[TRK];
                     if (s.natural > 0.f) {
@@ -454,7 +462,10 @@ namespace wauvio {
                     p[TRK2] = vt.f2_track; p[RTRK2] = p[TRK2];
                     p[FSC] = sf;                                              // V3: tract-size scale for F4..F6 / singer's formant
                     p[CF0] = 0.f;
-                    p[ELIS] = clamp01(s.elision);
+                    p[ELIS]   = clamp01(s.elision);
+                    p[PSHAPE] = clamp01(s.phrase_shaping);
+                    p[FPOL]   = clamp01(s.fricative_polish);
+                    p[BWARM]  = clamp01(s.body_warmth);
                     const float loud = (e.vel - 0.5f) * s.dynamic_timbre;
                     p[AMP] = vel_amp(e) * vt.gain * (1.f + 0.07f * s.natural * vary(seed_, e.t0, 61u));   // V3: per-syllable level
                     p[VOICE] = 1.f;
@@ -571,7 +582,10 @@ namespace wauvio {
                             double trvv = same ? 0.025 : std::min(0.095, 0.45 * std::min(prev->t1 - prev->t0, share));
                             if (!same && eff_vv > 0.f)                         // diphthong/hiatus-aware: longer smooth glide
                                 trvv = std::max(trvv, std::min(0.095 + 0.07 * static_cast<double>(eff_vv), 0.62 * std::min(prev->t1 - prev->t0, share)));
-                            trvv = std::max(0.012, trvv);
+                            const float fast_vv = (st.fast_clarity > 0.f && share < 0.22)
+                                ? static_cast<float>(std::min(1.0, (0.22 - share) / 0.13)) * clamp01(st.fast_clarity) : 0.f;
+                            if (fast_vv > 0.f) trvv *= 1.0 - 0.35 * static_cast<double>(fast_vv);
+                            trvv = std::max(fast_vv > 0.f ? 0.010 : 0.012, trvv);
                             if (st.transition_speed != 1.f) trvv /= std::max(0.2, static_cast<double>(st.transition_speed));
                             kt.push(std::max(kt.last_t(), T - 0.25 * trvv), kt.at(std::max(kt.last_t(), T - 0.25 * trvv)));
                             // re-articulation dip when notes change (V3.6: elision suppresses artificial chop across vowel hiatus)
@@ -766,6 +780,25 @@ namespace wauvio {
                     if (kind == TAP && medial_stop && elis > 0.f) {
                         sp.rel *= 1.0 - 0.22 * static_cast<double>(elis);
                     }
+                    // V3.7: tempo-adaptive fast-passage articulation (160-190+ BPM clarity)
+                    // Tightens consonant time-budget while keeping bursts & fricatives crisp so rapid vowels keep a clear core.
+                    const float fast_cl = clamp01(st.fast_clarity);
+                    const double fast_art = (fast_cl > 0.f && gem_extra == 0.0 && share < 0.22)
+                        ? std::min(1.0, (0.22 - share) / 0.13) * static_cast<double>(fast_cl) : 0.0;
+                    if (fast_art > 0.0) {
+                        if (kind == STOP) {
+                            sp.clo *= 1.0 - 0.26 * fast_art;
+                            sp.rel *= 1.0 - 0.22 * fast_art;
+                            burst_a *= static_cast<float>(1.0 + 0.16 * fast_art);
+                        } else if (kind == FRICATIVE || kind == AFFR) {
+                            sp.clo *= 1.0 - 0.24 * fast_art;
+                            sp.rel *= 1.0 - 0.30 * fast_art;
+                            burst_a *= static_cast<float>(1.0 + 0.14 * fast_art);
+                            fric_a  *= static_cast<float>(1.0 - 0.06 * fast_art);
+                        } else if (kind == ASPIR || kind == NASAL_) {
+                            sp.rel *= 1.0 - 0.24 * fast_art;
+                        }
+                    }
                     double total = (sp.clo + sp.bur + sp.rel) * dscale;
                     if (kind == GLIDE) total = 0.030;
                     if (kind == NASAL_ || kind == TAP) total = sp.rel * dscale;
@@ -839,8 +872,9 @@ namespace wauvio {
 
                     double tr_in = std::min(0.040 * (1.15 - 0.3 * st.vowel_clarity), 0.45 * share);
                     if (e.sm.palatal) tr_in = std::min(0.060, 0.5 * share);
+                    if (fast_art > 0.0) tr_in = std::min(tr_in * (1.0 - 0.42 * fast_art), 0.36 * share);
                     if (st.transition_speed != 1.f) tr_in /= std::max(0.2, static_cast<double>(st.transition_speed));
-                    tr_in = std::max(0.014, tr_in);
+                    tr_in = std::max(fast_art > 0.0 ? 0.009 : 0.014, tr_in);
 
                     auto fricvec = [&](PV p, float a, float f, float bw) { p[FRIC] = a * AV * 1.0f * vs / 1.1f; p[FRIC_F] = f; p[FRIC_BW] = bw; return p; };
 
@@ -893,9 +927,11 @@ namespace wauvio {
                             if (voiced) { fr[TILT] = 3500; fr[HI] = 0.25f; fr[SING] = 0.f; }
                             PV pre = silent_like(fr); pre[FRIC] = 0; pre[FRIC_F] = fric_f; pre[FRIC_BW] = fric_bw;
                             if (!prev_gap) pre = kt.at(kt.last_t()), pre[FRIC_F] = fric_f, pre[FRIC_BW] = fric_bw;
+                            const double fr_atk = (fast_art > 0.0) ? std::min(0.012, 0.26 * rel) : std::min(0.016, 0.3 * rel);
+                            const double fr_tail = (fast_art > 0.0) ? 0.012 : 0.014;
                             kt.push(ts, pre);
-                            kt.push(ts + std::min(0.016, 0.3 * rel), fr);
-                            kt.push(std::max(ts + 0.017, T - 0.014), fr);
+                            kt.push(ts + fr_atk, fr);
+                            kt.push(std::max(ts + fr_atk + 0.001, T - fr_tail), fr);
                             PV tail = blend_formants(L, V, 0.5f); tail = fricvec(tail, 0.f, fric_f, fric_bw);
                             tail[FRIC] = fr[FRIC] * 0.15f;
                             tail[AMP] = AV * 0.7f; tail[VOICE] = 1; tail[ASP] = V[ASP]; tail[TILT] = V[TILT]; tail[HI] = V[HI]; tail[SING] = V[SING]; tail[RD] = V[RD];
@@ -1078,9 +1114,47 @@ namespace wauvio {
                 }
             };
 
+            // Lightweight DF-II transposed biquad for V3.7 time-domain vocal-body warmth & Klatt-honk relief.
+            struct WarmthBiquad {
+                double b0 = 1.0, b1 = 0.0, b2 = 0.0, a1 = 0.0, a2 = 0.0;
+                double z1 = 0.0, z2 = 0.0;
+                void reset() { z1 = 0.0; z2 = 0.0; }
+                void set_peaking(double sr, double f0, double q, double db_gain) {
+                    const double A = std::pow(10.0, db_gain / 40.0);
+                    const double w0 = TWO_PI * std::min(0.45 * sr, std::max(20.0, f0)) / sr;
+                    const double cw = std::cos(w0), sw = std::sin(w0);
+                    const double alpha = sw / (2.0 * std::max(0.1, q));
+                    const double a0 = 1.0 + alpha / A;
+                    b0 = (1.0 + alpha * A) / a0;
+                    b1 = (-2.0 * cw) / a0;
+                    b2 = (1.0 - alpha * A) / a0;
+                    a1 = (-2.0 * cw) / a0;
+                    a2 = (1.0 - alpha / A) / a0;
+                }
+                void set_high_shelf(double sr, double f0, double slope, double db_gain) {
+                    const double A = std::pow(10.0, db_gain / 40.0);
+                    const double w0 = TWO_PI * std::min(0.45 * sr, std::max(20.0, f0)) / sr;
+                    const double cw = std::cos(w0), sw = std::sin(w0);
+                    const double alpha = sw / 2.0 * std::sqrt(std::max(0.01, (A + 1.0 / A) * (1.0 / slope - 1.0) + 2.0));
+                    const double two_sa = 2.0 * std::sqrt(A) * alpha;
+                    const double a0 = (A + 1.0) - (A - 1.0) * cw + two_sa;
+                    b0 = (A * ((A + 1.0) + (A - 1.0) * cw + two_sa)) / a0;
+                    b1 = (-2.0 * A * ((A - 1.0) + (A + 1.0) * cw)) / a0;
+                    b2 = (A * ((A + 1.0) + (A - 1.0) * cw - two_sa)) / a0;
+                    a1 = (2.0 * ((A - 1.0) - (A + 1.0) * cw)) / a0;
+                    a2 = ((A + 1.0) - (A - 1.0) * cw - two_sa) / a0;
+                }
+                double tick(double x) {
+                    const double y = b0 * x + z1;
+                    z1 = b1 * x - a1 * y + z2;
+                    z2 = b2 * x - a2 * y;
+                    return y;
+                }
+            };
+
             // Applies the expression channels to a parameter frame. Written so every channel is a
             // strict no-op at 0.
-            inline void apply_expr(PV& p, const Expr& e, double f0) {
+            inline void apply_expr(PV& p, const Expr& e, double f0, const VoiceModel& vm) {
                 const float vol = e[Ch::Volume];
                 if (vol != 0.f) p[AMP] *= std::max(0.f, 1.f + vol);
                 const float br = e[Ch::Brightness];
@@ -1096,16 +1170,38 @@ namespace wauvio {
                 if (te != 0.f) rd_add -= 0.8f * te;
                 float reg = e[Ch::Register];
                 const float ra = e[Ch::RegAuto];
+                const float ps = clamp01(p[PSHAPE]);
+                float pass_u = 0.f;
                 if (ra != 0.f) {
                     const double midi = 69.0 + 12.0 * std::log2(std::max(1.0, f0) / 440.0);
-                    reg += ra * static_cast<float>(smoothstep((midi - 72.0) / 8.0));
+                    if (ps > 0.f) {
+                        // V3.7: voice-range-adaptive smooth passaggio (adapts to female & male ranges)
+                        const double span = std::max(12.0, double(vm.range_high - vm.range_low));
+                        const double p_lo = double(vm.range_low) + 0.58 * span;
+                        const double p_w  = std::max(6.0, 0.42 * span + 2.0);
+                        const double u_ad = smoothstep((midi - p_lo) / p_w);
+                        const double u_v36 = smoothstep((midi - 72.0) / 8.0);
+                        pass_u = static_cast<float>(u_v36 + (u_ad - u_v36) * static_cast<double>(ps));
+                    } else {
+                        pass_u = static_cast<float>(smoothstep((midi - 72.0) / 8.0));
+                    }
+                    reg += ra * pass_u;
                 }
                 if (reg != 0.f) {
-                    rd_add += 0.9f * reg;
-                    p[SING] = std::max(0.f, p[SING] * (1.f - 0.7f * reg));
-                    p[HI]   = std::max(0.f, p[HI] * (1.f - 0.35f * reg));
-                    p[TILT] = std::max(250.f, p[TILT] * (1.f - 0.3f * reg));
-                    p[ASP] += 0.04f * reg * p[VOICE];
+                    const float reg_c = std::max(0.f, std::min(1.5f, reg));
+                    // V3.7: preserve mixed-voice support across passaggio so high notes don't thin out or strain
+                    const float sing_drop = 0.70f - 0.28f * ps;
+                    const float hi_drop   = 0.35f - 0.12f * ps;
+                    const float tilt_drop = 0.30f - 0.10f * ps;
+                    rd_add += (0.90f - 0.12f * ps) * reg_c;
+                    p[SING] = std::max(0.f, p[SING] * (1.f - sing_drop * reg_c));
+                    p[HI]   = std::max(0.f, p[HI] * (1.f - hi_drop * reg_c));
+                    p[TILT] = std::max(250.f, p[TILT] * (1.f - tilt_drop * reg_c));
+                    p[ASP] += (0.04f - 0.01f * ps) * reg_c * p[VOICE];
+                    if (ps > 0.f && pass_u > 0.01f && pass_u < 0.99f) {
+                        const float bell = 4.f * pass_u * (1.f - pass_u);
+                        p[B1] *= 1.f + 0.06f * bell * ps;
+                    }
                 }
                 const float gr = e[Ch::Growl];
                 if (gr != 0.f) p[ASP] += 0.10f * gr * p[VOICE];
@@ -1134,11 +1230,14 @@ namespace wauvio {
                     if (sr_ <= 0) sr_ = global_config().sample_rate;
                     const double safe_sec = (std::isfinite(total_sec) && total_sec > 0.0) ? total_sec : 0.0;
                     total_ = static_cast<size_t>(safe_sec * sr_) + 1;
-                    fz1_.mode = fz2_.mode = wauvio::filter::SVFilter::Mode::BandPass; npole_.mode = wauvio::filter::SVFilter::Mode::BandPass;
+                    fz1_.mode = fz2_.mode = fz_hi_.mode = wauvio::filter::SVFilter::Mode::BandPass; npole_.mode = wauvio::filter::SVFilter::Mode::BandPass;
                     npole_.set_params(vm_.nasal_pole_hz, 4.0f, sr_);
                     ms_a_ = 1.f - std::exp(-1.f / (0.030f * static_cast<float>(sr_)));
                     air_a_ = 1.f - std::exp(-6.2831853f * 3200.f / static_cast<float>(sr_));
                     asp_a_ = 1.f - std::exp(-6.2831853f * 2400.f / static_cast<float>(sr_));
+                    fric_lp_a_ = 1.f - std::exp(-6.2831853f * 11500.f / static_cast<float>(sr_));
+                    fric_att_a_ = std::exp(-1.f / std::max(1.f, 0.002f * static_cast<float>(sr_)));
+                    fric_rel_a_ = std::exp(-1.f / std::max(1.f, 0.025f * static_cast<float>(sr_)));
                     irr_ = 0.0008f * (1.f - 0.7f * vm_.synthetic);
                     prev_ = kt_.at(0.0);
                     f0_prev_ = 440.0 * std::pow(2.0, (pt_.at(0.0) - 69.0) / 12.0);
@@ -1173,8 +1272,11 @@ namespace wauvio {
                 uint32_t seed_;
                 VoiceNoise nz_asp_, nz_fric_, nz_irr_;
                 TractChain main_c_, ref_c_;
-                wauvio::filter::SVFilter fz1_, fz2_, npole_;
+                wauvio::filter::SVFilter fz1_, fz2_, fz_hi_, npole_;
                 Notch nzn_;
+                WarmthBiquad eq_body_, eq_honk_, eq_pres_, eq_air_;
+                float bwarm_cached_ = -1.f;
+                float fric_lp_ = 0.f, fric_lp_a_ = 0.8f, fric_env_ = 0.f, fric_att_a_ = 0.99f, fric_rel_a_ = 0.999f;
                 size_t total_ = 0, s0_ = 0, blen_ = 0, bpos_ = 0;
                 float blk_[B] = {};
                 double ph_ = 0.0, gph_ = 0.0, tph_ = 0.0;
@@ -1202,7 +1304,7 @@ namespace wauvio {
 
                     // V2 expression channels (all zero => this block is skipped and the output is untouched)
                     Expr e; bool has_e = false;
-                    if (has_ex_ && ex_.any) { e = ex_.at(t_mid); has_e = true; apply_expr(p, e, f0_mid); }
+                    if (has_ex_ && ex_.any) { e = ex_.at(t_mid); has_e = true; apply_expr(p, e, f0_mid, vm_); }
                     const float e_growl = has_e ? e[Ch::Growl] : 0.f, e_trem = has_e ? e[Ch::Tremor] : 0.f;
                     const float e_fry = has_e ? e[Ch::Fry] : 0.f, e_air = has_e ? e[Ch::Air] : 0.f;
                     const float air_g = tn.air_gain * (1.f + 4.f * std::max(0.f, e_air));
@@ -1224,12 +1326,23 @@ namespace wauvio {
                         if (am > 0.f) vg_next = std::max(0.3f, 1.f + 0.8f * am * static_cast<float>(pt.vib_at(t_end - 0.003)));
                     }
 
-                    // Subtle high-range head-voice ease (keeps upper notes smooth without altering mid/low V2 character)
+                    // High-range head-voice ease & V3.7 smooth voice-adaptive passaggio support
                     {
                         const double midi = 69.0 + 12.0 * std::log2(std::max(1.0, f0_mid) / 440.0);
                         const double span = std::max(12.0, double(vm_.range_high - vm_.range_low));
                         const double hi_u = smoothstep((midi - (double(vm_.range_low) + 0.65 * span)) / (0.35 * span));
-                        if (hi_u > 1e-4) p[RD] = std::min(2.5f, p[RD] + 0.16f * (1.f - 0.5f * vm_.synthetic) * static_cast<float>(hi_u));
+                        if (hi_u > 1e-4) {
+                            const float hu = static_cast<float>(hi_u);
+                            const float psh = clamp01(p[PSHAPE]);
+                            p[RD] = std::min(2.5f, p[RD] + (0.16f + 0.14f * psh) * (1.f - 0.5f * vm_.synthetic) * hu);
+                            if (psh > 0.01f) {
+                                // Smooth passaggio mix support: gentle tilt/aspiration balance without thinning out SING
+                                p[TILT] = std::max(400.f, p[TILT] * (1.f - 0.10f * psh * hu));
+                                p[ASP] += 0.012f * psh * hu * p[VOICE];
+                                const float bell = 4.f * hu * (1.f - hu);
+                                p[B1] *= 1.f + 0.05f * psh * bell;
+                            }
+                        }
                     }
 
                     // V3: nasalisation widens the low resonances (the nasal cavity damps F1 in particular)
@@ -1274,11 +1387,30 @@ namespace wauvio {
                     const bool any_fric = (prev_[FRIC] > 0.0005f || p[FRIC] > 0.0005f);
                     const bool any_nas  = (prev_[NASAL] > 0.001f || p[NASAL] > 0.001f);
                     const bool any_asp  = (prev_[ASP] > 1e-5f || p[ASP] > 1e-5f);
+                    const float fpol = clamp01(p[FPOL]);
                     const float fc = std::min(nyq, std::max(300.f, p[FRIC_F]));
-                    const float fq = std::max(0.6f, fc / std::max(300.f, p[FRIC_BW]));
-                    if (any_fric) { fz1_.set_params(fc, fq, sr_); fz2_.set_params(fc, fq, sr_); }
+                    const float fq_raw = std::max(0.6f, fc / std::max(300.f, p[FRIC_BW]));
+                    const bool dual_sib = (fpol > 0.01f && fc >= 3000.f);
+                    const float fq = dual_sib ? std::max(0.6f, fq_raw * (1.f - 0.22f * fpol)) : fq_raw;
+                    const float fc_hi = std::min(nyq, fc * 1.32f);
+                    const float fq_hi = std::max(0.65f, fq * 0.55f);
+                    if (any_fric) {
+                        fz1_.set_params(fc, fq, sr_);
+                        fz2_.set_params(fc, fq, sr_);
+                        if (dual_sib) fz_hi_.set_params(fc_hi, fq_hi, sr_);
+                    }
                     if (any_nas)  { nzn_.set(std::min(nyq, std::max(300.f, p[NZ])), vm_.nasal_zero_q, sr_); }
                     const float fric_norm = 1.f / fq;
+                    const float fric_hi_norm = 1.f / fq_hi;
+                    const float bwarm = clamp01(p[BWARM]);
+                    if (bwarm > 1e-4f && std::fabs(bwarm - bwarm_cached_) > 0.005f) {
+                        const double bw = static_cast<double>(bwarm);
+                        eq_body_.set_peaking(sr, 240.0, 0.85, 1.4 * bw);
+                        eq_honk_.set_peaking(sr, 1180.0, 1.40, -1.5 * bw);
+                        eq_pres_.set_peaking(sr, 3400.0, 1.00, 1.0 * bw);
+                        eq_air_.set_high_shelf(sr, 8200.0, 0.70, 1.1 * bw);
+                        bwarm_cached_ = bwarm;
+                    }
                     const float norm_next = 0.22f / std::sqrt(std::max(1e-4f, ms_ref_));
 
                     for (size_t k = 0; k < blk; ++k) {
@@ -1354,11 +1486,32 @@ namespace wauvio {
                         }
 
                         if (fric > 0.0005f) {
-                            float fn = nz_fric_.tick_white();
-                            fn = fz2_.tick(fz1_.tick(fn, sr_), sr_) * fric_norm;
+                            const float raw_fn = nz_fric_.tick_white();
+                            float fn = fz2_.tick(fz1_.tick(raw_fn, sr_), sr_) * fric_norm;
+                            if (dual_sib) {
+                                const float fhi = fz_hi_.tick(raw_fn, sr_) * fric_hi_norm;
+                                const float mix_hi = 0.28f * fpol;
+                                fn = (1.f - mix_hi) * fn + mix_hi * fhi;
+                                fric_lp_ += fric_lp_a_ * (fn - fric_lp_);
+                                fn = (1.f - 0.30f * fpol) * fn + (0.30f * fpol) * fric_lp_;
+                                const float af = std::fabs(fn);
+                                fric_env_ = (af > fric_env_ ? fric_att_a_ : fric_rel_a_) * fric_env_
+                                          + (1.f - (af > fric_env_ ? fric_att_a_ : fric_rel_a_)) * af;
+                                if (fric_env_ > 0.35f) {
+                                    fn /= (1.f + 0.35f * fpol * (fric_env_ - 0.35f));
+                                }
+                            }
                             o += fn * fric * tn.fric_gain * 1.6f * (1.f - 0.45f * voice * (1.f - pm));
                         } else if (k == 0 && prev_[FRIC] <= 0.0005f) {
-                            fz1_.reset(); fz2_.reset();
+                            fz1_.reset(); fz2_.reset(); fz_hi_.reset(); fric_lp_ = 0.f; fric_env_ = 0.f;
+                        }
+                        if (bwarm > 1e-4f) {
+                            // V3.7: lightweight time-domain vocal-body warmth & Klatt-honk relief (cherry-picked from V4)
+                            double wx = static_cast<double>(o);
+                            wx = eq_air_.tick(eq_pres_.tick(eq_honk_.tick(eq_body_.tick(wx))));
+                            const double sat = 0.012 * static_cast<double>(bwarm);
+                            const double ww = wx + sat * (wx * wx) - (0.5 * sat) * (wx * wx * wx);
+                            o = static_cast<float>(ww);
                         }
                         const float yo = o - dc_x_ + 0.995f * dc_y_; dc_x_ = o; dc_y_ = yo;
                         blk_[k] = yo;

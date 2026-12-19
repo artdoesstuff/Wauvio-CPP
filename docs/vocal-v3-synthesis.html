@@ -42,6 +42,9 @@ enum PIdx { F1, F2, F3, B1, B2, B3, TRK, AMP, VOICE, ASP, FRIC, FRIC_F, FRIC_BW,
             TRK2, RTRK2,              // F2 follows F0 (very high notes)
             FSC,                      // V3: tract-size scale applied to the fixed upper formants (F4..F6, singer's formant)
             ELIS,                     // V3.6: elision amount (drives voiced formant/timbre slew continuity in VoiceStream)
+            PSHAPE,                   // V3.7: phrase shaping / smooth passaggio amount
+            FPOL,                     // V3.7: fricative polish / sibilant peak taming amount
+            BWARM,                    // V3.7: time-domain vocal-body warmth &amp; Klatt-honk relief amount
             N_P };</code></pre>
 <h4 id="wauvio-vocal-yune-v3-synth-hpp-wauvio-vocal-v3-pv"><span class="ns">wauvio::vocal::v3::</span>struct PV</h4>
 <pre><code>struct PV
@@ -173,6 +176,7 @@ public:
     VoiceStream stream(const KeyTrack&amp; kt, const PitchTrack&amp; pt, double total_sec, uint32_t seed = 0xA17E5u,
                        const ExprTrack* ex = nullptr) const</code></pre>
 </section>
+<div class="note"><strong>v2.11.3 (Yune V3.7) updates:</strong> Added four independent, streaming-invariant DSP toggles (each <code>0.0f</code> = V3.6): <code>phrase_shaping</code> (phrase-boundary effort/release shaping plus range-adaptive smooth Hermite <code>reg_auto</code> passaggio), <code>fast_clarity</code> (tempo-adaptive fast-passage vowel-core preservation and crisp bursts below 220 ms), <code>fricative_polish</code> (dual-band shaped frication, ultrasonic fizz low-pass, and soft sibilant peak envelope tamer), and <code>body_warmth</code> (time-domain 4-band warmth/Klatt-honk relief biquad cascade + subtle 2nd-harmonic warmth in <code>VoiceStream</code>).</div>
 <div class="note"><strong>v2.11.1 (Yune V3.6) updates:</strong> Added Japanese vocal elision (<code>Style::elision</code>, default <code>0.55f</code>) across six connected-singing mechanisms: vowel-to-vowel hiatus &amp; diphthong gliding, intervocalic voiced <code>[ɦ]</code> for <code>は</code>/<code>ひ</code>, liquid intervocalic tap for <code>ら行</code>, intervocalic voiced stop lenition (<code>[β/ð/ɣ]</code>) plus fast medial voiceless stop softening (&lt; 280 ms), graded high-vowel (<code>i</code>/<code>u</code>) elision, and active coarticulation/<code>ん</code> nasalization boost with elision-gated voiced formant/timbre slew in <code>VoiceStream::render_block()</code>. Setting <code>elision = 0.0f</code> preserves V3.5 per-mora behavior.</div>
 <div class="note"><strong>v2.9.0 updates:</strong> <code>VoiceStream</code> is up to 9.9× faster at steady state via short-circuited <code>interp_pv()</code>, hoisted <code>npole_</code> setup, block-rate <code>norm</code>, gated fricative/nasal filter updates &amp; resets (eliminating stale-state clicks), and <code>ScopedFlushDenormals</code>. <code>mora_cum()</code> guards zero/non-finite weights and <code>ASPIR</code> preserves <code>pre</code> on connected notes.</div>
 <div class="pager"><a href="vocal-v3-voices.html"><small>Previous</small>v3 — Voices, personas and voicebanks</a><a class="r" href="vocal-v3-ensemble-fx.html"><small>Next</small>v3 — Ensemble, FX chain and mic</a></div></div><aside class="toc" id="toc" aria-label="On this page"></aside></main>

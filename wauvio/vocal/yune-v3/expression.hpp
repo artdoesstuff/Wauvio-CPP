@@ -206,6 +206,217 @@ namespace wauvio {
                 return 1.5 * (1.0 - u) - 0.8 - 1.5 * smoothstep((u - 0.8) / 0.2);        // "statement"
             }
 
+            // ---- V3.7: Phrase-aware effort & release shaping (pure glottal/tract physics, no fake breath samples) ----
+            inline void apply_phrase_shaping(std::vector<SynthNote>& ns, double phrase_gap = 0.30) {
+                if (ns.empty()) return;
+                std::vector<std::pair<size_t, size_t>> ph;
+                size_t s0 = 0;
+                double last_end = ns[0].start + ns[0].dur;
+                for (size_t i = 1; i < ns.size(); ++i) {
+                    if (ns[i].start - last_end >= phrase_gap) { ph.push_back({ s0, i }); s0 = i; }
+                    last_end = std::max(last_end, ns[i].start + ns[i].dur);
+                }
+                ph.push_back({ s0, ns.size() });
+
+                for (const auto& pr : ph) {
+                    double mn = 1e9, mx = -1e9, sum = 0.0;
+                    int cnt = 0;
+                    size_t first_norm = pr.second, last_norm = pr.second;
+                    for (size_t i = pr.first; i < pr.second; ++i) {
+                        if (ns[i].kind != NoteKind::Normal || !ns[i].event.empty()) continue;
+                        if (first_norm == pr.second) first_norm = i;
+                        last_norm = i;
+                        mn = std::min(mn, double(ns[i].midi));
+                        mx = std::max(mx, double(ns[i].midi));
+                        sum += double(ns[i].midi);
+                        ++cnt;
+                    }
+                    if (cnt == 0) continue;
+                    const double mean = sum / double(cnt);
+                    const double half = std::max(2.0, 0.5 * (mx - mn));
+
+                    for (size_t i = pr.first; i < pr.second; ++i) {
+                        SynthNote& n = ns[i];
+                        if (n.kind != NoteKind::Normal || !n.event.empty()) continue;
+                        const double ps = static_cast<double>(clamp01(n.style.phrase_shaping));
+                        if (ps <= 1e-4) continue;
+
+                        // 1. Melodic peak effort: build vocal tension & focus smoothly into phrase peaks
+                        if (cnt >= 2) {
+                            const double rel_p = std::max(-1.0, std::min(1.0, (double(n.midi) - mean) / half));
+                            const double peak_u = std::max(0.0, rel_p);
+                            if (peak_u > 0.05) {
+                                const double t_mid = 0.5 * n.dur;
+                                n.lanes.push_back({ Ch::Tension,    Curve{ { 0.0, 0.08 * ps * peak_u }, { t_mid, 0.16 * ps * peak_u }, { n.dur, 0.10 * ps * peak_u } } });
+                                n.lanes.push_back({ Ch::Brightness, Curve{ { 0.0, 0.04 * ps * peak_u }, { t_mid, 0.08 * ps * peak_u }, { n.dur, 0.05 * ps * peak_u } } });
+                                n.lanes.push_back({ Ch::Breath,     Curve{ { 0.0, -0.02 * ps * peak_u }, { t_mid, -0.04 * ps * peak_u }, { n.dur, -0.02 * ps * peak_u } } });
+                            }
+                        }
+
+                        // 2. Phrase-initial gentle bloom after rest
+                        if (i == first_norm && n.dur >= 0.20) {
+                            const double bloom = std::min(0.08, 0.25 * n.dur);
+                            n.lanes.push_back({ Ch::Tension, Curve{ { 0.0, -0.08 * ps }, { bloom, 0.0 }, { n.dur, 0.0 } } });
+                        }
+
+                        // 3. Phrase-final release taper: relax glottal tension & warm timbre into rests (no fake breath noise)
+                        if (i == last_norm && n.dur >= 0.22) {
+                            const double tail = std::min(0.32, 0.48 * n.dur);
+                            const double t_rel = std::max(0.0, n.dur - tail);
+                            n.lanes.push_back({ Ch::Tension,    Curve{ { 0.0, 0.0 }, { t_rel, 0.0 }, { n.dur, -0.22 * ps } } });
+                            n.lanes.push_back({ Ch::Breath,     Curve{ { 0.0, 0.0 }, { t_rel, 0.0 }, { n.dur,  0.15 * ps } } });
+                            n.lanes.push_back({ Ch::Brightness, Curve{ { 0.0, 0.0 }, { t_rel, 0.0 }, { n.dur, -0.14 * ps } } });
+                            n.lanes.push_back({ Ch::Volume,     Curve{ { 0.0, 0.0 }, { t_rel, 0.0 }, { n.dur, -0.12 * ps } } });
+                        }
+                    }
+                }
+            }
+
+            // ---- V3.7: Expressive Japanese Phrasing Presets & Inline Lyric Shortcuts -------------------------
+            // Inline lyric markers (outside {...} phoneme blocks and <...> event tags):
+            //   leading '/'  -> subtle shakuri entry scoop
+            //   leading '~'  -> emotional breathy onset
+            //   leading '!'  -> crisp glottal catch (glottal_onset)
+            //   trailing '\' -> natural phrase-end fall-off
+            struct LyricShortcuts {
+                bool shakuri = false;
+                bool breathy_onset = false;
+                bool glottal_catch = false;
+                bool fall_off = false;
+                std::string clean;
+            };
+
+            inline LyricShortcuts extract_lyric_shortcuts(const std::string& raw) {
+                LyricShortcuts out;
+                out.clean = raw;
+                if (raw.empty()) return out;
+                const size_t first_nb = raw.find_first_not_of(" 	");
+                if (first_nb == std::string::npos) return out;
+                if (raw[first_nb] == '<' || raw[first_nb] == '{') return out; // never alter event tags or phoneme blocks
+                size_t a = first_nb;
+                size_t b = raw.find_last_not_of(" 	") + 1;
+                while (a < b) {
+                    const char c = raw[a];
+                    if (c == '/')      { out.shakuri = true; ++a; }
+                    else if (c == '~') { out.breathy_onset = true; ++a; }
+                    else if (c == '!') { out.glottal_catch = true; ++a; }
+                    else break;
+                }
+                while (b > a && raw[b - 1] == '\\') {
+                    out.fall_off = true;
+                    --b;
+                }
+                out.clean = raw.substr(a, b - a);
+                return out;
+            }
+
+            inline bool apply_note_phrasing_preset(SynthNote& n, const std::string& name, float amount = 1.f) {
+                const float a = std::max(0.f, std::min(1.5f, amount));
+                if (name == "shakuri") {
+                    Curve c = make_ornament("shakuri", n.dur, 0.65f * a);
+                    if (!c.empty()) n.bend = curve_add(n.bend, c);
+                    return true;
+                }
+                if (name == "breathy_onset") {
+                    const double span = std::min(0.13, 0.45 * n.dur);
+                    n.lanes.push_back({ Ch::Breath,  Curve{ { 0.0, 0.28 * a }, { span, 0.0 }, { n.dur, 0.0 } } });
+                    n.lanes.push_back({ Ch::Tension, Curve{ { 0.0, -0.14 * a }, { span, 0.0 }, { n.dur, 0.0 } } });
+                    n.style.attack_sharpness = std::max(0.15f, n.style.attack_sharpness - 0.18f * std::min(1.f, a));
+                    return true;
+                }
+                if (name == "glottal_catch") {
+                    n.style.glottal_onset = std::max(n.style.glottal_onset, std::min(1.f, 0.72f * a));
+                    n.style.attack_sharpness = std::min(1.f, n.style.attack_sharpness + 0.16f * std::min(1.f, a));
+                    return true;
+                }
+                if (name == "fall_off") {
+                    Curve c = make_ornament("fall", n.dur, 0.75f * a);
+                    if (!c.empty()) n.bend = curve_add(n.bend, c);
+                    const double tail = std::min(0.24, 0.45 * n.dur);
+                    const double t0 = std::max(0.0, n.dur - tail);
+                    n.lanes.push_back({ Ch::Breath,  Curve{ { 0.0, 0.0 }, { t0, 0.0 }, { n.dur, 0.20 * a } } });
+                    n.lanes.push_back({ Ch::Tension, Curve{ { 0.0, 0.0 }, { t0, 0.0 }, { n.dur, -0.22 * a } } });
+                    n.lanes.push_back({ Ch::Volume,  Curve{ { 0.0, 0.0 }, { t0, 0.0 }, { n.dur, -0.18 * a } } });
+                    return true;
+                }
+                if (name == "emotional_peak") {
+                    Curve c = make_ornament("shakuri", n.dur, 0.45f * a);
+                    if (!c.empty()) n.bend = curve_add(n.bend, c);
+                    const double t_mid = 0.45 * n.dur;
+                    n.lanes.push_back({ Ch::Tension,    Curve{ { 0.0, 0.05 * a }, { t_mid, 0.24 * a }, { n.dur, 0.12 * a } } });
+                    n.lanes.push_back({ Ch::Brightness, Curve{ { 0.0, 0.04 * a }, { t_mid, 0.14 * a }, { n.dur, 0.06 * a } } });
+                    n.lanes.push_back({ Ch::Volume,     Curve{ { 0.0, 0.00 },     { t_mid, 0.12 * a }, { n.dur, 0.04 * a } } });
+                    return true;
+                }
+                if (name == "whisper_tail") {
+                    const double tail = std::min(0.30, 0.55 * n.dur);
+                    const double t0 = std::max(0.0, n.dur - tail);
+                    n.lanes.push_back({ Ch::Breath,     Curve{ { 0.0, 0.0 }, { t0, 0.0 }, { n.dur, 0.36 * a } } });
+                    n.lanes.push_back({ Ch::Air,        Curve{ { 0.0, 0.0 }, { t0, 0.0 }, { n.dur, 0.25 * a } } });
+                    n.lanes.push_back({ Ch::Brightness, Curve{ { 0.0, 0.0 }, { t0, 0.0 }, { n.dur, -0.20 * a } } });
+                    n.lanes.push_back({ Ch::Volume,     Curve{ { 0.0, 0.0 }, { t0, 0.0 }, { n.dur, -0.22 * a } } });
+                    return true;
+                }
+                return false;
+            }
+
+            inline bool apply_singer_phrasing_preset(Style& s, const std::string& name, float amount = 1.f) {
+                const float a = clamp01(amount);
+                auto mix = [&](float& field, float target) { field = field + (target - field) * a; };
+                if (name == "jpop") {
+                    mix(s.elision, 0.60f);
+                    mix(s.phrase_shaping, 0.65f);
+                    mix(s.fast_clarity, 0.70f);
+                    mix(s.fricative_polish, 0.70f);
+                    mix(s.body_warmth, 0.55f);
+                    mix(s.reg_auto, 0.45f);
+                    mix(s.scoop, 0.35f);
+                    return true;
+                }
+                if (name == "ballad") {
+                    mix(s.elision, 0.72f);
+                    mix(s.phrase_shaping, 0.85f);
+                    mix(s.fast_clarity, 0.45f);
+                    mix(s.fricative_polish, 0.75f);
+                    mix(s.body_warmth, 0.70f);
+                    mix(s.reg_auto, 0.60f);
+                    mix(s.portamento, 0.075f);
+                    mix(s.release, 0.72f);
+                    mix(s.softness, 0.14f);
+                    return true;
+                }
+                if (name == "fast_rock" || name == "upbeat") {
+                    mix(s.elision, 0.45f);
+                    mix(s.phrase_shaping, 0.55f);
+                    mix(s.fast_clarity, 0.90f);
+                    mix(s.fricative_polish, 0.65f);
+                    mix(s.body_warmth, 0.50f);
+                    mix(s.reg_auto, 0.35f);
+                    mix(s.attack_sharpness, 0.65f);
+                    mix(s.portamento, 0.042f);
+                    return true;
+                }
+                if (name == "intimate") {
+                    mix(s.elision, 0.78f);
+                    mix(s.phrase_shaping, 0.80f);
+                    mix(s.fast_clarity, 0.45f);
+                    mix(s.fricative_polish, 0.80f);
+                    mix(s.body_warmth, 0.75f);
+                    mix(s.breathiness, 0.24f);
+                    mix(s.softness, 0.25f);
+                    mix(s.reg_auto, 0.50f);
+                    return true;
+                }
+                if (name == "classic_v36") {
+                    mix(s.phrase_shaping, 0.f);
+                    mix(s.fast_clarity, 0.f);
+                    mix(s.fricative_polish, 0.f);
+                    mix(s.body_warmth, 0.f);
+                    return true;
+                }
+                return false;
+            }
+
         }
     }
 }

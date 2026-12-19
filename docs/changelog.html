@@ -1,11 +1,24 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>What’s new (v2.11.1) · Wauvio Docs</title><meta name="description" content="Changes in Wauvio 2.11.1 and earlier updates.">
+<title>What’s new (v2.11.3) · Wauvio Docs</title><meta name="description" content="Changes in Wauvio 2.11.3 (Yune V3.7) and earlier updates.">
 <script>try{var t=localStorage.getItem("wauvio-docs:theme");if(t)document.documentElement.setAttribute("data-theme",t)}catch(e){}</script>
 <link rel="stylesheet" href="style.css"></head><body>
 <div class="layout">
 <nav class="side" id="sidebar" aria-label="Documentation"><noscript><a href="index.html">Documentation index</a></noscript></nav>
-<main><div class="content"><div class="crumbs">Overview</div><h1>What’s new in Wauvio 2.11.1</h1>
+<main><div class="content"><div class="crumbs">Overview</div><h1>What’s new in Wauvio 2.11.3</h1>
+
+<p><strong>Wauvio 2.11.3</strong> (Yune V3.7 / Wauvio Vocal 2.10) upgrades <strong><code>yune-v3</code></strong> across five areas—phrase-aware effort/release shaping with smooth range-adaptive <code>reg_auto</code> passaggio, tempo-adaptive fast-passage articulation (160–190+ BPM clarity), sibilant/fricative polish plus lightweight time-domain vocal-body warmth &amp; Klatt-honk relief, expressive Japanese phrasing presets &amp; inline lyric shortcuts, and full Melovio Studio <code>.mvp</code> v3 / <code>.mvc</code> parity with a standardized A/B audition CLI.</p>
+
+<h2>New in 2.11.3</h2>
+<table><thead><tr><th>Area</th><th>Change</th><th>Docs</th></tr></thead><tbody>
+<tr><td><strong>Yune v3.7 — Phrase shaping &amp; smooth passaggio</strong></td><td>Added <code>Style::phrase_shaping</code> (default <code>0.60f</code>; <code>0.0f</code> = V3.6) and <code>apply_phrase_shaping()</code> for automatic phrase-boundary effort arcs (gentle entry ramp, subtle peak support, natural tapered breathy release via glottal/tract physics—no breath samples), plus range-adaptive smooth Hermite <code>reg_auto</code> passaggio and high-register mix support in <code>VoiceStream</code>.</td><td><a href="vocal-v3.html">v3 Singer API</a>, <a href="vocal-v3-style.html">Style</a>, <a href="vocal-v3-synthesis.html">Synthesis</a></td></tr>
+<tr><td><strong>Yune v3.7 — Tempo-adaptive fast-passage articulation</strong></td><td>Added <code>Style::fast_clarity</code> (default <code>0.65f</code>; <code>0.0f</code> = V3.6) to keep 160–190+ BPM Japanese runs legible: preserves vowel cores on short morae (&lt; 220 ms), keeps stop/affricate bursts crisp while trimming excessive tail smear, and speeds formant transitions proportionally to note duration.</td><td><a href="vocal-v3-style.html">Style</a>, <a href="vocal-v3-synthesis.html">Synthesis</a></td></tr>
+<tr><td><strong>Yune v3.7 — Fricative polish &amp; lightweight vocal-body warmth</strong></td><td>Added <code>Style::fricative_polish</code> (default <code>0.65f</code>) with dual-band shaped frication, ultrasonic fizz low-pass, and soft sibilant peak envelope taming, plus <code>Style::body_warmth</code> (default <code>0.55f</code>) with a streaming-invariant time-domain warmth EQ (240 Hz body, 1180 Hz Klatt-honk relief, 3.4 kHz presence, 8.2 kHz air shelf, subtle 2nd-harmonic saturation) inside <code>VoiceStream</code>.</td><td><a href="vocal-v3-style.html">Style</a>, <a href="vocal-v3-synthesis.html">Synthesis</a></td></tr>
+<tr><td><strong>Yune v3.7 — Expressive Japanese phrasing presets &amp; lyric shortcuts</strong></td><td>Added inline lyric markers (<code>/</code> shakuri scoop, <code>~</code> breathy onset, <code>!</code> glottal catch, <code>\</code> fall-off), <code>NoteRef</code> helpers (<code>shakuri()</code>, <code>breathy_onset()</code>, <code>glottal_catch()</code>, <code>fall_off()</code>, <code>phrase_preset()</code>), <code>Singer::phrasing_preset()</code> (<code>jpop</code>, <code>ballad</code>, <code>fast_rock</code>, <code>upbeat</code>, <code>intimate</code>, <code>classic_v36</code>), and <code>sing_score</code> <code>phrasing</code> commands.</td><td><a href="vocal-v3.html">v3 Singer API</a>, <a href="vocal-tools.html">Tools</a></td></tr>
+<tr><td><strong>Melovio Studio parity &amp; A/B audition tool</strong></td><td>Updated <code>wauvio/melovio/</code> for V3.6/V3.7 controls (<code>.mvp</code> schema v3 with transparent legacy v2 auto-upgrade; <code>.mvc</code> style seeding), added <code>wauvio/vocal/yune-v3/tools/ab_audition.cpp</code> (ballad, 180 BPM fast-tempo, high-register, and male-range A/B renders + ablation metrics), and expanded <code>selfcheck</code> to 102 checks (0 failed under ASan/UBSan).</td><td><a href="melovio.html">Melovio</a>, <a href="vocal-tools.html">Tools</a></td></tr>
+</tbody></table>
+
+<h2>Earlier release — Wauvio 2.11.1</h2>
 
 <p><strong>Wauvio 2.11.1</strong> (Yune V3.6 / Wauvio Vocal 2.9) focuses the vocal engine on natural, native-like Japanese singing in <strong><code>yune-v3</code></strong> by introducing <strong>Japanese Vocal Elision</strong> (<code>Style::elision</code>, <code>Singer::elision()</code>, and <code>.wvc</code>/persona serialization), while marking <strong><code>yune-v4</code></strong> as an optional experimental engine (development paused; <code>yune-v3</code> remains the recommended production choice).</p>
 
