@@ -242,6 +242,102 @@ int main() {
         CHECK(profile_from_text(profile_to_text(vp), vp2, &err) && std::fabs(vp2.style.elision - 0.82f) < 1e-3f,
               "V3.6 style elision survives .wvc round trip");
     }
+    // ---- V3.7 phrase shaping, fast clarity, fricative polish, body warmth & phrasing shortcuts ----
+    {
+        // 1. V3.7 toggles at 0 produce deterministic V3.6-parity output and differ from V3.7 defaults
+        auto make_s = [](bool v37) {
+            Singer s; s.natural(0.f); s.auto_expression(false);
+            if (!v37) s.phrasing_preset("classic_v36");
+            s.note_sec(69, 0.35, "さ"); s.note_sec(74, 0.35, "く"); s.note_sec(71, 0.50, "ら");
+            return s;
+        };
+        Buffer b36 = make_s(false).render(), b37 = make_s(true).render();
+        CHECK(finite(b36) && finite(b37) && !same(b36, b37), "V3.7 defaults shape audio distinctly from classic_v36 baseline");
+
+        // 2. Item 1: phrase_shaping builds tension on melodic peaks and relaxes phrase-final tails
+        {
+            Singer s0, s1;
+            s0.natural(0.f); s0.auto_expression(false); s0.phrasing_preset("classic_v36");
+            s1.natural(0.f); s1.auto_expression(false); s1.phrasing_preset("classic_v36"); s1.phrase_shaping(0.8f);
+            for (Singer* sp : { &s0, &s1 }) {
+                sp->note_sec(64, 0.30, "あ"); sp->note_sec(74, 0.35, "あ"); sp->note_sec(67, 0.50, "あ");
+            }
+            CHECK(!same(s0.render(), s1.render()), "V3.7 phrase_shaping modulates phrase effort and release");
+            // Voice-adaptive reg_auto passaggio: high-register note differs cleanly with phrase_shaping on vs off
+            VoiceProfile itsuki; std::string err;
+            CHECK(make_voice("itsuki", itsuki, &err), "itsuki voice loads for male passaggio check");
+            Singer m0(itsuki), m1(itsuki);
+            m0.natural(0.f); m0.auto_expression(false); m0.phrasing_preset("classic_v36"); m0.style().reg_auto = 0.7f;
+            m1.natural(0.f); m1.auto_expression(false); m1.phrasing_preset("classic_v36"); m1.phrase_shaping(0.8f); m1.style().reg_auto = 0.7f;
+            m0.note_sec(66, 0.5, "あ"); m1.note_sec(66, 0.5, "あ");
+            CHECK(!same(m0.render(), m1.render()), "V3.7 phrase_shaping adapts reg_auto passaggio to voice range (male voice)");
+        }
+
+        // 3. Item 2: fast_clarity tightens fast-passage articulation (< 100 ms) without altering slow notes
+        {
+            auto fast_run = [](float fc) {
+                Singer s; s.natural(0.f); s.auto_expression(false); s.phrasing_preset("classic_v36"); s.fast_clarity(fc);
+                for (const char* l : { "さ", "た", "か", "ら" }) s.note_sec(69, 0.085, l);
+                return s.render();
+            };
+            auto slow_run = [](float fc) {
+                Singer s; s.natural(0.f); s.auto_expression(false); s.phrasing_preset("classic_v36"); s.fast_clarity(fc);
+                for (const char* l : { "さ", "た" }) s.note_sec(69, 0.40, l);
+                return s.render();
+            };
+            CHECK(!same(fast_run(0.f), fast_run(0.8f)), "V3.7 fast_clarity adjusts fast 180 BPM articulation");
+            CHECK(same(slow_run(0.f), slow_run(0.8f)), "V3.7 fast_clarity leaves slow notes (> 220 ms) untouched");
+        }
+
+        // 4. Item 3: fricative_polish & body_warmth are independently toggleable and streaming-invariant
+        {
+            Singer sf0, sf1, sw1;
+            sf0.natural(0.f); sf0.auto_expression(false); sf0.phrasing_preset("classic_v36");
+            sf1.natural(0.f); sf1.auto_expression(false); sf1.phrasing_preset("classic_v36"); sf1.fricative_polish(0.8f);
+            sw1.natural(0.f); sw1.auto_expression(false); sw1.phrasing_preset("classic_v36"); sw1.body_warmth(0.8f);
+            for (Singer* sp : { &sf0, &sf1, &sw1 }) { sp->note_sec(69, 0.35, "さ"); sp->note_sec(69, 0.35, "し"); }
+            Buffer bf0 = sf0.render(), bf1 = sf1.render(), bw1 = sw1.render();
+            CHECK(!same(bf0, bf1), "V3.7 fricative_polish shapes sibilants independently");
+            CHECK(!same(bf0, bw1), "V3.7 body_warmth shapes vocal body/Klatt-honk independently");
+            // Streaming chunk invariance with full V3.7 DSP enabled
+            Singer st_s; st_s.note_sec(69, 0.30, "/~さ"); st_s.note_sec(74, 0.30, "!し"); st_s.note_sec(71, 0.45, "ら\\");
+            Buffer whole = st_s.render();
+            VoiceStream vs = st_s.stream(); Buffer chunked; float tmp[13];
+            for (;;) { const size_t n = vs.read(tmp, 13); if (!n) break; chunked.insert(chunked.end(), tmp, tmp + n); }
+            CHECK(same(whole, chunked), "V3.7 full DSP + shortcuts stays streaming-invariant (chunk=13 == render)");
+        }
+
+        // 5. Item 4: inline lyric shortcuts & phrasing presets
+        {
+            LyricShortcuts sc = extract_lyric_shortcuts("/~さくら\\");
+            CHECK(sc.shakuri && sc.breathy_onset && !sc.glottal_catch && sc.fall_off && sc.clean == "さくら",
+                  "V3.7 extract_lyric_shortcuts parses combined /, ~, \\ markers");
+            LyricShortcuts ev = extract_lyric_shortcuts("<laugh:ha>");
+            CHECK(!ev.shakuri && !ev.fall_off && ev.clean == "<laugh:ha>", "V3.7 shortcuts ignore <event> tags");
+            LyricShortcuts ph = extract_lyric_shortcuts("{s a}");
+            CHECK(!ph.shakuri && ph.clean == "{s a}", "V3.7 shortcuts ignore {phoneme} blocks");
+
+            Singer s; s.phrasing_preset("ballad");
+            CHECK(s.style().phrase_shaping > 0.8f && s.style().body_warmth > 0.65f, "V3.7 Singer::phrasing_preset('ballad') applies preset");
+            s.note_sec(69, 0.5, "/あ").breathy_onset(0.6f).fall_off(0.7f);
+            s.note_sec(71, 0.4, "!た").glottal_catch(0.8f);
+            CHECK(finite(s.render()), "V3.7 inline shortcuts + NoteRef phrasing helpers render finite audio");
+        }
+
+        // 6. .wvc round-trip preserves all 4 V3.7 Style fields
+        {
+            VoiceProfile vp, vp2 = default_profile(); std::string err;
+            make_voice("yune", vp, &err);
+            vp.style.phrase_shaping = 0.77f; vp.style.fast_clarity = 0.81f;
+            vp.style.fricative_polish = 0.63f; vp.style.body_warmth = 0.49f;
+            CHECK(profile_from_text(profile_to_text(vp), vp2, &err) &&
+                  std::fabs(vp2.style.phrase_shaping - 0.77f) < 1e-3f &&
+                  std::fabs(vp2.style.fast_clarity - 0.81f) < 1e-3f &&
+                  std::fabs(vp2.style.fricative_polish - 0.63f) < 1e-3f &&
+                  std::fabs(vp2.style.body_warmth - 0.49f) < 1e-3f,
+                  "V3.7 Style fields survive .wvc round trip");
+        }
+    }
     // ---- source: no NaN/inf at extreme pitches ----
     for (int midi : { 40, 60, 84, 96 }) {
         Singer s; s.note_sec(midi, 0.5, "あ");

@@ -69,6 +69,8 @@ int main(int argc, char** argv) {
             }
             else if (cmd == "persona") { std::string n; float a = 1.f; is >> n; std::string as; if (is >> as) num(as, a);
                 if (!s.personas().find(n)) std::fprintf(stderr, "line %d: unknown persona '%s'\n", ln, n.c_str()); else s.persona(n, a); }
+            else if (cmd == "phrasing") { std::string n; float a = 1.f; is >> n; std::string as; if (is >> as) num(as, a);
+                if (!apply_singer_phrasing_preset(s.style(), n, a)) std::fprintf(stderr, "line %d: unknown phrasing preset '%s'\n", ln, n.c_str()); }
             else if (cmd == "persona_blend") { std::string a, b; float t = 0.5f; is >> a >> b; std::string ts; is >> ts; num(ts, t); s.persona_blend(a, b, t); }
             else if (cmd == "persona_lane" || cmd == "lane") { std::string n, c; is >> n >> c; if (cmd == "lane") s.lane(n, parse_curve(c)); else s.persona_lane(n, parse_curve(c)); }
             else if (cmd == "humanize") { double t = 0.012, p = 0.05, l = 0.03, b = 0.0; unsigned take = 1; is >> t >> p >> l >> b >> take; s.humanize(t, p, l, b, take); }
@@ -107,6 +109,7 @@ int main(int argc, char** argv) {
                     else if (e == "hum") r.articulation(wauvio::music::Articulation::Humming);
                     else if (e.rfind("orn=", 0) == 0) { auto p = split(e.substr(4), ','); r.ornament(p[0], p.size() > 1 ? std::stof(p[1]) : 1.f); }
                     else if (e.rfind("persona=", 0) == 0) { auto p = split(e.substr(8), ','); r.persona(p[0], p.size() > 1 ? std::stof(p[1]) : 1.f); }
+                    else if (e.rfind("phrasing=", 0) == 0) { auto p = split(e.substr(9), ','); r.phrase_preset(p[0], p.size() > 1 ? std::stof(p[1]) : 1.f); }
                     else if (e.rfind("lane=", 0) == 0) { auto at = e.find('@'); if (at != std::string::npos) r.lane(e.substr(5, at - 5), parse_curve(e.substr(at + 1))); }
                     else if (auto eq = e.find('='); eq != std::string::npos) {
                         float Style::* fm = style_field(e.substr(0, eq)); float v = 0.f;

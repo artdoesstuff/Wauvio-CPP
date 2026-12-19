@@ -69,6 +69,14 @@ namespace wauvio {
                     if (!c.empty()) n_.bend = curve_add(n_.bend, c);
                     return *this;
                 }
+                // V3.7 expressive Japanese phrasing shortcuts
+                NoteRef& shakuri(float depth = 0.75f)       { apply_note_phrasing_preset(n_, "shakuri", depth); return *this; }
+                NoteRef& breathy_onset(float amount = 0.7f) { apply_note_phrasing_preset(n_, "breathy_onset", amount); return *this; }
+                NoteRef& glottal_catch(float amount = 0.75f){ apply_note_phrasing_preset(n_, "glottal_catch", amount); return *this; }
+                NoteRef& fall_off(float depth = 0.8f)       { apply_note_phrasing_preset(n_, "fall_off", depth); return *this; }
+                NoteRef& phrase_preset(const std::string& name, float amount = 1.f) {
+                    apply_note_phrasing_preset(n_, name, amount); return *this;
+                }
             private:
                 SynthNote& n_;
                 const PersonaLibrary* lib_;
@@ -134,6 +142,14 @@ namespace wauvio {
                 }
                 // V3.6: native Japanese vocal elision (0 = V3.5 mora-by-mora, 0.55 = default singing, 0.85..1.0 = ultra-fluid).
                 Singer& elision(float amount = 0.55f) { style_.elision = clamp01(amount); return *this; }
+                // V3.7: phrase shaping, fast-passage clarity, fricative polish, vocal-body warmth, and phrasing presets.
+                Singer& phrase_shaping(float amount = 0.60f)   { style_.phrase_shaping   = clamp01(amount); return *this; }
+                Singer& fast_clarity(float amount = 0.65f)     { style_.fast_clarity     = clamp01(amount); return *this; }
+                Singer& fricative_polish(float amount = 0.65f) { style_.fricative_polish = clamp01(amount); return *this; }
+                Singer& body_warmth(float amount = 0.55f)      { style_.body_warmth      = clamp01(amount); return *this; }
+                Singer& phrasing_preset(const std::string& name, float amount = 1.f) {
+                    apply_singer_phrasing_preset(style_, name, amount); return *this;
+                }
                 // V2: rule-based expression (vibrato shape, phrase-end, dynamics). Only fills fields left at defaults.
                 Singer& auto_expression(bool on = true, double phrase_gap = 0.30) { auto_.on = on; auto_.phrase_gap = phrase_gap; return *this; }
                 AutoExpr& auto_expression_options() { return auto_; }
@@ -206,10 +222,15 @@ namespace wauvio {
                     n.start = start_sec; n.dur = seconds; n.midi = midi; n.vel = velocity; n.style = style_;
                     if (is_event_tag(lyric)) n.event = lyric;           // expanded at render time (see events.hpp)
                     else {
+                        const LyricShortcuts sc = extract_lyric_shortcuts(lyric);
                         ParseOptions po = popt_; std::vector<std::string> kn;
                         po.kanji_dictionary = &kanji_; po.kanji_notes = &kn;
-                        n.morae = parse_lyric(lyric, po);
+                        n.morae = parse_lyric(sc.clean, po);
                         for (const std::string& m : kn) kanji_issues_.push_back("note " + std::to_string(notes_.size() + 1) + " @" + std::to_string(start_sec).substr(0, 5) + "s: " + m);
+                        if (sc.shakuri)       apply_note_phrasing_preset(n, "shakuri", 1.f);
+                        if (sc.breathy_onset) apply_note_phrasing_preset(n, "breathy_onset", 1.f);
+                        if (sc.glottal_catch) apply_note_phrasing_preset(n, "glottal_catch", 1.f);
+                        if (sc.fall_off)      apply_note_phrasing_preset(n, "fall_off", 1.f);
                     }
                     notes_.push_back(std::move(n));
                     cursor_ = start_sec + seconds;
@@ -399,6 +420,7 @@ namespace wauvio {
                     }
                     std::stable_sort(out.begin(), out.end(), [](const SynthNote& a, const SynthNote& b) { return a.start < b.start; });
                     apply_auto_expression(out, auto_, voice_);
+                    apply_phrase_shaping(out, auto_.phrase_gap);
                     for (SynthNote& n : out) {                       // grit: roughness that comes in only when pushed (velocity > 0.65)
                         if (n.kind == NoteKind::Normal && n.event.empty() && n.style.grit > 0.f && n.vel > 0.65f) {
                             const double push = std::min(1.0, (double(n.vel) - 0.65) / 0.30) * double(n.style.grit);

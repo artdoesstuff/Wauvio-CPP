@@ -128,6 +128,14 @@ namespace wauvio {
                 if (!vt.persona_name.empty() && vt.persona_name != "Normal") {
                     singer.persona(vt.persona_name, vt.persona_amount);
                 }
+                if (!vt.phrasing_preset.empty()) {
+                    singer.phrasing_preset(vt.phrasing_preset, vt.phrasing_amount);
+                }
+                singer.elision(vt.elision);
+                singer.phrase_shaping(vt.phrase_shaping);
+                singer.fast_clarity(vt.fast_clarity);
+                singer.fricative_polish(vt.fricative_polish);
+                singer.body_warmth(vt.body_warmth);
 
                 for (const auto& n : vt.notes) {
                     if (n.duration_sec <= 0.005) continue;
@@ -136,6 +144,9 @@ namespace wauvio {
                     ref.portamento(n.portamento);
                     if (n.vibrato_depth >= 0.0f) {
                         ref.vibrato(n.vibrato_depth, n.vibrato_rate, n.vibrato_delay, n.vibrato_fade);
+                    }
+                    if (!n.phrasing_preset.empty()) {
+                        ref.phrase_preset(n.phrasing_preset, n.phrasing_amount);
                     }
                     Curve bend = n.pitch_bend;
                     if (!n.ornament.empty()) {
@@ -281,7 +292,12 @@ namespace wauvio {
             tr.type = 1u; // VocalSynth
             tr.color = {0.82f, 0.36f, 0.58f, 1.0f};
             tr.vocal.voice_id = singer.profile().id;
-            tr.vocal.natural_amount = singer.profile().natural_amount;
+            tr.vocal.natural_amount = singer.style().natural;
+            tr.vocal.elision = singer.style().elision;
+            tr.vocal.phrase_shaping = singer.style().phrase_shaping;
+            tr.vocal.fast_clarity = singer.style().fast_clarity;
+            tr.vocal.fricative_polish = singer.style().fricative_polish;
+            tr.vocal.body_warmth = singer.style().body_warmth;
 
             for (const auto& sn : singer.notes()) {
                 VocalNote vn;

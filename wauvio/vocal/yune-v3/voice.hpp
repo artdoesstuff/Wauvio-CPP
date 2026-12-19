@@ -205,6 +205,12 @@ namespace wauvio {
 
                 // ---- V3.6 (native Japanese connected singing & vocal elision) ----
                 float elision        = 0.55f; // 0..1: natural Japanese vocal elision (vowel hiatus gliding, intervocalic lenition, voiced [ɦ], liquid tap, soft i/u reduction); 0 = V3.5
+
+                // ---- V3.7 (phrase musicality, fast-passage clarity, fricative polish & vocal-body warmth) ----
+                float phrase_shaping   = 0.60f; // 0..1: phrase-aware effort/release shaping & smooth voice-adaptive passaggio (no fake breath samples); 0 = V3.6
+                float fast_clarity     = 0.65f; // 0..1: tempo-adaptive fast-passage articulation & vowel-core preservation (160-190+ BPM); 0 = V3.6
+                float fricative_polish = 0.65f; // 0..1: dual-band shaped sibilant/fricative polish & soft peak taming; 0 = V3.6
+                float body_warmth      = 0.55f; // 0..1: lightweight time-domain vocal-body warmth & Klatt-honk relief; 0 = V3.6
             };
 
             // Per-note override container: the effective Style for the note is already
@@ -234,7 +240,7 @@ namespace wauvio {
                     {"bidakuon",&Style::bidakuon},{"n_nasalize",&Style::n_nasalize},{"mumble",&Style::mumble},
                     {"transition_speed",&Style::transition_speed},{"vv_glide",&Style::vv_glide},{"devoice_max",&Style::devoice_max},
                     {"mora_weighting",&Style::mora_weighting},{"glottal_final",&Style::glottal_final},{"grit",&Style::grit},{"natural",&Style::natural},{"human",&Style::natural},
-                    {"vib_am",&Style::vib_am},{"vib_shape",&Style::vib_shape},{"vib_accel",&Style::vib_accel},{"coarticulation",&Style::coarticulation},{"prevoice_initial",&Style::prevoice_initial},{"vc_transition",&Style::vc_transition},{"medial_vot",&Style::medial_vot},{"elision",&Style::elision} };
+                    {"vib_am",&Style::vib_am},{"vib_shape",&Style::vib_shape},{"vib_accel",&Style::vib_accel},{"coarticulation",&Style::coarticulation},{"prevoice_initial",&Style::prevoice_initial},{"vc_transition",&Style::vc_transition},{"medial_vot",&Style::medial_vot},{"elision",&Style::elision},{"phrase_shaping",&Style::phrase_shaping},{"fast_clarity",&Style::fast_clarity},{"fricative_polish",&Style::fricative_polish},{"body_warmth",&Style::body_warmth} };
                 auto it = m.find(k); return it == m.end() ? nullptr : it->second;
             }
 

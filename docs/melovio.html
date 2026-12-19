@@ -13,7 +13,8 @@
 <ul>
 <li><strong>Project I/O &amp; offline rendering (<code>wauvio::melovio</code>):</strong> Load, inspect, edit, save, and headlessly render <code>.mvp</code> projects to a <code>StereoBuffer</code> — supporting audio clips (with <code>source_offset_sec</code> trim, <code>duration_sec</code>, and linear <code>fade_in_sec</code>/<code>fade_out_sec</code>), MIDI tracks (modeled instruments and SF2 banks), Yune v3 vocal tracks, per-track and master FX chains, and mixer routing.</li>
 <li><strong>Direct export from Wauvio objects:</strong> Export a <code>vocal::v3::Singer</code>, <code>music::Arrangement</code>, or <code>compose::ComposedSong</code> directly to a <code>.mvp</code> file ready to open in Melovio Studio.</li>
-<li><strong>Derived voicebanks (<code>.mvc</code>):</strong> Load <code>.mvc</code> voicebanks directly into <code>vocal::v3::VoiceProfile</code>, load either <code>.mvc</code> or <code>.wvc</code> through a single call, or translate bidirectionally between <code>.mvc</code> and plain-text <code>.wvc</code>.</li>
+<li><strong>Derived voicebanks (<code>.mvc</code>):</strong> Load <code>.mvc</code> voicebanks directly into <code>vocal::v3::VoiceProfile</code>, load either <code>.mvc</code> or <code>.wvc</code> through a single call, or translate bidirectionally between <code>.mvc</code> and plain-text <code>.wvc</code> (including Yune V3.6/V3.7 <code>elision</code>, <code>reg_auto</code>, <code>phrase_shaping</code>, <code>fast_clarity</code>, <code>fricative_polish</code>, and <code>body_warmth</code> overrides).</li>
+<li><strong>Yune V3.7 <code>.mvp</code> v3 schema &amp; legacy v2 compatibility:</strong> <code>MvpVocalTrack</code> and <code>MvpVocalNote</code> persist V3.6/V3.7 controls and phrasing presets in schema v3 while transparently loading and auto-upgrading existing v2 <code>.mvp</code> files.</li>
 </ul>
 
 <h2>Quick example — render a project</h2>
