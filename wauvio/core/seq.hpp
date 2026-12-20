@@ -184,6 +184,7 @@ namespace wauvio {
                 StereoBuffer out(static_cast<size_t>(total * sample_rate), 0.0f);
 
                 for (auto& s : mono_slots_) {
+                    if (!s.buf.empty()) out.provenance = static_cast<uint8_t>(out.provenance | PROVENANCE_USER);
                     const size_t off = static_cast<size_t>(s.onset * sample_rate);
                     for (size_t i = 0; i < s.buf.size() && off+i < out.size(); ++i) {
                         const float v = s.buf[i] * s.gain;
@@ -192,6 +193,10 @@ namespace wauvio {
                     }
                 }
                 for (auto& s : stereo_slots_) {
+                    if (!s.buf.empty() || s.buf.provenance != PROVENANCE_NONE) {
+                        const uint8_t sp = (s.buf.provenance != PROVENANCE_NONE) ? s.buf.provenance : PROVENANCE_USER;
+                        out.provenance = static_cast<uint8_t>(out.provenance | sp);
+                    }
                     const size_t off = static_cast<size_t>(s.onset * sample_rate);
                     for (size_t i = 0; i < s.buf.size() && off+i < out.size(); ++i) {
                         out.L[off+i] += s.buf.L[i] * s.gain;

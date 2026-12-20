@@ -56,10 +56,19 @@ namespace wauvio {
     //  §2  GLOBAL CONFIGURATION
     // =============================================================================
 
+    constexpr uint8_t PROVENANCE_NONE             = 0u;
+    constexpr uint8_t PROVENANCE_USER             = 1u;
+    constexpr uint8_t PROVENANCE_COMPOSE          = 2u;
+    constexpr uint8_t PROVENANCE_USER_AND_COMPOSE = 3u;
+
     struct Config {
-        int sample_rate = 44100;
-        int channels    = 1;
-        int bits        = 16;
+        int      sample_rate              = 44100;
+        int      channels                 = 1;
+        int      bits                     = 16;
+        bool     watermark_enabled        = true;
+        uint64_t watermark_creator_id     = 0u;
+        uint64_t watermark_key64          = 0u;
+        bool     watermark_use_custom_key = false;
     };
 
     inline Config& global_config() {
@@ -108,6 +117,7 @@ namespace wauvio {
 
     struct StereoBuffer {
         Buffer L, R;
+        uint8_t provenance = PROVENANCE_NONE;
 
         StereoBuffer() = default;
         StereoBuffer(size_t n, float val = 0.0f) : L(n, val), R(n, val) {}
@@ -160,9 +170,21 @@ namespace wauvio {
 
     inline void mix_into(StereoBuffer& dst, const StereoBuffer& src, float gain = 1.0f) {
         size_t n = std::min(dst.size(), src.size());
+        bool dst_had_audio = false;
+        bool src_has_audio = false;
         for (size_t i = 0; i < n; ++i) {
+            if (!dst_had_audio && (dst.L[i] != 0.0f || dst.R[i] != 0.0f)) dst_had_audio = true;
+            if (!src_has_audio && (src.L[i] != 0.0f || src.R[i] != 0.0f)) src_has_audio = true;
             dst.L[i] += src.L[i] * gain;
             dst.R[i] += src.R[i] * gain;
+        }
+        if (src_has_audio || src.provenance != PROVENANCE_NONE) {
+            const uint8_t src_p = (src.provenance != PROVENANCE_NONE) ? src.provenance : PROVENANCE_USER;
+            if (dst.provenance == PROVENANCE_NONE && dst_had_audio) {
+                dst.provenance = static_cast<uint8_t>(PROVENANCE_USER | src_p);
+            } else {
+                dst.provenance = static_cast<uint8_t>(dst.provenance | src_p);
+            }
         }
     }
 

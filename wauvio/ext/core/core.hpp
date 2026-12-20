@@ -398,12 +398,24 @@ namespace wauvio {
                 tracks_.push_back(std::make_unique<Track>(instr));
                 tracks_.back()->add(melody);
                 placements_.push_back({start_time, track_gain});
+                provenance_ = static_cast<uint8_t>(provenance_ | PROVENANCE_USER);
                 return *tracks_.back();
             }
 
             void add_track(const Track& t, double start_time = 0.0, float track_gain = 1.0f) {
                 tracks_.push_back(std::make_unique<Track>(t));
                 placements_.push_back({start_time, track_gain});
+                provenance_ = static_cast<uint8_t>(provenance_ | PROVENANCE_USER);
+            }
+
+            void add_compose_track(const Track& t, double start_time = 0.0, float track_gain = 1.0f) {
+                tracks_.push_back(std::make_unique<Track>(t));
+                placements_.push_back({start_time, track_gain});
+                provenance_ = static_cast<uint8_t>(provenance_ | PROVENANCE_COMPOSE);
+            }
+
+            uint8_t provenance() const noexcept {
+                return (provenance_ != PROVENANCE_NONE) ? provenance_ : PROVENANCE_USER;
             }
 
             Arrangement& limiter(float threshold = 0.9f) { limiter_on_ = true; limiter_threshold_ = threshold; return *this; }
@@ -437,6 +449,7 @@ namespace wauvio {
                     for (auto& s : out.R) s = wauvio::fx::basic::distortion::soft_clip(s, 1.0f / std::max(0.05f, limiter_threshold_));
                 }
                 normalize(out, 0.95f);
+                out.provenance = provenance();
                 return out;
             }
 
@@ -444,6 +457,7 @@ namespace wauvio {
             struct Placement { double start_time; float gain; };
             std::vector<std::unique_ptr<Track>> tracks_;
             std::vector<Placement>              placements_;
+            uint8_t provenance_ = PROVENANCE_NONE;
             bool   limiter_on_ = false;
             float  limiter_threshold_ = 0.9f;
             bool   master_reverb_on_ = false;

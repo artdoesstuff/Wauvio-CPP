@@ -1,6 +1,7 @@
 #pragma once
 
 #include "file_types.hpp"
+#include "../watermark.hpp"
 
 #include <array>
 #include <cerrno>
@@ -319,6 +320,20 @@ namespace wauvio {
                 }
 
                 if (!opts.metadata.empty()) append_metadata(args, opts.metadata);
+                if (opts.inject_wauvio_metadata) {
+                    const auto wav_meta = wauvio::watermark::read_wav_metadata_file(input_path);
+                    wauvio::watermark::MetadataConfig mcfg{};
+                    if (wav_meta.has_wauv_chunk && wav_meta.crc_valid) {
+                        mcfg.payload        = wav_meta.payload;
+                        mcfg.engine_version = wav_meta.engine_version;
+                        mcfg.origin         = wav_meta.origin;
+                        mcfg.sample_rate    = wav_meta.sample_rate;
+                    } else if (!wav_meta.software_name.empty()) {
+                        mcfg.origin = wauvio::watermark::origin_from_software_label(wav_meta.software_name);
+                    }
+                    const auto wm_args = wauvio::watermark::build_ffmpeg_metadata_args(mcfg);
+                    args.insert(args.end(), wm_args.begin(), wm_args.end());
+                }
                 for (const auto& extra : opts.extra_args) args.push_back(extra);
 
                 args.push_back(output_path);

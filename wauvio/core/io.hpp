@@ -1,6 +1,7 @@
 #pragma once
 
 #include "common.hpp"
+#include "../ext/watermark.hpp"
 
 namespace wauvio {
     // =============================================================================
@@ -11,12 +12,14 @@ namespace wauvio {
         /// Write a standard 16-bit PCM WAV header and samples to an open file.
         /// `channels` must be 1 (mono) or 2 (stereo).
         inline void write_wav_impl(FILE* f, const std::vector<int16_t>& pcm,
-                                    int sample_rate, int channels)
+                                    int sample_rate, int channels,
+                                    const std::vector<uint8_t>* meta_chunks = nullptr)
         {
-            if (pcm.size() > (std::numeric_limits<uint32_t>::max() - 36u) / 2u)
+            const uint32_t meta_sz = (meta_chunks != nullptr) ? static_cast<uint32_t>(meta_chunks->size()) : 0u;
+            if (pcm.size() > (std::numeric_limits<uint32_t>::max() - 36u - meta_sz) / 2u)
                 throw std::overflow_error("write_wav_impl: audio exceeds 4 GiB WAV limit");
             const uint32_t dsz   = static_cast<uint32_t>(pcm.size() * 2u);
-            const uint32_t chksz = 36u + dsz;
+            const uint32_t chksz = 36u + dsz + meta_sz;
             const uint16_t ch    = static_cast<uint16_t>(channels);
             const uint16_t ba    = static_cast<uint16_t>(ch * 2u);   // block align
             const uint32_t abps  = static_cast<uint32_t>(sample_rate) * ba;
@@ -31,13 +34,51 @@ namespace wauvio {
             ws("data",  4);  w4(dsz);
             if (std::fwrite(pcm.data(), 2, pcm.size(), f) != pcm.size())
                 throw std::runtime_error("write_wav_impl: short write to WAV file");
+            if (meta_chunks != nullptr && !meta_chunks->empty()) {
+                if (std::fwrite(meta_chunks->data(), 1, meta_chunks->size(), f) != meta_chunks->size())
+                    throw std::runtime_error("write_wav_impl: short write of metadata chunks");
+            }
+        }
+
+        inline wauvio::watermark::EmbedConfig make_default_embed_cfg(uint8_t provenance_flags) {
+            const auto& g = global_config();
+            wauvio::watermark::EmbedConfig ecfg{};
+            ecfg.origin  = wauvio::watermark::origin_from_flags(provenance_flags);
+            ecfg.payload = wauvio::watermark::pack_payload(
+                wauvio::watermark::kDefaultEngineVersion, g.watermark_creator_id);
+            if (g.watermark_use_custom_key) {
+                ecfg.key = wauvio::watermark::Key::from_uint64(g.watermark_key64);
+            }
+            return ecfg;
+        }
+
+        inline wauvio::watermark::MetadataConfig make_default_meta_cfg(
+            const wauvio::watermark::EmbedConfig& ecfg, int sample_rate, bool dsp_embedded)
+        {
+            wauvio::watermark::MetadataConfig mcfg{};
+            mcfg.payload        = ecfg.payload;
+            mcfg.engine_version = ecfg.engine_version;
+            mcfg.key            = ecfg.key;
+            mcfg.sample_rate    = static_cast<uint32_t>(sample_rate);
+            mcfg.dsp_embedded   = dsp_embedded;
+            mcfg.origin         = ecfg.origin;
+            return mcfg;
         }
     }
 
     /// Save a mono buffer as a 16-bit PCM WAV file.
     inline void save_wav(const Buffer& buf, const std::string& path, int sample_rate = 0) {
         if (sample_rate <= 0) sample_rate = global_config().sample_rate;
-        const auto pcm = to_pcm16(buf);
+        Buffer work = buf;
+        std::vector<uint8_t> meta_chunks;
+        if (global_config().watermark_enabled) {
+            const auto ecfg = detail::make_default_embed_cfg(PROVENANCE_USER);
+            const bool embedded = wauvio::watermark::embed_interleaved(
+                work.data(), work.size(), static_cast<uint32_t>(sample_rate), 1u, ecfg);
+            const auto mcfg = detail::make_default_meta_cfg(ecfg, sample_rate, embedded);
+            meta_chunks = wauvio::watermark::build_wav_metadata_chunks(mcfg);
+        }
+        const auto pcm = to_pcm16(work);
         FILE* f = nullptr;
 #ifdef WAUVIO_WINDOWS
         fopen_s(&f, path.c_str(), "wb");
@@ -45,7 +86,7 @@ namespace wauvio {
         f = std::fopen(path.c_str(), "wb");
 #endif
         if (!f) throw std::runtime_error("save_wav: cannot open " + path);
-        detail::write_wav_impl(f, pcm, sample_rate, 1);
+        detail::write_wav_impl(f, pcm, sample_rate, 1, meta_chunks.empty() ? nullptr : &meta_chunks);
         std::fclose(f);
     }
 
@@ -54,7 +95,16 @@ namespace wauvio {
                                  int sample_rate = 0)
     {
         if (sample_rate <= 0) sample_rate = global_config().sample_rate;
-        const auto pcm = to_pcm16(buf.interleave());
+        Buffer il = buf.interleave();
+        std::vector<uint8_t> meta_chunks;
+        if (global_config().watermark_enabled) {
+            const auto ecfg = detail::make_default_embed_cfg(buf.provenance);
+            const bool embedded = wauvio::watermark::embed_interleaved(
+                il.data(), buf.size(), static_cast<uint32_t>(sample_rate), 2u, ecfg);
+            const auto mcfg = detail::make_default_meta_cfg(ecfg, sample_rate, embedded);
+            meta_chunks = wauvio::watermark::build_wav_metadata_chunks(mcfg);
+        }
+        const auto pcm = to_pcm16(il);
         FILE* f = nullptr;
 #ifdef WAUVIO_WINDOWS
         fopen_s(&f, path.c_str(), "wb");
@@ -62,7 +112,7 @@ namespace wauvio {
         f = std::fopen(path.c_str(), "wb");
 #endif
         if (!f) throw std::runtime_error("save_wav_stereo: cannot open " + path);
-        detail::write_wav_impl(f, pcm, sample_rate, 2);
+        detail::write_wav_impl(f, pcm, sample_rate, 2, meta_chunks.empty() ? nullptr : &meta_chunks);
         std::fclose(f);
     }
 
