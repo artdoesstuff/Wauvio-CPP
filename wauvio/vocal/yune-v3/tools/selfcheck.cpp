@@ -338,6 +338,154 @@ int main() {
                   "V3.7 Style fields survive .wvc round trip");
         }
     }
+    // ---- V3.8: lower-register identity, transition glue, glottal realism, clean whisper, events & real-take doubled ----
+    {
+        auto rms_of = [](const Buffer& b) -> float {
+            double s = 0.0;
+            for (float v : b) s += double(v) * double(v);
+            return b.empty() ? 0.f : static_cast<float>(std::sqrt(s / double(b.size())));
+        };
+        auto peak_of = [](const Buffer& b) -> float {
+            float m = 0.f;
+            for (float v : b) m = std::max(m, std::fabs(v));
+            return m;
+        };
+
+        // 1. Presets & strict 0.0f V3.7 parity
+        {
+            Singer s37, s36;
+            s37.phrasing_preset("classic_v37");
+            s36.phrasing_preset("classic_v36");
+            CHECK(s37.style().low_reg_identity == 0.f && s37.style().transition_glue == 0.f && s37.style().glottal_realism == 0.f &&
+                  s37.style().phrase_shaping > 0.f && s37.style().body_warmth > 0.f,
+                  "V3.8 classic_v37 preset zeros V3.8 fields while keeping V3.7 active");
+            CHECK(s36.style().low_reg_identity == 0.f && s36.style().transition_glue == 0.f && s36.style().glottal_realism == 0.f &&
+                  s36.style().phrase_shaping == 0.f && s36.style().body_warmth == 0.f,
+                  "V3.8 classic_v36 preset zeros both V3.7 and V3.8 fields");
+
+            Singer a, b;
+            a.natural(0.f); a.auto_expression(false); a.phrasing_preset("classic_v37");
+            b.natural(0.f); b.auto_expression(false);
+            b.low_reg_identity(0.f); b.transition_glue(0.f); b.glottal_realism(0.f);
+            for (Singer* sp : { &a, &b }) {
+                sp->note_sec(64, 0.30, "さ"); sp->note_sec(69, 0.35, "く"); sp->note_sec(67, 0.40, "ら");
+            }
+            CHECK(same(a.render(), b.render()), "V3.8 toggles at 0.0f match classic_v37 bit-identically");
+        }
+
+        // 2. Lower-register identity lock: brightens Yune low register (F3..G3) without touching Itsuki male range
+        {
+            VoiceProfile yune, itsuki; std::string err;
+            CHECK(make_voice("yune", yune, &err) && make_voice("itsuki", itsuki, &err),
+                  "V3.8 yune and itsuki load for low_reg_identity test");
+            auto render_low = [](const VoiceProfile& vp, int m0, int m1, float lri) {
+                Singer s(vp); s.natural(0.f); s.auto_expression(false);
+                s.phrasing_preset("classic_v37"); s.low_reg_identity(lri);
+                s.note_sec(m0, 0.45, "あ"); s.note_sec(m1, 0.45, "お");
+                return s.render();
+            };
+            Buffer y0 = render_low(yune, 53, 55, 0.f);
+            Buffer y1 = render_low(yune, 53, 55, 0.65f);
+            CHECK(!same(y0, y1) && finite(y1), "V3.8 low_reg_identity actively shapes Yune low register (F3-G3)");
+            Buffer i0 = render_low(itsuki, 43, 47, 0.f);
+            Buffer i1 = render_low(itsuki, 43, 47, 0.65f);
+            CHECK(same(i0, i1), "V3.8 low_reg_identity leaves Itsuki male range bit-identical");
+        }
+
+        // 3. transition_glue & glottal_realism toggle independently + high-pitch vowel modification (> E5)
+        {
+            auto run_cfg = [](float tg, float gr, int midi, const char* l1, const char* l2) {
+                Singer s; s.natural(0.f); s.auto_expression(false); s.phrasing_preset("classic_v37");
+                s.transition_glue(tg); s.glottal_realism(gr);
+                s.note_sec(midi, 0.30, l1); s.note_sec(midi + 2, 0.35, l2);
+                return s.render();
+            };
+            Buffer base = run_cfg(0.f, 0.f, 67, "さ", "た");
+            Buffer btg  = run_cfg(0.75f, 0.f, 67, "さ", "た");
+            Buffer bgr  = run_cfg(0.f, 0.75f, 67, "さ", "た");
+            CHECK(!same(base, btg) && finite(btg), "V3.8 transition_glue smooths consonant-vowel boundaries independently");
+            CHECK(!same(base, bgr) && finite(bgr), "V3.8 glottal_realism shapes glottal/formant dynamics independently");
+            Buffer hi0 = run_cfg(0.f, 0.f, 79, "い", "う");
+            Buffer hi1 = run_cfg(0.f, 0.8f, 79, "い", "う");
+            CHECK(!same(hi0, hi1) && finite(hi1), "V3.8 glottal_realism applies smooth high-pitch vowel modification (> E5)");
+        }
+
+        // 4. Clean <whisper> protection: finite, smooth, no harsh amplitude spikes
+        {
+            auto render_whisp = [](float gr) {
+                Singer s; s.natural(0.f); s.auto_expression(false); s.phrasing_preset("classic_v37");
+                s.glottal_realism(gr);
+                s.note_sec(67, 0.40, "<whisper>き", 0.55f);
+                s.note_sec(65, 0.45, "<whisper>み", 0.50f);
+                return s.render();
+            };
+            Buffer w0 = render_whisp(0.f);
+            Buffer w1 = render_whisp(0.60f);
+            CHECK(finite(w1) && !same(w0, w1) && rms_of(w1) > 0.002f, "V3.8 <whisper> renders cleanly with glottal_realism");
+            CHECK(peak_of(w1) <= peak_of(w0) * 1.15f, "V3.8 <whisper> avoids harsh amplitude spikes");
+        }
+
+        // 5. Overhauled V2 vocal events (range-anchored & backward-compatible 3-arg expand_event)
+        {
+            VoiceProfile yune; std::string err;
+            make_voice("yune", yune, &err);
+            Singer s(yune);
+            for (const char* ev : { "<laugh>", "<giggle>", "<sob>", "<hum>", "<hm?>", "<mhm>", "<shout>", "<kyaa>", "<ah>", "<eh>" }) {
+                s.note_sec(67, 0.45, ev);
+            }
+            Buffer eb = s.render();
+            CHECK(finite(eb) && rms_of(eb) > 0.005f, "V3.8 overhauled vocal events render finite audible output");
+            // Backward-compatible 3-arg expand_event call still works
+            SynthNote ne{}; ne.start = 0.0; ne.dur = 0.45; ne.midi = 67; ne.vel = 0.7f;
+            EventSpec sp{};
+            CHECK(parse_event_tag("<laugh>", sp) && !expand_event(ne, sp, 123u).empty(),
+                  "V3.8 expand_event keeps backward-compatible 3-arg overload");
+        }
+
+        // 6. Streaming chunk invariance (chunk=1 and chunk=73 == render) with ALL V3.8 features + events + whisper
+        {
+            Singer s;
+            s.note_sec(55, 0.30, "さ");
+            s.note_sec(67, 0.30, "<whisper>く");
+            s.note_sec(79, 0.35, "い");
+            s.note_sec(69, 0.40, "<laugh>");
+            Buffer whole = s.render();
+            for (size_t ch : { size_t(1), size_t(73) }) {
+                VoiceStream vs = s.stream();
+                Buffer chunked; float tmp[73];
+                for (;;) { const size_t n = vs.read(tmp, ch); if (!n) break; chunked.insert(chunked.end(), tmp, tmp + n); }
+                CHECK(same(whole, chunked), ch == 1 ? "V3.8 full DSP + events + whisper chunk=1 == render"
+                                                    : "V3.8 full DSP + events + whisper chunk=73 == render");
+            }
+        }
+
+        // 7. Real-take Singer::doubled() variation (distinct & deterministic)
+        {
+            Singer s1; s1.note_sec(67, 0.40, "あ"); s1.note_sec(71, 0.40, "ら");
+            Singer s2; s2.note_sec(67, 0.40, "あ"); s2.note_sec(71, 0.40, "ら");
+            Buffer orig = s1.render();
+            Buffer d1 = s1.doubled(1, 0.6f).render();
+            Buffer d2 = s2.doubled(1, 0.6f).render();
+            CHECK(finite(d1) && !d1.empty(), "V3.8 Singer::doubled() renders finite audio");
+            CHECK(same(d1, d2), "V3.8 Singer::doubled() real-take micro-variation is deterministic");
+            CHECK(!same(orig, d1), "V3.8 Singer::doubled() produces distinct vocal take from lead");
+        }
+
+        // 8. .wvc round-trip & style_field() reflection for all 3 V3.8 fields
+        {
+            CHECK(style_field("low_reg_identity") && style_field("transition_glue") && style_field("glottal_realism"),
+                  "V3.8 style_field() resolves all 3 new Style fields");
+            VoiceProfile vp, vp2 = default_profile(); std::string err;
+            make_voice("yune", vp, &err);
+            vp.style.low_reg_identity = 0.72f; vp.style.transition_glue = 0.58f; vp.style.glottal_realism = 0.64f;
+            CHECK(profile_from_text(profile_to_text(vp), vp2, &err) &&
+                  std::fabs(vp2.style.low_reg_identity - 0.72f) < 1e-3f &&
+                  std::fabs(vp2.style.transition_glue - 0.58f) < 1e-3f &&
+                  std::fabs(vp2.style.glottal_realism - 0.64f) < 1e-3f,
+                  "V3.8 Style fields survive .wvc round trip");
+        }
+    }
+
     // ---- source: no NaN/inf at extreme pitches ----
     for (int midi : { 40, 60, 84, 96 }) {
         Singer s; s.note_sec(midi, 0.5, "あ");

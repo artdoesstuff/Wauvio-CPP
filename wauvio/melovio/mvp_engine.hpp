@@ -136,6 +136,9 @@ namespace wauvio {
                 singer.fast_clarity(vt.fast_clarity);
                 singer.fricative_polish(vt.fricative_polish);
                 singer.body_warmth(vt.body_warmth);
+                singer.low_reg_identity(vt.low_reg_identity);
+                singer.transition_glue(vt.transition_glue);
+                singer.glottal_realism(vt.glottal_realism);
 
                 for (const auto& n : vt.notes) {
                     if (n.duration_sec <= 0.005) continue;
@@ -298,6 +301,9 @@ namespace wauvio {
             tr.vocal.fast_clarity = singer.style().fast_clarity;
             tr.vocal.fricative_polish = singer.style().fricative_polish;
             tr.vocal.body_warmth = singer.style().body_warmth;
+            tr.vocal.low_reg_identity = singer.style().low_reg_identity;
+            tr.vocal.transition_glue = singer.style().transition_glue;
+            tr.vocal.glottal_realism = singer.style().glottal_realism;
 
             for (const auto& sn : singer.notes()) {
                 VocalNote vn;

@@ -147,6 +147,10 @@ namespace wauvio {
                 Singer& fast_clarity(float amount = 0.65f)     { style_.fast_clarity     = clamp01(amount); return *this; }
                 Singer& fricative_polish(float amount = 0.65f) { style_.fricative_polish = clamp01(amount); return *this; }
                 Singer& body_warmth(float amount = 0.55f)      { style_.body_warmth      = clamp01(amount); return *this; }
+                // V3.8: lower-register character lock, seamless token bridging & glottal/formant micro-realism (each 0 = V3.7).
+                Singer& low_reg_identity(float amount = 0.65f) { style_.low_reg_identity = clamp01(amount); return *this; }
+                Singer& transition_glue(float amount = 0.60f)  { style_.transition_glue  = clamp01(amount); return *this; }
+                Singer& glottal_realism(float amount = 0.60f)  { style_.glottal_realism  = clamp01(amount); return *this; }
                 Singer& phrasing_preset(const std::string& name, float amount = 1.f) {
                     apply_singer_phrasing_preset(style_, name, amount); return *this;
                 }
@@ -314,7 +318,22 @@ namespace wauvio {
                 Singer doubled(uint32_t take, float natural_amount = 0.3f, double detune_cents = 0.0) const {
                     Singer c(*this);
                     c.natural(natural_amount, take);
-                    for (SynthNote& n : c.notes_) n.style.natural = natural_amount;
+                    auto hsym = [](uint32_t x) -> float {
+                        x = (x ^ 61u) ^ (x >> 16); x *= 9u; x ^= x >> 4; x *= 0x27d4eb2du; x ^= x >> 15;
+                        return (static_cast<float>(x & 0xFFFFu) / 32767.5f) - 1.f;
+                    };
+                    const float fs_off = 0.10f * hsym(take * 31u + 7u);
+                    const float br_off = 0.018f * hsym(take * 53u + 13u);
+                    const float po_off = 0.004f * hsym(take * 71u + 19u);
+                    for (SynthNote& n : c.notes_) {
+                        n.style.natural = natural_amount;
+                        const float gr = clamp01(n.style.glottal_realism);
+                        if (gr > 0.f) {
+                            n.style.formant_shift += fs_off * gr;
+                            n.style.breathiness = clamp01(n.style.breathiness + br_off * gr);
+                            n.style.portamento = std::max(0.01f, n.style.portamento + po_off * gr);
+                        }
+                    }
                     if (detune_cents != 0.0) c.phrase_curve_ = curve_add(c.phrase_curve_, Curve{ { 0.0, detune_cents / 100.0 }, { 1.0e5, detune_cents / 100.0 } });
                     return c;
                 }
@@ -416,7 +435,7 @@ namespace wauvio {
                         if (ns[i].event.empty()) { out.push_back(std::move(ns[i])); continue; }
                         EventSpec sp;
                         if (!parse_event_tag(ns[i].event, sp)) continue;
-                        for (SynthNote& e : expand_event(ns[i], sp, seed_ ^ (static_cast<uint32_t>(i + 1) * 2654435761u))) out.push_back(std::move(e));
+                        for (SynthNote& e : expand_event(ns[i], sp, seed_ ^ (static_cast<uint32_t>(i + 1) * 2654435761u), &voice_)) out.push_back(std::move(e));
                     }
                     std::stable_sort(out.begin(), out.end(), [](const SynthNote& a, const SynthNote& b) { return a.start < b.start; });
                     apply_auto_expression(out, auto_, voice_);

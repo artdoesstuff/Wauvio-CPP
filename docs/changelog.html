@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>What’s new (v2.11.3) · Wauvio Docs</title><meta name="description" content="Changes in Wauvio 2.11.3 (Yune V3.7) and earlier updates.">
+<title>What’s new (v2.11.4) · Wauvio Docs</title><meta name="description" content="Changes in Wauvio 2.11.4 (Yune V3.8) and earlier updates.">
 <script>try{var t=localStorage.getItem("wauvio-docs:theme");if(t)document.documentElement.setAttribute("data-theme",t)}catch(e){}</script>
 <link rel="stylesheet" href="style.css"></head><body>
 <div class="layout">
@@ -8,6 +8,17 @@
 <main><div class="content"><div class="crumbs">Overview</div><h1>What’s new in Wauvio 2.11.3</h1>
 
 <p><strong>Wauvio 2.11.3</strong> (Yune V3.7 / Wauvio Vocal 2.10) upgrades <strong><code>yune-v3</code></strong> across five areas—phrase-aware effort/release shaping with smooth range-adaptive <code>reg_auto</code> passaggio, tempo-adaptive fast-passage articulation (160–190+ BPM clarity), sibilant/fricative polish plus lightweight time-domain vocal-body warmth &amp; Klatt-honk relief, expressive Japanese phrasing presets &amp; inline lyric shortcuts, and full Melovio Studio <code>.mvp</code> v3 / <code>.mvc</code> parity with a standardized A/B audition CLI.</p>
+
+<h2 id="v2-11-4">Wauvio 2.11.4 &middot; Wauvio Vocal 2.11 (Yune V3.8)</h2>
+<p>Naturalness pass focusing on lower-register character lock, seamless token-to-token transitions, clean <code>&lt;whisper&gt;</code>, and an overhaul of the V2 vocal events. Setting the three new <code>Style</code> fields to <code>0.0f</code> (or calling <code>phrasing_preset("classic_v37")</code>) restores V3.7 bit-identically.</p>
+<ul>
+<li><strong>Lower-register character lock (<code>Style::low_reg_identity = 0.65f</code>):</strong> Range-adaptive compensation tied to each voice's <code>range_low</code> and <code>tract_scale()</code> keeps bright/female voices (Yune, Reiha, Akari, Koharu, Mio) clear and recognizable down in E3&ndash;B3 (+0.87 dB presence in 2.5&ndash;4.5 kHz, reduced low-end mud) while leaving deep male voices (Itsuki) bit-identical.</li>
+<li><strong>Seamless token-to-token transitions (<code>Style::transition_glue = 0.60f</code>):</strong> Cross-mora glottal/timbre bridging (<code>Rd</code>, <code>TILT</code>, <code>ASP</code>, <code>HI</code>, <code>SING</code>, <code>F2/F3</code>) across consonant&harr;vowel boundaries plus expanded consonant pre-roll room so vowels land cleanly on the beat.</li>
+<li><strong>Glottal &amp; formant micro-realism + clean <code>&lt;whisper&gt;</code> (<code>Style::glottal_realism = 0.60f</code>):</strong> Effort-coupled F1 jaw opening &amp; B1/B2 focus, smooth high-pitch vowel modification above E5, voice-gated glottal aspiration modulation, pink-tinted unvoiced airflow, widened whisper formants, voice-gated 2nd-harmonic warmth saturation (zero roughness on <code>&lt;whisper&gt;</code>), phrase-aware vibrato bloom, pitch-leap glottal lighten, and soft intimate phrase-end fry taper (strictly bypassed on <code>&lt;whisper&gt;</code>).</li>
+<li><strong>Real-take <code>Singer::doubled()</code>:</strong> Deterministic per-take micro-variation in <code>formant_shift</code>, <code>breathiness</code>, and <code>portamento</code> so doubled vocals sound like separate human takes.</li>
+<li><strong>V2 vocal events overhaul (<code>events.hpp</code>):</strong> Backward-compatible range-aware pitch anchoring (<code>const VoiceModel* vm = nullptr</code>), organic decelerating <code>laugh</code>/<code>giggle</code> pacing, shaped <code>sob</code> tremor + fry tail, warm <code>hum</code>/<code>hmm</code>, dynamic <code>shout</code>/<code>kyaa</code> growl envelope, and smoother interjections.</li>
+<li><strong>Melovio Studio parity &amp; expanded A/B harness:</strong> Added V3.8 fields to <code>.mvc</code> and bumped <code>.mvp</code> to <code>schema_version = 4</code> with both <code>legacy_v2</code> and <code>legacy_v3</code> auto-upgrade loaders; expanded <code>ab_audition.cpp</code> with <code>05_yune_low_register</code> and <code>06_events_and_whisper</code>.</li>
+</ul>
 
 <h2>New in 2.11.3</h2>
 <table><thead><tr><th>Area</th><th>Change</th><th>Docs</th></tr></thead><tbody>

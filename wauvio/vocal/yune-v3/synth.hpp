@@ -172,6 +172,9 @@ namespace wauvio {
                         PSHAPE,                   // V3.7: phrase shaping / smooth voice-adaptive passaggio (0..1)
                         FPOL,                     // V3.7: dual-band fricative & sibilant polish (0..1)
                         BWARM,                    // V3.7: lightweight time-domain vocal-body warmth & Klatt-honk relief (0..1)
+                        LOWID,                    // V3.8: lower-register character identity lock
+                        TGLUE,                    // V3.8: seamless token-to-token glottal & tract bridging
+                        GREAL,                    // V3.8: voice-gated glottal realism, effort/pitch vowel dynamics & clean whisper
                         N_P };
 
             struct PV {
@@ -466,7 +469,21 @@ namespace wauvio {
                     p[PSHAPE] = clamp01(s.phrase_shaping);
                     p[FPOL]   = clamp01(s.fricative_polish);
                     p[BWARM]  = clamp01(s.body_warmth);
+                    p[LOWID]  = clamp01(s.low_reg_identity);
+                    p[TGLUE]  = clamp01(s.transition_glue);
+                    p[GREAL]  = clamp01(s.glottal_realism);
                     const float loud = (e.vel - 0.5f) * s.dynamic_timbre;
+                    // V3.8: effort-coupled jaw opening (F1) and formant focus (B1/B2) on loud sung vowels
+                    // (quiet notes rely on V3's soft_bw alone to avoid double-damping B1/B2 into a nasal/congested tone)
+                    if (p[GREAL] > 0.f && e.art != wauvio::music::Articulation::Whisper) {
+                        const float eff_hi = std::max(0.f, e.vel - 0.55f) / 0.45f;
+                        if (eff_hi > 0.f) {
+                            p[F1] *= 1.f + 0.032f * p[GREAL] * eff_hi;
+                            const float bw_mod = 1.f - 0.07f * p[GREAL] * eff_hi;
+                            p[B1] *= bw_mod;
+                            p[B2] *= bw_mod;
+                        }
+                    }
                     p[AMP] = vel_amp(e) * vt.gain * (1.f + 0.07f * s.natural * vary(seed_, e.t0, 61u));   // V3: per-syllable level
                     p[VOICE] = 1.f;
                     p[ASP] = std::max(0.f, vm_.aspiration + 0.30f * s.breathiness + 0.06f * s.softness - 0.04f * std::max(0.f, loud));
@@ -481,7 +498,20 @@ namespace wauvio {
                     p[SING] = (0.15f + 0.85f * s.power) * (0.4f + 0.6f * bright);
 
                     using A = wauvio::music::Articulation;
-                    if (e.art == A::Whisper) { p[VOICE] = 0.f; p[ASP] = 1.1f; p[AMP] *= 1.3f; }
+                    if (e.art == A::Whisper) {
+                        p[VOICE] = 0.f;
+                        const float gr = p[GREAL];
+                        p[ASP] = 1.1f - 0.14f * gr;
+                        p[AMP] *= 1.3f - 0.08f * gr;
+                        if (gr > 0.f) {
+                            // V3.8: widen F1/F2 bandwidths & tame upper hiss so <whisper> sounds silky, never rough
+                            p[B1] *= 1.f + 0.28f * gr;
+                            p[B2] *= 1.f + 0.24f * gr;
+                            p[TILT] *= 1.f - 0.14f * gr;
+                            p[HI] *= 1.f - 0.18f * gr;
+                            p[SING] *= 1.f - 0.35f * gr;
+                        }
+                    }
                     else if (e.art == A::Breath) { p[VOICE] = 0.55f; p[ASP] = 0.65f; }
                     if (e.devoiced) {
                         if (e.elide > 0.f) {
@@ -549,7 +579,8 @@ namespace wauvio {
                     double room = 1e9;
                     if (prev) {
                         const double gap = std::max(0.0, e.t0 - prev->t1);
-                        room = gap + 0.45 * (prev->t1 - prev->t0);
+                        const double pre_frac = 0.45 + 0.10 * static_cast<double>(clamp01(st.transition_glue));
+                        room = gap + pre_frac * (prev->t1 - prev->t0);
                         if (gem) room = 1e9;
                     }
 
@@ -1275,7 +1306,7 @@ namespace wauvio {
                 wauvio::filter::SVFilter fz1_, fz2_, fz_hi_, npole_;
                 Notch nzn_;
                 WarmthBiquad eq_body_, eq_honk_, eq_pres_, eq_air_;
-                float bwarm_cached_ = -1.f;
+                float bwarm_cached_ = -1.f, body_scale_cached_ = -1.f, pres_boost_cached_ = -1.f;
                 float fric_lp_ = 0.f, fric_lp_a_ = 0.8f, fric_env_ = 0.f, fric_att_a_ = 0.99f, fric_rel_a_ = 0.999f;
                 size_t total_ = 0, s0_ = 0, blen_ = 0, bpos_ = 0;
                 float blk_[B] = {};
@@ -1326,7 +1357,10 @@ namespace wauvio {
                         if (am > 0.f) vg_next = std::max(0.3f, 1.f + 0.8f * am * static_cast<float>(pt.vib_at(t_end - 0.003)));
                     }
 
-                    // High-range head-voice ease & V3.7 smooth voice-adaptive passaggio support
+                    // High-range head-voice ease, V3.7 smooth passaggio & V3.8 lower-register identity lock
+                    float body_low_scale = 1.f;
+                    float pres_low_boost = 0.f;
+                    const float greal = clamp01(p[GREAL]);
                     {
                         const double midi = 69.0 + 12.0 * std::log2(std::max(1.0, f0_mid) / 440.0);
                         const double span = std::max(12.0, double(vm_.range_high - vm_.range_low));
@@ -1342,6 +1376,24 @@ namespace wauvio {
                                 const float bell = 4.f * hu * (1.f - hu);
                                 p[B1] *= 1.f + 0.05f * psh * bell;
                             }
+                        }
+                        // V3.8: Lower-register character lock (keeps female/bright voices recognizable down in E3..B3 without thinning deep male voices)
+                        const float lri = clamp01(p[LOWID]);
+                        if (lri > 0.01f && p[VOICE] > 0.25f) {
+                            const double lo_u = smoothstep(((double(vm_.range_low) + 0.36 * span) - midi) / (0.36 * span));
+                            const float bright_voice = clamp01((vm_.tract_scale() - 0.88f) / 0.12f);
+                            const float lu = static_cast<float>(lo_u) * lri * bright_voice;
+                            if (lu > 1e-4f) {
+                                p[F2]   *= 1.f + 0.022f * lu;
+                                p[F3]   *= 1.f + 0.018f * lu;
+                                body_low_scale = 1.f - 0.65f * lu;
+                                pres_low_boost = 2.4f * lu;
+                            }
+                        }
+                        // V3.8: Smooth high-pitch vowel modification above E5 (close vowels /i, u/ open gently so soprano sustains ring)
+                        if (greal > 0.01f && midi > 76.0 && p[VOICE] > 0.45f && p[F1] < 520.f) {
+                            const float hm = static_cast<float>(smoothstep((midi - 76.0) / 10.0)) * greal;
+                            p[F1] += (520.f - p[F1]) * 0.28f * hm;
                         }
                     }
 
@@ -1361,6 +1413,20 @@ namespace wauvio {
                         const float at = 1.f - std::exp(-static_cast<float>(blk) / (tau_t * sr));
                         for (int idx : { (int)RD, (int)TILT, (int)HI, (int)SING }) {
                             p[idx] = prev_[idx] + (p[idx] - prev_[idx]) * at;
+                        }
+                    }
+                    // V3.8: seamless token-to-token glottal & timbre bridging across consonant<->vowel boundaries
+                    const float tglue = clamp01(p[TGLUE]);
+                    if (s0 > 0 && tglue > 0.01f && p[AMP] > 0.015f && prev_[AMP] > 0.015f) {
+                        const float tau_g = 0.0075f * tglue;
+                        const float ag = 1.f - std::exp(-static_cast<float>(blk) / (tau_g * sr));
+                        for (int idx : { (int)RD, (int)TILT, (int)ASP, (int)HI, (int)SING }) {
+                            p[idx] = prev_[idx] + (p[idx] - prev_[idx]) * ag;
+                        }
+                        if (prev_[F2] > 100.f && prev_[F3] > 100.f && p[VOICE] > 0.20f) {
+                            const float af2 = 1.f - std::exp(-static_cast<float>(blk) / (0.0055f * tglue * sr));
+                            p[F2] = prev_[F2] + (p[F2] - prev_[F2]) * af2;
+                            p[F3] = prev_[F3] + (p[F3] - prev_[F3]) * af2;
                         }
                     }
 
@@ -1403,13 +1469,19 @@ namespace wauvio {
                     const float fric_norm = 1.f / fq;
                     const float fric_hi_norm = 1.f / fq_hi;
                     const float bwarm = clamp01(p[BWARM]);
-                    if (bwarm > 1e-4f && std::fabs(bwarm - bwarm_cached_) > 0.005f) {
+                    const bool run_eq = (bwarm > 1e-4f) || (pres_low_boost > 1e-4f);
+                    if (run_eq && (std::fabs(bwarm - bwarm_cached_) > 0.005f
+                            || std::fabs(body_low_scale - body_scale_cached_) > 0.02f
+                            || std::fabs(pres_low_boost - pres_boost_cached_) > 0.02f)) {
                         const double bw = static_cast<double>(bwarm);
-                        eq_body_.set_peaking(sr, 240.0, 0.85, 1.4 * bw);
+                        const double pl = static_cast<double>(pres_low_boost);
+                        eq_body_.set_peaking(sr, 240.0, 0.85, 1.4 * bw * static_cast<double>(body_low_scale) - 0.35 * pl);
                         eq_honk_.set_peaking(sr, 1180.0, 1.40, -1.5 * bw);
-                        eq_pres_.set_peaking(sr, 3400.0, 1.00, 1.0 * bw);
-                        eq_air_.set_high_shelf(sr, 8200.0, 0.70, 1.1 * bw);
+                        eq_pres_.set_peaking(sr, 3300.0, 0.95, 1.0 * bw + pl);
+                        eq_air_.set_high_shelf(sr, 8200.0, 0.70, 1.1 * bw + 0.35 * pl);
                         bwarm_cached_ = bwarm;
+                        body_scale_cached_ = body_low_scale;
+                        pres_boost_cached_ = pres_low_boost;
                     }
                     const float norm_next = 0.22f / std::sqrt(std::max(1e-4f, ms_ref_));
 
@@ -1448,9 +1520,10 @@ namespace wauvio {
                             }
                         }
                         const float g = gt.read(static_cast<float>(ph_), p[RD] * (1.f + 0.045f * e_nat * rdj_), static_cast<float>(inc));
-                        // Glottal-phase aspiration modulation applies only when voiced (voice == 0 stays pure unpitched breath at matched RMS 0.63)
+                        // Glottal-phase aspiration modulation applies strictly when voiced (voice == 0 stays pure unpitched breath at matched RMS 0.63)
+                        const float pm_depth = 0.45f + 0.12f * greal;
                         const float pm = (any_asp || any_fric)
-                            ? (0.63f + voice * (-0.08f + 0.45f * std::cos(static_cast<float>(TWO_PI * (ph_ - 0.35)))))
+                            ? (0.63f + voice * (-0.08f + pm_depth * std::cos(static_cast<float>(TWO_PI * (ph_ - 0.35)))))
                             : 1.0f;
                         const float wn = any_asp ? nz_asp_.tick_white() : 0.0f;
 
@@ -1465,7 +1538,9 @@ namespace wauvio {
                             hsrc *= 1.f - 0.55f * e_growl * (0.5f + 0.5f * std::cos(static_cast<float>(TWO_PI * gph_)));
                         }
                         asp_lp_ += asp_a_ * (wn - asp_lp_);
-                        const float warm_wn = 0.68f * wn + 0.32f * asp_lp_;
+                        // V3.8: smooth pink-tinted airflow on unvoiced/<whisper> frames so whisper is silky, not harsh white noise
+                        const float pink_w = 0.32f + 0.30f * greal * (1.f - voice);
+                        const float warm_wn = (1.f - pink_w) * wn + pink_w * asp_lp_;
                         const float src = hsrc + warm_wn * asp * tn.asp_gain * pm * 0.9f;
                         float y = main_c_.tick(src, hsrc, hi, sing, sr_, tn);
                         if (nas > 0.001f) {
@@ -1505,11 +1580,12 @@ namespace wauvio {
                         } else if (k == 0 && prev_[FRIC] <= 0.0005f) {
                             fz1_.reset(); fz2_.reset(); fz_hi_.reset(); fric_lp_ = 0.f; fric_env_ = 0.f;
                         }
-                        if (bwarm > 1e-4f) {
+                        if (run_eq) {
                             // V3.7: lightweight time-domain vocal-body warmth & Klatt-honk relief (cherry-picked from V4)
                             double wx = static_cast<double>(o);
                             wx = eq_air_.tick(eq_pres_.tick(eq_honk_.tick(eq_body_.tick(wx))));
-                            const double sat = 0.012 * static_cast<double>(bwarm);
+                            // V3.8: gate 2nd-harmonic saturation by voice so <whisper> (voice == 0) never gets nonlinear roughness
+                            const double sat = 0.012 * static_cast<double>(bwarm) * (greal > 0.f ? static_cast<double>(voice) : 1.0);
                             const double ww = wx + sat * (wx * wx) - (0.5 * sat) * (wx * wx * wx);
                             o = static_cast<float>(ww);
                         }
