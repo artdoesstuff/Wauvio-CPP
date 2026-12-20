@@ -152,6 +152,7 @@ namespace wauvio {
             StereoBuffer padded(old_size + tail_samples);
             for (size_t i = 0; i < old_size; ++i) { padded.L[i] = buf.L[i]; padded.R[i] = buf.R[i]; }
             padded.provenance = buf.provenance;
+            padded.watermarked = buf.watermarked;
             buf = std::move(padded);
         }
         if (opts.loop_count > 1) {
@@ -163,6 +164,7 @@ namespace wauvio {
                     looped.R[static_cast<size_t>(rep) * unit + i] = buf.R[i];
                 }
             looped.provenance = buf.provenance;
+            looped.watermarked = buf.watermarked;
             buf = std::move(looped);
         }
         if (opts.normalize) normalize(buf, opts.normalize_peak);
@@ -181,8 +183,10 @@ namespace wauvio {
                 ecfg.payload = wauvio::watermark::pack_payload(ecfg.engine_version, opts.watermark_creator_id);
             }
             float* ptrs[2] = { buf.L.data(), buf.R.data() };
-            const bool embedded = wauvio::watermark::embed_planar(
-                ptrs, buf.size(), static_cast<uint32_t>(sr), 2u, ecfg);
+            const bool embedded = buf.watermarked
+                ? true
+                : wauvio::watermark::embed_planar(
+                      ptrs, buf.size(), static_cast<uint32_t>(sr), 2u, ecfg);
             const auto mcfg = detail::make_default_meta_cfg(ecfg, sr, embedded);
             meta_chunks = wauvio::watermark::build_wav_metadata_chunks(mcfg);
         }
@@ -270,8 +274,10 @@ namespace wauvio {
                 ecfg.payload = wauvio::watermark::pack_payload(ecfg.engine_version, opts.watermark_creator_id);
             }
             float* ptrs[2] = { buf.L.data(), buf.R.data() };
-            const bool embedded = wauvio::watermark::embed_planar(
-                ptrs, buf.size(), static_cast<uint32_t>(sr), 2u, ecfg);
+            const bool embedded = buf.watermarked
+                ? true
+                : wauvio::watermark::embed_planar(
+                      ptrs, buf.size(), static_cast<uint32_t>(sr), 2u, ecfg);
             const auto mcfg = detail::make_default_meta_cfg(ecfg, sr, embedded);
             meta_chunks = wauvio::watermark::build_wav_metadata_chunks(mcfg);
         }

@@ -118,6 +118,7 @@ namespace wauvio {
     struct StereoBuffer {
         Buffer L, R;
         uint8_t provenance = PROVENANCE_NONE;
+        bool    watermarked = false;
 
         StereoBuffer() = default;
         StereoBuffer(size_t n, float val = 0.0f) : L(n, val), R(n, val) {}
@@ -186,6 +187,7 @@ namespace wauvio {
                 dst.provenance = static_cast<uint8_t>(dst.provenance | src_p);
             }
         }
+        dst.watermarked = dst.watermarked || src.watermarked;
     }
 
     inline void apply_gain(Buffer& buf, float gain) {

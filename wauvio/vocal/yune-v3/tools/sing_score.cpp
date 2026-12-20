@@ -1,5 +1,5 @@
 // sing_score: render a text score (or a MIDI file) with the V3 singer.
-// usage: sing_score score.txt|song.mid out.wav [--voice id|file.wvc] [--dump timeline.csv] [--check]
+// usage: sing_score score.txt|song.mid out.wav [--voice id|file.wvc] [--dump timeline.csv] [--check] [--no-watermark]
 //
 // Score commands (one per line, # comments):
 //   voice yune|path.wvc            (first line: which character sings; default yune)
@@ -39,9 +39,9 @@ static Curve parse_curve(const std::string& s) {
 static std::vector<std::string> split(const std::string& s, char d) { std::vector<std::string> o; std::istringstream is(s); std::string t; while (std::getline(is, t, d)) o.push_back(t); return o; }
 
 int main(int argc, char** argv) {
-    if (argc < 3) { std::fprintf(stderr, "usage: %s score.txt|song.mid out.wav [--dump timeline.csv] [--check]\n", argv[0]); return 1; }
+    if (argc < 3) { std::fprintf(stderr, "usage: %s score.txt|song.mid out.wav [--voice id|file.wvc] [--dump timeline.csv] [--check] [--no-watermark]\n", argv[0]); return 1; }
     const std::string in = argv[1], out = argv[2]; std::string dump, start_voice; bool check = false;
-    for (int i = 3; i < argc; ++i) { if (!std::strcmp(argv[i], "--dump") && i + 1 < argc) dump = argv[++i]; else if (!std::strcmp(argv[i], "--voice") && i + 1 < argc) start_voice = argv[++i]; else if (!std::strcmp(argv[i], "--check")) check = true; }
+    for (int i = 3; i < argc; ++i) { if (!std::strcmp(argv[i], "--dump") && i + 1 < argc) dump = argv[++i]; else if (!std::strcmp(argv[i], "--voice") && i + 1 < argc) start_voice = argv[++i]; else if (!std::strcmp(argv[i], "--check")) check = true; else if (!std::strcmp(argv[i], "--no-watermark")) global_config().watermark_enabled = false; }
     Singer s;
     int n_double = 0; std::string chain;
     struct Harm { int st = 0; float pan = 0.f, gain = 0.7f; };

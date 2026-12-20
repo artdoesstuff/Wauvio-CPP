@@ -100,6 +100,8 @@ namespace wauvio {
                     if (b.size() < off + s.size()) { b.L.resize(off + s.size(), 0.0f); b.R.resize(off + s.size(), 0.0f); }   // (StereoBuffer::resize would wipe the content)
                     const float g = sd.amount * (sd.post ? srcs_[sd.src].src.gain : 1.0f);
                     for (size_t j = 0; j < s.size(); ++j) { b.L[off + j] += s.L[j] * g; b.R[off + j] += s.R[j] * g; }
+                    b.provenance = static_cast<uint8_t>(b.provenance | s.provenance);
+                    b.watermarked = b.watermarked || s.watermarked;
                 }
                 for (size_t i = 0; i < buses_.size(); ++i) if (!busbuf[i].empty()) buses_[i].chain.process(busbuf[i], sr_, true);
 
@@ -111,8 +113,14 @@ namespace wauvio {
                 for (size_t i = 0; i < N; ++i) {
                     const size_t off = off_of(i); const float g = srcs_[i].src.gain;
                     for (size_t j = 0; j < buf[i].size(); ++j) { out.L[off + j] += buf[i].L[j] * g; out.R[off + j] += buf[i].R[j] * g; }
+                    out.provenance = static_cast<uint8_t>(out.provenance | buf[i].provenance);
+                    out.watermarked = out.watermarked || buf[i].watermarked;
                 }
-                for (auto& b : busbuf) for (size_t j = 0; j < b.size(); ++j) { out.L[j] += b.L[j]; out.R[j] += b.R[j]; }
+                for (auto& b : busbuf) {
+                    for (size_t j = 0; j < b.size(); ++j) { out.L[j] += b.L[j]; out.R[j] += b.R[j]; }
+                    out.provenance = static_cast<uint8_t>(out.provenance | b.provenance);
+                    out.watermarked = out.watermarked || b.watermarked;
+                }
 
                 // 5) master chain, then optional loudness mastering
                 if (!master_.empty()) master_.process(out, sr_, true);

@@ -99,8 +99,10 @@ namespace wauvio {
         std::vector<uint8_t> meta_chunks;
         if (global_config().watermark_enabled) {
             const auto ecfg = detail::make_default_embed_cfg(buf.provenance);
-            const bool embedded = wauvio::watermark::embed_interleaved(
-                il.data(), buf.size(), static_cast<uint32_t>(sample_rate), 2u, ecfg);
+            const bool embedded = buf.watermarked
+                ? true
+                : wauvio::watermark::embed_interleaved(
+                      il.data(), buf.size(), static_cast<uint32_t>(sample_rate), 2u, ecfg);
             const auto mcfg = detail::make_default_meta_cfg(ecfg, sample_rate, embedded);
             meta_chunks = wauvio::watermark::build_wav_metadata_chunks(mcfg);
         }

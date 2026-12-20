@@ -87,7 +87,7 @@ inline constexpr void unpack_engine_version(uint16_t packed,
     patch = static_cast<uint8_t>(packed & 0x0Fu);
 }
 
-inline constexpr uint16_t kDefaultEngineVersion = pack_engine_version(2u, 11u, 4u);
+inline constexpr uint16_t kDefaultEngineVersion = pack_engine_version(2u, 12u, 0u);
 
 // 64-bit payload layout:
 //   [63..56] 8-bit magic (0x57 = 'W')
@@ -180,7 +180,7 @@ struct EmbedConfig {
     uint16_t engine_version    = kDefaultEngineVersion;
     Origin origin              = Origin::User;
     Key key                    = Key::default_key();
-    float strength             = 0.185f;   // Per-subband differential depth (~0.8 dB max, >29 dB SNR)
+    float strength             = 0.170f;   // Energy-preserving differential depth (~0.0 dB band lift)
     float min_band_rms         = 1.5e-4f;  // Silence / quiet-tail gate (~ -76 dBFS)
     float min_freq_hz          = 1500.0f;  // Lower Bark target edge
     float max_freq_hz          = 4500.0f;  // Upper Bark target edge
@@ -1125,30 +1125,49 @@ private:
             const float local_rms0 = std::sqrt(local_e0 * (1.0f / 12.0f));
             const float local_rms1 = std::sqrt(local_e1 * (1.0f / 12.0f));
 
-            float g0 = 0.0f;
+            // Energy-preserving differential sub-band shaping:
+            // Scale sub-band A by alpha*(1+g) and sub-band B by alpha*(1-g) where
+            // alpha = sqrt((E_A + E_B) / ((1+g)^2 E_A + (1-g)^2 E_B)).
+            // This preserves total pair energy identically (0.00 dB 2-4 kHz spectral lift)
+            // while keeping log(E_A'/E_B') unchanged for blind detection.
+            float c0_a = 0.0f, c0_b = 0.0f;
             if (active0) {
                 const float ea = pow_ch0_[k0] + pow_ch0_[k0 + 1u];
                 const float eb = pow_ch0_[k0 + 2u] + pow_ch0_[k0 + 3u];
-                const float pair_rms = std::sqrt(0.25f * (ea + eb));
-                const float mask = std::clamp(pair_rms / (local_rms0 + kEps), 0.60f, 1.0f);
-                g0 = strength * mask * sign;
+                const float e_tot = ea + eb;
+                const float pair_rms = std::sqrt(0.25f * e_tot);
+                const float mask = std::clamp(pair_rms / (local_rms0 + kEps), 0.55f, 1.0f);
+                const float g0 = strength * mask * sign;
+                const float ga = 1.0f + g0;
+                const float gb = 1.0f - g0;
+                const float e_new = ga * ga * ea + gb * gb * eb;
+                const float alpha = std::sqrt(e_tot / (e_new + kEps));
+                c0_a = alpha * ga - 1.0f;
+                c0_b = alpha * gb - 1.0f;
             }
 
-            float g1 = 0.0f;
+            float c1_a = 0.0f, c1_b = 0.0f;
             if (active1) {
                 const float ea = pow_ch1_[k0] + pow_ch1_[k0 + 1u];
                 const float eb = pow_ch1_[k0 + 2u] + pow_ch1_[k0 + 3u];
-                const float pair_rms = std::sqrt(0.25f * (ea + eb));
-                const float mask = std::clamp(pair_rms / (local_rms1 + kEps), 0.60f, 1.0f);
-                g1 = strength * mask * sign;
+                const float e_tot = ea + eb;
+                const float pair_rms = std::sqrt(0.25f * e_tot);
+                const float mask = std::clamp(pair_rms / (local_rms1 + kEps), 0.55f, 1.0f);
+                const float g1 = strength * mask * sign;
+                const float ga = 1.0f + g1;
+                const float gb = 1.0f - g1;
+                const float e_new = ga * ga * ea + gb * gb * eb;
+                const float alpha = std::sqrt(e_tot / (e_new + kEps));
+                c1_a = alpha * ga - 1.0f;
+                c1_b = alpha * gb - 1.0f;
             }
 
-            // Apply +g to sub-band A (k0, k0+1) and -g to sub-band B (k0+2, k0+3)
+            // Apply energy-preserving delta to sub-band A (k0, k0+1) and sub-band B (k0+2, k0+3)
             for (std::size_t offset = 0; offset < kBinsPerPair; ++offset) {
                 const std::size_t k = k0 + offset;
-                const float pol = (offset < kBinsPerSubband) ? 1.0f : -1.0f;
-                const float c0 = g0 * pol;
-                const float c1 = g1 * pol;
+                const bool is_a = (offset < kBinsPerSubband);
+                const float c0 = is_a ? c0_a : c0_b;
+                const float c1 = is_a ? c1_a : c1_b;
 
                 if (has_second) {
                     const detail::Complex zp = fft_buf_[k];
