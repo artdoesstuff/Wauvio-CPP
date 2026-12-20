@@ -782,14 +782,14 @@ namespace wauvio {
                     cursor_sec += sec_len;
                 }
 
-                song.arrangement.add_track(lead_track,    0.0, 0.90f);
-                song.arrangement.add_track(chord_track,   0.0, 0.55f);
-                song.arrangement.add_track(bass_track,    0.0, 0.70f);
-                song.arrangement.add_track(counter_track, 0.0, 0.45f);
-                song.arrangement.add_track(kick_track,    0.0, 0.75f);
-                song.arrangement.add_track(snare_track,   0.0, 0.65f);
-                song.arrangement.add_track(hat_track,     0.0, 0.45f);
-                song.arrangement.add_track(crash_track,   0.0, 0.50f);
+                song.arrangement.add_compose_track(lead_track,    0.0, 0.90f);
+                song.arrangement.add_compose_track(chord_track,   0.0, 0.55f);
+                song.arrangement.add_compose_track(bass_track,    0.0, 0.70f);
+                song.arrangement.add_compose_track(counter_track, 0.0, 0.45f);
+                song.arrangement.add_compose_track(kick_track,    0.0, 0.75f);
+                song.arrangement.add_compose_track(snare_track,   0.0, 0.65f);
+                song.arrangement.add_compose_track(hat_track,     0.0, 0.45f);
+                song.arrangement.add_compose_track(crash_track,   0.0, 0.50f);
                 song.arrangement.master_reverb(0.45f, 0.14f);
                 song.arrangement.limiter(0.92f);
 

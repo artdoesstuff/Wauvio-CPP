@@ -2,6 +2,7 @@
 
 #include "core.hpp"
 #include "../samples/sampling.hpp"
+#include "../watermark.hpp"
 
 #include <atomic>
 #include <cstdio>
@@ -26,6 +27,9 @@ namespace wauvio {
         unsigned worker_threads = 0;
         bool     deterministic_seed_enabled = false;
         uint64_t seed = 0;
+        bool     watermark_enabled = true;
+        uint64_t watermark_creator_id = 0;
+        uint8_t  watermark_origin_override = 0; // 0=auto, 1=USER, 2=COMPOSE, 3=USER+COMPOSE
     };
 
     namespace render_detail {
@@ -56,7 +60,8 @@ namespace wauvio {
         }
 
         inline void write_wav_custom(const StereoBuffer& buf, const std::string& path, int sample_rate,
-                                      int bit_depth, DitherType dither, uint64_t seed, bool use_seed)
+                                      int bit_depth, DitherType dither, uint64_t seed, bool use_seed,
+                                      const std::vector<uint8_t>* meta_chunks = nullptr)
         {
             std::mt19937 rng(use_seed ? static_cast<uint32_t>(seed) : std::random_device{}());
             const uint16_t channels = 2;
@@ -105,10 +110,12 @@ namespace wauvio {
                 }
             }
 
+            const uint32_t pad_byte = static_cast<uint32_t>(data.size() & 1u);
+            const uint32_t meta_sz  = (meta_chunks != nullptr) ? static_cast<uint32_t>(meta_chunks->size()) : 0u;
             std::vector<unsigned char> header;
             header.reserve(44);
             header.insert(header.end(), {'R','I','F','F'});
-            write_u32le(header, 36 + static_cast<uint32_t>(data.size()));
+            write_u32le(header, 36u + static_cast<uint32_t>(data.size()) + pad_byte + meta_sz);
             header.insert(header.end(), {'W','A','V','E'});
             header.insert(header.end(), {'f','m','t',' '});
             write_u32le(header, 16);
@@ -125,6 +132,13 @@ namespace wauvio {
             if (!f) throw std::runtime_error("write_wav_custom: cannot open for writing: " + path);
             std::fwrite(header.data(), 1, header.size(), f);
             std::fwrite(data.data(), 1, data.size(), f);
+            if (pad_byte != 0u) {
+                const unsigned char zero = 0u;
+                std::fwrite(&zero, 1, 1, f);
+            }
+            if (meta_chunks != nullptr && !meta_chunks->empty()) {
+                std::fwrite(meta_chunks->data(), 1, meta_chunks->size(), f);
+            }
             std::fclose(f);
         }
 
@@ -137,6 +151,7 @@ namespace wauvio {
             size_t old_size = buf.size();
             StereoBuffer padded(old_size + tail_samples);
             for (size_t i = 0; i < old_size; ++i) { padded.L[i] = buf.L[i]; padded.R[i] = buf.R[i]; }
+            padded.provenance = buf.provenance;
             buf = std::move(padded);
         }
         if (opts.loop_count > 1) {
@@ -147,6 +162,7 @@ namespace wauvio {
                     looped.L[static_cast<size_t>(rep) * unit + i] = buf.L[i];
                     looped.R[static_cast<size_t>(rep) * unit + i] = buf.R[i];
                 }
+            looped.provenance = buf.provenance;
             buf = std::move(looped);
         }
         if (opts.normalize) normalize(buf, opts.normalize_peak);
@@ -156,8 +172,23 @@ namespace wauvio {
     inline void render(const StereoBuffer& buf_in, const std::string& path, const RenderOptions& opts = RenderOptions()) {
         StereoBuffer buf = buf_in;
         apply_render_options(buf, opts);
-        render_detail::write_wav_custom(buf, path, opts.sample_rate, opts.bit_depth, opts.dither,
-                                         opts.seed, opts.deterministic_seed_enabled);
+        const int sr = opts.sample_rate > 0 ? opts.sample_rate : global_config().sample_rate;
+        std::vector<uint8_t> meta_chunks;
+        if (opts.watermark_enabled && global_config().watermark_enabled) {
+            const uint8_t pflags = opts.watermark_origin_override ? opts.watermark_origin_override : buf.provenance;
+            auto ecfg = detail::make_default_embed_cfg(pflags);
+            if (opts.watermark_creator_id != 0u) {
+                ecfg.payload = wauvio::watermark::pack_payload(ecfg.engine_version, opts.watermark_creator_id);
+            }
+            float* ptrs[2] = { buf.L.data(), buf.R.data() };
+            const bool embedded = wauvio::watermark::embed_planar(
+                ptrs, buf.size(), static_cast<uint32_t>(sr), 2u, ecfg);
+            const auto mcfg = detail::make_default_meta_cfg(ecfg, sr, embedded);
+            meta_chunks = wauvio::watermark::build_wav_metadata_chunks(mcfg);
+        }
+        render_detail::write_wav_custom(buf, path, sr, opts.bit_depth, opts.dither,
+                                         opts.seed, opts.deterministic_seed_enabled,
+                                         meta_chunks.empty() ? nullptr : &meta_chunks);
     }
 
     namespace music {
@@ -219,6 +250,7 @@ namespace wauvio {
                 for (auto& s : out.R) s = wauvio::fx::basic::distortion::soft_clip(s, 1.0f / std::max(0.05f, th));
             }
 
+            out.provenance = arr.provenance();
             return out;
         }
 
@@ -230,7 +262,21 @@ namespace wauvio {
         if (arr.has_master_reverb()) post.render_tail_sec = 0.0;
         apply_render_options(buf, post);
         const int sr = opts.sample_rate > 0 ? opts.sample_rate : global_config().sample_rate;
+        std::vector<uint8_t> meta_chunks;
+        if (opts.watermark_enabled && global_config().watermark_enabled) {
+            const uint8_t pflags = opts.watermark_origin_override ? opts.watermark_origin_override : buf.provenance;
+            auto ecfg = detail::make_default_embed_cfg(pflags);
+            if (opts.watermark_creator_id != 0u) {
+                ecfg.payload = wauvio::watermark::pack_payload(ecfg.engine_version, opts.watermark_creator_id);
+            }
+            float* ptrs[2] = { buf.L.data(), buf.R.data() };
+            const bool embedded = wauvio::watermark::embed_planar(
+                ptrs, buf.size(), static_cast<uint32_t>(sr), 2u, ecfg);
+            const auto mcfg = detail::make_default_meta_cfg(ecfg, sr, embedded);
+            meta_chunks = wauvio::watermark::build_wav_metadata_chunks(mcfg);
+        }
         render_detail::write_wav_custom(buf, path, sr, opts.bit_depth, opts.dither,
-                                         opts.seed, opts.deterministic_seed_enabled);
+                                         opts.seed, opts.deterministic_seed_enabled,
+                                         meta_chunks.empty() ? nullptr : &meta_chunks);
     }
 }
