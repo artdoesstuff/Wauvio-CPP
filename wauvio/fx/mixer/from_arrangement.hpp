@@ -51,7 +51,24 @@ namespace wauvio {
             StereoBuffer b = in;
             RenderOptions o = opts; o.normalize = false; o.render_tail_sec = 0.0; o.loop_count = 1;
             apply_render_options(b, o);
-            render_detail::write_wav_custom(b, path, o.sample_rate, o.bit_depth, o.dither, o.seed, o.deterministic_seed_enabled);
+            const int sr = o.sample_rate > 0 ? o.sample_rate : global_config().sample_rate;
+            std::vector<uint8_t> meta_chunks;
+            if (o.watermark_enabled && global_config().watermark_enabled) {
+                const uint8_t pflags = o.watermark_origin_override ? o.watermark_origin_override : b.provenance;
+                auto ecfg = detail::make_default_embed_cfg(pflags);
+                if (o.watermark_creator_id != 0u) {
+                    ecfg.payload = wauvio::watermark::pack_payload(ecfg.engine_version, o.watermark_creator_id);
+                }
+                float* ptrs[2] = { b.L.data(), b.R.data() };
+                const bool embedded = b.watermarked
+                    ? true
+                    : wauvio::watermark::embed_planar(
+                          ptrs, b.size(), static_cast<uint32_t>(sr), 2u, ecfg);
+                const auto mcfg = detail::make_default_meta_cfg(ecfg, sr, embedded);
+                meta_chunks = wauvio::watermark::build_wav_metadata_chunks(mcfg);
+            }
+            render_detail::write_wav_custom(b, path, sr, o.bit_depth, o.dither, o.seed, o.deterministic_seed_enabled,
+                                            meta_chunks.empty() ? nullptr : &meta_chunks);
         }
     }
 }
