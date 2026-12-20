@@ -81,8 +81,10 @@ namespace wauvio {
                     return n;
                 }
                 inline void glottal_end(SynthNote& n) {           // abrupt stop with a touch of creak (あっ!)
-                    n.style.release = 0.f;
-                    n.lanes.push_back({ Ch::Fry, Curve{ { std::max(0.0, n.dur - 0.06), 0.0 }, { std::max(0.001, n.dur - 0.012), 0.7 } } });
+                    const float gr = clamp01(n.style.glottal_realism);
+                    n.style.release = 0.08f * gr;
+                    const double fry_pk = 0.70 - 0.24 * static_cast<double>(gr);
+                    n.lanes.push_back({ Ch::Fry, Curve{ { std::max(0.0, n.dur - 0.06), 0.0 }, { std::max(0.001, n.dur - 0.012), fry_pk } } });
                 }
                 struct Interj { const char* lyric; std::vector<std::pair<double, double>> contour; float vel, breath; bool glottal; float mouth, tension; };
                 inline const std::map<std::string, Interj>& interjections() {
@@ -137,13 +139,23 @@ namespace wauvio {
             }
 
             // Expands one event note into ordinary notes. Returns an empty list for an unknown kind.
-            inline std::vector<SynthNote> expand_event(const SynthNote& par, const EventSpec& sp, uint32_t seed) {
+            // V3.8: optional VoiceModel* enables voice-range-aware pitch anchoring & organic phrasing when glottal_realism > 0.
+            inline std::vector<SynthNote> expand_event(const SynthNote& par, const EventSpec& sp, uint32_t seed,
+                                                       const VoiceModel* vm = nullptr) {
                 using namespace ev_detail;
                 std::vector<SynthNote> out;
                 Rng rng{ seed ? seed : 0x9E3779B9u };
                 const float I = clamp01(sp.get("intensity", 0.6f));
+                const float gr = clamp01(par.style.glottal_realism);
                 const double t0 = par.start, D = std::max(0.05, par.dur);
-                const double base = static_cast<double>(par.midi) + static_cast<double>(sp.get("pitch", 0.f));
+                double base = static_cast<double>(par.midi) + static_cast<double>(sp.get("pitch", 0.f));
+                if (vm && gr > 0.f) {
+                    // Gently pull extreme out-of-range event pitches back toward the singer's comfortable identity range
+                    const double lo = static_cast<double>(vm->range_low) + 2.0;
+                    const double hi = static_cast<double>(vm->range_high) - 2.0;
+                    if (base < lo) base += (lo - base) * (0.55 * static_cast<double>(gr));
+                    else if (base > hi) base -= (base - hi) * (0.55 * static_cast<double>(gr));
+                }
                 const std::string& k = sp.kind;
 
                 if (k == "laugh" || k == "giggle") {
@@ -156,18 +168,30 @@ namespace wauvio {
                     const double period = D / N;
                     for (int i = 0; i < N; ++i) {
                         const double ph = N > 1 ? static_cast<double>(i) / (N - 1) : 0.0;
-                        const double jit = i ? static_cast<double>(rng.sym()) * 0.07 * period : 0.0;
-                        const double bl = period * (gig ? 0.46 : 0.50 + 0.12 * I);
-                        const double ts = t0 + i * period + jit;
+                        // V3.8: organic decelerating burst timing (slightly brisker start, relaxed tail) instead of metronomic grid
+                        const double u_lin = static_cast<double>(i) / static_cast<double>(N);
+                        const double u_org = std::pow(u_lin, 1.0 + 0.16 * static_cast<double>(gr));
+                        const double jit = i ? static_cast<double>(rng.sym()) * (0.07 + 0.03 * gr) * period : 0.0;
+                        const double bl = period * (gig ? (0.46 + 0.06 * gr) : (0.50 + 0.12 * I + 0.05 * gr))
+                                        * (1.0 - 0.12 * static_cast<double>(gr) * ph);
+                        const double ts = std::max(t0, t0 + (gr > 0.f ? u_org * D : i * period) + jit);
                         const double pitch = base + (gig ? 0.7 * ph : -(2.5 + 3.0 * I) * ph) + static_cast<double>(rng.sym()) * 0.35;
-                        const float vel = (gig ? 0.38f + 0.30f * I : 0.55f + 0.38f * I) * static_cast<float>(1.0 - 0.4 * ph);
+                        const float vel = (gig ? 0.38f + 0.30f * I : 0.55f + 0.38f * I) * static_cast<float>(1.0 - (0.40 + 0.12 * gr) * ph);
                         SynthNote n = make(par, ts, bl, pitch, syl[static_cast<size_t>(i) % syl.size()], vel,
                                            { { 0, 0.8 * I * (gig ? 0.4 : 1.0) }, { 1, -0.9 * I } });
                         Style& s = n.style;
-                        s.breathiness = gig ? 0.50f : 0.30f + 0.30f * (1.f - I); s.tension = gig ? 0.30f : 0.45f;
-                        s.attack_sharpness = 0.8f; s.release = 0.35f; s.legato = 0.f; s.consonant_strength = 0.85f; s.consonant_duration = 0.8f;
-                        s.air = gig ? 0.35f : 0.20f; s.portamento = 0.01f; s.softness = gig ? 0.3f : 0.f;
-                        s.formant_shift += gig ? 0.4f : 0.f; s.mouth_open = gig ? -0.1f : 0.25f * I;
+                        s.breathiness = gig ? (0.50f - 0.06f * gr) : (0.30f + 0.30f * (1.f - I) - 0.05f * gr);
+                        s.tension = gig ? 0.30f : 0.45f;
+                        s.attack_sharpness = 0.8f - 0.12f * gr; s.release = 0.35f + 0.15f * gr; s.legato = 0.12f * gr;
+                        s.consonant_strength = 0.85f - 0.10f * gr; s.consonant_duration = 0.8f;
+                        s.air = gig ? (0.35f - 0.08f * gr) : (0.20f - 0.05f * gr);
+                        s.portamento = 0.01f; s.softness = gig ? 0.3f : 0.08f * gr;
+                        s.formant_shift += gig ? (0.4f - 0.12f * gr) : 0.f; s.mouth_open = gig ? -0.1f : 0.25f * I;
+                        if (gr > 0.f) {
+                            // Natural per-pulse glottal swell & relaxed breathy release
+                            n.lanes.push_back({ Ch::Breath, Curve{ { 0.0, 0.16 * gr }, { 0.35 * bl, 0.0 }, { bl, 0.22 * gr } } });
+                            n.lanes.push_back({ Ch::Volume, Curve{ { 0.0, -0.15 * gr }, { 0.22 * bl, 0.08 * gr }, { bl, -0.25 * gr } } });
+                        }
                         out.push_back(std::move(n));
                     }
                 } else if (k == "sob") {
@@ -180,12 +204,22 @@ namespace wauvio {
                         const double vs = ts + hitch + 0.01, vl = ul - hitch - 0.015;
                         if (vl < 0.05) continue;
                         const bool crack = (u == 0 && I > 0.4f);
+                        const double crack_jump = 6.0 - 1.4 * static_cast<double>(gr);
                         SynthNote n = make(par, vs, vl, base - static_cast<double>(u) / units, sp.variant.empty() ? "あ" : sp.variant, 0.5f + 0.3f * I,
-                                           crack ? std::vector<std::pair<double, double>>{ {0, 0}, {.30, 0}, {.34, 6.0}, {.45, 2.5}, {1, -1.5} }
+                                           crack ? std::vector<std::pair<double, double>>{ {0, 0}, {.30, 0}, {.35, crack_jump}, {.48, 2.2}, {1, -1.5} }
                                                  : std::vector<std::pair<double, double>>{ {0, 0.8}, {1, -1.5} });
                         Style& s = n.style;
-                        s.tremor = 0.55f; s.tremor_rate = 8.f; s.breathiness = 0.35f; s.tension = 0.65f; s.softness = 0.3f; s.formant_shift += 0.3f;
-                        if (crack) n.lanes.push_back({ Ch::Register, Curve{ { 0.0, 0.0 }, { 0.30 * vl, 0.0 }, { 0.34 * vl, 0.9 }, { 0.50 * vl, 0.4 }, { vl, 0.0 } } });
+                        // V3.8: shaped tremor envelope + gentle glottal fry tail instead of constant flat tremor
+                        s.tremor = gr > 0.f ? 0.18f : 0.55f;
+                        s.tremor_rate = 7.5f + 0.5f * (1.f - gr);
+                        s.breathiness = 0.35f; s.tension = 0.65f - 0.08f * gr; s.softness = 0.3f + 0.08f * gr;
+                        s.formant_shift += 0.3f - 0.12f * gr;
+                        if (gr > 0.f) {
+                            n.lanes.push_back({ Ch::Tremor, Curve{ { 0.0, 0.08 * gr }, { 0.35 * vl, 0.42 * gr }, { 0.72 * vl, 0.25 * gr }, { vl, 0.05 * gr } } });
+                            n.lanes.push_back({ Ch::Fry,    Curve{ { 0.0, 0.0 }, { std::max(0.0, vl - 0.09), 0.0 }, { vl, 0.22 * gr } } });
+                            n.lanes.push_back({ Ch::Volume, Curve{ { 0.0, -0.15 * gr }, { 0.25 * vl, 0.05 * gr }, { vl, -0.25 * gr } } });
+                        }
+                        if (crack) n.lanes.push_back({ Ch::Register, Curve{ { 0.0, 0.0 }, { 0.30 * vl, 0.0 }, { 0.35 * vl, 0.85 }, { 0.52 * vl, 0.35 }, { vl, 0.0 } } });
                         out.push_back(std::move(n));
                     }
                 } else if (k == "hum" || k == "hmm") {
@@ -193,17 +227,31 @@ namespace wauvio {
                     auto hum = [&](double ts, double d, std::vector<std::pair<double, double>> c, double pitch) {
                         SynthNote n = make(par, ts, d, pitch, "んー", 0.5f + 0.3f * I, c);
                         n.art = wauvio::music::Articulation::Humming; n.style.softness = 0.4f; n.style.breathiness = 0.15f;
+                        if (gr > 0.f) {
+                            n.style.elision = std::max(n.style.elision, 0.65f);
+                            n.lanes.push_back({ Ch::Volume, Curve{ { 0.0, -0.18 * gr }, { 0.30 * d, 0.05 * gr }, { d, -0.20 * gr } } });
+                        }
                         out.push_back(std::move(n));
                     };
                     if (v == "hm?")       hum(t0, D, { {0, -0.5}, {.6, 0}, {1, 3.0} }, base);
                     else if (v == "mhm") { hum(t0, D * 0.45, { {0, 0.5}, {1, -0.8} }, base); hum(t0 + D * 0.53, D * 0.47, { {0, -0.5}, {1, 1.8} }, base); }
                     else                  hum(t0, D, { {0, 0.8}, {1, -1.2} }, base);
                 } else if (k == "shout" || k == "kyaa") {
+                    const double peak_st = (vm && gr > 0.f) ? std::min(4.5, std::max(1.5, static_cast<double>(vm->range_high) - base - 1.0)) : 4.5;
                     SynthNote n = make(par, t0, D, base, sp.variant.empty() ? "きゃー" : sp.variant, 0.9f + 0.1f * I,
-                                       { {0, -1.5}, {0.08, 3.5}, {0.35, 4.5}, {1, 2.0} });
+                                       { {0, -1.5}, {0.08, peak_st * 0.78}, {0.35, peak_st}, {1, peak_st * 0.44} });
                     Style& s = n.style;
-                    s.power = 0.95f; s.tension = 0.85f; s.brightness = 0.9f; s.volume *= 1.1f; s.glottal_onset = 0.5f; s.growl = 0.10f + 0.15f * I;
+                    s.power = 0.95f; s.tension = 0.85f - 0.08f * gr; s.brightness = 0.9f; s.volume *= 1.1f;
+                    s.glottal_onset = 0.5f - 0.12f * gr;
+                    // V3.8: dynamic effort-driven growl envelope instead of flat buzz
+                    const float g_base = 0.10f + 0.15f * I;
+                    s.growl = gr > 0.f ? (g_base * 0.25f) : g_base;
                     s.consonant_strength = 0.9f; s.attack_sharpness = 0.9f; s.mouth_open = 0.4f;
+                    if (gr > 0.f) {
+                        const double r_in = std::min(0.04, 0.18 * D);
+                        n.lanes.push_back({ Ch::Growl,  Curve{ { 0.0, 0.0 }, { r_in, g_base * 0.85 * gr }, { 0.60 * D, g_base * 0.55 * gr }, { D, 0.0 } } });
+                        n.lanes.push_back({ Ch::Volume, Curve{ { 0.0, -0.10 * gr }, { r_in, 0.08 * gr }, { D, -0.18 * gr } } });
+                    }
                     out.push_back(std::move(n));
                 } else {
                     auto it = interjections().find(k);
@@ -211,6 +259,10 @@ namespace wauvio {
                         const Interj& ij = it->second;
                         SynthNote n = make(par, t0, D, base, sp.variant.empty() ? ij.lyric : sp.variant, ij.vel * (0.7f + 0.5f * I), ij.contour);
                         Style& s = n.style; s.breathiness = std::max(s.breathiness, ij.breath); s.mouth_open = ij.mouth; s.tension = ij.tension;
+                        if (gr > 0.f) {
+                            n.style.elision = std::max(n.style.elision, 0.60f);
+                            n.lanes.push_back({ Ch::Volume, Curve{ { 0.0, -0.12 * gr }, { std::min(0.05, 0.25 * D), 0.04 * gr }, { D, -0.14 * gr } } });
+                        }
                         if (ij.glottal) glottal_end(n);
                         out.push_back(std::move(n));
                     }

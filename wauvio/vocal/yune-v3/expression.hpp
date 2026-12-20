@@ -239,7 +239,10 @@ namespace wauvio {
                         SynthNote& n = ns[i];
                         if (n.kind != NoteKind::Normal || !n.event.empty()) continue;
                         const double ps = static_cast<double>(clamp01(n.style.phrase_shaping));
-                        if (ps <= 1e-4) continue;
+                        const double gr = static_cast<double>(clamp01(n.style.glottal_realism));
+                        const bool is_whisper = (n.art == wauvio::music::Articulation::Whisper);
+                        if (ps <= 1e-4 && gr <= 1e-4) continue;
+                        if (ps > 1e-4) {
 
                         // 1. Melodic peak effort: build vocal tension & focus smoothly into phrase peaks
                         if (cnt >= 2) {
@@ -267,6 +270,34 @@ namespace wauvio {
                             n.lanes.push_back({ Ch::Breath,     Curve{ { 0.0, 0.0 }, { t_rel, 0.0 }, { n.dur,  0.15 * ps } } });
                             n.lanes.push_back({ Ch::Brightness, Curve{ { 0.0, 0.0 }, { t_rel, 0.0 }, { n.dur, -0.14 * ps } } });
                             n.lanes.push_back({ Ch::Volume,     Curve{ { 0.0, 0.0 }, { t_rel, 0.0 }, { n.dur, -0.12 * ps } } });
+                        }
+                        } // end if (ps > 1e-4)
+
+                        // V3.8: glottal micro-physics, phrase vibrato bloom & interval-aware pitch inflection (strictly bypassed on <whisper>)
+                        if (gr > 1e-4 && !is_whisper) {
+                            // a) Pitch-leap glottal lighten: upward leaps >= 5 st briefly lighten Rd/tension at landing
+                            if (i > first_norm && ns[i - 1].kind == NoteKind::Normal && ns[i - 1].event.empty()) {
+                                const int leap = n.midi - ns[i - 1].midi;
+                                if (leap >= 5 && n.dur >= 0.16) {
+                                    const double lm = std::min(1.0, double(leap - 4) / 7.0) * gr;
+                                    const double lt = std::min(0.055, 0.28 * n.dur);
+                                    n.lanes.push_back({ Ch::Breath,  Curve{ { 0.0,  0.10 * lm }, { lt, 0.0 }, { n.dur, 0.0 } } });
+                                    n.lanes.push_back({ Ch::Tension, Curve{ { 0.0, -0.08 * lm }, { lt, 0.0 }, { n.dur, 0.0 } } });
+                                }
+                                // Interval-sensitive scoop nudge so repeated notes vs leaps feel distinct
+                                if (leap >= 3 && n.style.scoop > 0.f && n.style.scoop < 0.8f) {
+                                    n.style.scoop = std::min(0.95f, n.style.scoop + static_cast<float>(0.08 * std::min(1.0, double(leap) / 7.0) * gr));
+                                }
+                            }
+                            // b) Phrase-aware vibrato bloom on climax sustains
+                            if (cnt >= 2 && n.dur >= 0.45 && n.style.vibrato_depth > 0.f && double(n.midi) >= mx - 1.0) {
+                                n.style.vibrato_depth *= static_cast<float>(1.0 + 0.15 * gr);
+                            }
+                            // c) Subtle phrase-end glottal taper on very soft phrase-final notes (never on <whisper>)
+                            if (i == last_norm && n.dur >= 0.35 && n.vel < 0.48f) {
+                                const double ft = std::min(0.055, 0.16 * n.dur);
+                                n.lanes.push_back({ Ch::Fry, Curve{ { 0.0, 0.0 }, { std::max(0.0, n.dur - ft), 0.0 }, { n.dur, 0.06 * gr } } });
+                            }
                         }
                     }
                 }
@@ -412,6 +443,15 @@ namespace wauvio {
                     mix(s.fast_clarity, 0.f);
                     mix(s.fricative_polish, 0.f);
                     mix(s.body_warmth, 0.f);
+                    mix(s.low_reg_identity, 0.f);
+                    mix(s.transition_glue, 0.f);
+                    mix(s.glottal_realism, 0.f);
+                    return true;
+                }
+                if (name == "classic_v37") {
+                    mix(s.low_reg_identity, 0.f);
+                    mix(s.transition_glue, 0.f);
+                    mix(s.glottal_realism, 0.f);
                     return true;
                 }
                 return false;
