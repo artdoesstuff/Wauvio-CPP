@@ -85,6 +85,8 @@ namespace wauvio {
                         const size_t need = lead + s.size();
                         if (mix.size() < need) { mix.L.resize(need, 0.f); mix.R.resize(need, 0.f); }
                         for (size_t i = 0; i < s.size(); ++i) { mix.L[lead + i] += s.L[i] * p.gain; mix.R[lead + i] += s.R[i] * p.gain; }
+                        mix.sub_flags = static_cast<uint8_t>(mix.sub_flags | SUB_VOCAL);
+                        merge_singers(mix.singers, { make_singer_tag(p.singer.profile().id, VOCAL_GEN_V3) });
                     }
                     return mix;
                 }

@@ -110,6 +110,7 @@ namespace wauvio {
                 StereoBuffer render_part(size_t part_index, int sample_rate, size_t total_len) const {
                     if (sample_rate <= 0) sample_rate = global_config().sample_rate;
                     StereoBuffer out(total_len, 0.0f);
+                    out.sub_flags = SUB_MIDI;
                     const MidiPart& p = parts.at(part_index);
                     for (const auto& n : p.notes) {
                         if (!std::isfinite(n.dur) || n.dur <= 0.0 || !std::isfinite(n.t) || n.t < 0.0) continue;
@@ -148,6 +149,7 @@ namespace wauvio {
                     if (sample_rate <= 0) sample_rate = global_config().sample_rate;
                     size_t total = total_samples(sample_rate);
                     StereoBuffer mix(total, 0.0f);
+                    mix.sub_flags = SUB_MIDI;
 
                     for (size_t pi = 0; pi < parts.size(); ++pi) {
                         StereoBuffer part_audio = render_part(pi, sample_rate, total);

@@ -63,12 +63,14 @@ namespace wauvio {
                 if (mic) apply_mic(dry, sample_rate, *mic);
                 StereoBuffer s = pan_mono(dry, 0.0f, sample_rate);
                 make_vocal_chain(preset, bpm).process(s, sample_rate);
+                s.sub_flags = static_cast<uint8_t>(s.sub_flags | SUB_VOCAL | SUB_FX);
                 return s;
             }
             /// Same for an already-stereo signal (for example Ensemble::render_stereo()).
             inline StereoBuffer process_vocal(StereoBuffer s, const std::string& preset = "natural", int sample_rate = 0, double bpm = 0.0) {
                 if (sample_rate <= 0) sample_rate = global_config().sample_rate;
                 make_vocal_chain(preset, bpm).process(s, sample_rate);
+                s.sub_flags = static_cast<uint8_t>(s.sub_flags | SUB_VOCAL | SUB_FX);
                 return s;
             }
 

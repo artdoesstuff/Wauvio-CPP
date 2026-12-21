@@ -178,14 +178,20 @@ namespace wauvio {
                     const int sr = sample_rate > 0 ? sample_rate : global_config().sample_rate;
                     return Stream(render_buffer(sr), sr);
                 }
+                uint8_t active_vocal_gen() const noexcept {
+                    return (bank_ && !opt_.force_v3) ? VOCAL_GEN_V4 : VOCAL_GEN_V3;
+                }
                 StereoBuffer render_stereo(int sample_rate = 0) const {
                     const int sr = sample_rate > 0 ? sample_rate : global_config().sample_rate;
-                    return pan_mono(render(sr), 0.0f, sr);
+                    StereoBuffer st = pan_mono(render(sr), 0.0f, sr);
+                    st.sub_flags = static_cast<uint8_t>(st.sub_flags | SUB_VOCAL);
+                    merge_singers(st.singers, { make_singer_tag(base_.profile().id, active_vocal_gen()) });
+                    return st;
                 }
                 void save(const std::string& path, int sample_rate = 0) const {
                     Buffer b = render(sample_rate);
                     normalize(b, 0.9f);
-                    save_wav(b, path, sample_rate);
+                    save_wav_tagged(b, path, SUB_VOCAL, { make_singer_tag(base_.profile().id, active_vocal_gen()) }, sample_rate);
                 }
                 const RenderReport& report() const { return report_; }
 

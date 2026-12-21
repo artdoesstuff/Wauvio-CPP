@@ -328,6 +328,8 @@ namespace wauvio {
                         mcfg.engine_version = wav_meta.engine_version;
                         mcfg.origin         = wav_meta.origin;
                         mcfg.sample_rate    = wav_meta.sample_rate;
+                        mcfg.sub_flags      = wav_meta.sub_flags;
+                        mcfg.singers        = wav_meta.singers;
                     } else if (!wav_meta.software_name.empty()) {
                         mcfg.origin = wauvio::watermark::origin_from_software_label(wav_meta.software_name);
                     }

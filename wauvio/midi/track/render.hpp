@@ -67,11 +67,15 @@ namespace wauvio {
                 }
 
                 StereoBuffer mix(total, 0.0f);
-                for (size_t i = 0; i < n_parts; ++i)
+                mix.sub_flags = SUB_MIDI;
+                for (size_t i = 0; i < n_parts; ++i) {
+                    mix.sub_flags = static_cast<uint8_t>(mix.sub_flags | rendered[i].sub_flags);
+                    merge_singers(mix.singers, rendered[i].singers);
                     for (size_t s = 0; s < rendered[i].size(); ++s) {
                         mix.L[s] += rendered[i].L[s];
                         mix.R[s] += rendered[i].R[s];
                     }
+                }
 
                 return mix;
             }
@@ -98,13 +102,13 @@ namespace wauvio {
 
                 auto render_and_write = [&](size_t i) {
                     StereoBuffer buf = music.render_part(i, sample_rate, total);
-                    apply_render_options(buf, stem_opts);
                     const MidiPart& p = music.part(i);
                     std::string base = detail::sanitize_filename(p.name.empty() ? ("part" + std::to_string(i)) : p.name);
                     std::string filename = std::to_string(i) + "_" + base + ".wav";
                     std::string full_path = (std::filesystem::path(output_dir) / filename).string();
-                    render_detail::write_wav_custom(buf, full_path, sample_rate, opts.bit_depth, opts.dither,
-                                                     opts.seed, opts.deterministic_seed_enabled);
+                    RenderOptions stem_resolved = stem_opts;
+                    stem_resolved.sample_rate = sample_rate;
+                    wauvio::render(buf, full_path, stem_resolved);
                     written_paths[i] = full_path;
                 };
 
@@ -141,8 +145,6 @@ namespace wauvio {
         RenderOptions resolved = opts;
         resolved.sample_rate = sr;
         StereoBuffer buf = midi::track::render_to_buffer(music, resolved);
-        apply_render_options(buf, resolved);
-        render_detail::write_wav_custom(buf, path, sr, resolved.bit_depth, resolved.dither,
-                                         resolved.seed, resolved.deterministic_seed_enabled);
+        wauvio::render(buf, path, resolved);
     }
 }

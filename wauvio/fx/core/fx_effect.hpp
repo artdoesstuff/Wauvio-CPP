@@ -30,6 +30,7 @@ namespace wauvio {
             void process(StereoBuffer& b, int sr = 0) {
                 ensure_prepared(sr);
                 process(b.L.data(), b.R.data(), b.size());
+                if (!bypass) b.sub_flags = static_cast<uint8_t>(b.sub_flags | SUB_FX);
             }
             /// Mono convenience: runs as dual-mono and returns the channel average.
             void process(Buffer& m, int sr = 0) {
@@ -85,7 +86,14 @@ namespace wauvio {
                 const size_t tail = keep_tail ? static_cast<size_t>(std::ceil(tail_seconds() * sr)) : 0;
                 buf.L.resize(n + lat + tail, 0.0f);
                 buf.R.resize(n + lat + tail, 0.0f);
-                for (auto& e : fx_) if (!e->bypass) e->process(buf.L.data(), buf.R.data(), buf.size());
+                bool ran_fx = false;
+                for (auto& e : fx_) {
+                    if (!e->bypass) {
+                        e->process(buf.L.data(), buf.R.data(), buf.size());
+                        ran_fx = true;
+                    }
+                }
+                if (ran_fx) buf.sub_flags = static_cast<uint8_t>(buf.sub_flags | SUB_FX);
                 if (lat) {
                     buf.L.erase(buf.L.begin(), buf.L.begin() + static_cast<std::ptrdiff_t>(lat));
                     buf.R.erase(buf.R.begin(), buf.R.begin() + static_cast<std::ptrdiff_t>(lat));

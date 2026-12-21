@@ -34,9 +34,9 @@ namespace wauvio {
                 s.rms = std::sqrt(sq / (2.0 * static_cast<double>(n))); s.dc = sum / (2.0 * static_cast<double>(n)); s.clip_ratio = static_cast<double>(clip) / static_cast<double>(n);
                 s.crest = s.rms > 1e-12 ? s.peak / s.rms : 0.0; s.silent = s.peak < 1e-6; return s;
             }
-            StereoBuffer to_stereo() const { StereoBuffer b; b.L = left; b.R = right; return b; }
+            StereoBuffer to_stereo() const { StereoBuffer b; b.L = left; b.R = right; b.sub_flags = SUB_SFX; return b; }
             Buffer to_mono() const { const size_t n = std::min(left.size(), right.size()); Buffer m(n); for (size_t i = 0; i < n; ++i) m[i] = 0.5f * (left[i] + right[i]); return m; }
-            void save(const std::string& path) const { if (channels == 1) save_wav(to_mono(), path, sample_rate); else save_wav_stereo(to_stereo(), path, sample_rate); }
+            void save(const std::string& path) const { if (channels == 1) save_wav_tagged(to_mono(), path, SUB_SFX, {}, sample_rate); else save_wav_stereo(to_stereo(), path, sample_rate); }
         };
 
         inline void validate_settings(const RenderSettings& st) {

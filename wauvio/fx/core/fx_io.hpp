@@ -9,6 +9,8 @@ namespace wauvio {
             std::vector<std::vector<float>> channels;
             uint8_t provenance = PROVENANCE_NONE;
             bool    watermarked = false;
+            uint8_t sub_flags = SUB_NONE;
+            std::vector<SingerTag> singers;
             size_t frames() const { return channels.empty() ? 0 : channels[0].size(); }
             StereoBuffer to_stereo(int target_sr = 0) const;
         };
@@ -27,6 +29,8 @@ namespace wauvio {
             int fmt_tag = 0, ch = 0, bits = 0, sr = 0; size_t data_off = 0, data_len = 0;
             uint8_t wav_prov = PROVENANCE_NONE;
             bool wav_watermarked = false;
+            uint8_t wav_sub = SUB_NONE;
+            std::vector<SingerTag> wav_singers;
             for (size_t o = 12; o + 8 <= d.size();) {
                 const size_t len = u32(o + 4);
                 if (!std::memcmp(d.data() + o, "fmt ", 4) && o + 8 + 16 <= d.size()) {
@@ -41,6 +45,28 @@ namespace wauvio {
                         if ((wflags & 1u) != 0u) wav_watermarked = true;
                         const uint8_t origin_bits = static_cast<uint8_t>((wflags >> 2u) & 0x03u);
                         if (origin_bits != 0u) wav_prov = static_cast<uint8_t>(wav_prov | origin_bits);
+                        const size_t body_avail = std::min(len, d.size() - (o + 8));
+                        if (body_avail >= 42 && !std::memcmp(d.data() + o + 8 + 36, "WEX1", 4)) {
+                            wav_sub = static_cast<uint8_t>(wav_sub | (d[o + 8 + 40] & 0x0Fu));
+                            const size_t scount = d[o + 8 + 41];
+                            size_t soff = o + 8 + 42;
+                            const size_t send = o + 8 + body_avail;
+                            for (size_t si = 0; si < scount && soff + 3 <= send; ++si) {
+                                const uint8_t sgen = d[soff];
+                                const bool soff_flag = d[soff + 1] != 0;
+                                const size_t slen = d[soff + 2];
+                                soff += 3;
+                                if (soff + slen > send) break;
+                                if (sgen != 1u && slen > 0) {
+                                    SingerTag tag;
+                                    tag.id.assign(reinterpret_cast<const char*>(d.data() + soff), slen);
+                                    tag.gen = (sgen == VOCAL_GEN_V2 || sgen == VOCAL_GEN_V3 || sgen == VOCAL_GEN_V4) ? sgen : VOCAL_GEN_NONE;
+                                    tag.official = soff_flag || is_official_singer_id(tag.id);
+                                    merge_singers(wav_singers, { tag });
+                                }
+                                soff += slen;
+                            }
+                        }
                     }
                 } else if (!std::memcmp(d.data() + o, "LIST", 4) && len >= 4 && o + 8 + len <= d.size() &&
                            !std::memcmp(d.data() + o + 8, "INFO", 4)) {
@@ -70,7 +96,7 @@ namespace wauvio {
             if (!(fmt_tag == 1 || fmt_tag == 3) || !(bits == 8 || bits == 16 || bits == 24 || bits == 32) || (is_float && bits != 32))
                 throw std::runtime_error("read_wav: unsupported sample format in " + path);
             const size_t bps = static_cast<size_t>(bits / 8), frames = data_len / (bps * static_cast<size_t>(ch));
-            AudioData out; out.sample_rate = sr; out.provenance = wav_prov; out.watermarked = wav_watermarked; out.channels.assign(static_cast<size_t>(ch), std::vector<float>(frames));
+            AudioData out; out.sample_rate = sr; out.provenance = wav_prov; out.watermarked = wav_watermarked; out.sub_flags = wav_sub; out.singers = std::move(wav_singers); out.channels.assign(static_cast<size_t>(ch), std::vector<float>(frames));
             for (size_t i = 0; i < frames; ++i)
                 for (int c = 0; c < ch; ++c) {
                     const unsigned char* p = d.data() + data_off + (i * static_cast<size_t>(ch) + static_cast<size_t>(c)) * bps;
@@ -104,6 +130,8 @@ namespace wauvio {
             StereoBuffer sb;
             sb.provenance  = provenance;
             sb.watermarked = watermarked;
+            sb.sub_flags   = sub_flags;
+            sb.singers     = singers;
             if (channels.empty()) return sb;
             const bool rs = (target_sr > 0 && target_sr != sample_rate);
             sb.L = rs ? resample_linear(channels[0], sample_rate, target_sr) : channels[0];

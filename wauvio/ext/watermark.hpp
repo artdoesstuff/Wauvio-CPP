@@ -87,7 +87,7 @@ inline constexpr void unpack_engine_version(uint16_t packed,
     patch = static_cast<uint8_t>(packed & 0x0Fu);
 }
 
-inline constexpr uint16_t kDefaultEngineVersion = pack_engine_version(2u, 12u, 0u);
+inline constexpr uint16_t kDefaultEngineVersion = pack_engine_version(2u, 12u, 3u);
 
 // 64-bit payload layout:
 //   [63..56] 8-bit magic (0x57 = 'W')
@@ -145,6 +145,272 @@ inline Origin origin_from_software_label(const std::string& label) noexcept {
     return Origin::User;
 }
 
+// Subsystem provenance bitmask (combinable across FX / SFX / MIDI / VOCAL)
+inline constexpr uint8_t kSubNone  = 0x00u;
+inline constexpr uint8_t kSubFx    = 0x01u;
+inline constexpr uint8_t kSubSfx   = 0x02u;
+inline constexpr uint8_t kSubMidi  = 0x04u;
+inline constexpr uint8_t kSubVocal = 0x08u;
+
+// Vocal engine generation (V1 intentionally omitted)
+inline constexpr uint8_t kVocalGenNone = 0u;
+inline constexpr uint8_t kVocalGenV2   = 2u;
+inline constexpr uint8_t kVocalGenV3   = 3u;
+inline constexpr uint8_t kVocalGenV4   = 4u;
+
+// Vocal generation bitmask for compact 3-bit DSP encoding
+inline constexpr uint8_t kVocalGenMaskV2 = 0x01u;
+inline constexpr uint8_t kVocalGenMaskV3 = 0x02u;
+inline constexpr uint8_t kVocalGenMaskV4 = 0x04u;
+
+// flags4 bit 3: extended 40-bit DSP payload (sub_flags + official singer mask + gen mask)
+inline constexpr uint8_t kFlagExtendedPayload = 0x08u;
+
+struct SingerInfo {
+    std::string id;
+    uint8_t     gen      = kVocalGenNone; // 2=V2, 3=V3, 4=V4 (V1 omitted)
+    bool        official = false;
+};
+
+inline std::string to_lower_ascii_wm(const std::string& s) {
+    std::string out;
+    out.reserve(s.size());
+    for (char c : s) {
+        out.push_back((c >= 'A' && c <= 'Z') ? static_cast<char>(c - 'A' + 'a') : c);
+    }
+    return out;
+}
+
+inline int official_singer_bit(const std::string& id) noexcept {
+    const std::string k = to_lower_ascii_wm(id);
+    if (k == "yune")     return 0;
+    if (k == "yune-old") return 1;
+    if (k == "reiha")    return 2;
+    if (k == "koharu")   return 3;
+    if (k == "itsuki")   return 4;
+    if (k == "akari")    return 5;
+    if (k == "mio")      return 6;
+    return -1;
+}
+
+inline bool is_official_singer(const std::string& id) noexcept {
+    return official_singer_bit(id) >= 0;
+}
+
+inline const char* official_singer_id(int bit) noexcept {
+    switch (bit) {
+        case 0: return "yune";
+        case 1: return "yune-old";
+        case 2: return "reiha";
+        case 3: return "koharu";
+        case 4: return "itsuki";
+        case 5: return "akari";
+        case 6: return "mio";
+        default: return "";
+    }
+}
+
+inline const char* official_singer_display_name(int bit) noexcept {
+    switch (bit) {
+        case 0: return "Yune";
+        case 1: return "Yune-Old";
+        case 2: return "Reiha";
+        case 3: return "Koharu";
+        case 4: return "Itsuki";
+        case 5: return "Akari";
+        case 6: return "Mio";
+        default: return "";
+    }
+}
+
+inline SingerInfo make_singer_info(const std::string& id, uint8_t gen) {
+    if (id.empty() || gen == 1u) return SingerInfo{}; // V1 intentionally excluded
+    SingerInfo info;
+    info.id       = id;
+    info.gen      = (gen == kVocalGenV2 || gen == kVocalGenV3 || gen == kVocalGenV4) ? gen : kVocalGenNone;
+    info.official = is_official_singer(id);
+    return info;
+}
+
+inline void merge_singer_info(std::vector<SingerInfo>& dst, const std::vector<SingerInfo>& src) {
+    for (const auto& s : src) {
+        if (s.id.empty() || s.gen == 1u) continue; // V1 intentionally excluded
+        const std::string sk = to_lower_ascii_wm(s.id);
+        bool found = false;
+        for (auto& d : dst) {
+            if (to_lower_ascii_wm(d.id) == sk && d.gen == s.gen) {
+                d.official = d.official || s.official;
+                found = true;
+                break;
+            }
+        }
+        if (!found) {
+            SingerInfo clean = s;
+            if (clean.gen != kVocalGenV2 && clean.gen != kVocalGenV3 && clean.gen != kVocalGenV4) {
+                clean.gen = kVocalGenNone;
+            }
+            clean.official = clean.official || is_official_singer(clean.id);
+            dst.push_back(std::move(clean));
+        }
+    }
+}
+
+inline uint8_t vocal_gen_to_mask(uint8_t gen) noexcept {
+    if (gen == kVocalGenV2) return kVocalGenMaskV2;
+    if (gen == kVocalGenV3) return kVocalGenMaskV3;
+    if (gen == kVocalGenV4) return kVocalGenMaskV4;
+    return 0u;
+}
+
+inline std::string format_sub_flags(uint8_t sub_flags) {
+    std::string out;
+    auto add = [&](const char* label) {
+        if (!out.empty()) out += "+";
+        out += label;
+    };
+    if ((sub_flags & kSubMidi)  != 0u) add("MIDI");
+    if ((sub_flags & kSubVocal) != 0u) add("VOCAL");
+    if ((sub_flags & kSubSfx)   != 0u) add("SFX");
+    if ((sub_flags & kSubFx)    != 0u) add("FX");
+    return out.empty() ? std::string("none") : out;
+}
+
+inline std::string format_vocal_gen_mask(uint8_t gen_mask) {
+    std::string out;
+    auto add = [&](const char* label) {
+        if (!out.empty()) out += "/";
+        out += label;
+    };
+    if ((gen_mask & kVocalGenMaskV2) != 0u) add("V2");
+    if ((gen_mask & kVocalGenMaskV3) != 0u) add("V3");
+    if ((gen_mask & kVocalGenMaskV4) != 0u) add("V4");
+    return out;
+}
+
+inline std::string sanitize_custom_singer_id(const std::string& id) {
+    if (id.empty()) return {};
+    if (to_lower_ascii_wm(id) == "custom") return "Custom";
+    if (id.size() >= 4u && id.compare(id.size() - 4u, 4u, "....") == 0) {
+        return id;
+    }
+    if (id.size() > 3u) {
+        return id.substr(0u, 3u) + "....";
+    }
+    return id;
+}
+
+inline std::string format_singer_info(const SingerInfo& s) {
+    if (s.id.empty() || s.gen == 1u) return {};
+    const int bit = official_singer_bit(s.id);
+    const bool is_off = s.official || (bit >= 0);
+    std::string out = is_off
+        ? ((bit >= 0) ? std::string(official_singer_display_name(bit)) : s.id)
+        : sanitize_custom_singer_id(s.id);
+    if (s.gen == kVocalGenV2)      out += " [V2]";
+    else if (s.gen == kVocalGenV3) out += " [V3]";
+    else if (s.gen == kVocalGenV4) out += " [V4]";
+    out += is_off ? " [OFFICIAL]" : " [CUSTOM]";
+    return out;
+}
+
+inline std::string format_singers_list(const std::vector<SingerInfo>& singers,
+                                       uint8_t fallback_gen_mask = 0u,
+                                       bool has_custom_singer = false) {
+    std::string out;
+    bool has_named_custom = false;
+    for (const auto& s : singers) {
+        const std::string item = format_singer_info(s);
+        if (item.empty()) continue;
+        if (!s.official && official_singer_bit(s.id) < 0) {
+            has_named_custom = true;
+        }
+        if (!out.empty()) out += ", ";
+        out += item;
+    }
+    if (has_custom_singer && !has_named_custom) {
+        if (!out.empty()) out += ", ";
+        out += "Custom";
+        const std::string gm = format_vocal_gen_mask(fallback_gen_mask);
+        if (!gm.empty()) out += " [" + gm + "]";
+        out += " [CUSTOM]";
+    }
+    return out.empty() ? std::string("none") : out;
+}
+
+// Extended 40-bit low payload layout (active when flags4 & kFlagExtendedPayload):
+//   [39..36] 4-bit sub_flags (FX=1, SFX=2, MIDI=4, VOCAL=8)
+//   [35..33] 3-bit vocal_gen_mask (bit0=V2, bit1=V3, bit2=V4)
+//   [32]     1-bit has_custom_singer
+//   [31..16] 16-bit official_singer_mask (bit0=yune..bit6=mio)
+//   [15.. 0] 16-bit creator_track_id (low 16 bits)
+inline uint64_t pack_extended_payload(uint16_t engine_version,
+                                      uint8_t sub_flags,
+                                      const std::vector<SingerInfo>& singers,
+                                      uint64_t creator_track_id = 0u) noexcept {
+    uint8_t gen_mask = 0u;
+    uint16_t official_mask = 0u;
+    bool has_custom = false;
+    for (const auto& s : singers) {
+        if (s.id.empty() || s.gen == 1u) continue;
+        gen_mask = static_cast<uint8_t>(gen_mask | vocal_gen_to_mask(s.gen));
+        const int bit = official_singer_bit(s.id);
+        if (bit >= 0 && bit < 16) {
+            official_mask = static_cast<uint16_t>(official_mask | (1u << static_cast<unsigned>(bit)));
+        } else {
+            has_custom = true;
+        }
+    }
+    const uint64_t low40 =
+        (static_cast<uint64_t>(sub_flags & 0x0Fu) << 36u) |
+        (static_cast<uint64_t>(gen_mask & 0x07u) << 33u) |
+        (static_cast<uint64_t>(has_custom ? 1u : 0u) << 32u) |
+        (static_cast<uint64_t>(official_mask) << 16u) |
+        (creator_track_id & 0xFFFFULL);
+    return pack_payload(engine_version, low40);
+}
+
+inline void unpack_extended_low40(uint64_t low40,
+                                  uint8_t& out_sub_flags,
+                                  uint8_t& out_gen_mask,
+                                  bool& out_has_custom,
+                                  uint16_t& out_official_mask,
+                                  uint64_t& out_creator_id16) noexcept {
+    out_sub_flags     = static_cast<uint8_t>((low40 >> 36u) & 0x0Fu);
+    out_gen_mask      = static_cast<uint8_t>((low40 >> 33u) & 0x07u);
+    out_has_custom    = ((low40 >> 32u) & 1ULL) != 0ULL;
+    out_official_mask = static_cast<uint16_t>((low40 >> 16u) & 0xFFFFu);
+    out_creator_id16  = low40 & 0xFFFFULL;
+}
+
+inline void populate_singers_from_dsp_masks(uint16_t official_mask,
+                                            uint8_t gen_mask,
+                                            bool has_custom,
+                                            std::vector<SingerInfo>& out_singers) {
+    out_singers.clear();
+    // If exactly one generation bit is set, attach it directly to each decoded singer
+    uint8_t single_gen = kVocalGenNone;
+    if (gen_mask == kVocalGenMaskV2)      single_gen = kVocalGenV2;
+    else if (gen_mask == kVocalGenMaskV3) single_gen = kVocalGenV3;
+    else if (gen_mask == kVocalGenMaskV4) single_gen = kVocalGenV4;
+
+    for (int bit = 0; bit < 7; ++bit) {
+        if ((official_mask & (1u << static_cast<unsigned>(bit))) != 0u) {
+            SingerInfo s;
+            s.id       = official_singer_id(bit);
+            s.gen      = single_gen;
+            s.official = true;
+            out_singers.push_back(std::move(s));
+        }
+    }
+    if (has_custom) {
+        SingerInfo s;
+        s.id       = "Custom";
+        s.gen      = single_gen;
+        s.official = false;
+        out_singers.push_back(std::move(s));
+    }
+}
+
 struct Key {
     enum class Type : uint8_t {
         Default = 0,
@@ -185,6 +451,8 @@ struct EmbedConfig {
     float min_freq_hz          = 1500.0f;  // Lower Bark target edge
     float max_freq_hz          = 4500.0f;  // Upper Bark target edge
     bool use_packed_version    = false;    // If true, overwrites payload's version/magic bits
+    uint8_t sub_flags          = kSubNone; // Combinable FX/SFX/MIDI/VOCAL bitmask
+    std::vector<SingerInfo> singers;       // Optional multi-singer provenance list (V2/V3/V4)
 };
 
 struct VerifyConfig {
@@ -206,6 +474,8 @@ struct MetadataConfig {
     bool include_list_info    = true;
     Origin origin             = Origin::User;
     std::string software_name; // Empty -> auto from origin ("Wauvio-USER", "Wauvio-COMPOSE", "Wauvio-USER+COMPOSE")
+    uint8_t sub_flags         = kSubNone;
+    std::vector<SingerInfo> singers;
 };
 
 struct VerifyResult {
@@ -219,9 +489,21 @@ struct VerifyResult {
     uint64_t creator_track_id = 0;
     Origin origin             = Origin::User;
     std::string metadata_software;
+    uint8_t sub_flags         = kSubNone;
+    uint8_t vocal_gen_mask    = 0u;
+    bool has_custom_singer    = false;
+    std::vector<SingerInfo> singers;
 
     std::string origin_label() const {
         return origin_software_label(origin);
+    }
+
+    std::string sub_label() const {
+        return format_sub_flags(sub_flags);
+    }
+
+    std::string singers_label() const {
+        return format_singers_list(singers, vocal_gen_mask, has_custom_singer);
     }
 };
 
@@ -238,6 +520,8 @@ struct WavMetadataInfo {
     Origin origin            = Origin::User;
     std::string software_name;
     std::string comment_sig;
+    uint8_t sub_flags        = kSubNone;
+    std::vector<SingerInfo> singers;
 };
 
 // ============================================================================
@@ -831,15 +1115,27 @@ public:
             return false;
         }
 
+        const bool use_ext = (cfg.sub_flags != kSubNone) || !cfg.singers.empty();
         uint64_t eff_payload = cfg.payload;
-        if (cfg.use_packed_version) {
+        if (use_ext) {
+            uint16_t ver = cfg.engine_version;
+            uint64_t id_part = cfg.payload & 0xFFFFULL;
+            uint16_t pv = 0u;
+            uint64_t pcid = 0u;
+            if (!cfg.use_packed_version && unpack_payload(cfg.payload, pv, pcid)) {
+                ver = pv;
+                id_part = pcid & 0xFFFFULL;
+            }
+            eff_payload = pack_extended_payload(ver, cfg.sub_flags, cfg.singers, id_part);
+        } else if (cfg.use_packed_version) {
             const uint64_t id_part = cfg.payload & 0x000000FFFFFFFFFFULL;
             eff_payload = pack_payload(cfg.engine_version, id_part);
         }
 
         const uint8_t flags4 = static_cast<uint8_t>(
             (static_cast<uint8_t>(cfg.origin) & 0x03u) |
-            ((cfg.key.type == Key::Type::Default) ? 0u : 0x04u));
+            ((cfg.key.type == Key::Type::Default) ? 0u : 0x04u) |
+            (use_ext ? kFlagExtendedPayload : 0u));
         std::array<float, kCodedBits> coded_signs{};
         detail::encode_payload_to_coded_bits(eff_payload, flags4, coded_signs);
 
@@ -939,15 +1235,27 @@ public:
             return false;
         }
 
+        const bool use_ext = (cfg.sub_flags != kSubNone) || !cfg.singers.empty();
         uint64_t eff_payload = cfg.payload;
-        if (cfg.use_packed_version) {
+        if (use_ext) {
+            uint16_t ver = cfg.engine_version;
+            uint64_t id_part = cfg.payload & 0xFFFFULL;
+            uint16_t pv = 0u;
+            uint64_t pcid = 0u;
+            if (!cfg.use_packed_version && unpack_payload(cfg.payload, pv, pcid)) {
+                ver = pv;
+                id_part = pcid & 0xFFFFULL;
+            }
+            eff_payload = pack_extended_payload(ver, cfg.sub_flags, cfg.singers, id_part);
+        } else if (cfg.use_packed_version) {
             const uint64_t id_part = cfg.payload & 0x000000FFFFFFFFFFULL;
             eff_payload = pack_payload(cfg.engine_version, id_part);
         }
 
         const uint8_t flags4 = static_cast<uint8_t>(
             (static_cast<uint8_t>(cfg.origin) & 0x03u) |
-            ((cfg.key.type == Key::Type::Default) ? 0u : 0x04u));
+            ((cfg.key.type == Key::Type::Default) ? 0u : 0x04u) |
+            (use_ext ? kFlagExtendedPayload : 0u));
         std::array<float, kCodedBits> coded_signs{};
         detail::encode_payload_to_coded_bits(eff_payload, flags4, coded_signs);
 
@@ -1565,8 +1873,22 @@ private:
                 uint16_t ver = 0u;
                 uint64_t cid = 0u;
                 if (unpack_payload(decoded_payload, ver, cid)) {
-                    res.engine_version   = ver;
-                    res.creator_track_id = cid;
+                    res.engine_version = ver;
+                    if ((decoded_flags4 & kFlagExtendedPayload) != 0u) {
+                        uint8_t sub_f = 0u;
+                        uint8_t g_mask = 0u;
+                        bool has_cust = false;
+                        uint16_t off_mask = 0u;
+                        uint64_t cid16 = 0u;
+                        unpack_extended_low40(cid, sub_f, g_mask, has_cust, off_mask, cid16);
+                        res.sub_flags         = sub_f;
+                        res.vocal_gen_mask    = g_mask;
+                        res.has_custom_singer = has_cust;
+                        res.creator_track_id  = cid16;
+                        populate_singers_from_dsp_masks(off_mask, g_mask, has_cust, res.singers);
+                    } else {
+                        res.creator_track_id = cid;
+                    }
                 }
                 break;
             }
@@ -1667,24 +1989,45 @@ inline std::string resolve_software_name(const MetadataConfig& cfg) {
 inline std::vector<std::string> build_ffmpeg_metadata_args(const MetadataConfig& cfg = {}) {
     const std::string origin_label = resolve_software_name(cfg);
     std::vector<std::string> args;
-    args.reserve(6u);
+    args.reserve(10u);
     args.emplace_back("-metadata");
     args.emplace_back("encoder=" + origin_label);
     args.emplace_back("-metadata");
     args.emplace_back("WAUVIO_ORIGIN=" + origin_label);
     args.emplace_back("-metadata");
     args.emplace_back("WAUVIO_SIG=" + format_wauvio_sig(cfg));
+    if (cfg.sub_flags != kSubNone) {
+        args.emplace_back("-metadata");
+        args.emplace_back("WAUVIO_SUB=" + format_sub_flags(cfg.sub_flags));
+    }
+    if (!cfg.singers.empty()) {
+        const std::string s_list = format_singers_list(cfg.singers);
+        if (s_list != "none") {
+            args.emplace_back("-metadata");
+            args.emplace_back("WAUVIO_SINGER=" + s_list);
+        }
+    }
     return args;
 }
 
 inline std::string format_ffmpeg_metadata_cli(const MetadataConfig& cfg = {}) {
     const std::string origin_label = resolve_software_name(cfg);
-    return "-metadata encoder=\"" + origin_label +
-           "\" -metadata WAUVIO_ORIGIN=\"" + origin_label +
-           "\" -metadata WAUVIO_SIG=\"" + format_wauvio_sig(cfg) + "\"";
+    std::string cli = "-metadata encoder=\"" + origin_label +
+                      "\" -metadata WAUVIO_ORIGIN=\"" + origin_label +
+                      "\" -metadata WAUVIO_SIG=\"" + format_wauvio_sig(cfg) + "\"";
+    if (cfg.sub_flags != kSubNone) {
+        cli += " -metadata WAUVIO_SUB=\"" + format_sub_flags(cfg.sub_flags) + "\"";
+    }
+    if (!cfg.singers.empty()) {
+        const std::string s_list = format_singers_list(cfg.singers);
+        if (s_list != "none") {
+            cli += " -metadata WAUVIO_SINGER=\"" + s_list + "\"";
+        }
+    }
+    return cli;
 }
 
-// Build binary RIFF `wauv` chunk (44 bytes total: 8-byte header + 36-byte body)
+// Build binary RIFF `wauv` chunk (44-byte v1 core + optional WEX1 sub/singer tail)
 inline std::vector<uint8_t> build_wauv_riff_chunk(const MetadataConfig& cfg = {}) {
     std::vector<uint8_t> out(44u, 0u);
     std::memcpy(out.data(), "wauv", 4u);
@@ -1707,7 +2050,57 @@ inline std::vector<uint8_t> build_wauv_riff_chunk(const MetadataConfig& cfg = {}
 
     const uint32_t crc = detail::crc32_ieee(out.data() + 8u, 32u);
     detail::store_le32(out.data() + 40u, crc);
+
+    std::vector<SingerInfo> clean_singers;
+    merge_singer_info(clean_singers, cfg.singers);
+    if (cfg.sub_flags != kSubNone || !clean_singers.empty()) {
+        out.insert(out.end(), {'W', 'E', 'X', '1'});
+        out.push_back(static_cast<uint8_t>(cfg.sub_flags & 0x0Fu));
+        const std::size_t count = std::min<std::size_t>(clean_singers.size(), 32u);
+        out.push_back(static_cast<uint8_t>(count));
+        for (std::size_t i = 0u; i < count; ++i) {
+            const auto& s = clean_singers[i];
+            const bool is_off = s.official || is_official_singer(s.id);
+            const std::string stored_id = is_off ? s.id : sanitize_custom_singer_id(s.id);
+            const std::size_t id_len = std::min<std::size_t>(stored_id.size(), 63u);
+            out.push_back(s.gen);
+            out.push_back(static_cast<uint8_t>(is_off ? 1u : 0u));
+            out.push_back(static_cast<uint8_t>(id_len));
+            out.insert(out.end(), stored_id.begin(), stored_id.begin() + static_cast<std::ptrdiff_t>(id_len));
+        }
+        const uint32_t body_sz = static_cast<uint32_t>(out.size() - 8u);
+        detail::store_le32(out.data() + 4u, body_sz);
+        if ((body_sz & 1u) != 0u) {
+            out.push_back(0u);
+        }
+    }
     return out;
+}
+
+inline void parse_wex1_tail(const uint8_t* body, std::size_t body_size, WavMetadataInfo& info) {
+    if (body == nullptr || body_size < 42u) return;
+    if (std::memcmp(body + 36u, "WEX1", 4u) != 0) return;
+    info.sub_flags = static_cast<uint8_t>(body[40u] & 0x0Fu);
+    const std::size_t count = body[41u];
+    std::size_t off = 42u;
+    std::vector<SingerInfo> parsed;
+    parsed.reserve(count);
+    for (std::size_t i = 0u; i < count && off + 3u <= body_size; ++i) {
+        const uint8_t gen = body[off];
+        const bool off_flag = body[off + 1u] != 0u;
+        const std::size_t id_len = body[off + 2u];
+        off += 3u;
+        if (off + id_len > body_size) break;
+        SingerInfo s;
+        s.id.assign(reinterpret_cast<const char*>(body + off), id_len);
+        s.gen = (gen == kVocalGenV2 || gen == kVocalGenV3 || gen == kVocalGenV4) ? gen : kVocalGenNone;
+        s.official = off_flag || is_official_singer(s.id);
+        off += id_len;
+        if (!s.id.empty() && gen != 1u) {
+            parsed.push_back(std::move(s));
+        }
+    }
+    merge_singer_info(info.singers, parsed);
 }
 
 inline std::vector<uint8_t> build_list_info_chunk(const MetadataConfig& cfg = {}) {
@@ -1788,6 +2181,9 @@ inline WavMetadataInfo read_wav_metadata(const uint8_t* wav_bytes, std::size_t s
                 info.sample_rate    = detail::load_le32(body + 28u);
                 const uint32_t rx_crc = detail::load_le32(body + 32u);
                 info.crc_valid      = (rx_crc == detail::crc32_ieee(body, 32u));
+                if (info.crc_valid && chunk_size > 36u) {
+                    parse_wex1_tail(body, static_cast<std::size_t>(chunk_size), info);
+                }
             }
         } else if (std::memcmp(hdr, "LIST", 4u) == 0 && chunk_size >= 4u &&
                    std::memcmp(wav_bytes + data_pos, "INFO", 4u) == 0) {
@@ -1862,6 +2258,9 @@ inline WavMetadataInfo read_wav_metadata_file(const std::string& path) {
                 info.sample_rate    = detail::load_le32(body.data() + 28u);
                 const uint32_t rx_crc = detail::load_le32(body.data() + 32u);
                 info.crc_valid      = (rx_crc == detail::crc32_ieee(body.data(), 32u));
+                if (info.crc_valid && chunk_size > 36u) {
+                    parse_wex1_tail(body.data(), static_cast<std::size_t>(chunk_size), info);
+                }
             }
             if ((chunk_size & 1u) != 0u) {
                 in.seekg(1, std::ios::cur);
@@ -1934,10 +2333,17 @@ inline VerifyResult verify(const float* pcm,
             res.payload          = wav_meta->payload;
             res.engine_version   = wav_meta->engine_version;
             res.origin           = wav_meta->origin;
+            res.sub_flags        = wav_meta->sub_flags;
+            res.singers          = wav_meta->singers;
+            for (const auto& s : res.singers) {
+                res.vocal_gen_mask = static_cast<uint8_t>(res.vocal_gen_mask | vocal_gen_to_mask(s.gen));
+                if (!s.official && official_singer_bit(s.id) < 0) res.has_custom_singer = true;
+            }
             uint16_t v = 0u;
             uint64_t cid = 0u;
             if (unpack_payload(wav_meta->payload, v, cid)) {
-                res.creator_track_id = cid;
+                const bool is_ext = (wav_meta->sub_flags != kSubNone) || !wav_meta->singers.empty();
+                res.creator_track_id = is_ext ? (cid & 0xFFFFULL) : cid;
             }
             if (!cfg.always_run_dsp) {
                 return res;
@@ -1998,11 +2404,15 @@ inline VerifyResult verify(const float* pcm,
         if (dsp.detected) {
             res.detected = true;
             if (!res.metadata_present && dsp.payload_valid) {
-                res.payload          = dsp.payload;
-                res.engine_version   = dsp.engine_version;
-                res.payload_valid    = true;
-                res.creator_track_id = dsp.creator_track_id;
-                res.origin           = dsp.origin;
+                res.payload           = dsp.payload;
+                res.engine_version    = dsp.engine_version;
+                res.payload_valid     = true;
+                res.creator_track_id  = dsp.creator_track_id;
+                res.origin            = dsp.origin;
+                res.sub_flags         = dsp.sub_flags;
+                res.vocal_gen_mask    = dsp.vocal_gen_mask;
+                res.has_custom_singer = dsp.has_custom_singer;
+                res.singers           = dsp.singers;
             }
         }
     }
