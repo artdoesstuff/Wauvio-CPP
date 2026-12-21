@@ -173,11 +173,16 @@ namespace wauvio {
                 mic.proximity = vt.mic_proximity; mic.air = vt.mic_air;
                 mic.de_ess = vt.mic_de_ess; mic.mouth_noise = vt.mic_mouth_noise;
                 const bool use_mic = (mic.proximity > 0.f || mic.air > 0.f || mic.de_ess > 0.f || mic.mouth_noise > 0.f);
+                StereoBuffer st;
                 if (!vt.vocal_fx_preset.empty() && vt.vocal_fx_preset != "none") {
-                    return process_vocal(std::move(mono), vt.vocal_fx_preset, use_mic ? &mic : nullptr, sr, bpm);
+                    st = process_vocal(std::move(mono), vt.vocal_fx_preset, use_mic ? &mic : nullptr, sr, bpm);
+                } else {
+                    if (use_mic) apply_mic(mono, sr, mic);
+                    st = pan_mono(mono, 0.0f, sr);
                 }
-                if (use_mic) apply_mic(mono, sr, mic);
-                return pan_mono(mono, 0.0f, sr);
+                st.sub_flags = static_cast<uint8_t>(st.sub_flags | SUB_VOCAL);
+                merge_singers(st.singers, { make_singer_tag(singer.profile().id, VOCAL_GEN_V3) });
+                return st;
             }
         } // namespace detail
 
@@ -215,6 +220,10 @@ namespace wauvio {
                                 auto wav = wauvio::fx::read_wav(c.audio_path);
                                 if (wav.channels.empty() || wav.sample_rate <= 0) continue;
                                 StereoBuffer decoded;
+                                decoded.provenance  = wav.provenance;
+                                decoded.watermarked = wav.watermarked;
+                                decoded.sub_flags   = wav.sub_flags;
+                                decoded.singers     = wav.singers;
                                 decoded.L = (wav.sample_rate == sr) ? wav.channels[0]
                                                                     : wauvio::fx::resample_linear(wav.channels[0], wav.sample_rate, sr);
                                 decoded.R = (wav.channels.size() >= 2)
@@ -276,6 +285,7 @@ namespace wauvio {
                     ms.tilt_db = doc.master_settings.tilt_db;
                     ms.bass_mono = doc.master_settings.bass_mono;
                     wauvio::fx::master(out, sr, ms);
+                    out.sub_flags = static_cast<uint8_t>(out.sub_flags | SUB_FX);
                 }
             }
             return out;

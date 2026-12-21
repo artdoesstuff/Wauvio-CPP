@@ -2403,16 +2403,25 @@ inline VerifyResult verify(const float* pcm,
         res.dsp_detected     = dsp.dsp_detected;
         if (dsp.detected) {
             res.detected = true;
-            if (!res.metadata_present && dsp.payload_valid) {
-                res.payload           = dsp.payload;
-                res.engine_version    = dsp.engine_version;
-                res.payload_valid     = true;
-                res.creator_track_id  = dsp.creator_track_id;
-                res.origin            = dsp.origin;
-                res.sub_flags         = dsp.sub_flags;
-                res.vocal_gen_mask    = dsp.vocal_gen_mask;
-                res.has_custom_singer = dsp.has_custom_singer;
-                res.singers           = dsp.singers;
+            if (dsp.payload_valid) {
+                if (!res.metadata_present) {
+                    res.payload           = dsp.payload;
+                    res.engine_version    = dsp.engine_version;
+                    res.payload_valid     = true;
+                    res.creator_track_id  = dsp.creator_track_id;
+                    res.origin            = dsp.origin;
+                    res.sub_flags         = dsp.sub_flags;
+                    res.vocal_gen_mask    = dsp.vocal_gen_mask;
+                    res.has_custom_singer = dsp.has_custom_singer;
+                    res.singers           = dsp.singers;
+                } else if (res.sub_flags == kSubNone && res.singers.empty() &&
+                           (dsp.sub_flags != kSubNone || !dsp.singers.empty())) {
+                    res.sub_flags         = dsp.sub_flags;
+                    res.vocal_gen_mask    = dsp.vocal_gen_mask;
+                    res.has_custom_singer = dsp.has_custom_singer;
+                    res.singers           = dsp.singers;
+                    res.creator_track_id  = dsp.creator_track_id;
+                }
             }
         }
     }

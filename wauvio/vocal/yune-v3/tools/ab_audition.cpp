@@ -327,14 +327,14 @@ int main(int argc, char** argv) {
             const std::string tag = sc.name + "_" + cfg.label;
             std::printf("%-44s | %7.2f | %7.2f | %6.2f | %5.2f%% | %5.2f%% | %5.2f%% | %5.2f%%\n",
                         tag.c_str(), m.rms_db, m.peak_db, m.crest_db, m.body_pct, m.honk_pct, m.pres_pct, m.sib_pct);
-            save_wav(wav, out_dir + "/" + tag + ".wav", SR);
+            save_wav_tagged(wav, out_dir + "/" + tag + ".wav", SUB_VOCAL, { make_singer_tag(vp.id, VOCAL_GEN_V3) }, SR);
             if (with_backing && (cfg.label == "v38_baseline" || cfg.label == "v39_full")) {
-                save_wav(add_simple_backing(wav, sc.bpm, SR), out_dir + "/" + tag + "_mix.wav", SR);
+                save_wav_tagged(add_simple_backing(wav, sc.bpm, SR), out_dir + "/" + tag + "_mix.wav", SUB_VOCAL, { make_singer_tag(vp.id, VOCAL_GEN_V3) }, SR);
             }
             if (cfg.label == "v38_baseline") buf_v38 = wav;
             if (cfg.label == "v39_full")     buf_v39 = wav;
         }
-        save_wav(stitch_ab(buf_v38, buf_v39, SR), out_dir + "/" + sc.name + "_AB_v38_then_v39.wav", SR);
+        save_wav_tagged(stitch_ab(buf_v38, buf_v39, SR), out_dir + "/" + sc.name + "_AB_v38_then_v39.wav", SUB_VOCAL, { make_singer_tag(vp.id, VOCAL_GEN_V3) }, SR);
     }
     std::cout << "\nWrote V3.9 A/B audition WAVs to " << out_dir << "/\n";
     return 0;

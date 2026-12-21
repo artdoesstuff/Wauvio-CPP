@@ -108,7 +108,7 @@ namespace wauvio {
             double ceiling = s.ceiling_dbtp;                       // tightened if the accurate meter finds an overshoot
             StereoBuffer work;
             for (int it = 0; it < 6; ++it) {
-                work.L = pre_buf.L; work.R = pre_buf.R;
+                work = pre_buf;
                 Chain lim; auto& l = lim.add<Limiter>();
                 l.input_gain_db = gain; l.ceiling_db = ceiling; l.true_peak = true; l.release_ms = 100.0; l.lookahead_ms = 5.0;
                 lim.process(work, sr, false);
