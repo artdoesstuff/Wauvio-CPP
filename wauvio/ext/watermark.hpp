@@ -194,6 +194,7 @@ struct VerifyConfig {
     float min_freq_hz               = 1500.0f;
     float max_freq_hz               = 4500.0f;
     bool always_run_dsp             = false; // If false, Tier 1 valid metadata short-circuits (< 1 ms)
+    bool check_alternate_sample_rates = true; // Retry 44.1kHz <-> 48kHz on Tier 2 miss (YouTube/Spotify resampling)
 };
 
 struct MetadataConfig {
@@ -1019,7 +1020,7 @@ public:
                                         uint32_t sample_rate,
                                         uint32_t channels,
                                         const VerifyConfig& cfg = {}) {
-        return verify_dsp_impl(pcm, nullptr, frame_count, sample_rate, channels, cfg);
+        return verify_dsp_with_sr_fallback(pcm, nullptr, frame_count, sample_rate, channels, cfg);
     }
 
     // ------------------------------------------------------------------------
@@ -1030,10 +1031,102 @@ public:
                                    uint32_t sample_rate,
                                    uint32_t channels,
                                    const VerifyConfig& cfg = {}) {
-        return verify_dsp_impl(nullptr, channel_ptrs, frame_count, sample_rate, channels, cfg);
+        return verify_dsp_with_sr_fallback(nullptr, channel_ptrs, frame_count, sample_rate, channels, cfg);
     }
 
 private:
+    static float catmull_rom(float y0, float y1, float y2, float y3, float t) noexcept {
+        const float t2 = t * t;
+        const float t3 = t2 * t;
+        return 0.5f * ((2.0f * y1) +
+                       (-y0 + y2) * t +
+                       (2.0f * y0 - 5.0f * y1 + 4.0f * y2 - y3) * t2 +
+                       (-y0 + 3.0f * y1 - 3.0f * y2 + y3) * t3);
+    }
+
+    VerifyResult verify_dsp_with_sr_fallback(const float* interleaved,
+                                             const float* const* planar,
+                                             std::size_t frame_count,
+                                             uint32_t sample_rate,
+                                             uint32_t channels,
+                                             const VerifyConfig& cfg) {
+        const VerifyResult native = verify_dsp_impl(interleaved, planar, frame_count, sample_rate, channels, cfg);
+        if (native.detected || !cfg.check_alternate_sample_rates || frame_count < 4u || channels == 0u ||
+            sample_rate == 0u || (interleaved == nullptr && planar == nullptr)) {
+            return native;
+        }
+
+        uint32_t alt_rates[2] = {0u, 0u};
+        std::size_t alt_count = 0u;
+        if (sample_rate == 48000u) {
+            alt_rates[alt_count++] = 44100u;
+        } else if (sample_rate == 44100u) {
+            alt_rates[alt_count++] = 48000u;
+        } else if (sample_rate == 96000u) {
+            alt_rates[alt_count++] = 48000u;
+            alt_rates[alt_count++] = 44100u;
+        } else if (sample_rate == 88200u) {
+            alt_rates[alt_count++] = 44100u;
+            alt_rates[alt_count++] = 48000u;
+        }
+
+        const bool use_stereo = (channels >= 2u);
+        const uint32_t rs_ch  = use_stereo ? 2u : 1u;
+
+        for (std::size_t r = 0u; r < alt_count; ++r) {
+            const uint32_t target_sr = alt_rates[r];
+            const double ratio = static_cast<double>(sample_rate) / static_cast<double>(target_sr);
+            const std::size_t out_frames = static_cast<std::size_t>(
+                static_cast<double>(frame_count) / ratio);
+            if (out_frames < 2048u) {
+                continue;
+            }
+            rs_ch0_.resize(out_frames);
+            if (use_stereo) {
+                rs_ch1_.resize(out_frames);
+            }
+
+            const std::size_t last = frame_count - 1u;
+            const std::size_t ch_stride = static_cast<std::size_t>(channels);
+            for (std::size_t i = 0u; i < out_frames; ++i) {
+                const double pos = static_cast<double>(i) * ratio;
+                const std::size_t idx = std::min(static_cast<std::size_t>(pos), last);
+                const float frac = static_cast<float>(pos - static_cast<double>(idx));
+                const std::size_t i0 = (idx > 0u) ? (idx - 1u) : 0u;
+                const std::size_t i1 = idx;
+                const std::size_t i2 = std::min(idx + 1u, last);
+                const std::size_t i3 = std::min(idx + 2u, last);
+
+                if (interleaved != nullptr) {
+                    rs_ch0_[i] = catmull_rom(interleaved[i0 * ch_stride],
+                                             interleaved[i1 * ch_stride],
+                                             interleaved[i2 * ch_stride],
+                                             interleaved[i3 * ch_stride], frac);
+                    if (use_stereo) {
+                        rs_ch1_[i] = catmull_rom(interleaved[i0 * ch_stride + 1u],
+                                                 interleaved[i1 * ch_stride + 1u],
+                                                 interleaved[i2 * ch_stride + 1u],
+                                                 interleaved[i3 * ch_stride + 1u], frac);
+                    }
+                } else {
+                    const float* c0 = planar[0];
+                    rs_ch0_[i] = catmull_rom(c0[i0], c0[i1], c0[i2], c0[i3], frac);
+                    if (use_stereo) {
+                        const float* c1 = planar[1];
+                        rs_ch1_[i] = catmull_rom(c1[i0], c1[i1], c1[i2], c1[i3], frac);
+                    }
+                }
+            }
+
+            const float* rs_ptrs[2] = {rs_ch0_.data(), use_stereo ? rs_ch1_.data() : nullptr};
+            const VerifyResult alt = verify_dsp_impl(nullptr, rs_ptrs, out_frames, target_sr, rs_ch, cfg);
+            if (alt.detected) {
+                return alt;
+            }
+        }
+        return native;
+    }
+
     void precompute_payload_chip_table(const Key& key) noexcept {
         for (std::size_t sym = 0; sym < kSuperframeSymbols; ++sym) {
             for (std::size_t slot = 0; slot < kPayloadBitsPerSym; ++slot) {
@@ -1500,6 +1593,8 @@ private:
     std::vector<uint8_t> frame_active_;
     std::vector<float> frame_y_pay_;
     std::vector<float> frame_y_hp_;
+    std::vector<float> rs_ch0_;
+    std::vector<float> rs_ch1_;
 };
 
 // ============================================================================
