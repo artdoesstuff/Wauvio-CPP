@@ -139,6 +139,11 @@ namespace wauvio {
                 singer.low_reg_identity(vt.low_reg_identity);
                 singer.transition_glue(vt.transition_glue);
                 singer.glottal_realism(vt.glottal_realism);
+                singer.open_tract(vt.open_tract);
+                singer.source_realism(vt.source_realism);
+                singer.coart_bursts(vt.coart_bursts);
+                singer.head_bloom(vt.head_bloom);
+                singer.micro_prosody(vt.micro_prosody);
 
                 for (const auto& n : vt.notes) {
                     if (n.duration_sec <= 0.005) continue;
@@ -304,6 +309,11 @@ namespace wauvio {
             tr.vocal.low_reg_identity = singer.style().low_reg_identity;
             tr.vocal.transition_glue = singer.style().transition_glue;
             tr.vocal.glottal_realism = singer.style().glottal_realism;
+            tr.vocal.open_tract = singer.style().open_tract;
+            tr.vocal.source_realism = singer.style().source_realism;
+            tr.vocal.coart_bursts = singer.style().coart_bursts;
+            tr.vocal.head_bloom = singer.style().head_bloom;
+            tr.vocal.micro_prosody = singer.style().micro_prosody;
 
             for (const auto& sn : singer.notes()) {
                 VocalNote vn;

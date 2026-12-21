@@ -1852,7 +1852,7 @@ inline Result<FileInfo> try_inspect(const std::filesystem::path& path) noexcept 
 // 10. Single-Declaration Reflective Struct Macro: CASK_STRUCT(Type, f1, f2...)
 //
 // List each field ONCE — automatically generates `cask::TypeTag<Type>` and
-// `cask::Serializer<Type>` for up to 32 fields.
+// `cask::Serializer<Type>` for up to 40 fields.
 //
 // Example:
 //   struct Vec3 { float x, y, z; };
@@ -1893,15 +1893,26 @@ inline Result<FileInfo> try_inspect(const std::filesystem::path& path) noexcept 
 #define CASK_DETAIL_FE_30(M, x, ...) M(x) CASK_DETAIL_EXPAND(CASK_DETAIL_FE_29(M, __VA_ARGS__))
 #define CASK_DETAIL_FE_31(M, x, ...) M(x) CASK_DETAIL_EXPAND(CASK_DETAIL_FE_30(M, __VA_ARGS__))
 #define CASK_DETAIL_FE_32(M, x, ...) M(x) CASK_DETAIL_EXPAND(CASK_DETAIL_FE_31(M, __VA_ARGS__))
+#define CASK_DETAIL_FE_33(M, x, ...) M(x) CASK_DETAIL_EXPAND(CASK_DETAIL_FE_32(M, __VA_ARGS__))
+#define CASK_DETAIL_FE_34(M, x, ...) M(x) CASK_DETAIL_EXPAND(CASK_DETAIL_FE_33(M, __VA_ARGS__))
+#define CASK_DETAIL_FE_35(M, x, ...) M(x) CASK_DETAIL_EXPAND(CASK_DETAIL_FE_34(M, __VA_ARGS__))
+#define CASK_DETAIL_FE_36(M, x, ...) M(x) CASK_DETAIL_EXPAND(CASK_DETAIL_FE_35(M, __VA_ARGS__))
+#define CASK_DETAIL_FE_37(M, x, ...) M(x) CASK_DETAIL_EXPAND(CASK_DETAIL_FE_36(M, __VA_ARGS__))
+#define CASK_DETAIL_FE_38(M, x, ...) M(x) CASK_DETAIL_EXPAND(CASK_DETAIL_FE_37(M, __VA_ARGS__))
+#define CASK_DETAIL_FE_39(M, x, ...) M(x) CASK_DETAIL_EXPAND(CASK_DETAIL_FE_38(M, __VA_ARGS__))
+#define CASK_DETAIL_FE_40(M, x, ...) M(x) CASK_DETAIL_EXPAND(CASK_DETAIL_FE_39(M, __VA_ARGS__))
 
 #define CASK_DETAIL_GET_MACRO( \
     _1, _2, _3, _4, _5, _6, _7, _8, _9, _10, _11, _12, _13, _14, _15, _16, \
     _17, _18, _19, _20, _21, _22, _23, _24, _25, _26, _27, _28, _29, _30, _31, _32, \
+    _33, _34, _35, _36, _37, _38, _39, _40, \
     NAME, ...) NAME
 
 #define CASK_DETAIL_FOR_EACH(M, ...) \
     CASK_DETAIL_EXPAND(CASK_DETAIL_GET_MACRO( \
         __VA_ARGS__, \
+        CASK_DETAIL_FE_40, CASK_DETAIL_FE_39, CASK_DETAIL_FE_38, CASK_DETAIL_FE_37, \
+        CASK_DETAIL_FE_36, CASK_DETAIL_FE_35, CASK_DETAIL_FE_34, CASK_DETAIL_FE_33, \
         CASK_DETAIL_FE_32, CASK_DETAIL_FE_31, CASK_DETAIL_FE_30, CASK_DETAIL_FE_29, \
         CASK_DETAIL_FE_28, CASK_DETAIL_FE_27, CASK_DETAIL_FE_26, CASK_DETAIL_FE_25, \
         CASK_DETAIL_FE_24, CASK_DETAIL_FE_23, CASK_DETAIL_FE_22, CASK_DETAIL_FE_21, \
