@@ -603,7 +603,13 @@ namespace wauvio {
     /// Returns immediately; audio runs on a background thread.
     inline PlaybackHandle play_async(const Buffer& buf, int sample_rate = 0) {
         if (sample_rate <= 0) sample_rate = global_config().sample_rate;
-        auto pcm = to_pcm16(buf);
+        Buffer work = buf;
+        if (global_config().watermark_enabled) {
+            const auto ecfg = detail::make_default_embed_cfg(PROVENANCE_USER);
+            wauvio::watermark::embed_interleaved(
+                work.data(), work.size(), static_cast<uint32_t>(sample_rate), 1u, ecfg);
+        }
+        auto pcm = to_pcm16(work);
         auto inst = detail::PlaybackRuntime::instance().launch(
                 std::move(pcm), sample_rate, 1);
         return PlaybackHandle(std::move(inst));
@@ -614,6 +620,12 @@ namespace wauvio {
     inline PlaybackHandle play_async(const StereoBuffer& buf, int sample_rate = 0) {
         if (sample_rate <= 0) sample_rate = global_config().sample_rate;
         Buffer il  = buf.interleave();
+        const bool mandatory_vocal = ((buf.sub_flags & SUB_VOCAL) != 0u) || !buf.singers.empty();
+        if (!buf.watermarked && (mandatory_vocal || global_config().watermark_enabled)) {
+            const auto ecfg = detail::make_default_embed_cfg(buf.provenance, buf.sub_flags, buf.singers);
+            wauvio::watermark::embed_interleaved(
+                il.data(), buf.size(), static_cast<uint32_t>(sample_rate), 2u, ecfg);
+        }
         auto pcm   = to_pcm16(il);
         auto inst  = detail::PlaybackRuntime::instance().launch(
                 std::move(pcm), sample_rate, 2);

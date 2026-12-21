@@ -30,7 +30,7 @@ int main(int argc, char** argv) {
         for (int i = 0; i < 6; ++i) s.note_sec(b + iv[i], i == 5 ? 1.2 : 0.45, ly[i]);
         s.rest_sec(0.4); s.persona("soft", 0.7f); s.natural();
         for (int i = 0; i < 6; ++i) s.note_sec(b + iv[i], i == 5 ? 1.2 : 0.45, ly[i]);
-        Buffer buf = s.render(); normalize(buf, 0.9f); save_wav(buf, argv[3]); return 0;
+        Buffer buf = s.render(); normalize(buf, 0.9f); save_wav_tagged(buf, argv[3], SUB_VOCAL, { make_singer_tag(s.profile().id, VOCAL_GEN_V3) }); return 0;
     }
     std::fprintf(stderr, "usage: voice_tool list | export ID|file.wvc out.wvc | check file.wvc | demo ID|file.wvc out.wav\n");
     return 1;

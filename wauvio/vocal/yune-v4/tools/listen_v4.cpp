@@ -60,14 +60,14 @@ int main(int argc, char** argv) {
     sing_demo(s3);
     wauvio::Buffer b3 = s3.render(44100);
     wauvio::normalize(b3, 0.9f);
-    wauvio::save_wav(b3, out_v3, 44100);
+    wauvio::save_wav_tagged(b3, out_v3, wauvio::SUB_VOCAL, { wauvio::make_singer_tag(prof.id, wauvio::VOCAL_GEN_V3) }, 44100);
 
     // 2. Render Spectral HNM V4
     v4::Singer s4(prof, bank);
     sing_demo(s4);
     wauvio::Buffer b4 = s4.render(44100);
     wauvio::normalize(b4, 0.9f);
-    wauvio::save_wav(b4, out_v4, 44100);
+    wauvio::save_wav_tagged(b4, out_v4, wauvio::SUB_VOCAL, { wauvio::make_singer_tag(prof.id, s4.active_vocal_gen()) }, 44100);
 
     const auto& r = s4.report();
     std::printf("V4 report: %zu/%zu notes native V4, %zu V3 fallback (%zu units used)\n",

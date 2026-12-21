@@ -96,7 +96,7 @@ int main(int argc, char** argv) {
         std::ofstream o(dump); o << "start,dur,midi,vel,lyric_morae,event\n";
         for (const SynthNote& n : s.notes()) { o << n.start << ',' << n.dur << ',' << n.midi << ',' << n.vel << ',' << n.morae.size() << ',' << n.event << '\n'; }
     }
-    Buffer b = s.render(); normalize(b, 0.9f); save_wav(b, out);
+    Buffer b = s.render(); normalize(b, 0.9f); save_wav_tagged(b, out, SUB_VOCAL, { make_singer_tag(s.profile().id, VOCAL_GEN_V2) });
     std::printf("wrote %s (%.1f s, %zu notes)\n", out.c_str(), double(b.size()) / global_config().sample_rate, s.size());
     return 0;
 }

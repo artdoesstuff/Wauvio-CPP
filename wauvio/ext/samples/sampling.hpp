@@ -50,6 +50,10 @@ namespace wauvio {
             bool has_fmt = false;
             const unsigned char* data_ptr = nullptr;
             uint32_t data_size = 0;
+            uint8_t wav_prov = PROVENANCE_NONE;
+            bool wav_watermarked = false;
+            uint8_t wav_sub = SUB_NONE;
+            std::vector<SingerTag> wav_singers;
 
             size_t pos = 12;
             while (pos + 8 <= raw.size()) {
@@ -69,6 +73,32 @@ namespace wauvio {
                 } else if (std::memcmp(id, "data", 4) == 0) {
                     data_ptr  = &raw[body];
                     data_size = chunk_size;
+                } else if (std::memcmp(id, "wauv", 4) == 0 && chunk_size >= 36 && std::memcmp(&raw[body], "WVWM", 4) == 0) {
+                    const uint32_t wflags = wav_detail::read_u32(&raw[body + 24]);
+                    if ((wflags & 1u) != 0u) wav_watermarked = true;
+                    const uint8_t origin_bits = static_cast<uint8_t>((wflags >> 2u) & 0x03u);
+                    if (origin_bits != 0u) wav_prov = static_cast<uint8_t>(wav_prov | origin_bits);
+                    if (chunk_size >= 42 && std::memcmp(&raw[body + 36], "WEX1", 4) == 0) {
+                        wav_sub = static_cast<uint8_t>(wav_sub | (raw[body + 40] & 0x0Fu));
+                        const size_t scount = raw[body + 41];
+                        size_t soff = body + 42;
+                        const size_t send = body + chunk_size;
+                        for (size_t si = 0; si < scount && soff + 3 <= send; ++si) {
+                            const uint8_t sgen = raw[soff];
+                            const bool soff_flag = raw[soff + 1] != 0;
+                            const size_t slen = raw[soff + 2];
+                            soff += 3;
+                            if (soff + slen > send) break;
+                            if (sgen != 1u && slen > 0) {
+                                SingerTag tag;
+                                tag.id.assign(reinterpret_cast<const char*>(&raw[soff]), slen);
+                                tag.gen = (sgen == VOCAL_GEN_V2 || sgen == VOCAL_GEN_V3 || sgen == VOCAL_GEN_V4) ? sgen : VOCAL_GEN_NONE;
+                                tag.official = soff_flag || is_official_singer_id(tag.id);
+                                merge_singers(wav_singers, { tag });
+                            }
+                            soff += slen;
+                        }
+                    }
                 }
                 const size_t pad = chunk_size & 1u;
                 if (static_cast<size_t>(chunk_size) + pad > raw.size() - body) break;
@@ -87,7 +117,11 @@ namespace wauvio {
             const size_t n_frames         = frame_bytes > 0 ? data_size / frame_bytes : 0;
 
             WavData out;
-            out.sample_rate = static_cast<int>(sample_rate);
+            out.sample_rate       = static_cast<int>(sample_rate);
+            out.audio.provenance  = wav_prov;
+            out.audio.watermarked = wav_watermarked;
+            out.audio.sub_flags   = wav_sub;
+            out.audio.singers     = std::move(wav_singers);
             out.was_mono    = (channels == 1);
             out.audio.resize(n_frames);
 
@@ -366,6 +400,9 @@ namespace wauvio {
                 zone.envelope.apply(out.L, note.duration, -1.0, sample_rate);
                 zone.envelope.apply(out.R, note.duration, -1.0, sample_rate);
                 fade_in(out, 0.002, sample_rate);
+                out.provenance = static_cast<uint8_t>(out.provenance | src.provenance);
+                out.sub_flags  = static_cast<uint8_t>(out.sub_flags | src.sub_flags);
+                merge_singers(out.singers, src.singers);
                 return out;
             }
         };

@@ -15,7 +15,7 @@ static void put(const std::string& name, Buffer b, const MicModel* mic = nullptr
     if (!ONLY.empty() && name.find(ONLY) == std::string::npos) return;
     if (mic) apply_mic(b, global_config().sample_rate, *mic);
     normalize(b, 0.9f); char id[16]; std::snprintf(id, sizeof id, "%03d_", ++N);
-    save_wav(b, OUT + "/" + id + name + ".wav"); std::printf("%s%s\n", id, name.c_str());
+    save_wav_tagged(b, OUT + "/" + id + name + ".wav", SUB_VOCAL, { make_singer_tag("yune", VOCAL_GEN_V3) }); std::printf("%s%s\n", id, name.c_str());
 }
 static void putS(const std::string& name, StereoBuffer b) {
     if (!ONLY.empty() && name.find(ONLY) == std::string::npos) return;
@@ -48,7 +48,8 @@ static Singer phrase_singer(const Setup& f = [](Singer&) {}) {
 static Buffer held(const Setup& f, const char* lyric = "あ", int midi = 69, double secs = 2.0) { Singer s; f(s); s.note_sec(midi, secs, lyric); return s.render(); }
 
 int main(int argc, char** argv) {
-    if (argc > 1) OUT = argv[1]; if (argc > 2) ONLY = argv[2];
+    if (argc > 1) OUT = argv[1];
+    if (argc > 2) ONLY = argv[2];
     std::filesystem::create_directories(OUT);
 
     // 1. personas (same phrase, 12 voices) + blends and emotions
