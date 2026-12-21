@@ -151,6 +151,12 @@ namespace wauvio {
                 Singer& low_reg_identity(float amount = 0.65f) { style_.low_reg_identity = clamp01(amount); return *this; }
                 Singer& transition_glue(float amount = 0.60f)  { style_.transition_glue  = clamp01(amount); return *this; }
                 Singer& glottal_realism(float amount = 0.60f)  { style_.glottal_realism  = clamp01(amount); return *this; }
+                // V3.9: open-tract de-stuffing, glottal source realism, coarticulated bursts, head-mix bloom & micro-prosody (each 0 = V3.8).
+                Singer& open_tract(float amount = 0.65f)       { style_.open_tract       = clamp01(amount); return *this; }
+                Singer& source_realism(float amount = 0.60f)   { style_.source_realism   = clamp01(amount); return *this; }
+                Singer& coart_bursts(float amount = 0.65f)     { style_.coart_bursts     = clamp01(amount); return *this; }
+                Singer& head_bloom(float amount = 0.65f)       { style_.head_bloom       = clamp01(amount); return *this; }
+                Singer& micro_prosody(float amount = 0.60f)    { style_.micro_prosody    = clamp01(amount); return *this; }
                 Singer& phrasing_preset(const std::string& name, float amount = 1.f) {
                     apply_singer_phrasing_preset(style_, name, amount); return *this;
                 }

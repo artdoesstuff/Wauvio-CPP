@@ -175,6 +175,10 @@ namespace wauvio {
                         LOWID,                    // V3.8: lower-register character identity lock
                         TGLUE,                    // V3.8: seamless token-to-token glottal & tract bridging
                         GREAL,                    // V3.8: voice-gated glottal realism, effort/pitch vowel dynamics & clean whisper
+                        OTRACT,                   // V3.9: open-tract phase alignment & nasal/F1/B1 de-stuffing
+                        SREAL,                    // V3.9: tracheal pole-zero, Rd jitter/drift & formant-fused aspiration
+                        CBURST,                   // V3.9: vowel-coarticulated bursts & breathy adduction onsets
+                        HBLOOM,                   // V3.9: open high-register head-mix bloom (> D5-F5)
                         N_P };
 
             struct PV {
@@ -450,8 +454,16 @@ namespace wauvio {
                     const float fast_u = (fast_cl > 0.f && ev_share < 0.22)
                         ? static_cast<float>(std::min(1.0, (0.22 - ev_share) / 0.13)) * fast_cl : 0.f;
                     const float fast_bw = 1.f - 0.08f * fast_u;
-                    const float soft_bw = 1.f + 0.08f * std::max(0.f, 0.6f - e.vel);
+                    const float otract = clamp01(s.open_tract);
+                    const float soft_raw = 0.08f * std::max(0.f, 0.6f - e.vel);
+                    // V3.9: quiet close vowels (/i/, /u/) ease extra B1 damping so soft passages stay open instead of congested
+                    const bool is_close_v = (v == Vowel::I || v == Vowel::U);
+                    const float soft_bw = 1.f + soft_raw * (1.f - 0.65f * otract * (is_close_v ? 1.f : 0.45f));
                     p[B1] = vt.b1 * bws * soft_bw * fast_bw; p[B2] = vt.b2 * bws * soft_bw * fast_bw; p[B3] = vt.b3 * bws;
+                    if (otract > 0.f && is_close_v && e.vel < 0.62f) {
+                        const float q_u = (0.62f - e.vel) / 0.42f;
+                        p[B1] *= 1.f - 0.14f * otract * std::min(1.f, q_u);
+                    }
                     p[TRK] = vt.f1_track * (0.6f + 0.4f * s.vowel_clarity);
                     p[RF1] = p[F1]; p[RF2] = p[F2]; p[RF3] = p[F3]; p[RTRK] = p[TRK];
                     if (s.natural > 0.f) {
@@ -472,6 +484,10 @@ namespace wauvio {
                     p[LOWID]  = clamp01(s.low_reg_identity);
                     p[TGLUE]  = clamp01(s.transition_glue);
                     p[GREAL]  = clamp01(s.glottal_realism);
+                    p[OTRACT] = clamp01(s.open_tract);
+                    p[SREAL]  = clamp01(s.source_realism);
+                    p[CBURST] = clamp01(s.coart_bursts);
+                    p[HBLOOM] = clamp01(s.head_bloom);
                     const float loud = (e.vel - 0.5f) * s.dynamic_timbre;
                     // V3.8: effort-coupled jaw opening (F1) and formant focus (B1/B2) on loud sung vowels
                     // (quiet notes rely on V3's soft_bw alone to avoid double-damping B1/B2 into a nasal/congested tone)
@@ -781,6 +797,25 @@ namespace wauvio {
                     if (e.sm.palatal && (pl == ALVEOLAR || pl == VELAR || pl == LABIAL) && kind != GLIDE && kind != NASAL_)
                     { if (pl == VELAR) fric_f = std::max(fric_f, 3200.f); }
 
+                    // V3.9: vowel-coarticulated plosive/affricate burst frequencies colored toward the following vowel's F2
+                    const float cburst = clamp01(st.coart_bursts);
+                    if (cburst > 0.f && (kind == STOP || kind == AFFR)) {
+                        const float vf2 = V[F2];
+                        if (pl == VELAR) {
+                            const float f2_tgt = std::min(4400.f, std::max(1050.f, vf2 * 1.18f));
+                            fric_f += (f2_tgt - fric_f) * 0.55f * cburst;
+                        } else if (pl == ALVEOLAR) {
+                            const float f2_tgt = std::min(7600.f, std::max(2800.f, fric_f + (vf2 - 1500.f) * 0.85f));
+                            fric_f += (f2_tgt - fric_f) * 0.40f * cburst;
+                        } else if (pl == LABIAL) {
+                            const float f2_tgt = std::min(2400.f, std::max(800.f, 0.72f * vf2));
+                            fric_f += (f2_tgt - fric_f) * 0.45f * cburst;
+                        } else if (pl == PALATAL) {
+                            const float f2_tgt = std::min(5200.f, std::max(3000.f, fric_f + (vf2 - 1800.f) * 0.55f));
+                            fric_f += (f2_tgt - fric_f) * 0.35f * cburst;
+                        }
+                    }
+
                     // V3: no two consonants are identical: duration +-12% and burst/frication strength +-20% at natural = 1
                     const double dscale = st.consonant_duration * (1.0 + 0.12 * static_cast<double>(st.natural) * static_cast<double>(vary(seed_, e.t0, 71u)));
                     {
@@ -1052,13 +1087,36 @@ namespace wauvio {
                     // arrive at the vowel target, with subtle consonant-induced F0 micro-perturbation
                     // (brief pitch lift after voiceless stops/fricatives, slight dip after voiced stops/nasals)
                     const double vt = std::max(kt.last_t() + 0.001, std::min(T + std::max(tr_in, 0.02), e.t0 + 0.5 * share));
+                    // V3.9: brief 8-15 ms breathy adduction ramp after unvoiced consonants so bursts melt into vowels
+                    const bool do_adduct = (cburst > 0.f && !voiced && (kind == STOP || kind == AFFR || kind == FRICATIVE) && share > 0.045);
+                    PV v_on = V;
+                    if (do_adduct) {
+                        v_on[ASP] = std::min(1.f, V[ASP] + 0.020f * cburst);
+                        v_on[RD]  = std::min(2.45f, V[RD] + 0.14f * cburst);
+                    }
                     if (st.consonant_strength > 0.05f && kind != GLIDE && share > 0.05) {
                         const float cf0_mag = (voiced ? -0.14f : 0.24f) * clamp01(st.consonant_strength) * (1.f - 0.5f * vm_.synthetic);
                         const double t_decay = std::min(e.t1 - 0.005, vt + 0.030);
                         if (t_decay > vt + 0.006) {
-                            PV v_cf = V; v_cf[CF0] = cf0_mag;
-                            kt.push(vt, v_cf);
+                            v_on[CF0] = cf0_mag;
+                            kt.push(vt, v_on);
+                            if (do_adduct) {
+                                const double t_add = std::min(t_decay - 0.002, vt + (0.008 + 0.007 * static_cast<double>(cburst)));
+                                if (t_add > vt + 0.003) {
+                                    PV v_mid = V;
+                                    v_mid[CF0] = cf0_mag * static_cast<float>((t_decay - t_add) / std::max(1e-4, t_decay - vt));
+                                    kt.push(t_add, v_mid);
+                                }
+                            }
                             kt.push(t_decay, V);
+                            return tr_in;
+                        }
+                    }
+                    if (do_adduct) {
+                        const double t_add = std::min(e.t1 - 0.004, vt + (0.008 + 0.007 * static_cast<double>(cburst)));
+                        if (t_add > vt + 0.004) {
+                            kt.push(vt, v_on);
+                            kt.push(t_add, V);
                             return tr_in;
                         }
                     }
@@ -1133,14 +1191,21 @@ namespace wauvio {
                     tilt_a = 1.f - std::exp(-6.2831853f * std::min(nyq, std::max(200.f, p[TILT])) / fs);
                 }
                 // src: excitation entering the tract; hsrc: voiced-only excitation for the parallel parts (V2-faithful phase/timbre)
-                float tick(float src, float hsrc, float hi, float sing, int sr, const Tune& tn) {
+                // otract: V3.9 open-tract clarity lift on F3/upper/singer's-formant branches (0 = bit-identical V3.8)
+                float tick(float src, float hsrc, float hi, float sing, int sr, const Tune& tn,
+                           float otract = 0.f) {
                     pre_lp += pre_a * (src - pre_lp);
                     const float emph = src + tn.pre_gain * hi * (src - pre_lp);
                     tilt_state += tilt_a * (emph - tilt_state);
                     float y = r3.tick(r2.tick(r1.tick(tilt_state, sr), sr), sr);
-                    y += tn.f23_gain * hi * (q2.tick(hsrc, sr) / q2v + 0.8f * q3.tick(hsrc, sr) / q3v);
+                    // V3.9: Keep q2 unboosted (avoids 1-2.5 kHz honk) and gently lift q3/u4..u6/sg clarity.
+                    const float q2_o = q2.tick(hsrc, sr) / q2v;
+                    const float q3_o = q3.tick(hsrc, sr) / q3v;
+                    const float q3_boost = 1.f + 0.08f * otract;
+                    const float up_boost = 1.f + 0.11f * otract;
+                    y += tn.f23_gain * hi * (q2_o + 0.8f * q3_boost * q3_o);
                     const float up = u4.tick(hsrc, sr) * k4 + u5.tick(hsrc, sr) * k5 + u6.tick(hsrc, sr) * k6;
-                    y += hi * tn.upper_gain * up + sing * tn.sing_gain * sg.tick(hsrc, sr) * ksg;
+                    y += up_boost * (hi * tn.upper_gain * up + sing * tn.sing_gain * sg.tick(hsrc, sr) * ksg);
                     return y;
                 }
             };
@@ -1306,6 +1371,8 @@ namespace wauvio {
                 wauvio::filter::SVFilter fz1_, fz2_, fz_hi_, npole_;
                 Notch nzn_;
                 WarmthBiquad eq_body_, eq_honk_, eq_pres_, eq_air_;
+                Notch sg_zero_;
+                float sreal_cached_ = -1.f, sg_fsc_cached_ = -1.f;
                 float bwarm_cached_ = -1.f, body_scale_cached_ = -1.f, pres_boost_cached_ = -1.f;
                 float fric_lp_ = 0.f, fric_lp_a_ = 0.8f, fric_env_ = 0.f, fric_att_a_ = 0.99f, fric_rel_a_ = 0.999f;
                 size_t total_ = 0, s0_ = 0, blen_ = 0, bpos_ = 0;
@@ -1395,12 +1462,50 @@ namespace wauvio {
                             const float hm = static_cast<float>(smoothstep((midi - 76.0) / 10.0)) * greal;
                             p[F1] += (520.f - p[F1]) * 0.28f * hm;
                         }
+                        // V3.9: Open high-register head-mix bloom (> D5-F5, scaled to each voice's range_high)
+                        const float hbloom = clamp01(p[HBLOOM]);
+                        if (hbloom > 0.01f && p[VOICE] > 0.35f) {
+                            const double bloom_start = std::min(74.0, double(vm_.range_high) - 10.0);
+                            const double bloom_span  = std::max(6.0, double(vm_.range_high) - bloom_start + 2.0);
+                            const float bu = static_cast<float>(smoothstep((midi - bloom_start) / bloom_span)) * hbloom;
+                            if (bu > 1e-4f) {
+                                // Open F1/F2 gently and soften upper-harmonic reediness so high hooks ring open
+                                p[F1]   *= 1.f + 0.085f * bu;
+                                p[F2]   *= 1.f + 0.030f * bu;
+                                p[B1]   *= 1.f - 0.10f * bu;
+                                p[RD]    = std::min(2.45f, p[RD] + 0.09f * bu);
+                                p[TILT]  = std::max(500.f, p[TILT] * (1.f - 0.04f * bu));
+                                p[HI]   *= 1.f - 0.02f * bu;
+                                p[ASP]   = std::min(1.f, p[ASP] + 0.004f * bu * p[VOICE]);
+                            }
+                        }
+                    }
+
+                    // V3.9: Register- and velocity-adaptive nasal relief (prevents cupped/congested ん/に/み on high & quiet passages)
+                    const float otract = clamp01(p[OTRACT]);
+                    float nz_depth = vm_.nasal_zero_depth;
+                    if (otract > 0.01f && p[NASAL] > 0.001f) {
+                        const double midi_n = 69.0 + 12.0 * std::log2(std::max(1.0, f0_mid) / 440.0);
+                        const float hi_n = static_cast<float>(smoothstep((midi_n - 66.0) / 14.0));
+                        const float quiet_n = clamp01((0.40f - p[AMP]) / 0.30f);
+                        const float n_relief = otract * (0.35f + 0.40f * hi_n + 0.25f * quiet_n);
+                        nz_depth *= std::max(0.25f, 1.f - 0.55f * n_relief);
                     }
 
                     // V3: nasalisation widens the low resonances (the nasal cavity damps F1 in particular)
                     if (p[NASAL] > 0.001f) {
-                        const float nb = p[NASAL] * vm_.nasal_bw_widen;
+                        const float bw_relief = 1.f - 0.38f * otract;
+                        const float nb = p[NASAL] * vm_.nasal_bw_widen * bw_relief;
                         p[B1] *= 1.f + nb; p[B2] *= 1.f + 0.5f * nb; p[B3] *= 1.f + 0.3f * nb;
+                    }
+
+                    // V3.9: Glottal source realism — slow sustain Rd/tilt breathing + tracheal pole-zero setup
+                    const float sreal = clamp01(p[SREAL]);
+                    if (sreal > 0.01f && p[VOICE] > 0.25f) {
+                        const float drift_rd = 0.065f * vnoise(seed_ + 101u, t_mid, 0.75) + 0.028f * vnoise(seed_ + 107u, t_mid, 2.15);
+                        const float drift_tl = 0.085f * vnoise(seed_ + 113u, t_mid, 0.62) + 0.032f * vnoise(seed_ + 127u, t_mid, 1.85);
+                        p[RD]   = std::min(2.45f, std::max(0.40f, p[RD] + sreal * p[VOICE] * drift_rd));
+                        p[TILT] = std::min(16000.f, std::max(300.f, p[TILT] * (1.f + sreal * p[VOICE] * drift_tl)));
                     }
                     // V3.6: subtle voiced vocal-tract continuity when elision > 0 (0 = bit-identical V3.5)
                     if (s0 > 0 && p[ELIS] > 0.01f && p[VOICE] > 0.45f && prev_[VOICE] > 0.45f) {
@@ -1440,6 +1545,13 @@ namespace wauvio {
                     f3 = std::max(f3, f2 + 350.f);
                     f1 = std::min(f1, nyq); f2 = std::min(f2, nyq); f3 = std::min(f3, nyq);
                     const float fsc = p[FSC] > 0.f ? p[FSC] : 1.f;
+                    if (sreal > 0.01f && (std::fabs(sreal - sreal_cached_) > 0.01f || std::fabs(fsc - sg_fsc_cached_) > 0.01f)) {
+                        const float tscale = std::max(0.75f, std::min(1.35f, vm_.tract_scale() * fsc));
+                        const float z_hz = std::min(nyq, 550.f * tscale);
+                        sg_zero_.set(z_hz, 3.6f, sr_);
+                        sreal_cached_ = sreal;
+                        sg_fsc_cached_ = fsc;
+                    }
                     main_c_.set(vm_, p, f1, f2, f3, sr_, fsc);
                     {   // reference chain: the vowel's own formants, fixed brightness
                         float g1 = p[RF1], g2 = p[RF2], g3 = p[RF3];
@@ -1512,14 +1624,22 @@ namespace wauvio {
                                 shim_ *= fry_t_ ? 1.f : 1.f - 0.4f * e_fry;
                             }
                             if (e_growl > 0.f) jit_ += 0.02f * e_growl * nz_irr_.tick_white();
-                            if (e_nat > 0.f) {                          // cycle-to-cycle jitter/shimmer, mildly correlated like a real larynx
+                            if (e_nat > 0.f || (sreal > 0.01f && voice > 0.25f)) {  // cycle-to-cycle jitter/shimmer & V3.9 Rd micro-jitter
+                                const float w_nat = e_nat;
+                                const float w_sr  = (sreal > 0.01f && voice > 0.25f) ? sreal : 0.f;
                                 jn_ = 0.55f * jn_ + 0.84f * nz_irr_.tick_white(); sn_ = 0.55f * sn_ + 0.84f * nz_irr_.tick_white();
-                                jit_  += 0.0065f * e_nat * jn_;
-                                shim_ *= 1.f + 0.065f * e_nat * sn_;
+                                if (w_nat > 0.f) {
+                                    jit_  += 0.0065f * w_nat * jn_;
+                                    shim_ *= 1.f + 0.065f * w_nat * sn_;
+                                }
+                                if (w_sr > 0.f && w_nat <= 0.f) {
+                                    jit_  += 0.0012f * w_sr * jn_;
+                                }
                                 rdj_ = 0.6f * rdj_ + 0.8f * nz_irr_.tick_white();            // V3: the pulse shape (spectral tilt) flutters too
                             }
                         }
-                        const float g = gt.read(static_cast<float>(ph_), p[RD] * (1.f + 0.045f * e_nat * rdj_), static_cast<float>(inc));
+                        const float rd_jit_amp = 0.045f * e_nat + ((e_nat <= 0.f) ? (0.018f * sreal * voice) : 0.f);
+                        const float g = gt.read(static_cast<float>(ph_), p[RD] * (1.f + rd_jit_amp * rdj_), static_cast<float>(inc));
                         // Glottal-phase aspiration modulation applies strictly when voiced (voice == 0 stays pure unpitched breath at matched RMS 0.63)
                         const float pm_depth = 0.45f + 0.12f * greal;
                         const float pm = (any_asp || any_fric)
@@ -1541,13 +1661,20 @@ namespace wauvio {
                         // V3.8: smooth pink-tinted airflow on unvoiced/<whisper> frames so whisper is silky, not harsh white noise
                         const float pink_w = 0.32f + 0.30f * greal * (1.f - voice);
                         const float warm_wn = (1.f - pink_w) * wn + pink_w * asp_lp_;
+                        // V3.9: lightweight tract-scaled subglottal (tracheal) anti-resonance coloration on voiced source
+                        if (sreal > 0.01f && voice > 0.1f) {
+                            const float tz = sg_zero_.tick(hsrc);
+                            hsrc += sreal * voice * 0.03f * (tz - hsrc);
+                        } else if (k == 0 && sreal <= 0.01f) {
+                            sg_zero_.z1 = sg_zero_.z2 = 0.f;
+                        }
                         const float src = hsrc + warm_wn * asp * tn.asp_gain * pm * 0.9f;
-                        float y = main_c_.tick(src, hsrc, hi, sing, sr_, tn);
+                        float y = main_c_.tick(src, hsrc, hi, sing, sr_, tn, otract);
                         if (nas > 0.001f) {
                             // V3: nasalisation = low nasal pole (+) and a real anti-formant notch at NZ (-)
                             y += nas * vm_.nasal_pole_gain * npole_.tick(y, sr_) * 0.25f;
                             const float yn = nzn_.tick(y);
-                            y += nas * vm_.nasal_zero_depth * (yn - y);
+                            y += nas * nz_depth * (yn - y);
                         } else if (k == 0 && prev_[NASAL] <= 0.001f) {
                             npole_.reset(); nzn_.z1 = nzn_.z2 = 0.f;
                         }

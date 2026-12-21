@@ -12,7 +12,8 @@
 //   03_high_register       (Yune, 118 BPM, soprano passaggio)
 //   04_male_range          (Itsuki, 104 BPM)
 //   05_yune_low_register   (Yune, 96 BPM, E3-B3 low-register identity check)
-//   06_events_and_whisper  (Yune, 108 BPM, <whisper> + <giggle> + <laugh> + <sob> + <kyaa> + <hm?> + <waa>)
+//   06_events_and_whisper       (Yune, 108 BPM, <whisper> + <giggle> + <laugh> + <sob> + <kyaa> + <hm?> + <waa>)
+//   07_akari_upper_mid_bridge   (Akari, 132 BPM, upper-mid close/nasal hooks + quiet bridge de-stuffing check)
 
 #include "wauvio/vocal/v3.hpp"
 #include "wauvio/core/io.hpp"
@@ -40,6 +41,11 @@ struct AuditionConfig {
     float low_reg_identity = 0.65f;
     float transition_glue  = 0.60f;
     float glottal_realism  = 0.60f;
+    float open_tract       = 0.65f;
+    float source_realism   = 0.60f;
+    float coart_bursts     = 0.65f;
+    float head_bloom       = 0.65f;
+    float micro_prosody    = 0.60f;
     bool  use_shortcuts    = false;
 };
 
@@ -159,6 +165,11 @@ void apply_cfg(Singer& s, const AuditionConfig& c) {
     s.low_reg_identity(c.low_reg_identity);
     s.transition_glue(c.transition_glue);
     s.glottal_realism(c.glottal_realism);
+    s.open_tract(c.open_tract);
+    s.source_realism(c.source_realism);
+    s.coart_bursts(c.coart_bursts);
+    s.head_bloom(c.head_bloom);
+    s.micro_prosody(c.micro_prosody);
 }
 
 struct Scenario {
@@ -264,17 +275,35 @@ int main(int argc, char** argv) {
             s.event("sob", 64, 0.85, 0.65f);
             s.rest(200);
             s.event("kyaa", 74, 0.55, 0.75f);
+        }},
+        { "07_akari_upper_mid_bridge", "akari", 132.0, [](Singer& s, bool /*sc*/) {
+            // Stress-tests Akari upper-mid close/nasal vowels (い/う/ん/に/み) + quiet bridge + high hook leap
+            s.set_tempo(132.0).seed(707).natural(-1.f, 1).auto_expression(true);
+            s.style().reg_auto = 0.50f;
+            s.note(72, 240, "つ", 0.84f);
+            s.note(74, 240, "ぎ", 0.86f);
+            s.note(79, 480, "い", 0.90f);
+            s.note(76, 240, "に", 0.82f);
+            s.note(74, 240, "み", 0.80f);
+            s.note(79, 720, "う", 0.88f);
+            s.rest(240);
+            // Quiet bridge passage (~C5-E5 close/nasal vowels)
+            s.note(72, 480, "き", 0.42f);
+            s.note(74, 480, "み", 0.40f);
+            s.note(76, 480, "ん", 0.38f);
+            s.note(74, 720, "い", 0.36f);
         }}
     };
 
     std::vector<AuditionConfig> cfgs;
-    cfgs.push_back({ "v36_baseline", 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, false });
-    cfgs.push_back({ "v37_baseline", 0.60f, 0.65f, 0.65f, 0.55f, 0.f, 0.f, 0.f, false });
-    cfgs.push_back({ "v38_full",     0.60f, 0.65f, 0.65f, 0.55f, 0.65f, 0.60f, 0.60f, false });
+    cfgs.push_back({ "v38_baseline", 0.60f, 0.65f, 0.65f, 0.55f, 0.65f, 0.60f, 0.60f, 0.f, 0.f, 0.f, 0.f, 0.f, false });
+    cfgs.push_back({ "v39_full",     0.60f, 0.65f, 0.65f, 0.55f, 0.65f, 0.60f, 0.60f, 0.65f, 0.60f, 0.65f, 0.65f, 0.60f, false });
     if (ablation) {
-        cfgs.push_back({ "ablate_1_low_reg_identity", 0.60f, 0.65f, 0.65f, 0.55f, 0.65f, 0.f, 0.f, false });
-        cfgs.push_back({ "ablate_2_transition_glue",  0.60f, 0.65f, 0.65f, 0.55f, 0.f, 0.60f, 0.f, false });
-        cfgs.push_back({ "ablate_3_glottal_realism",  0.60f, 0.65f, 0.65f, 0.55f, 0.f, 0.f, 0.60f, false });
+        cfgs.push_back({ "ablate_1_open_tract",     0.60f, 0.65f, 0.65f, 0.55f, 0.65f, 0.60f, 0.60f, 0.65f, 0.f, 0.f, 0.f, 0.f, false });
+        cfgs.push_back({ "ablate_2_source_realism", 0.60f, 0.65f, 0.65f, 0.55f, 0.65f, 0.60f, 0.60f, 0.f, 0.60f, 0.f, 0.f, 0.f, false });
+        cfgs.push_back({ "ablate_3_coart_bursts",   0.60f, 0.65f, 0.65f, 0.55f, 0.65f, 0.60f, 0.60f, 0.f, 0.f, 0.65f, 0.f, 0.f, false });
+        cfgs.push_back({ "ablate_4_head_bloom",     0.60f, 0.65f, 0.65f, 0.55f, 0.65f, 0.60f, 0.60f, 0.f, 0.f, 0.f, 0.65f, 0.f, false });
+        cfgs.push_back({ "ablate_5_micro_prosody",  0.60f, 0.65f, 0.65f, 0.55f, 0.65f, 0.60f, 0.60f, 0.f, 0.f, 0.f, 0.f, 0.60f, false });
     }
 
     std::printf("%-44s | %7s | %7s | %6s | %6s | %6s | %6s | %6s\n",
@@ -288,7 +317,7 @@ int main(int argc, char** argv) {
             std::cerr << "Failed to load voice '" << sc.voice_id << "': " << err << "\n";
             return 1;
         }
-        Buffer buf_v37, buf_v38;
+        Buffer buf_v38, buf_v39;
         for (const auto& cfg : cfgs) {
             Singer s(vp);
             apply_cfg(s, cfg);
@@ -299,14 +328,14 @@ int main(int argc, char** argv) {
             std::printf("%-44s | %7.2f | %7.2f | %6.2f | %5.2f%% | %5.2f%% | %5.2f%% | %5.2f%%\n",
                         tag.c_str(), m.rms_db, m.peak_db, m.crest_db, m.body_pct, m.honk_pct, m.pres_pct, m.sib_pct);
             save_wav(wav, out_dir + "/" + tag + ".wav", SR);
-            if (with_backing && (cfg.label == "v37_baseline" || cfg.label == "v38_full")) {
+            if (with_backing && (cfg.label == "v38_baseline" || cfg.label == "v39_full")) {
                 save_wav(add_simple_backing(wav, sc.bpm, SR), out_dir + "/" + tag + "_mix.wav", SR);
             }
-            if (cfg.label == "v37_baseline") buf_v37 = wav;
-            if (cfg.label == "v38_full")     buf_v38 = wav;
+            if (cfg.label == "v38_baseline") buf_v38 = wav;
+            if (cfg.label == "v39_full")     buf_v39 = wav;
         }
-        save_wav(stitch_ab(buf_v37, buf_v38, SR), out_dir + "/" + sc.name + "_AB_v37_then_v38.wav", SR);
+        save_wav(stitch_ab(buf_v38, buf_v39, SR), out_dir + "/" + sc.name + "_AB_v38_then_v39.wav", SR);
     }
-    std::cout << "\nWrote V3.8 A/B audition WAVs to " << out_dir << "/\n";
+    std::cout << "\nWrote V3.9 A/B audition WAVs to " << out_dir << "/\n";
     return 0;
 }

@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>What’s new (v2.11.4) · Wauvio Docs</title><meta name="description" content="Changes in Wauvio 2.11.4 (Yune V3.8) and earlier updates.">
+<title>What’s new (v2.12.3) · Wauvio Docs</title><meta name="description" content="Changes in Wauvio 2.12.3 (Yune V3.9) and earlier updates.">
 <script>try{var t=localStorage.getItem("wauvio-docs:theme");if(t)document.documentElement.setAttribute("data-theme",t)}catch(e){}</script>
 <link rel="stylesheet" href="style.css"></head><body>
 <div class="layout">
@@ -8,6 +8,17 @@
 <main><div class="content"><div class="crumbs">Overview</div><h1>What’s new in Wauvio 2.11.3</h1>
 
 <p><strong>Wauvio 2.11.3</strong> (Yune V3.7 / Wauvio Vocal 2.10) upgrades <strong><code>yune-v3</code></strong> across five areas—phrase-aware effort/release shaping with smooth range-adaptive <code>reg_auto</code> passaggio, tempo-adaptive fast-passage articulation (160–190+ BPM clarity), sibilant/fricative polish plus lightweight time-domain vocal-body warmth &amp; Klatt-honk relief, expressive Japanese phrasing presets &amp; inline lyric shortcuts, and full Melovio Studio <code>.mvp</code> v3 / <code>.mvc</code> parity with a standardized A/B audition CLI.</p>
+
+<h2 id="v2-12-3">Wauvio 2.12.3 &middot; Wauvio Vocal 2.12 (Yune V3.9)</h2>
+<p>Five independent, streaming-invariant realism upgrades for Yune V3 (each defaults to <code>0.0f</code> in <code>classic_v38</code> for bit-identical V3.8 output), plus Melovio Studio <code>.mvp</code> schema v5 parity (with automatic <code>legacy_v4</code> upgrade).</p>
+<ul>
+  <li><strong>Open-tract de-stuffing (<code>open_tract = 0.65f</code>):</strong> Lifts F3 and upper/singer’s-formant clarity (<code>q3</code>/<code>sg</code>/<code>u4..u6</code>) while leaving <code>q2</code> unboosted to avoid mid honk, plus adds register/velocity-adaptive relief on nasal anti-formant notches and close-vowel <code>F1</code>/<code>B1</code> damping.</li>
+  <li><strong>Glottal source realism (<code>source_realism = 0.60f</code>):</strong> Adds a subtle tract-scaled subglottal (tracheal) anti-resonance (~550 Hz), slow sustain <code>Rd</code>/tilt breathing drift, and non-stacking glottal micro-jitter (active when <code>natural = 0</code>).</li>
+  <li><strong>Vowel-coarticulated bursts &amp; fused onsets (<code>coart_bursts = 0.65f</code>):</strong> Colors plosive and affricate burst frequencies toward the following vowel’s <code>F2</code> (e.g., bright <code>/ki/</code> vs. dark <code>/ku/</code>) and adds a brief 8–15 ms breathy adduction ramp after unvoiced consonants.</li>
+  <li><strong>High-register head-mix bloom (<code>head_bloom = 0.65f</code>):</strong> Above ~D5–F5 (scaled to each voice’s <code>range_high</code>), gently opens <code>F1</code>/<code>F2</code> and softens upper-harmonic reediness (<code>RD</code>, <code>TILT</code>, <code>HI</code>, slight <code>B1</code> ease).</li>
+  <li><strong>Human micro-prosody (<code>micro_prosody = 0.60f</code>):</strong> Adds subtle pitch-target overshoot and settle (~12–22 cents over 25–40 ms) on large upward leaps (≥4 semitones) plus a gentle vowel-body dynamic/brightness arc.</li>
+</ul>
+<p><code>Cask.hpp</code> struct serialization macro limit extended from 32 to 40 fields to accommodate flat <code>MvpVocalTrack</code> v5 serialization. Also includes the Wauvio 2.12.2 watermarking detector resampling fix.</p>
 
 <h2 id="v2-11-4">Wauvio 2.11.4 &middot; Wauvio Vocal 2.11 (Yune V3.8)</h2>
 <p>Naturalness pass focusing on lower-register character lock, seamless token-to-token transitions, clean <code>&lt;whisper&gt;</code>, and an overhaul of the V2 vocal events. Setting the three new <code>Style</code> fields to <code>0.0f</code> (or calling <code>phrasing_preset("classic_v37")</code>) restores V3.7 bit-identically.</p>

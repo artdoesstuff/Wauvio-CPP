@@ -80,6 +80,11 @@ struct MvpVocalTrack {
     float low_reg_identity = 0.65f;
     float transition_glue = 0.60f;
     float glottal_realism = 0.60f;
+    float open_tract = 0.65f;
+    float source_realism = 0.60f;
+    float coart_bursts = 0.65f;
+    float head_bloom = 0.65f;
+    float micro_prosody = 0.60f;
     std::string phrasing_preset;
     float phrasing_amount = 1.0f;
     std::string vocal_fx_preset = "natural";
@@ -140,7 +145,7 @@ struct MvpMasterSettings {
 };
 
 struct MvpDocument {
-    std::uint32_t schema_version = 4u;
+    std::uint32_t schema_version = 5u;
     std::string name = "Untitled Project";
     std::string author;
     double bpm = 120.0;
@@ -294,6 +299,73 @@ struct MvpDocument {
 };
 } // namespace legacy_v3
 
+// Legacy v4 mirror structs for seamless backward-compatible loading of V3.8 .mvp files.
+namespace legacy_v4 {
+struct MvpVocalTrack {
+    int vocal_generation = 3;
+    std::string voice_id;
+    std::string external_voicebank_path;
+    std::string persona_name = "Normal";
+    float persona_amount = 1.0f;
+    float natural_amount = 0.6f;
+    bool auto_expression = true;
+    bool humanize_on = false;
+    float elision = 0.55f;
+    float phrase_shaping = 0.60f;
+    float fast_clarity = 0.65f;
+    float fricative_polish = 0.65f;
+    float body_warmth = 0.55f;
+    float low_reg_identity = 0.65f;
+    float transition_glue = 0.60f;
+    float glottal_realism = 0.60f;
+    std::string phrasing_preset;
+    float phrasing_amount = 1.0f;
+    std::string vocal_fx_preset = "natural";
+    float mic_proximity = 0.0f;
+    float mic_air = 0.0f;
+    float mic_de_ess = 0.0f;
+    float mic_mouth_noise = 0.0f;
+    int ensemble_doubles = 0;
+    int ensemble_harmony_semitones = 0;
+    float ensemble_harmony_gain = 0.55f;
+    std::vector<melovio::format::MvpVocalNote> notes;
+    std::vector<std::pair<double, double>> phrase_pitch_curve;
+    std::array<std::vector<std::pair<double, double>>, 13> expr_lanes;
+};
+
+struct MvpTrack {
+    std::string name;
+    std::uint8_t type = 0u;
+    std::array<float, 4> color = {0.26f, 0.58f, 0.78f, 1.0f};
+    float gain = 0.85f;
+    float pan = 0.0f;
+    bool mute = false;
+    bool solo = false;
+    bool record_arm = false;
+    float send_reverb = 0.0f;
+    float send_delay = 0.0f;
+    std::vector<melovio::format::MvpClip> clips;
+    std::vector<melovio::format::MvpFxSlot> fx_chain;
+    MvpVocalTrack vocal;
+    melovio::format::MvpMidiTrack midi;
+};
+
+struct MvpDocument {
+    std::uint32_t schema_version = 4u;
+    std::string name = "Untitled Project";
+    std::string author;
+    double bpm = 120.0;
+    std::int32_t time_sig_num = 4;
+    std::int32_t time_sig_den = 4;
+    std::uint32_t sample_rate = 48000u;
+    float master_gain = 0.85f;
+    std::vector<melovio::format::MvpEmbeddedAsset> embedded_assets;
+    std::vector<MvpTrack> tracks;
+    std::vector<melovio::format::MvpFxSlot> master_fx_chain;
+    melovio::format::MvpMasterSettings master_settings;
+};
+} // namespace legacy_v4
+
 } // namespace melovio::format
 
 CASK_STRUCT(melovio::format::MvpFxSlot, type, bypass, params, extra_path)
@@ -317,6 +389,7 @@ CASK_STRUCT(melovio::format::MvpVocalTrack,
             natural_amount, auto_expression, humanize_on,
             elision, phrase_shaping, fast_clarity, fricative_polish, body_warmth,
             low_reg_identity, transition_glue, glottal_realism,
+            open_tract, source_realism, coart_bursts, head_bloom, micro_prosody,
             phrasing_preset, phrasing_amount, vocal_fx_preset,
             mic_proximity, mic_air, mic_de_ess, mic_mouth_noise,
             ensemble_doubles, ensemble_harmony_semitones, ensemble_harmony_gain,
@@ -378,6 +451,24 @@ CASK_STRUCT(melovio::format::legacy_v3::MvpDocument,
             schema_version, name, author, bpm, time_sig_num, time_sig_den,
             sample_rate, master_gain, embedded_assets, tracks, master_fx_chain, master_settings)
 
+CASK_STRUCT(melovio::format::legacy_v4::MvpVocalTrack,
+            vocal_generation, voice_id, external_voicebank_path, persona_name, persona_amount,
+            natural_amount, auto_expression, humanize_on,
+            elision, phrase_shaping, fast_clarity, fricative_polish, body_warmth,
+            low_reg_identity, transition_glue, glottal_realism,
+            phrasing_preset, phrasing_amount, vocal_fx_preset,
+            mic_proximity, mic_air, mic_de_ess, mic_mouth_noise,
+            ensemble_doubles, ensemble_harmony_semitones, ensemble_harmony_gain,
+            notes, phrase_pitch_curve, expr_lanes)
+
+CASK_STRUCT(melovio::format::legacy_v4::MvpTrack,
+            name, type, color, gain, pan, mute, solo, record_arm,
+            send_reverb, send_delay, clips, fx_chain, vocal, midi)
+
+CASK_STRUCT(melovio::format::legacy_v4::MvpDocument,
+            schema_version, name, author, bpm, time_sig_num, time_sig_den,
+            sample_rate, master_gain, embedded_assets, tracks, master_fx_chain, master_settings)
+
 namespace melovio::format {
 
 inline cask::Result<void> saveMvpDocument(const std::filesystem::path& path, const MvpDocument& doc) {
@@ -387,11 +478,61 @@ inline cask::Result<void> saveMvpDocument(const std::filesystem::path& path, con
 inline cask::Result<MvpDocument> loadMvpDocument(const std::filesystem::path& path) {
     auto r = cask::try_load<MvpDocument>(path);
     if (r.ok()) return r;
+    auto r4 = cask::try_load<legacy_v4::MvpDocument>(path);
+    if (r4.ok()) {
+        const auto& src = r4.value();
+        MvpDocument dst;
+        dst.schema_version = 5u;
+        dst.name = src.name; dst.author = src.author; dst.bpm = src.bpm;
+        dst.time_sig_num = src.time_sig_num; dst.time_sig_den = src.time_sig_den;
+        dst.sample_rate = src.sample_rate; dst.master_gain = src.master_gain;
+        dst.embedded_assets = src.embedded_assets;
+        dst.master_fx_chain = src.master_fx_chain; dst.master_settings = src.master_settings;
+        dst.tracks.reserve(src.tracks.size());
+        for (const auto& t : src.tracks) {
+            MvpTrack dt;
+            dt.name = t.name; dt.type = t.type; dt.color = t.color; dt.gain = t.gain; dt.pan = t.pan;
+            dt.mute = t.mute; dt.solo = t.solo; dt.record_arm = t.record_arm;
+            dt.send_reverb = t.send_reverb; dt.send_delay = t.send_delay;
+            dt.clips = t.clips; dt.fx_chain = t.fx_chain; dt.midi = t.midi;
+            dt.vocal.vocal_generation = t.vocal.vocal_generation;
+            dt.vocal.voice_id = t.vocal.voice_id;
+            dt.vocal.external_voicebank_path = t.vocal.external_voicebank_path;
+            dt.vocal.persona_name = t.vocal.persona_name;
+            dt.vocal.persona_amount = t.vocal.persona_amount;
+            dt.vocal.natural_amount = t.vocal.natural_amount;
+            dt.vocal.auto_expression = t.vocal.auto_expression;
+            dt.vocal.humanize_on = t.vocal.humanize_on;
+            dt.vocal.elision = t.vocal.elision;
+            dt.vocal.phrase_shaping = t.vocal.phrase_shaping;
+            dt.vocal.fast_clarity = t.vocal.fast_clarity;
+            dt.vocal.fricative_polish = t.vocal.fricative_polish;
+            dt.vocal.body_warmth = t.vocal.body_warmth;
+            dt.vocal.low_reg_identity = t.vocal.low_reg_identity;
+            dt.vocal.transition_glue = t.vocal.transition_glue;
+            dt.vocal.glottal_realism = t.vocal.glottal_realism;
+            dt.vocal.phrasing_preset = t.vocal.phrasing_preset;
+            dt.vocal.phrasing_amount = t.vocal.phrasing_amount;
+            dt.vocal.vocal_fx_preset = t.vocal.vocal_fx_preset;
+            dt.vocal.mic_proximity = t.vocal.mic_proximity;
+            dt.vocal.mic_air = t.vocal.mic_air;
+            dt.vocal.mic_de_ess = t.vocal.mic_de_ess;
+            dt.vocal.mic_mouth_noise = t.vocal.mic_mouth_noise;
+            dt.vocal.ensemble_doubles = t.vocal.ensemble_doubles;
+            dt.vocal.ensemble_harmony_semitones = t.vocal.ensemble_harmony_semitones;
+            dt.vocal.ensemble_harmony_gain = t.vocal.ensemble_harmony_gain;
+            dt.vocal.notes = t.vocal.notes;
+            dt.vocal.phrase_pitch_curve = t.vocal.phrase_pitch_curve;
+            dt.vocal.expr_lanes = t.vocal.expr_lanes;
+            dst.tracks.push_back(std::move(dt));
+        }
+        return cask::Result<MvpDocument>::success(std::move(dst));
+    }
     auto r3 = cask::try_load<legacy_v3::MvpDocument>(path);
     if (r3.ok()) {
         const auto& src = r3.value();
         MvpDocument dst;
-        dst.schema_version = 4u;
+        dst.schema_version = 5u;
         dst.name = src.name; dst.author = src.author; dst.bpm = src.bpm;
         dst.time_sig_num = src.time_sig_num; dst.time_sig_den = src.time_sig_den;
         dst.sample_rate = src.sample_rate; dst.master_gain = src.master_gain;
@@ -438,7 +579,7 @@ inline cask::Result<MvpDocument> loadMvpDocument(const std::filesystem::path& pa
     if (!r2.ok()) return r;
     const auto& src = r2.value();
     MvpDocument dst;
-    dst.schema_version = 4u;
+    dst.schema_version = 5u;
     dst.name = src.name;
     dst.author = src.author;
     dst.bpm = src.bpm;

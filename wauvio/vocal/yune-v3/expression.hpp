@@ -240,8 +240,9 @@ namespace wauvio {
                         if (n.kind != NoteKind::Normal || !n.event.empty()) continue;
                         const double ps = static_cast<double>(clamp01(n.style.phrase_shaping));
                         const double gr = static_cast<double>(clamp01(n.style.glottal_realism));
+                        const double mp = static_cast<double>(clamp01(n.style.micro_prosody));
                         const bool is_whisper = (n.art == wauvio::music::Articulation::Whisper);
-                        if (ps <= 1e-4 && gr <= 1e-4) continue;
+                        if (ps <= 1e-4 && gr <= 1e-4 && mp <= 1e-4) continue;
                         if (ps > 1e-4) {
 
                         // 1. Melodic peak effort: build vocal tension & focus smoothly into phrase peaks
@@ -297,6 +298,34 @@ namespace wauvio {
                             if (i == last_norm && n.dur >= 0.35 && n.vel < 0.48f) {
                                 const double ft = std::min(0.055, 0.16 * n.dur);
                                 n.lanes.push_back({ Ch::Fry, Curve{ { 0.0, 0.0 }, { std::max(0.0, n.dur - ft), 0.0 }, { n.dur, 0.06 * gr } } });
+                            }
+                        }
+
+                        // V3.9: Human micro-prosody (upward-leap pitch overshoot/settle + gentle vowel-body swell arc)
+                        if (mp > 1e-4 && !is_whisper) {
+                            if (i > first_norm && ns[i - 1].kind == NoteKind::Normal && ns[i - 1].event.empty()) {
+                                const double gap_prev = n.start - (ns[i - 1].start + ns[i - 1].dur);
+                                const int leap = n.midi - ns[i - 1].midi;
+                                if (leap >= 4 && gap_prev < 0.08 && n.dur >= 0.14) {
+                                    // ~12-22 cents overshoot peaking around 12-16 ms and settling by 28-40 ms
+                                    const double lm = std::min(1.0, double(leap - 3) / 6.0);
+                                    const double os_st = (0.12 + 0.10 * lm) * mp;
+                                    const double t_pk  = std::min(0.015, 0.14 * n.dur);
+                                    const double t_set = std::min(0.036, 0.34 * n.dur);
+                                    if (t_set > t_pk + 0.004) {
+                                        Curve os{ { 0.0, 0.0 }, { t_pk, os_st }, { t_set, 0.0 }, { n.dur, 0.0 } };
+                                        n.bend = curve_add(n.bend, os);
+                                    }
+                                }
+                            }
+                            if (n.dur >= 0.14) {
+                                // Gentle vowel-body swell into ~45% of note duration, slight ease before next closure
+                                const double t_mid = 0.45 * n.dur;
+                                const double t_end_ease = std::min(n.dur, 0.88 * n.dur);
+                                const double vol_sw = 0.055 * mp;
+                                const double br_sw  = 0.045 * mp;
+                                n.lanes.push_back({ Ch::Volume,     Curve{ { 0.0, -0.025 * mp }, { t_mid, vol_sw }, { t_end_ease, 0.008 * mp }, { n.dur, -0.020 * mp } } });
+                                n.lanes.push_back({ Ch::Brightness, Curve{ { 0.0, -0.015 * mp }, { t_mid, br_sw  }, { t_end_ease, 0.005 * mp }, { n.dur, -0.012 * mp } } });
                             }
                         }
                     }
@@ -400,6 +429,11 @@ namespace wauvio {
                     mix(s.fast_clarity, 0.70f);
                     mix(s.fricative_polish, 0.70f);
                     mix(s.body_warmth, 0.55f);
+                    mix(s.open_tract, 0.68f);
+                    mix(s.source_realism, 0.62f);
+                    mix(s.coart_bursts, 0.68f);
+                    mix(s.head_bloom, 0.70f);
+                    mix(s.micro_prosody, 0.62f);
                     mix(s.reg_auto, 0.45f);
                     mix(s.scoop, 0.35f);
                     return true;
@@ -410,6 +444,11 @@ namespace wauvio {
                     mix(s.fast_clarity, 0.45f);
                     mix(s.fricative_polish, 0.75f);
                     mix(s.body_warmth, 0.70f);
+                    mix(s.open_tract, 0.72f);
+                    mix(s.source_realism, 0.75f);
+                    mix(s.coart_bursts, 0.60f);
+                    mix(s.head_bloom, 0.75f);
+                    mix(s.micro_prosody, 0.70f);
                     mix(s.reg_auto, 0.60f);
                     mix(s.portamento, 0.075f);
                     mix(s.release, 0.72f);
@@ -422,6 +461,11 @@ namespace wauvio {
                     mix(s.fast_clarity, 0.90f);
                     mix(s.fricative_polish, 0.65f);
                     mix(s.body_warmth, 0.50f);
+                    mix(s.open_tract, 0.65f);
+                    mix(s.source_realism, 0.55f);
+                    mix(s.coart_bursts, 0.78f);
+                    mix(s.head_bloom, 0.65f);
+                    mix(s.micro_prosody, 0.58f);
                     mix(s.reg_auto, 0.35f);
                     mix(s.attack_sharpness, 0.65f);
                     mix(s.portamento, 0.042f);
@@ -433,6 +477,11 @@ namespace wauvio {
                     mix(s.fast_clarity, 0.45f);
                     mix(s.fricative_polish, 0.80f);
                     mix(s.body_warmth, 0.75f);
+                    mix(s.open_tract, 0.74f);
+                    mix(s.source_realism, 0.78f);
+                    mix(s.coart_bursts, 0.58f);
+                    mix(s.head_bloom, 0.65f);
+                    mix(s.micro_prosody, 0.68f);
                     mix(s.breathiness, 0.24f);
                     mix(s.softness, 0.25f);
                     mix(s.reg_auto, 0.50f);
@@ -446,12 +495,30 @@ namespace wauvio {
                     mix(s.low_reg_identity, 0.f);
                     mix(s.transition_glue, 0.f);
                     mix(s.glottal_realism, 0.f);
+                    mix(s.open_tract, 0.f);
+                    mix(s.source_realism, 0.f);
+                    mix(s.coart_bursts, 0.f);
+                    mix(s.head_bloom, 0.f);
+                    mix(s.micro_prosody, 0.f);
                     return true;
                 }
                 if (name == "classic_v37") {
                     mix(s.low_reg_identity, 0.f);
                     mix(s.transition_glue, 0.f);
                     mix(s.glottal_realism, 0.f);
+                    mix(s.open_tract, 0.f);
+                    mix(s.source_realism, 0.f);
+                    mix(s.coart_bursts, 0.f);
+                    mix(s.head_bloom, 0.f);
+                    mix(s.micro_prosody, 0.f);
+                    return true;
+                }
+                if (name == "classic_v38") {
+                    mix(s.open_tract, 0.f);
+                    mix(s.source_realism, 0.f);
+                    mix(s.coart_bursts, 0.f);
+                    mix(s.head_bloom, 0.f);
+                    mix(s.micro_prosody, 0.f);
                     return true;
                 }
                 return false;

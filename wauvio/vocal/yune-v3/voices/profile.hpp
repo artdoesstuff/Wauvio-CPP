@@ -41,7 +41,7 @@ namespace wauvio {
                         "velocity_response","compression","dynamic_timbre","formant_shift","mouth_open","growl","tremor","tremor_rate",
                         "fry","air","reg","reg_auto","glottal_onset","pitch_loud","pitch_snap","undershoot","porta_interval","exit_fall_min",
                         "bidakuon","n_nasalize","mumble","transition_speed","vv_glide","devoice_max","mora_weighting","glottal_final","grit","natural",
-                        "vib_am","vib_shape","vib_accel","coarticulation","prevoice_initial","vc_transition","medial_vot","elision","phrase_shaping","fast_clarity","fricative_polish","body_warmth","low_reg_identity","transition_glue","glottal_realism" };
+                        "vib_am","vib_shape","vib_accel","coarticulation","prevoice_initial","vc_transition","medial_vot","elision","phrase_shaping","fast_clarity","fricative_polish","body_warmth","low_reg_identity","transition_glue","glottal_realism","open_tract","source_realism","coart_bursts","head_bloom","micro_prosody" };
                     return v;
                 }
                 struct MF { const char* name; float VoiceModel::* p; };

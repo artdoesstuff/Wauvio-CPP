@@ -216,6 +216,13 @@ namespace wauvio {
                 float low_reg_identity = 0.65f; // 0..1: range-adaptive lower-register character lock (keeps female upper-formant identity down low); 0 = V3.7
                 float transition_glue  = 0.60f; // 0..1: cross-mora glottal/tract bridging & bounded vowel-on-beat consonant pre-roll; 0 = V3.7
                 float glottal_realism  = 0.60f; // 0..1: voice-gated glottal aspiration modulation, effort/pitch vowel dynamics, clean <whisper> & real-take doubling; 0 = V3.7
+
+                // ---- V3.9 (open-tract de-stuffing, glottal source realism, coarticulated bursts, head-mix bloom & micro-prosody) ----
+                float open_tract       = 0.65f; // 0..1: cascade-vs-parallel phase alignment + register/velocity-adaptive nasal/F1/B1 relief; 0 = V3.8
+                float source_realism   = 0.60f; // 0..1: tracheal pole-zero, cycle-to-cycle Rd jitter, sustain Rd/tilt drift & formant-fused aspiration; 0 = V3.8
+                float coart_bursts     = 0.65f; // 0..1: F2-coarticulated consonant bursts + 8-15 ms breathy adduction onsets after unvoiced consonants; 0 = V3.8
+                float head_bloom       = 0.65f; // 0..1: open high-register head-mix bloom (> D5-F5, range-scaled); 0 = V3.8
+                float micro_prosody    = 0.60f; // 0..1: subtle upward-leap pitch overshoot/settle & vowel-body dynamic/brightness arc; 0 = V3.8
             };
 
             // Per-note override container: the effective Style for the note is already
@@ -245,7 +252,7 @@ namespace wauvio {
                     {"bidakuon",&Style::bidakuon},{"n_nasalize",&Style::n_nasalize},{"mumble",&Style::mumble},
                     {"transition_speed",&Style::transition_speed},{"vv_glide",&Style::vv_glide},{"devoice_max",&Style::devoice_max},
                     {"mora_weighting",&Style::mora_weighting},{"glottal_final",&Style::glottal_final},{"grit",&Style::grit},{"natural",&Style::natural},{"human",&Style::natural},
-                    {"vib_am",&Style::vib_am},{"vib_shape",&Style::vib_shape},{"vib_accel",&Style::vib_accel},{"coarticulation",&Style::coarticulation},{"prevoice_initial",&Style::prevoice_initial},{"vc_transition",&Style::vc_transition},{"medial_vot",&Style::medial_vot},{"elision",&Style::elision},{"phrase_shaping",&Style::phrase_shaping},{"fast_clarity",&Style::fast_clarity},{"fricative_polish",&Style::fricative_polish},{"body_warmth",&Style::body_warmth},{"low_reg_identity",&Style::low_reg_identity},{"transition_glue",&Style::transition_glue},{"glottal_realism",&Style::glottal_realism} };
+                    {"vib_am",&Style::vib_am},{"vib_shape",&Style::vib_shape},{"vib_accel",&Style::vib_accel},{"coarticulation",&Style::coarticulation},{"prevoice_initial",&Style::prevoice_initial},{"vc_transition",&Style::vc_transition},{"medial_vot",&Style::medial_vot},{"elision",&Style::elision},{"phrase_shaping",&Style::phrase_shaping},{"fast_clarity",&Style::fast_clarity},{"fricative_polish",&Style::fricative_polish},{"body_warmth",&Style::body_warmth},{"low_reg_identity",&Style::low_reg_identity},{"transition_glue",&Style::transition_glue},{"glottal_realism",&Style::glottal_realism},{"open_tract",&Style::open_tract},{"source_realism",&Style::source_realism},{"coart_bursts",&Style::coart_bursts},{"head_bloom",&Style::head_bloom},{"micro_prosody",&Style::micro_prosody} };
                 auto it = m.find(k); return it == m.end() ? nullptr : it->second;
             }
 
