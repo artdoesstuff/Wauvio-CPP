@@ -237,13 +237,16 @@ namespace wauvio {
 
                 StereoBuffer render_stereo(int sample_rate = 0) const {
                     Buffer m = render(sample_rate);
-                    return pan_mono(m, 0.0f, sample_rate > 0 ? sample_rate : global_config().sample_rate);
+                    StereoBuffer st = pan_mono(m, 0.0f, sample_rate > 0 ? sample_rate : global_config().sample_rate);
+                    st.sub_flags = static_cast<uint8_t>(st.sub_flags | SUB_VOCAL);
+                    merge_singers(st.singers, { make_singer_tag(profile_.id, VOCAL_GEN_V2) });
+                    return st;
                 }
 
                 void save(const std::string& path, int sample_rate = 0) const {
                     Buffer b = render(sample_rate);
                     normalize(b, 0.9f);
-                    save_wav(b, path, sample_rate);
+                    save_wav_tagged(b, path, SUB_VOCAL, { make_singer_tag(profile_.id, VOCAL_GEN_V2) }, sample_rate);
                 }
 
                 // Reads notes (and Lyric/Text meta events) from one track of a parsed MIDI
@@ -401,7 +404,10 @@ namespace wauvio {
                     if (!c.empty()) ref.bend(c);
                     Buffer m = s.render(sample_rate);
                     m.resize(static_cast<size_t>((n.duration + 0.4) * sample_rate), 0.f);
-                    return pan_mono(m, static_cast<float>(n.pan), sample_rate);
+                    StereoBuffer st = pan_mono(m, static_cast<float>(n.pan), sample_rate);
+                    st.sub_flags = static_cast<uint8_t>(st.sub_flags | SUB_VOCAL);
+                    merge_singers(st.singers, { make_singer_tag(s.profile().id, VOCAL_GEN_V2) });
+                    return st;
                 }
                 std::vector<wauvio::music::Articulation> supported_articulations() const override {
                     return { wauvio::music::Articulation::Sustain, wauvio::music::Articulation::Legato, wauvio::music::Articulation::Staccato,

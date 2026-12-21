@@ -61,6 +61,63 @@ namespace wauvio {
     constexpr uint8_t PROVENANCE_COMPOSE          = 2u;
     constexpr uint8_t PROVENANCE_USER_AND_COMPOSE = 3u;
 
+    // Subsystem provenance bitmask (combinable across FX / SFX / MIDI / VOCAL)
+    constexpr uint8_t SUB_NONE  = 0x00u;
+    constexpr uint8_t SUB_FX    = 0x01u;
+    constexpr uint8_t SUB_SFX   = 0x02u;
+    constexpr uint8_t SUB_MIDI  = 0x04u;
+    constexpr uint8_t SUB_VOCAL = 0x08u;
+
+    // Vocal engine generation (V1 intentionally omitted)
+    constexpr uint8_t VOCAL_GEN_NONE = 0u;
+    constexpr uint8_t VOCAL_GEN_V2   = 2u;
+    constexpr uint8_t VOCAL_GEN_V3   = 3u;
+    constexpr uint8_t VOCAL_GEN_V4   = 4u;
+
+    struct SingerTag {
+        std::string id;
+        uint8_t     gen      = VOCAL_GEN_NONE; // 2=V2, 3=V3, 4=V4
+        bool        official = false;
+    };
+
+    inline std::string to_lower_ascii(std::string s) {
+        for (char& c : s) {
+            if (c >= 'A' && c <= 'Z') c = static_cast<char>(c - 'A' + 'a');
+        }
+        return s;
+    }
+
+    inline bool is_official_singer_id(const std::string& id) {
+        const std::string k = to_lower_ascii(id);
+        return k == "yune" || k == "yune-old" || k == "reiha" ||
+               k == "koharu" || k == "itsuki" || k == "akari" || k == "mio";
+    }
+
+    inline SingerTag make_singer_tag(const std::string& id, uint8_t gen) {
+        if (id.empty() || gen == 1u) return SingerTag{}; // V1 intentionally excluded
+        SingerTag t;
+        t.id       = id;
+        t.gen      = (gen == VOCAL_GEN_V2 || gen == VOCAL_GEN_V3 || gen == VOCAL_GEN_V4) ? gen : VOCAL_GEN_NONE;
+        t.official = is_official_singer_id(id);
+        return t;
+    }
+
+    inline void merge_singers(std::vector<SingerTag>& dst, const std::vector<SingerTag>& src) {
+        for (const auto& s : src) {
+            if (s.id.empty() || s.gen == 1u) continue; // V1 intentionally excluded
+            const std::string sk = to_lower_ascii(s.id);
+            bool found = false;
+            for (auto& d : dst) {
+                if (to_lower_ascii(d.id) == sk && d.gen == s.gen) {
+                    d.official = d.official || s.official;
+                    found = true;
+                    break;
+                }
+            }
+            if (!found) dst.push_back(s);
+        }
+    }
+
     struct Config {
         int      sample_rate              = 44100;
         int      channels                 = 1;
@@ -117,8 +174,10 @@ namespace wauvio {
 
     struct StereoBuffer {
         Buffer L, R;
-        uint8_t provenance = PROVENANCE_NONE;
-        bool    watermarked = false;
+        uint8_t                provenance  = PROVENANCE_NONE;
+        bool                   watermarked = false;
+        uint8_t                sub_flags   = SUB_NONE;
+        std::vector<SingerTag> singers;
 
         StereoBuffer() = default;
         StereoBuffer(size_t n, float val = 0.0f) : L(n, val), R(n, val) {}
@@ -188,6 +247,8 @@ namespace wauvio {
             }
         }
         dst.watermarked = dst.watermarked || src.watermarked;
+        dst.sub_flags   = static_cast<uint8_t>(dst.sub_flags | src.sub_flags);
+        merge_singers(dst.singers, src.singers);
     }
 
     inline void apply_gain(Buffer& buf, float gain) {

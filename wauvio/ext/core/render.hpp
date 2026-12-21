@@ -153,6 +153,8 @@ namespace wauvio {
             for (size_t i = 0; i < old_size; ++i) { padded.L[i] = buf.L[i]; padded.R[i] = buf.R[i]; }
             padded.provenance = buf.provenance;
             padded.watermarked = buf.watermarked;
+            padded.sub_flags = buf.sub_flags;
+            padded.singers = buf.singers;
             buf = std::move(padded);
         }
         if (opts.loop_count > 1) {
@@ -165,6 +167,8 @@ namespace wauvio {
                 }
             looped.provenance = buf.provenance;
             looped.watermarked = buf.watermarked;
+            looped.sub_flags = buf.sub_flags;
+            looped.singers = buf.singers;
             buf = std::move(looped);
         }
         if (opts.normalize) normalize(buf, opts.normalize_peak);
@@ -176,11 +180,17 @@ namespace wauvio {
         apply_render_options(buf, opts);
         const int sr = opts.sample_rate > 0 ? opts.sample_rate : global_config().sample_rate;
         std::vector<uint8_t> meta_chunks;
-        if (opts.watermark_enabled && global_config().watermark_enabled) {
+        const bool mandatory_vocal = ((buf.sub_flags & SUB_VOCAL) != 0u) || !buf.singers.empty();
+        if (mandatory_vocal || (opts.watermark_enabled && global_config().watermark_enabled)) {
             const uint8_t pflags = opts.watermark_origin_override ? opts.watermark_origin_override : buf.provenance;
-            auto ecfg = detail::make_default_embed_cfg(pflags);
+            auto ecfg = detail::make_default_embed_cfg(pflags, buf.sub_flags, buf.singers);
             if (opts.watermark_creator_id != 0u) {
-                ecfg.payload = wauvio::watermark::pack_payload(ecfg.engine_version, opts.watermark_creator_id);
+                if (ecfg.sub_flags != wauvio::watermark::kSubNone || !ecfg.singers.empty()) {
+                    ecfg.payload = wauvio::watermark::pack_extended_payload(
+                        ecfg.engine_version, ecfg.sub_flags, ecfg.singers, opts.watermark_creator_id);
+                } else {
+                    ecfg.payload = wauvio::watermark::pack_payload(ecfg.engine_version, opts.watermark_creator_id);
+                }
             }
             float* ptrs[2] = { buf.L.data(), buf.R.data() };
             const bool embedded = buf.watermarked
@@ -254,6 +264,9 @@ namespace wauvio {
                 for (auto& s : out.R) s = wauvio::fx::basic::distortion::soft_clip(s, 1.0f / std::max(0.05f, th));
             }
 
+            if (arr.has_master_reverb() || arr.has_limiter()) {
+                out.sub_flags = static_cast<uint8_t>(out.sub_flags | SUB_FX);
+            }
             out.provenance = arr.provenance();
             return out;
         }
@@ -267,11 +280,17 @@ namespace wauvio {
         apply_render_options(buf, post);
         const int sr = opts.sample_rate > 0 ? opts.sample_rate : global_config().sample_rate;
         std::vector<uint8_t> meta_chunks;
-        if (opts.watermark_enabled && global_config().watermark_enabled) {
+        const bool mandatory_vocal = ((buf.sub_flags & SUB_VOCAL) != 0u) || !buf.singers.empty();
+        if (mandatory_vocal || (opts.watermark_enabled && global_config().watermark_enabled)) {
             const uint8_t pflags = opts.watermark_origin_override ? opts.watermark_origin_override : buf.provenance;
-            auto ecfg = detail::make_default_embed_cfg(pflags);
+            auto ecfg = detail::make_default_embed_cfg(pflags, buf.sub_flags, buf.singers);
             if (opts.watermark_creator_id != 0u) {
-                ecfg.payload = wauvio::watermark::pack_payload(ecfg.engine_version, opts.watermark_creator_id);
+                if (ecfg.sub_flags != wauvio::watermark::kSubNone || !ecfg.singers.empty()) {
+                    ecfg.payload = wauvio::watermark::pack_extended_payload(
+                        ecfg.engine_version, ecfg.sub_flags, ecfg.singers, opts.watermark_creator_id);
+                } else {
+                    ecfg.payload = wauvio::watermark::pack_payload(ecfg.engine_version, opts.watermark_creator_id);
+                }
             }
             float* ptrs[2] = { buf.L.data(), buf.R.data() };
             const bool embedded = buf.watermarked

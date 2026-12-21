@@ -1,5 +1,5 @@
 // sing_score: render a text score (or a MIDI file) with the V3 singer.
-// usage: sing_score score.txt|song.mid out.wav [--voice id|file.wvc] [--dump timeline.csv] [--check] [--no-watermark]
+// usage: sing_score score.txt|song.mid out.wav [--voice id|file.wvc] [--dump timeline.csv] [--check]
 //
 // Score commands (one per line, # comments):
 //   voice yune|path.wvc            (first line: which character sings; default yune)
@@ -39,9 +39,9 @@ static Curve parse_curve(const std::string& s) {
 static std::vector<std::string> split(const std::string& s, char d) { std::vector<std::string> o; std::istringstream is(s); std::string t; while (std::getline(is, t, d)) o.push_back(t); return o; }
 
 int main(int argc, char** argv) {
-    if (argc < 3) { std::fprintf(stderr, "usage: %s score.txt|song.mid out.wav [--voice id|file.wvc] [--dump timeline.csv] [--check] [--no-watermark]\n", argv[0]); return 1; }
+    if (argc < 3) { std::fprintf(stderr, "usage: %s score.txt|song.mid out.wav [--voice id|file.wvc] [--dump timeline.csv] [--check]\n", argv[0]); return 1; }
     const std::string in = argv[1], out = argv[2]; std::string dump, start_voice; bool check = false;
-    for (int i = 3; i < argc; ++i) { if (!std::strcmp(argv[i], "--dump") && i + 1 < argc) dump = argv[++i]; else if (!std::strcmp(argv[i], "--voice") && i + 1 < argc) start_voice = argv[++i]; else if (!std::strcmp(argv[i], "--check")) check = true; else if (!std::strcmp(argv[i], "--no-watermark")) global_config().watermark_enabled = false; }
+    for (int i = 3; i < argc; ++i) { if (!std::strcmp(argv[i], "--dump") && i + 1 < argc) dump = argv[++i]; else if (!std::strcmp(argv[i], "--voice") && i + 1 < argc) start_voice = argv[++i]; else if (!std::strcmp(argv[i], "--check")) check = true; else if (!std::strcmp(argv[i], "--no-watermark")) std::fprintf(stderr, "note: vocal watermarking is mandatory and cannot be disabled\n"); }
     Singer s;
     int n_double = 0; std::string chain;
     struct Harm { int st = 0; float pan = 0.f, gain = 0.7f; };
@@ -132,7 +132,7 @@ int main(int argc, char** argv) {
             if (n_double > 0) e.add_double(s, n_double);
             for (const Harm& h : harmonies) e.add_harmony(s, h.st, "", h.pan, h.gain);
             st = e.render_stereo();
-        } else st = pan_mono(s.render(), 0.0f);
+        } else st = s.render_stereo();
         if (!chain.empty()) { try { st = process_vocal(std::move(st), chain); } catch (const std::exception& ex) { std::fprintf(stderr, "%s\n", ex.what()); return 1; } }
         float pk = 0.f; for (size_t i = 0; i < st.size(); ++i) pk = std::max(pk, std::max(std::fabs(st.L[i]), std::fabs(st.R[i])));
         if (pk > 1e-6f) for (size_t i = 0; i < st.size(); ++i) { st.L[i] *= 0.9f / pk; st.R[i] *= 0.9f / pk; }
@@ -140,7 +140,7 @@ int main(int argc, char** argv) {
         std::printf("wrote %s (%.1f s, stereo, %zu notes)\n", out.c_str(), double(st.size()) / global_config().sample_rate, s.size());
         return 0;
     }
-    Buffer b = s.render(); normalize(b, 0.9f); save_wav(b, out);
+    Buffer b = s.render(); normalize(b, 0.9f); save_wav_tagged(b, out, SUB_VOCAL, { make_singer_tag(s.profile().id, VOCAL_GEN_V3) });
     std::printf("wrote %s (%.1f s, %zu notes)\n", out.c_str(), double(b.size()) / global_config().sample_rate, s.size());
     return 0;
 }

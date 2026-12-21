@@ -53,11 +53,17 @@ namespace wauvio {
             apply_render_options(b, o);
             const int sr = o.sample_rate > 0 ? o.sample_rate : global_config().sample_rate;
             std::vector<uint8_t> meta_chunks;
-            if (o.watermark_enabled && global_config().watermark_enabled) {
+            const bool mandatory_vocal = ((b.sub_flags & SUB_VOCAL) != 0u) || !b.singers.empty();
+            if (mandatory_vocal || (o.watermark_enabled && global_config().watermark_enabled)) {
                 const uint8_t pflags = o.watermark_origin_override ? o.watermark_origin_override : b.provenance;
-                auto ecfg = detail::make_default_embed_cfg(pflags);
+                auto ecfg = detail::make_default_embed_cfg(pflags, b.sub_flags, b.singers);
                 if (o.watermark_creator_id != 0u) {
-                    ecfg.payload = wauvio::watermark::pack_payload(ecfg.engine_version, o.watermark_creator_id);
+                    if (ecfg.sub_flags != wauvio::watermark::kSubNone || !ecfg.singers.empty()) {
+                        ecfg.payload = wauvio::watermark::pack_extended_payload(
+                            ecfg.engine_version, ecfg.sub_flags, ecfg.singers, o.watermark_creator_id);
+                    } else {
+                        ecfg.payload = wauvio::watermark::pack_payload(ecfg.engine_version, o.watermark_creator_id);
+                    }
                 }
                 float* ptrs[2] = { b.L.data(), b.R.data() };
                 const bool embedded = b.watermarked

@@ -102,6 +102,8 @@ namespace wauvio {
                     for (size_t j = 0; j < s.size(); ++j) { b.L[off + j] += s.L[j] * g; b.R[off + j] += s.R[j] * g; }
                     b.provenance = static_cast<uint8_t>(b.provenance | s.provenance);
                     b.watermarked = b.watermarked || s.watermarked;
+                    b.sub_flags = static_cast<uint8_t>(b.sub_flags | s.sub_flags);
+                    merge_singers(b.singers, s.singers);
                 }
                 for (size_t i = 0; i < buses_.size(); ++i) if (!busbuf[i].empty()) buses_[i].chain.process(busbuf[i], sr_, true);
 
@@ -115,16 +117,20 @@ namespace wauvio {
                     for (size_t j = 0; j < buf[i].size(); ++j) { out.L[off + j] += buf[i].L[j] * g; out.R[off + j] += buf[i].R[j] * g; }
                     out.provenance = static_cast<uint8_t>(out.provenance | buf[i].provenance);
                     out.watermarked = out.watermarked || buf[i].watermarked;
+                    out.sub_flags = static_cast<uint8_t>(out.sub_flags | buf[i].sub_flags);
+                    merge_singers(out.singers, buf[i].singers);
                 }
                 for (auto& b : busbuf) {
                     for (size_t j = 0; j < b.size(); ++j) { out.L[j] += b.L[j]; out.R[j] += b.R[j]; }
                     out.provenance = static_cast<uint8_t>(out.provenance | b.provenance);
                     out.watermarked = out.watermarked || b.watermarked;
+                    out.sub_flags = static_cast<uint8_t>(out.sub_flags | b.sub_flags);
+                    merge_singers(out.singers, b.singers);
                 }
 
                 // 5) master chain, then optional loudness mastering
                 if (!master_.empty()) master_.process(out, sr_, true);
-                if (do_mastering_) report_ = fx::master(out, sr_, mastering_);
+                if (do_mastering_) { report_ = fx::master(out, sr_, mastering_); out.sub_flags = static_cast<uint8_t>(out.sub_flags | SUB_FX); }
                 return out;
             }
 

@@ -40,12 +40,40 @@ namespace wauvio {
             }
         }
 
-        inline wauvio::watermark::EmbedConfig make_default_embed_cfg(uint8_t provenance_flags) {
+        inline std::vector<wauvio::watermark::SingerInfo> to_watermark_singers(
+            const std::vector<SingerTag>& tags)
+        {
+            std::vector<wauvio::watermark::SingerInfo> out;
+            out.reserve(tags.size());
+            for (const auto& t : tags) {
+                if (t.id.empty() || t.gen == 1u) continue;
+                wauvio::watermark::SingerInfo s;
+                s.id       = t.id;
+                s.gen      = t.gen;
+                s.official = t.official || wauvio::watermark::is_official_singer(t.id);
+                out.push_back(std::move(s));
+            }
+            return out;
+        }
+
+        inline wauvio::watermark::EmbedConfig make_default_embed_cfg(
+            uint8_t provenance_flags,
+            uint8_t sub_flags = SUB_NONE,
+            const std::vector<SingerTag>& singers = {})
+        {
             const auto& g = global_config();
             wauvio::watermark::EmbedConfig ecfg{};
-            ecfg.origin  = wauvio::watermark::origin_from_flags(provenance_flags);
-            ecfg.payload = wauvio::watermark::pack_payload(
-                wauvio::watermark::kDefaultEngineVersion, g.watermark_creator_id);
+            ecfg.origin    = wauvio::watermark::origin_from_flags(provenance_flags);
+            ecfg.sub_flags = sub_flags;
+            ecfg.singers   = to_watermark_singers(singers);
+            if (ecfg.sub_flags != wauvio::watermark::kSubNone || !ecfg.singers.empty()) {
+                ecfg.payload = wauvio::watermark::pack_extended_payload(
+                    wauvio::watermark::kDefaultEngineVersion, ecfg.sub_flags, ecfg.singers,
+                    g.watermark_creator_id);
+            } else {
+                ecfg.payload = wauvio::watermark::pack_payload(
+                    wauvio::watermark::kDefaultEngineVersion, g.watermark_creator_id);
+            }
             if (g.watermark_use_custom_key) {
                 ecfg.key = wauvio::watermark::Key::from_uint64(g.watermark_key64);
             }
@@ -62,17 +90,23 @@ namespace wauvio {
             mcfg.sample_rate    = static_cast<uint32_t>(sample_rate);
             mcfg.dsp_embedded   = dsp_embedded;
             mcfg.origin         = ecfg.origin;
+            mcfg.sub_flags      = ecfg.sub_flags;
+            mcfg.singers        = ecfg.singers;
             return mcfg;
         }
     }
 
-    /// Save a mono buffer as a 16-bit PCM WAV file.
-    inline void save_wav(const Buffer& buf, const std::string& path, int sample_rate = 0) {
+    /// Save a mono buffer as a 16-bit PCM WAV file with explicit subsystem & singer provenance tags.
+    inline void save_wav_tagged(const Buffer& buf, const std::string& path,
+                                uint8_t sub_flags, const std::vector<SingerTag>& singers = {},
+                                int sample_rate = 0)
+    {
         if (sample_rate <= 0) sample_rate = global_config().sample_rate;
         Buffer work = buf;
         std::vector<uint8_t> meta_chunks;
-        if (global_config().watermark_enabled) {
-            const auto ecfg = detail::make_default_embed_cfg(PROVENANCE_USER);
+        const bool mandatory_vocal = ((sub_flags & SUB_VOCAL) != 0u) || !singers.empty();
+        if (mandatory_vocal || global_config().watermark_enabled) {
+            const auto ecfg = detail::make_default_embed_cfg(PROVENANCE_USER, sub_flags, singers);
             const bool embedded = wauvio::watermark::embed_interleaved(
                 work.data(), work.size(), static_cast<uint32_t>(sample_rate), 1u, ecfg);
             const auto mcfg = detail::make_default_meta_cfg(ecfg, sample_rate, embedded);
@@ -90,6 +124,11 @@ namespace wauvio {
         std::fclose(f);
     }
 
+    /// Save a mono buffer as a 16-bit PCM WAV file.
+    inline void save_wav(const Buffer& buf, const std::string& path, int sample_rate = 0) {
+        save_wav_tagged(buf, path, SUB_NONE, {}, sample_rate);
+    }
+
     /// Save a stereo buffer as an interleaved L/R 16-bit PCM WAV file.
     inline void save_wav_stereo(const StereoBuffer& buf, const std::string& path,
                                  int sample_rate = 0)
@@ -97,8 +136,9 @@ namespace wauvio {
         if (sample_rate <= 0) sample_rate = global_config().sample_rate;
         Buffer il = buf.interleave();
         std::vector<uint8_t> meta_chunks;
-        if (global_config().watermark_enabled) {
-            const auto ecfg = detail::make_default_embed_cfg(buf.provenance);
+        const bool mandatory_vocal = ((buf.sub_flags & SUB_VOCAL) != 0u) || !buf.singers.empty();
+        if (mandatory_vocal || global_config().watermark_enabled) {
+            const auto ecfg = detail::make_default_embed_cfg(buf.provenance, buf.sub_flags, buf.singers);
             const bool embedded = buf.watermarked
                 ? true
                 : wauvio::watermark::embed_interleaved(

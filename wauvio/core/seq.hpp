@@ -197,6 +197,8 @@ namespace wauvio {
                         const uint8_t sp = (s.buf.provenance != PROVENANCE_NONE) ? s.buf.provenance : PROVENANCE_USER;
                         out.provenance = static_cast<uint8_t>(out.provenance | sp);
                         out.watermarked = out.watermarked || s.buf.watermarked;
+                        out.sub_flags   = static_cast<uint8_t>(out.sub_flags | s.buf.sub_flags);
+                        merge_singers(out.singers, s.buf.singers);
                     }
                     const size_t off = static_cast<size_t>(s.onset * sample_rate);
                     for (size_t i = 0; i < s.buf.size() && off+i < out.size(); ++i) {
