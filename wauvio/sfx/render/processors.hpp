@@ -191,7 +191,11 @@ namespace wauvio {
                 for (size_t i = 1, j = 0; i < n; ++i) { size_t bit = n >> 1; for (; j & bit; bit >>= 1) j ^= bit; j ^= bit; if (i < j) std::swap(a[i], a[j]); }
                 for (size_t len = 2; len <= n; len <<= 1) {
                     const double ang = TWO_PI / static_cast<double>(len) * (inv ? 1.0 : -1.0); const std::complex<double> wl(std::cos(ang), std::sin(ang));
-                    for (size_t i = 0; i < n; i += len) { std::complex<double> w(1, 0); for (size_t k = 0; k < len / 2; ++k) { const auto u = a[i + k], v = a[i + k + len / 2] * w; a[i + k] = u + v; a[i + k + len / 2] = u - v; w *= wl; } }
+                    // Written out, because std::complex checks every product for NaN.
+                    const auto mul = [](const std::complex<double>& x, const std::complex<double>& y) {
+                        return std::complex<double>(x.real() * y.real() - x.imag() * y.imag(), x.real() * y.imag() + x.imag() * y.real());
+                    };
+                    for (size_t i = 0; i < n; i += len) { std::complex<double> w(1, 0); for (size_t k = 0; k < len / 2; ++k) { const auto u = a[i + k], v = mul(a[i + k + len / 2], w); a[i + k] = u + v; a[i + k + len / 2] = u - v; w = mul(w, wl); } }
                 }
                 if (inv) for (auto& x : a) x /= static_cast<double>(n);
             }
@@ -207,11 +211,17 @@ namespace wauvio {
                     fft_inplace(sp, false);
                     const double u = unit_pos(o > N ? o - N : 0, c.Nlen > 0 ? c.Nlen : b.size()), amt = clampd(p.amount.at(u), 0.0, 1.0);
                     for (size_t k = 0; k <= N / 2; ++k) {
+                        // These two leave the phase alone, so they are plain gains.
+                        if (p.mode == SpectralP::Disintegrate || p.mode == SpectralP::TiltFade) {
+                            if (p.mode == SpectralP::TiltFade) sp[k] *= std::exp(-amt * 9.0 * static_cast<double>(k) / static_cast<double>(N / 2));
+                            else if (hash01(mix_seed(c.seed, k)) < amt) sp[k] = 0.0;
+                            if (k > 0 && k < N / 2) sp[N - k] = std::conj(sp[k]);
+                            continue;
+                        }
                         double mag = std::abs(sp[k]), ph = std::arg(sp[k]);
                         switch (p.mode) {
-                            case SpectralP::Disintegrate: if (hash01(mix_seed(c.seed, k)) < amt) mag = 0.0; break;
+                            case SpectralP::Disintegrate: case SpectralP::TiltFade: break;
                             case SpectralP::Scramble:     ph = hash01(mix_seed(c.seed, f * 4099 + k)) * TWO_PI * amt + ph * (1.0 - amt); break;
-                            case SpectralP::TiltFade:     mag *= std::exp(-amt * 9.0 * static_cast<double>(k) / static_cast<double>(N / 2)); break;
                             case SpectralP::Freeze:
                                 if (f == freeze_frame) frozen[k] = mag;
                                 if (f >= freeze_frame) { mag = lerp(mag, frozen[k], amt); ph = hash01(mix_seed(c.seed, f * 7919 + k)) * TWO_PI * amt + ph * (1.0 - amt); }

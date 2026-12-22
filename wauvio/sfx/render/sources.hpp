@@ -108,24 +108,32 @@ namespace wauvio {
                 for (size_t i = 0; i < P; ++i) { ph[i] = rng.uniform(); det[i] = rng.bipolar(); }
                 const double nyq = 0.45 * sr, norm = 1.0 / std::sqrt(static_cast<double>(P));
                 const size_t BLK = 32;
-                for (size_t i = 0; i < N; ++i) {
-                    if (i % BLK == 0) {
-                        const double u = unit_pos(i, Nlen), roll = s.rolloff.at(u), spr = s.partial_spread.at(u);
-                        for (size_t n = 0; n < NN; ++n) {
-                            const double f0 = midi_to_hz(s.pitch.at(u) + (s.notes.empty() ? 0.0 : s.notes[n]));
-                            for (int h = 1; h <= H; ++h) {
-                                const size_t k = n * static_cast<size_t>(H) + static_cast<size_t>(h - 1);
-                                const double hh = static_cast<double>(h);
-                                const double B_inh = std::max(0.0, std::isfinite(s.inharmonicity) ? s.inharmonicity : 0.0);
-                                const double f = f0 * hh * std::sqrt(1.0 + B_inh * hh * hh) * (spr == 0.0 ? 1.0 : std::pow(2.0, spr * det[k] / 1200.0));
-                                if (f >= nyq) { inc[k] = 0.0; amp[k] = 0.0; continue; }
-                                inc[k] = f / sr; amp[k] = std::pow(hh, -roll);
-                            }
+                std::vector<double> acc(BLK);
+                for (size_t i = 0; i < N; i += BLK) {
+                    const double u = unit_pos(i, Nlen), roll = s.rolloff.at(u), spr = s.partial_spread.at(u);
+                    for (size_t n = 0; n < NN; ++n) {
+                        const double f0 = midi_to_hz(s.pitch.at(u) + (s.notes.empty() ? 0.0 : s.notes[n]));
+                        for (int h = 1; h <= H; ++h) {
+                            const size_t k = n * static_cast<size_t>(H) + static_cast<size_t>(h - 1);
+                            const double hh = static_cast<double>(h);
+                            const double B_inh = std::max(0.0, std::isfinite(s.inharmonicity) ? s.inharmonicity : 0.0);
+                            const double f = f0 * hh * std::sqrt(1.0 + B_inh * hh * hh) * (spr == 0.0 ? 1.0 : std::pow(2.0, spr * det[k] / 1200.0));
+                            if (f >= nyq) { inc[k] = 0.0; amp[k] = 0.0; continue; }
+                            inc[k] = f / sr; amp[k] = std::pow(hh, -roll);
                         }
                     }
-                    double acc = 0.0;
-                    for (size_t k = 0; k < P; ++k) { if (amp[k] == 0.0) continue; ph[k] = wrap01(ph[k] + inc[k]); acc += amp[k] * std::sin(TWO_PI * ph[k]); }
-                    out[i] = static_cast<float>(acc * norm);
+                    // Frequencies are constant within a block, so each partial needs only two sines per block:
+                    // the rest follow from sin(x + w) = 2 cos(w) sin(x) - sin(x - w).
+                    const size_t len = std::min(BLK, N - i);
+                    std::fill(acc.begin(), acc.end(), 0.0);
+                    for (size_t k = 0; k < P; ++k) {
+                        if (amp[k] == 0.0) continue;
+                        const double w = TWO_PI * inc[k], turn = 2.0 * std::cos(w);
+                        double before = amp[k] * std::sin(TWO_PI * ph[k]), now = amp[k] * std::sin(TWO_PI * ph[k] + w);
+                        for (size_t j = 0; j < len; ++j) { acc[j] += now; const double next = turn * now - before; before = now; now = next; }
+                        ph[k] = wrap01(ph[k] + inc[k] * static_cast<double>(len));
+                    }
+                    for (size_t j = 0; j < len; ++j) out[i + j] = static_cast<float>(acc[j] * norm);
                 }
                 return out;
             }
