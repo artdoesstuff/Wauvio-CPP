@@ -22,7 +22,7 @@
   bar.className = 'topbar';
   bar.innerHTML = '<button class="iconbtn" id="menu-btn" aria-label="Toggle navigation">☰</button>' +
     '<a class="brand" href="index.html"><span class="logo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12h3l2-6 4 12 3-8 2 2h4"/></svg></span>Wauvio Docs</a>' +
-    '<a class="ver-badge" href="changelog.html" title="View v2.12.3 changelog">v2.12.3</a>' +
+    '<a class="ver-badge" href="changelog.html" title="View v2.13.0 changelog">v2.13.0</a>' +
     '<span class="spacer"></span>' +
     '<button class="kbd-hint" id="search-hint" type="button">Filter pages <kbd>/</kbd></button>' +
     '<button class="iconbtn" id="theme-btn" aria-label="Toggle theme"></button>';
