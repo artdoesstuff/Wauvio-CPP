@@ -516,6 +516,40 @@ namespace wauvio {
                 return *tracks_.back();
             }
 
+            Track& add(InstrumentPtr instr, const Melody& melody,
+                       double start_time = 0.0, float track_gain = 1.0f)
+            {
+                tracks_.push_back(std::make_unique<Track>(std::move(instr)));
+                tracks_.back()->add(melody);
+                placements_.push_back({start_time, track_gain});
+                provenance_ = static_cast<uint8_t>(provenance_ | PROVENANCE_USER);
+                return *tracks_.back();
+            }
+
+            /// Add a core `wauvio::seq::Track` directly to this `music::Arrangement`.
+            Track& add(const wauvio::seq::Track& st, double start_time = 0.0, float track_gain = 1.0f) {
+                tracks_.push_back(std::make_unique<Track>(Track::from_seq(st)));
+                placements_.push_back({start_time, track_gain});
+                provenance_ = static_cast<uint8_t>(provenance_ | PROVENANCE_USER);
+                return *tracks_.back();
+            }
+
+            /// Render a core `wauvio::seq::DrumSequencer` into a track on this `music::Arrangement`.
+            Track& add_drum_sequence(const wauvio::seq::DrumSequencer& ds, int num_bars = 1,
+                                     double start_time = 0.0, float track_gain = 1.0f, int sample_rate = 0)
+            {
+                const int sr = sample_rate > 0 ? sample_rate : global_config().sample_rate;
+                Buffer mono = ds.render(num_bars, sr);
+                StereoBuffer st = pan_mono(mono, 0.0f, sr);
+                const double dur = sr > 0 ? static_cast<double>(st.size()) / sr : 0.0;
+                auto clip_inst = std::make_shared<StaticAudioInstrument>(std::move(st), "DrumSequencer");
+                tracks_.push_back(std::make_unique<Track>(std::move(clip_inst)));
+                tracks_.back()->add(Note(60, std::max(0.01, dur)));
+                placements_.push_back({start_time, track_gain});
+                provenance_ = static_cast<uint8_t>(provenance_ | PROVENANCE_USER);
+                return *tracks_.back();
+            }
+
             void add_track(const Track& t, double start_time = 0.0, float track_gain = 1.0f) {
                 tracks_.push_back(std::make_unique<Track>(t));
                 placements_.push_back({start_time, track_gain});
