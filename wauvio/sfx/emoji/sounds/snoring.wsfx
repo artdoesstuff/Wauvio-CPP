@@ -1,0 +1,32 @@
+name "Snoring"
+id snoring
+emoji 😴 💤 🥱 🛌
+category cartoon
+behavior evolving
+description "A snore in and a whistle out."
+tags emoji, cartoon
+duration 2.2
+
+layer snore {
+    source formant vowel=lin(3,4) pitch=keys(0:31, 0.8:35:smooth, 1:33) breath=0.55
+    trem lin(24,30) 0.85
+    env keys(0:0.02, 0.75:1:smooth, 1:0.01:exp)
+    len 1
+}
+
+layer breath_out {
+    source noise color=pink
+    bp 1100 q=1.5
+    env keys(0:0.02, 0.2:1:smooth, 1:0.005:exp)
+    at 1.2
+    len 0.95
+    gain 0.25
+}
+
+layer whistle {
+    source osc wave=sine pitch=keys(0:88, 0.3:91:smooth, 1:82:smooth)
+    env keys(0:0.01, 0.25:1:smooth, 1:0.005:exp)
+    at 1.25
+    len 0.85
+    gain 0.18
+}

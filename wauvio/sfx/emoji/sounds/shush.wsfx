@@ -1,0 +1,21 @@
+name "Shh"
+id shush
+emoji 🤫
+category foley
+behavior one-shot
+description "Shhh!"
+tags emoji, foley
+duration 0.75
+
+layer sh {
+    source noise color=white
+    bp keys(0:2500, 0.2:3100:smooth, 1:2700) q=1.1 poles=4
+    env keys(0:0.01, 0.12:1:smooth, 0.65:0.8, 1:0.001:exp)
+}
+
+layer air {
+    source noise color=white
+    bp 6200 q=1
+    env keys(0:0.01, 0.12:1:smooth, 0.65:0.8, 1:0.001:exp)
+    gain 0.35
+}

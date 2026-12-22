@@ -1,0 +1,9 @@
+name "Crickets"
+id cricket
+emoji 🦗 🌃
+category nature
+behavior sustained
+description "Crickets at night; also good after a bad joke."
+tags emoji, nature
+extends crickets
+param duration 2.5

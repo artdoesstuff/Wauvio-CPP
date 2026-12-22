@@ -1,0 +1,10 @@
+name "Ghost"
+id ghost
+emoji 👻 🎃
+category cinematic
+behavior evolving
+description "A ghostly wail."
+tags emoji, cinematic
+extends ghost_wail
+param duration 1.8
+param tail 1

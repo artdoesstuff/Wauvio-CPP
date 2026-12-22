@@ -1,0 +1,10 @@
+name "Magic Wand"
+id magic_wand
+emoji 🪄 🧙 🧚 🔮
+category magic
+behavior one-shot
+description "A wand flick with a trail of sparkles."
+tags emoji, magic
+extends magic_sparkle
+param duration 1
+param tail 0.8

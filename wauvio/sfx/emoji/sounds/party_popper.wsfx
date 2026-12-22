@@ -1,0 +1,44 @@
+name "Party Popper"
+id party_popper
+emoji 🎉 🎊 🥳
+category cartoon
+behavior one-shot
+description "A popper goes off, confetti flutters down and somebody blows a party horn."
+tags emoji, cartoon
+duration 1.3
+tail 0.2
+
+layer bang {
+    source noise color=white
+    lp exp(12000,900)
+    env ar(0.005,1,0.001)
+    len 0.12
+    gain 1
+}
+
+layer thump {
+    source osc wave=sine pitch=pitch_hz(260,70,exp)
+    env ar(0.01,1,0.001)
+    len 0.09
+    gain 0.7
+}
+
+layer confetti {
+    source noise color=dust density=exp(420,18)
+    bp 5200 q=0.8
+    env keys(0:0.9, 1:0.05:exp)
+    at 0.05
+    len 1.2
+    place 0 0.9
+    gain 0.35
+}
+
+layer horn {
+    source osc wave=pulse pitch=keys(0:62, 0.12:67:smooth, 0.8:67.5, 1:65:smooth) pw=0.18
+    bp 1300 q=1
+    trem 31 0.35
+    env keys(0:0.01, 0.08:1:smooth, 0.85:0.9, 1:0.001:exp)
+    at 0.24
+    len 0.62
+    gain 0.32
+}

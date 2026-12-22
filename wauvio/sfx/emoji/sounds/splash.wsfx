@@ -1,0 +1,35 @@
+name "Splash"
+id splash
+emoji 💦 🏊 🤽
+category nature
+behavior one-shot
+description "Something falls in the water."
+tags emoji, nature
+duration 0.9
+tail 0.2
+
+layer hit {
+    source noise color=white
+    bp exp(900,2600) q=0.6
+    env ar(0.06,1,0.001)
+    len 0.6
+    place 0 0.6
+}
+
+layer plunge {
+    source osc wave=sine pitch=pitch_hz(190,75,exp)
+    env ar(0.04,1,0.001)
+    len 0.18
+    gain 0.6
+}
+
+layer drops {
+    source grain grain=tone density=keys(0:4, 0.2:38, 1:3) size=26 pitch=82
+    grain_pitch lin(4,-3)
+    scatter 9 1
+    env keys(0:0.1, 0.25:1, 1:0.05:exp)
+    at 0.1
+    len 0.95
+    gain 0.4
+    place 0 0.9
+}

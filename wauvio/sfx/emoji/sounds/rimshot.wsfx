@@ -1,0 +1,60 @@
+name "Ba Dum Tss"
+id rimshot
+emoji 🥁
+category percussion
+behavior one-shot
+description "The drum hit after a joke."
+tags emoji, percussion
+duration 1.5
+tail 0.3
+
+layer drum_1 {
+    source osc wave=sine pitch=pitch_hz(230,165,exp)
+    env ar(0.01,1,0.001)
+    len 0.16
+    gain 0.8
+}
+
+layer wires_1 {
+    source noise color=white
+    bp 2600 q=0.6
+    env ar(0.01,1,0.001)
+    len 0.13
+    gain 0.5
+}
+
+layer drum_2 {
+    source osc wave=sine pitch=pitch_hz(150,88,exp)
+    env ar(0.01,1,0.001)
+    at 0.17
+    len 0.25
+    gain 0.95
+}
+
+layer kick {
+    source osc wave=sine pitch=pitch_hz(120,48,exp)
+    env ar(0.01,1,0.001)
+    at 0.46
+    len 0.2
+    gain 0.9
+}
+
+layer cymbal {
+    source noise color=white
+    hp 5200
+    env keys(0:1, 0.12:0.45:exp, 1:0.001:exp)
+    at 0.46
+    len 1.2
+    gain 0.6
+    place 0 0.6
+}
+
+layer shine {
+    source osc wave=square pitch=68
+    stack 1 1.34 1.81 2.27 2.93 3.61
+    hp 6000
+    env decay(0.001)
+    at 0.46
+    len 0.8
+    gain 0.2
+}

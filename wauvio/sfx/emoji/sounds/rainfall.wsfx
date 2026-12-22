@@ -1,0 +1,10 @@
+name "Rain"
+id rainfall
+emoji 🌧 ☔ ☂ 🌦
+category nature
+behavior sustained
+description "Steady rain."
+tags emoji, nature
+extends light_rain
+param duration 3
+param density 0.55

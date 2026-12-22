@@ -1,0 +1,43 @@
+name "Cash Register"
+id cash_register
+emoji 💸 🤑 🛒 🧾 💳
+category machines
+behavior one-shot
+description "Ka-ching!"
+tags emoji, machines
+duration 1.1
+tail 0.5
+
+layer lever {
+    source modal modes="1:0.05:1, 1.6:0.04:0.8, 2.7:0.03:0.6" pitch=74
+    strike 3
+    len 0.12
+    gain 0.6
+}
+
+layer drawer {
+    source noise color=pink
+    bp exp(700,1500) q=1
+    env ar(0.5,1,0.01)
+    at 0.05
+    len 0.13
+    gain 0.35
+}
+
+layer bell {
+    source modal modes="1:1.1:1, 2.74:0.6:0.5, 5.2:0.3:0.3" pitch=98 hits=0,0.09
+    strike 0.7
+    at 0.17
+    ring 0.5
+    gain 0.8
+}
+
+layer coins {
+    source modal modes="1:0.12:1, 1.58:0.09:0.7, 2.4:0.06:0.4" pitch=102 hits=0,0.12,0.2,0.33,0.4,0.55,0.75
+    hit_notes 0 3 -2 5 1 -4 2
+    jitter 0.02 0.6
+    at 0.24
+    len 0.5
+    gain 0.22
+    place 0 0.4
+}

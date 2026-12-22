@@ -373,6 +373,7 @@ namespace wauvio {
                 sfx_track.color = {0.92f, 0.54f, 0.26f, 1.0f};
                 sfx_track.gain  = 1.0f;
                 for (const auto& ev : sc.sfx_events) {
+                    if (!sc.is_audible(ev)) continue;
                     StereoBuffer audio = render_detail::render_sfx_event(ev, sc, sample_rate);
                     if (audio.empty()) continue;
                     const int32_t asset_idx = static_cast<int32_t>(doc.embedded_assets.size());

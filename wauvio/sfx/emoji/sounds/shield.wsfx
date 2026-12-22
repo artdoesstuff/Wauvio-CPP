@@ -1,0 +1,8 @@
+name "Shield"
+id shield
+emoji 🛡
+category action
+behavior one-shot
+description "A blow stopped by a shield."
+tags emoji, action
+extends shield_block

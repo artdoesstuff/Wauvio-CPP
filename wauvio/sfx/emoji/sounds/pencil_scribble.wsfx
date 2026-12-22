@@ -1,0 +1,23 @@
+name "Pencil"
+id pencil_scribble
+emoji ✏ 📝 🖊 🖋 ✍ 🖍
+category foley
+behavior evolving
+description "Quick handwriting on paper."
+tags emoji, foley
+duration 1.1
+
+layer strokes {
+    source noise color=white
+    bp 3600 q=1.4
+    lfo smooth 11 0.45
+    pulses times=0,0.1,0.17,0.3,0.36,0.46,0.6,0.67,0.8 decay=115 attack=22
+    gain 0.8
+}
+
+layer paper {
+    source noise color=pink
+    bp 900 q=1.2
+    pulses times=0,0.1,0.17,0.3,0.36,0.46,0.6,0.67,0.8 decay=90 attack=12
+    gain 0.3
+}

@@ -1,0 +1,26 @@
+name "Clapperboard"
+id clapperboard
+emoji 🎬 🎥
+category foley
+behavior one-shot
+description "A film slate snapping shut in a small studio."
+tags emoji, foley
+duration 0.5
+
+layer crack {
+    source noise color=white
+    bp 1700 q=0.8
+    env ar(0.01,1,0.001)
+    len 0.05
+    gain 0.9
+}
+
+layer wood {
+    source modal modes=wood pitch=74
+    strike 1
+    decay_scale 0.5
+    len 0.3
+    reverb t60=0.5 damp=0.5 mix=0.25
+    ring 0.4
+    gain 0.8
+}

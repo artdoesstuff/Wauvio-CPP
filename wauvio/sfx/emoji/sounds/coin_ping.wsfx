@@ -1,0 +1,8 @@
+name "Coin"
+id coin_ping
+emoji 🪙 💰 💵 💴
+category game
+behavior one-shot
+description "A coin collected."
+tags emoji, game
+extends coin

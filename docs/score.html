@@ -70,7 +70,45 @@ vocal lead : yune gain=0.95 natural=0.65 chain=pop {
 <tr><td>Vocal extras</td><td><code>C4:あ/4</code>, <code>C4:{k a}/8</code>, <code>vib=D,R,DELAY</code>, <code>novib</code>, <code>porta=S</code>, <code>orn=NAME</code>, <code>persona</code>, <code>phrasing</code>, <code>double N</code>, <code>harmony ST [PAN GAIN]</code>, <code>chain pop</code>, <code>say</code>, <code>event</code></td><td>Maps directly onto Yune V3’s <code>Singer</code>, <code>Ensemble</code>, and <code>process_vocal()</code>. <code>say "text" SECONDS [KIND] [PITCH]</code> (or <code>dur= kind= note= vel= accent=</code>) and <code>event KIND PITCH SECONDS</code> happen at the current beat and move it on by their length.</td></tr>
 <tr><td>FX shorthand</td><td><code>reverb</code>, <code>delay</code>, <code>chorus</code>, <code>eq</code>, <code>comp</code>, <code>limiter</code>, <code>gate</code>, <code>sat</code>, <code>crush</code>, <code>trem</code>, <code>autopan</code>, <code>width</code>, <code>utility</code></td><td>Positional or <code>key=value</code> args, e.g. <code>fx=eq(hp=90,high=2) reverb(decay=1.8,mix=0.25)</code>.</td></tr>
 <tr><td>Patterns &amp; sections</td><td><code>pattern p { ... }</code>, <code>use p*2 transpose=+2</code><br><code>section s [bars=N] { ... }</code>, <code>arrange a b*2 c</code></td><td>Reuse rhythmic or melodic phrases across tracks and assemble multi-track song sections cleanly. Without an <code>arrange</code> line the sections play once, in the order they are written. Track effects and harmonies inside a section are added once, however often it plays.</td></tr>
-<tr><td>SFX triggers</td><td><code>sfx name : "preset_or_path.wsfx" at=8.0 [dur=2.0] [gain=0.6] [pan=0] [seed=1] [param=val]</code></td><td>Places any built-in SFX preset, custom registered preset, or external <code>.wsfx</code> file on the beat (or <code>at=2.5s</code> seconds) timeline.</td></tr>
+<tr><td>SFX triggers</td><td><code>sfx name : "preset_or_path.wsfx" at=8.0 [dur=2.0] [gain=0.6] [pan=0] [seed=1] [param=val]</code></td><td>Places any built-in SFX preset, custom registered preset, external <code>.wsfx</code> file or <a href="#emoji">emoji</a> on the beat (or <code>at=2.5s</code> seconds) timeline.</td></tr>
+</tbody></table>
+
+<h2 id="emoji">Emoji sound effects</h2>
+<p>An emoji in a track plays the sound it stands for, right where it stands. It is never sung.</p>
+<pre><code>emoji 🔔 gain=0.6                       # a quieter bell
+emoji 🥑 : "splat" pan=0.3              # a sound of your own: preset, .wsfx file or another emoji
+emoji 🎉 off                            # `emoji off` alone silences all of them
+
+vocal lead : yune {
+    C5:とっ/4 D5:と/8 E5:い/8 D5:た/4 C5:よ〜📸/2      # click at the end of the note
+    say "はい、チーズ📸" 1.4                            # after the words
+    🌧️/1                                              # rain for a whole bar
+}
+drums kit : Kit808 {
+    kick x...x...
+    🫰   ..x...x.                                      # an emoji as a drum
+}
+sfx door : "🚪" at=16 gain=0.8</code></pre>
+<table><thead><tr><th>Where</th><th>When it plays</th></tr></thead><tbody>
+<tr><td>In a lyric, <code>C4:た📸/4</code></td><td>Before the text: when the note starts. After the text: when the note ends, ties included. In between: at that point of the note. A note whose lyric is only an emoji is a rest with a sound.</td></tr>
+<tr><td>Between notes, <code>📸</code> or <code>📸/4</code></td><td>At that beat. It takes no time unless you give it a length; then it moves on like a rest. Sounds that can last (rain, fire, applause, typing) fill the length, and one-shots such as a shutter keep their own. <code>📸@p</code> plays it softer.</td></tr>
+<tr><td>In <code>say "..."</code></td><td>At that point of the sentence.</td></tr>
+<tr><td>As a drum lane</td><td>On each hit; <code>X x o g</code> set the level.</td></tr>
+<tr><td>As an <code>sfx</code> preset</td><td>At <code>at=</code>, with the usual options.</td></tr>
+</tbody></table>
+<p>Emojis are leveled to sit a little under a voice, follow the swing of their track, are muted with it, and share one stem called <code>emoji</code>. Skin tones and variants count as the plain emoji. Text symbols (♪ ♡ ★ 〜) are left in the lyric as before. An emoji without a sound is silent and listed in <code>Score::warnings</code>.</p>
+<p>The sounds are <code>.wsfx</code> files in <code>wauvio/sfx/emoji/sounds</code>, built into the library by <code>gen_emoji_pack.py</code>. A <code>.wsfx</code> of your own with an <code>emoji 🥑</code> line plays for that emoji in every score once it is registered with <code>wsfx::register_file()</code>. Example: <code>wauvio/score/examples/emoji_demo.wscore</code>.</p>
+<table><thead><tr><th>Kind</th><th>Emojis</th></tr></thead><tbody>
+<tr><td>Action</td><td>💥 🤯&nbsp;Explosion · 💣 🧨&nbsp;Bomb · 🏹&nbsp;Bow and Arrow · 🎆 🎇&nbsp;Fireworks · 👊 🤜 🤛 🥊&nbsp;Punch · 🛡&nbsp;Shield · 🗡 🥷&nbsp;Drawing a Blade · ⚔ 🤺&nbsp;Sword Clash</td></tr>
+<tr><td>Cartoon</td><td>📢 📣 📯&nbsp;Air Horn · 🎈&nbsp;Balloon Pop · 💀 ☠ 🦴 🩻&nbsp;Rattling Bones · 💡&nbsp;Bright Idea · 💨 🏃‍➡ 🛹 🛼&nbsp;Dash · 💔&nbsp;Heartbreak · 🤡&nbsp;Clown Horn · 💋 😘 😚 😽&nbsp;Kiss · 🐭 🐁 🐹 🐀&nbsp;Squeak · 🎉 🎊 🥳&nbsp;Party Popper · 🦆 🪿&nbsp;Quack · 📉 😞&nbsp;Sad Trombone · 📈 🎢&nbsp;Slide Whistle Up · 🍜 🍝 🍲 😋&nbsp;Slurp · 😴 💤 🥱 🛌&nbsp;Snoring · 🔫&nbsp;Water Pistol</td></tr>
+<tr><td>Drama</td><td>👻 🎃&nbsp;Ghost · ❤ 💓 💗 💖 💕 💞 💘 🧡 💛 💚 💙 💜 🩷 🩵 🖤 🤍 🤎 🥰 😍 🫀&nbsp;Heartbeat · 😱 🧟 🧛&nbsp;Horror Sting</td></tr>
+<tr><td>Everyday things</td><td>👏 🙌&nbsp;Applause · 📸 📷 🤳&nbsp;Camera Click · 🍺 🥤 🥫 🧃&nbsp;Opening a Can · 🥂 🍻 🍷 🍸 🍹&nbsp;Cheers · 🪓&nbsp;Axe · ⛪ 💒&nbsp;Church Bell · 🎬 🎥&nbsp;Clapperboard · 🕰 ⏱ ⏲ ⌚ ⏳ ⌛&nbsp;Clock Ticking · 🍾&nbsp;Cork · 🍎 🍏 🍪 🥕 🍟 🥨 🍘 🥒&nbsp;Crunchy Bite · 🚪&nbsp;Door Knock · 🚽 🧻&nbsp;Flush · 🚶 👣 👞 👟 🥾&nbsp;Footsteps · 😮 😲 😯 🫢&nbsp;Gasp · 🎁 📦&nbsp;Unwrapping · 🔨 ⚒ 🛠 ⛏&nbsp;Hammer · 🔔&nbsp;Hand Bell · 👠&nbsp;High Heels · 🔑 🗝&nbsp;Keys · ⌨ 💻 🧑‍💻 👩‍💻 👨‍💻&nbsp;Typing · 🔒 🔓 🔐&nbsp;Lock · 🖱 👆 👇&nbsp;Mouse Click · 📖 📄 📃 📜 📰 📚&nbsp;Page Turn · ✏ 📝 🖊 🖋 ✍ 🖍&nbsp;Pencil · ☕ 🍵 🫖 🍶 🥛&nbsp;Pouring a Drink · 🏃&nbsp;Running · ✂ 💇&nbsp;Scissors · 🛎&nbsp;Service Bell · 🚿 🛁 🧼&nbsp;Shower · 🤫&nbsp;Shh · 🍳 🥓 🥩 🍖 🥘&nbsp;Sizzling Pan · 🫰&nbsp;Finger Snap · 🧹&nbsp;Sweeping · 🤐&nbsp;Zip</td></tr>
+<tr><td>Games &amp; signals</td><td>🎮 🕹 👾&nbsp;Arcade · 🏀 ⚽ 🏐 ⛹&nbsp;Bouncing Ball · ⚾ 🏏 🏑 🎾&nbsp;Bat · 🎳&nbsp;Strike · 🪙 💰 💵 💴&nbsp;Coin · ✅ ✔ 🆗 ⭕&nbsp;Correct · 🎲&nbsp;Dice · 🎺 👑 🎖&nbsp;Fanfare · 💬 🗨 💭 🫧&nbsp;Message Pop · ✉ 📧 📨 📩 💌&nbsp;New Mail · 🏆 🥇 🏅&nbsp;Trophy · ❌ ✖ 🚫 ⛔ 🙅&nbsp;Wrong</td></tr>
+<tr><td>Machines &amp; vehicles</td><td>⏰&nbsp;Alarm Clock Ring · 🚑 🚒&nbsp;Ambulance · 🚲 🚴 🛴&nbsp;Bicycle Bell · 🚗 🚙 🚕 🚌 🚚&nbsp;Car Horn · 💸 🤑 🛒 🧾 💳&nbsp;Cash Register · 🚁&nbsp;Helicopter · 🏎 🏍 🏁&nbsp;Race Car · ✈ 🛫 🛬 🛩&nbsp;Plane · 📱 📳&nbsp;Phone Buzz · 🔧 🔩 ⚙&nbsp;Ratchet · 🚀&nbsp;Rocket · 🚢 ⛴ 🛳 ⚓&nbsp;Ship Horn · 🚨 🚓 🚔 👮&nbsp;Police Siren · 📺 📻 📡&nbsp;Static · 🚂&nbsp;Steam Train · ☎ 📞&nbsp;Telephone · 🚃 🚄 🚅 🚆 🚇 🚊&nbsp;Train</td></tr>
+<tr><td>Magic &amp; sparkle</td><td>❄ 🧊 ⛄ ☃ 🥶&nbsp;Frost · 💎 💍 🔪&nbsp;Glint · ⚡&nbsp;Lightning · 🪄 🧙 🧚 🔮&nbsp;Magic Wand · 🌠 ☄&nbsp;Shooting Star · ✨ 💫 🌸&nbsp;Sparkle · ⭐ 🌟 🤩&nbsp;Star · 🎐&nbsp;Furin Wind Chime</td></tr>
+<tr><td>Music</td><td>🥁&nbsp;Ba Dum Tss</td></tr>
+<tr><td>Nature &amp; animals</td><td>🐝 🪰 🦟&nbsp;Buzz · 🐦 🐤 🐥 🐣 🕊 🦜&nbsp;Birdsong · 🌬 🎏 🪁&nbsp;Breeze · 🐟 🐠 🐡 🐙 🤿&nbsp;Bubbles · 🔥 🏕 🪵&nbsp;Fire · 🐱 🐈 😺 😸 😻 😿 🐈‍⬛&nbsp;Meow · 🐔 🐓&nbsp;Cluck · 🐮 🐄 🐂 🐃&nbsp;Moo · 🦗 🌃&nbsp;Crickets · 🐶 🐕 🦮 🐩 🐕‍🦺&nbsp;Bark · 💧 🩸&nbsp;Water Drop · 🐘&nbsp;Elephant · 🐸&nbsp;Frogs · 🐴 🐎 🏇 🦄&nbsp;Gallop · 🍃 🍂 🍁 🌿&nbsp;Leaves · 🦁 🐯 🐅 🐻 🐉 🐲 🦖&nbsp;Roar · 🦉&nbsp;Hoot · 🌧 ☔ ☂ 🌦&nbsp;Rain · 🌊 🏖 🏄&nbsp;Wave · 🐑 🐏 🐐&nbsp;Baa · 🐍&nbsp;Hiss · 💦 🏊 🤽&nbsp;Splash · 🌪&nbsp;Tornado · ⛈ 🌩&nbsp;Thunder · 🐺&nbsp;Howl</td></tr>
+<tr><td>Sci-fi &amp; alerts</td><td>🤖&nbsp;Robot · 🛸 👽&nbsp;UFO · ⚠ ☢ ☣&nbsp;Warning</td></tr>
 </tbody></table>
 
 <h2>C++ API &amp; CLI</h2>
@@ -107,7 +145,7 @@ g++ -std=c++17 -O2 -I. wauvio/score/tools/wauvio_score.cpp -o wauvio_score -pthr
 <p>Define before including <code>"wauvio/score.hpp"</code> to trim compile time when you don’t need every subsystem:</p>
 <ul>
 <li><code>#define WAUVIO_SCORE_NO_VOCAL</code> — omit Yune V3 vocal headers.</li>
-<li><code>#define WAUVIO_SCORE_NO_SFX</code> — omit SFX headers.</li>
+<li><code>#define WAUVIO_SCORE_NO_SFX</code> — omit SFX headers; emojis are still taken out of the lyrics, but stay silent.</li>
 <li><code>#define WAUVIO_SCORE_NO_SF2</code> — omit SoundFont (<code>.sf2</code>) headers.</li>
 <li><code>#define WAUVIO_SCORE_NO_MELOVIO</code> — omit Melovio (<code>.mvp</code>) interoperability header.</li>
 <li>Combines with the preset diet switches documented on <a href="presets.html">Preset formats &amp; compile-time diet</a>.</li>

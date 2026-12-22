@@ -1,0 +1,8 @@
+name "Punch"
+id punch_hit
+emoji 👊 🤜 🤛 🥊
+category action
+behavior one-shot
+description "A solid punch."
+tags emoji, action
+extends punch

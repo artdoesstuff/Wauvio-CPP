@@ -1,0 +1,8 @@
+name "Quack"
+id quack
+emoji 🦆 🪿
+category cartoon
+behavior one-shot
+description "A duck."
+tags emoji, cartoon
+extends duck_quack

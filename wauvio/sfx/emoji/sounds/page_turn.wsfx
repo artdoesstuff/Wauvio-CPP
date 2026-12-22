@@ -1,0 +1,25 @@
+name "Page Turn"
+id page_turn
+emoji 📖 📄 📃 📜 📰 📚
+category foley
+behavior one-shot
+description "A page turning."
+tags emoji, foley
+duration 0.55
+
+layer swish {
+    source noise color=white
+    bp keys(0:1500, 0.45:4800:exp, 1:2300:exp) q=0.9
+    trem 34 0.45
+    env keys(0:0.02, 0.4:1:smooth, 1:0.001:exp)
+    gain 0.8
+}
+
+layer settle {
+    source noise color=pink
+    bp 1100 q=0.8
+    env ar(0.15,1,0.001)
+    at 0.4
+    len 0.13
+    gain 0.45
+}

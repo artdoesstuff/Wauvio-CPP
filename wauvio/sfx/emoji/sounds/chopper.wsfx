@@ -1,0 +1,9 @@
+name "Helicopter"
+id chopper
+emoji 🚁
+category machines
+behavior sustained
+description "A helicopter."
+tags emoji, machines
+extends helicopter
+param duration 2.5

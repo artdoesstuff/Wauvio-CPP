@@ -1,0 +1,9 @@
+name "Robot"
+id robot
+emoji 🤖
+category scifi
+behavior evolving
+description "Beep boop."
+tags emoji, scifi
+extends computer_beeps
+param duration 1

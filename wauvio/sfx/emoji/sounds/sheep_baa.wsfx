@@ -1,0 +1,15 @@
+name "Baa"
+id sheep_baa
+emoji 🐑 🐏 🐐
+category nature
+behavior one-shot
+description "A sheep."
+tags emoji, nature
+duration 0.95
+
+layer voice {
+    source formant vowel=keys(0:1.6, 0.15:0.7:smooth, 1:0.9) pitch=keys(0:58, 0.2:62:smooth, 1:58) breath=0.12
+    shift 2
+    trem 8.5 0.7
+    env keys(0:0.02, 0.12:1:smooth, 0.7:0.8, 1:0.002:exp)
+}

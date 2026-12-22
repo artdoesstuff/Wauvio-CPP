@@ -1,0 +1,9 @@
+name "Clock Ticking"
+id clock_ticking
+emoji 🕰 ⏱ ⏲ ⌚ ⏳ ⌛
+category foley
+behavior sustained
+description "Seconds ticking by."
+tags emoji, foley
+extends clock_tick
+param duration 2

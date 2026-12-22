@@ -1,0 +1,15 @@
+name "Meow"
+id cat_meow
+emoji 🐱 🐈 😺 😸 😻 😿 🐈‍⬛
+category nature
+behavior one-shot
+description "A cat's meow."
+tags emoji, nature
+duration 0.75
+
+layer voice {
+    source formant vowel=keys(0:2, 0.22:1:smooth, 0.5:0:smooth, 0.8:3, 1:4) pitch=keys(0:70, 0.3:77:smooth, 0.55:76, 1:67:smooth) breath=0.06
+    shift 5
+    env keys(0:0.02, 0.15:0.7:smooth, 0.45:1, 1:0.003:exp)
+    lp keys(0:1600, 0.4:6000:smooth, 1:1500:smooth)
+}

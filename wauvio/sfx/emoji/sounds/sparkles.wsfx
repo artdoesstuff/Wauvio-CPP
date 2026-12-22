@@ -1,0 +1,9 @@
+name "Sparkle"
+id sparkles
+emoji ✨ 💫 🌸
+category ear_candy
+behavior one-shot
+description "A handful of tiny bells."
+tags emoji, ear_candy
+extends sparkle
+param duration 1

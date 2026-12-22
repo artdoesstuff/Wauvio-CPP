@@ -1,0 +1,45 @@
+name "Bomb"
+id bomb
+emoji 💣 🧨
+category action
+behavior one-shot
+description "A fuse burning down, then the bang."
+tags emoji, action
+duration 2.2
+tail 0.5
+
+layer fuse {
+    source noise color=white
+    hp 3800
+    trem 23 0.4
+    env keys(0:0.2, 0.1:0.6, 1:1)
+    len 0.75
+    gain 0.16
+}
+
+layer sparks {
+    source noise color=dust density=90
+    bp 4500 q=1
+    len 0.75
+    gain 0.2
+}
+
+layer crack {
+    source noise color=white
+    lp exp(11000,300) q=0.8 poles=4
+    env ar(0.004,1,0.001)
+    at 0.75
+    len 1
+    drive 2.5
+    gain 0.85
+    place 0 0.5
+}
+
+layer boom {
+    source osc wave=sine pitch=pitch_hz(110,30,exp)
+    env ar(0.01,1,0.001)
+    drive 2
+    at 0.75
+    len 1.1
+    gain 0.9
+}

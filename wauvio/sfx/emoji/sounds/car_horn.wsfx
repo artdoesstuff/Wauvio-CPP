@@ -1,0 +1,20 @@
+name "Car Horn"
+id car_horn
+emoji 🚗 🚙 🚕 🚌 🚚
+category machines
+behavior one-shot
+description "Beep beep."
+tags emoji, machines
+duration 0.62
+
+layer low {
+    source osc wave=saw pitch=68
+    gate_sec steps=1,1,1,0,1,1,1,1,1,1 sec=0.056 smooth=3
+    drive 2
+    bp 1500 q=0.5
+    gain 0.6
+}
+
+layer high : low {
+    source osc wave=saw pitch=72
+}

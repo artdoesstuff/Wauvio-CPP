@@ -220,10 +220,11 @@ namespace wauvio {
             }
         };
 
-        /// Timeline SFX trigger (built-in SFX preset ID or external .wsfx file path).
+        /// Timeline SFX trigger (built-in SFX preset ID, external .wsfx file path, or an emoji).
         struct SfxEvent {
             std::string name;
-            std::string preset;                      ///< built-in preset id/name or path to .wsfx
+            std::string preset;                      ///< built-in preset id/name, path to .wsfx, or an emoji such as 📸
+            std::string track;                       ///< track an emoji was written in; muting that track mutes it too
             double      start_beat = 0.0;
             bool        start_in_seconds = false;
             double      start_sec  = 0.0;
@@ -258,8 +259,19 @@ namespace wauvio {
             std::vector<TrackDef> tracks;
             std::vector<SfxEvent> sfx_events;
 
+            bool emoji_sounds = true;                ///< `emoji off` keeps emojis in tracks and lyrics silent
+            std::map<std::string, SfxEvent> emoji_rules; ///< `emoji 🥑 : "splat" gain=0.8`, by emoji; an empty preset is silent
+
             /// Things the parser accepted but could not make full sense of (unknown effect names and so on).
             std::vector<std::string> warnings;
+
+            /// False when the track the effect was written in is muted, or another track is soloed.
+            bool is_audible(const SfxEvent& ev) const {
+                if (ev.track.empty()) return true;
+                const bool any_solo = std::any_of(tracks.begin(), tracks.end(), [](const TrackDef& t) { return t.solo; });
+                for (const auto& t : tracks) if (t.name == ev.track && (any_solo ? t.solo : !t.mute)) return true;
+                return false;
+            }
 
             double beat_seconds() const noexcept { return tempo > 0.0 ? 60.0 / tempo : 0.5; }
 

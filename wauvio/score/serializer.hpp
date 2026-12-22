@@ -282,6 +282,17 @@ namespace wauvio {
             if (sc.swing > 1e-4)      o << "swing " << sc.swing << "\n";
             if (!sc.genre.empty())    o << "genre \"" << sc.genre << "\"\n";
             if (std::fabs(sc.master_gain - 1.0f) > 1e-3f) o << "master_gain " << sc.master_gain << "\n";
+            if (!sc.emoji_sounds) o << "emoji off\n";
+            for (const auto& [emoji, rule] : sc.emoji_rules) {
+                o << "emoji " << emoji;
+                if (rule.preset.empty()) { o << " off\n"; continue; }
+                o << " : \"" << rule.preset << "\" gain=" << rule.gain;
+                if (rule.duration > 0.0) o << " dur=" << rule.duration;
+                if (std::fabs(rule.pan) > 1e-3f) o << " pan=" << rule.pan;
+                if (rule.seed != 1) o << " seed=" << rule.seed;
+                for (const auto& [k, v] : rule.params) o << " " << k << "=" << number(v);
+                o << "\n";
+            }
             if (!sc.master_preset.empty()) {
                 o << "master " << sc.master_preset;
                 if (sc.has_master_lufs) o << " lufs=" << sc.master_lufs;
@@ -548,6 +559,7 @@ namespace wauvio {
                 o << " gain=" << sfx.gain;
                 if (std::fabs(sfx.pan) > 1e-3f) o << " pan=" << sfx.pan;
                 if (sfx.seed != 1) o << " seed=" << sfx.seed;
+                if (const auto it = written_name.find(detail::lower_ascii(sfx.track)); it != written_name.end()) o << " track=" << it->second;
                 for (const auto& [k, v] : sfx.params) o << " " << k << "=" << number(v);
                 o << "\n";
             }

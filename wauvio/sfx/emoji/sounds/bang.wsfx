@@ -1,0 +1,10 @@
+name "Explosion"
+id bang
+emoji 💥 🤯
+category action
+behavior one-shot
+description "A short, close explosion."
+tags emoji, action
+extends explosion
+param duration 1.3
+param tail 0.8

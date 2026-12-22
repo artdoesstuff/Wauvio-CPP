@@ -1,0 +1,18 @@
+name "Star"
+id star_chime
+emoji ⭐ 🌟 🤩
+category magic
+behavior one-shot
+description "A star lighting up."
+tags emoji, magic
+duration 0.8
+tail 0.9
+
+layer star {
+    source modal modes="1:1.2:1, 2:0.8:0.4, 3:0.5:0.2, 4.2:0.3:0.15" pitch=86 hits=0,0.09,0.18,0.27
+    hit_notes 0 4 7 12
+    jitter 0 0.1
+    strike 0.3
+    ring 0.9
+    place 0 0.2
+}

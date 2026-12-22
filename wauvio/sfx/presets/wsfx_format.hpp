@@ -1,6 +1,8 @@
 #pragma once
 
+#include "../core/sfx_helpers.hpp"
 #include "../core/sfx_recipe.hpp"
+#include "../emoji/emoji_sounds.hpp"
 #include "../render/engine.hpp"
 #include "registry.hpp"
 
@@ -11,6 +13,7 @@
 #include <filesystem>
 #include <fstream>
 #include <map>
+#include <mutex>
 #include <sstream>
 #include <string>
 #include <vector>
@@ -47,6 +50,9 @@ namespace wauvio {
                 // Mode 2: standalone declarative recipe
                 Recipe recipe;
                 bool   has_recipe = false;
+
+                std::vector<std::string> emojis;    ///< emojis that play this sound in a .wscore, once registered
+                std::vector<std::string> warnings;  ///< lines and names that were not understood and have no effect
             };
 
             namespace detail {
@@ -96,7 +102,8 @@ namespace wauvio {
                         size_t start = i;
                         int par = 0;
                         while (i < n) {
-                            if (s[i] == '(') ++par;
+                            if (s[i] == '"' && s.find('"', i + 1) != std::string::npos) i = s.find('"', i + 1);   // key="two words"
+                            else if (s[i] == '(') ++par;
                             else if (s[i] == ')' && par > 0) --par;
                             else if (par == 0 && std::isspace(static_cast<unsigned char>(s[i]))) break;
                             ++i;
@@ -176,48 +183,91 @@ namespace wauvio {
                     throw Error("unknown trajectory function '" + fn + "'");
                 }
 
-                inline Wave parse_wave(const std::string& raw) {
+                using Warnings = std::vector<std::string>;
+                inline void unknown(Warnings* w, const std::string& what, const std::string& name, const std::string& used) {
+                    if (w) w->push_back("unknown " + what + " '" + name + "', using " + used);
+                }
+
+                inline Wave parse_wave(const std::string& raw, Warnings* w = nullptr) {
                     const std::string s = lower_ascii(raw);
                     if (s == "sine")     return Wave::Sine;
                     if (s == "tri" || s == "triangle") return Wave::Triangle;
                     if (s == "square")   return Wave::Square;
                     if (s == "pulse")    return Wave::Pulse;
+                    if (s != "saw")     unknown(w, "wave", raw, "saw");
                     return Wave::Saw;
                 }
 
-                inline NoiseColor parse_noise(const std::string& raw) {
+                inline NoiseColor parse_noise(const std::string& raw, Warnings* w = nullptr) {
                     const std::string s = lower_ascii(raw);
                     if (s == "pink")   return NoiseColor::Pink;
                     if (s == "brown")  return NoiseColor::Brown;
                     if (s == "blue")   return NoiseColor::Blue;
                     if (s == "violet") return NoiseColor::Violet;
                     if (s == "dust")   return NoiseColor::Dust;
+                    if (s != "white") unknown(w, "noise color", raw, "white");
                     return NoiseColor::White;
                 }
 
-                inline DriveP::Kind parse_drive_kind(const std::string& raw) {
+                inline DriveP::Kind parse_drive_kind(const std::string& raw, Warnings* w = nullptr) {
                     const std::string s = lower_ascii(raw);
                     if (s == "hard")    return DriveP::Hard;
                     if (s == "fold")    return DriveP::Fold;
                     if (s == "asym")    return DriveP::Asym;
                     if (s == "rectify") return DriveP::Rectify;
+                    if (s != "tanh") unknown(w, "drive kind", raw, "tanh");
                     return DriveP::Tanh;
                 }
 
-                inline GrainSource parse_grain_source(const std::string& raw) {
+                inline GrainSource parse_grain_source(const std::string& raw, Warnings* w = nullptr) {
                     const std::string s = lower_ascii(raw);
                     if (s == "tone")  return GrainSource::Tone;
                     if (s == "chord") return GrainSource::Chord;
                     if (s == "bell")  return GrainSource::Bell;
                     if (s == "vowel") return GrainSource::Vowel;
+                    if (s != "noise") unknown(w, "grain source", raw, "noise");
                     return GrainSource::Noise;
                 }
 
-                inline ChaosKind parse_chaos_kind(const std::string& raw) {
+                inline ChaosKind parse_chaos_kind(const std::string& raw, Warnings* w = nullptr) {
                     const std::string s = lower_ascii(raw);
                     if (s == "logistic") return ChaosKind::Logistic;
                     if (s == "henon")    return ChaosKind::Henon;
+                    if (s != "lorenz") unknown(w, "chaos kind", raw, "lorenz");
                     return ChaosKind::Lorenz;
+                }
+
+                inline Mod::Shape parse_lfo_shape(const std::string& raw, Warnings* w = nullptr) {
+                    const std::string s = lower_ascii(raw);
+                    if (s == "tri" || s == "triangle") return Mod::Shape::Triangle;
+                    if (s == "square") return Mod::Shape::Square;
+                    if (s == "saw")    return Mod::Shape::Saw;
+                    if (s == "smooth") return Mod::Shape::Smooth;
+                    if (s == "steps")  return Mod::Shape::Steps;
+                    if (s != "sine") unknown(w, "lfo shape", raw, "sine");
+                    return Mod::Shape::Sine;
+                }
+
+                /// A named body (bell, glass, metal, gong, wood) or your own: "ratio:seconds:level, ...".
+                inline std::vector<Mode> parse_modes(const std::string& raw, Warnings* w = nullptr) {
+                    if (raw.find(':') != std::string::npos) {
+                        std::vector<Mode> m;
+                        std::istringstream is(raw);
+                        std::string item;
+                        while (std::getline(is, item, ',')) {
+                            Mode x;
+                            if (std::sscanf(item.c_str(), " %lf:%lf:%lf", &x.ratio, &x.t60, &x.amp) < 2) throw Error("bad mode '" + trim(item) + "', expected ratio:seconds[:level]");
+                            m.push_back(x);
+                        }
+                        return m;
+                    }
+                    const std::string s = lower_ascii(raw);
+                    if (s == "glass") return modes_glass();
+                    if (s == "metal") return modes_metal();
+                    if (s == "gong")  return modes_gong();
+                    if (s == "wood")  return modes_wood();
+                    if (s != "bell") unknown(w, "modes", raw, "bell");
+                    return modes_bell();
                 }
 
                 inline std::map<std::string, std::string> parse_kv(const std::vector<std::string>& toks, size_t start, std::vector<std::string>& pos) {
@@ -233,7 +283,7 @@ namespace wauvio {
                     return kv;
                 }
 
-                inline void parse_layer_line(LayerSpec& L, const std::string& line) {
+                inline void parse_layer_line(LayerSpec& L, const std::string& line, Warnings* w = nullptr) {
                     auto toks = split_ws_parens(line);
                     if (toks.empty()) return;
                     const std::string cmd = lower_ascii(toks[0]);
@@ -259,31 +309,33 @@ namespace wauvio {
                         return def;
                     };
 
+                    auto get_nums = [&](const std::string& k) -> std::vector<double> {
+                        if (kv.count(k)) return parse_nums(kv[k]);
+                        std::vector<double> v;
+                        for (const auto& p : pos) for (double x : parse_nums(p)) v.push_back(x);
+                        return v;
+                    };
+
                     if (cmd == "source") {
                         const std::string kind = lower_ascii(get_str("kind", 0, "osc"));
                         if (kind == "osc") {
-                            L.osc(parse_wave(get_str("wave", 1, "saw")), get_traj("pitch", 2, Traj(60.0)));
+                            L.osc(parse_wave(get_str("wave", 1, "saw"), w), get_traj("pitch", 2, Traj(60.0)));
                             if (kv.count("sub")) L.sub(std::stod(kv["sub"]));
                             if (kv.count("pw"))  L.pw(parse_traj(kv["pw"]));
                         } else if (kind == "noise") {
-                            L.noise(parse_noise(get_str("color", 1, "white")), get_traj("density", 2, Traj(200.0)));
+                            L.noise(parse_noise(get_str("color", 1, "white"), w), get_traj("density", 2, Traj(200.0)));
                         } else if (kind == "additive") {
                             auto notes = kv.count("notes") ? parse_nums(kv["notes"]) : std::vector<double>{0.0};
                             L.additive(get_traj("pitch", 1, Traj(60.0)), notes,
                                        static_cast<int>(get_dbl("harmonics", 2, 8.0)),
                                        get_traj("rolloff", 3, Traj(1.0)));
                         } else if (kind == "modal") {
-                            const std::string mt = lower_ascii(get_str("modes", 1, "bell"));
-                            std::vector<Mode> m = (mt == "glass") ? modes_glass()
-                                                : (mt == "metal") ? modes_metal()
-                                                : (mt == "gong")  ? modes_gong()
-                                                : (mt == "wood")  ? modes_wood() : modes_bell();
                             auto hits = kv.count("hits") ? parse_nums(kv["hits"]) : std::vector<double>{0.0};
-                            L.modal(std::move(m), get_traj("pitch", 2, Traj(60.0)), std::move(hits));
+                            L.modal(parse_modes(get_str("modes", 1, "bell"), w), get_traj("pitch", 2, Traj(60.0)), std::move(hits));
                         } else if (kind == "formant") {
                             L.formant(get_traj("vowel", 1, Traj(0.0)), get_traj("pitch", 2, Traj(60.0)), get_dbl("breath", 3, 0.0));
                         } else if (kind == "grain") {
-                            L.grain(parse_grain_source(get_str("grain", 1, "noise")),
+                            L.grain(parse_grain_source(get_str("grain", 1, "noise"), w),
                                     get_traj("density", 2, Traj(30.0)),
                                     get_traj("size", 3, Traj(60.0)),
                                     get_traj("pitch", 4, Traj(60.0)));
@@ -291,10 +343,10 @@ namespace wauvio {
                             auto hits = kv.count("hits") ? parse_nums(kv["hits"]) : std::vector<double>{0.0};
                             L.pluck(get_traj("pitch", 1, Traj(60.0)), std::move(hits), get_dbl("damping", 2, 0.5));
                         } else if (kind == "chaos") {
-                            L.chaos(parse_chaos_kind(get_str("chaos", 1, "lorenz")),
+                            L.chaos(parse_chaos_kind(get_str("chaos", 1, "lorenz"), w),
                                     get_traj("rate", 2, Traj(40.0)),
                                     get_traj("pitch", 3, Traj(60.0)));
-                        }
+                        } else throw Error("unknown source '" + kind + "'");
                     }
                     else if (cmd == "unison")  L.unison(static_cast<int>(get_dbl("voices", 0, 3)), get_traj("cents", 1, Traj(12.0)));
                     else if (cmd == "fm")      L.fm(get_traj("index", 0, Traj(2.0)), get_dbl("ratio", 1, 2.0));
@@ -311,7 +363,7 @@ namespace wauvio {
                     else if (cmd == "hp")      L.hp(get_traj("cutoff", 0, Traj(200.0)),  get_traj("q", 1, Traj(0.707)), static_cast<int>(get_dbl("poles", 2, 2.0)));
                     else if (cmd == "bp")      L.bp(get_traj("cutoff", 0, Traj(1000.0)), get_traj("q", 1, Traj(2.0)),   static_cast<int>(get_dbl("poles", 2, 2.0)));
                     else if (cmd == "notch")   L.notch(get_traj("cutoff", 0, Traj(1000.0)), get_traj("q", 1, Traj(2.0)));
-                    else if (cmd == "drive")   L.drive(get_traj("amount", 0, Traj(2.0)), parse_drive_kind(get_str("kind", 1, "tanh")), get_dbl("mix", 2, 1.0));
+                    else if (cmd == "drive")   L.drive(get_traj("amount", 0, Traj(2.0)), parse_drive_kind(get_str("kind", 1, "tanh"), w), get_dbl("mix", 2, 1.0));
                     else if (cmd == "crush")   L.crush(get_traj("bits", 0, Traj(8.0)), get_traj("down", 1, Traj(1.0)));
                     else if (cmd == "trem")    L.trem(get_traj("rate", 0, Traj(5.0)), get_traj("depth", 1, Traj(0.5)));
                     else if (cmd == "comb")    L.comb(get_traj("freq", 0, Traj(220.0)), get_dbl("fb", 1, 0.7), get_dbl("mix", 2, 0.5));
@@ -319,6 +371,39 @@ namespace wauvio {
                     else if (cmd == "reverb")  L.reverb(get_dbl("t60", 0, 2.0), get_dbl("damp", 1, 0.4), get_dbl("mix", 2, 0.3), get_dbl("predelay", 3, 0.0));
                     else if (cmd == "echo")    L.echo(get_dbl("time", 0, 0.25), get_dbl("fb", 1, 0.4), get_dbl("mix", 2, 0.4), get_dbl("damp", 3, 0.3));
                     else if (cmd == "reverse") L.reverse();
+                    // Source details: put these after the source line
+                    else if (cmd == "stack")       L.stack(get_nums("ratios"));
+                    else if (cmd == "hit_notes")   L.hit_notes(get_nums("notes"));
+                    else if (cmd == "jitter")      L.hit_jitter(get_dbl("time", 0, 0.0), get_dbl("vel", 1, 0.3));
+                    else if (cmd == "strike")      L.strike(get_dbl("ms", 0, 1.5));
+                    else if (cmd == "decay_scale") L.decay_scale(get_dbl("scale", 0, 1.0));
+                    else if (cmd == "inharmonic")  L.inharmonic(get_dbl("amount", 0, 0.0));
+                    else if (cmd == "spread")      L.spread(get_traj("cents", 0, Traj(0.0)));
+                    else if (cmd == "shift")       L.shift(get_traj("semitones", 0, Traj(0.0)));
+                    else if (cmd == "whisper")     { L.whisper(get_dbl("breath", 0, 1.0)); L.src.noise_excited = L.src.breath >= 1.0; }
+                    else if (cmd == "scatter")     L.scatter(get_dbl("pitch", 0, 0.0), get_dbl("pos", 1, 0.2));
+                    else if (cmd == "grain_pitch") L.grain_pitch(get_traj("semitones", 0, Traj(0.0)));
+                    else if (cmd == "grain_pos")   L.grain_pos(get_traj("pos", 0, Traj(0.0)));
+                    else if (cmd == "chaos_depth") L.chaos_depth(get_traj("semitones", 0, Traj(12.0)), get_dbl("amp", 1, 0.0));
+                    else if (cmd == "variation")   L.variation(static_cast<uint64_t>(std::max(0.0, get_dbl("n", 0, 1.0))));
+                    // Rhythm and damage
+                    else if (cmd == "gate" || cmd == "gate_sec") {
+                        const auto steps = kv.count("steps") ? parse_nums(kv["steps"]) : std::vector<double>{ 1.0, 0.0 };
+                        if (cmd == "gate") L.gate(steps, get_dbl("beats", 0, 0.25), get_dbl("depth", 1, 1.0), get_dbl("smooth", 2, 3.0), get_dbl("swing", 3, 0.0));
+                        else               L.gate_sec(steps, get_dbl("sec", 0, 0.1), get_dbl("depth", 1, 1.0), get_dbl("smooth", 2, 2.0));
+                    }
+                    else if (cmd == "pulses") {
+                        if (kv.count("times")) L.pulses_at(parse_nums(kv["times"]), get_dbl("decay", 0, 40.0), get_dbl("attack", 1, 0.5), get_dbl("depth", 2, 1.0));
+                        else                   L.pulses(get_traj("rate", 0, Traj(8.0)), get_dbl("decay", 1, 40.0), get_dbl("depth", 2, 1.0), get_dbl("jitter", 3, 0.0));
+                    }
+                    else if (cmd == "stutter") L.stutter(get_dbl("sec", 0, 0.1), static_cast<int>(get_dbl("repeats", 1, 3.0)), get_dbl("prob", 2, 0.5), get_dbl("from", 3, 0.0), get_dbl("to", 4, 1.0));
+                    else if (cmd == "freeze")  L.freeze(get_dbl("at", 0, 0.5), get_dbl("window", 1, 0.06));
+                    else if (cmd == "dropout") L.dropout(get_dbl("rate", 0, 4.0), get_dbl("min", 1, 5.0), get_dbl("max", 2, 40.0), get_dbl("depth", 3, 1.0));
+                    else if (cmd == "lfo") {   // moves the filter written just before it
+                        const Mod::Shape shape = parse_lfo_shape(get_str("shape", 0, "sine"), w);
+                        const double octaves = get_dbl("depth", 2, 0.5);
+                        L.filter_lfo(kv.count("beats") ? lfo_beats(shape, std::stod(kv["beats"]), octaves) : lfo(shape, get_dbl("rate", 1, 5.0), octaves));
+                    }
                     else if (cmd == "spectral") {
                         const std::string m = lower_ascii(get_str("mode", 0, "scramble"));
                         SpectralP::Mode sm = (m == "disintegrate") ? SpectralP::Disintegrate
@@ -326,6 +411,7 @@ namespace wauvio {
                                            : (m == "freeze")       ? SpectralP::Freeze : SpectralP::Scramble;
                         L.spectral(sm, get_traj("amount", 1, Traj(0.5)), get_dbl("at", 2, 0.5));
                     }
+                    else if (w) w->push_back("unknown layer line '" + cmd + "'");
                 }
             } // namespace detail
 
@@ -343,6 +429,8 @@ namespace wauvio {
                     return false;
                 };
 
+                auto warn = [&](const std::string& msg) { out.warnings.push_back("line " + std::to_string(ln) + ": " + msg); };
+
                 try {
                     while (std::getline(in, raw)) {
                         ++ln;
@@ -352,7 +440,9 @@ namespace wauvio {
 
                         if (in_layer) {
                             if (line == "}") { in_layer = false; continue; }
-                            parse_layer_line(out.recipe.layers.back(), line);
+                            detail::Warnings notes;
+                            parse_layer_line(out.recipe.layers.back(), line, &notes);
+                            for (const auto& n : notes) warn(n);
                             continue;
                         }
 
@@ -366,7 +456,22 @@ namespace wauvio {
 
                         if (lcmd == "layer") {
                             if (!rest.empty() && rest.back() == '{') { rest.pop_back(); rest = trim(rest); }
-                            out.recipe.add(rest.empty() ? ("layer_" + std::to_string(out.recipe.layers.size())) : unquote(rest));
+                            // `layer second : first {` starts as a copy of an earlier layer
+                            std::string copy_of;
+                            if (const size_t colon = rest.find(" : "); colon != std::string::npos && rest.find('"') == std::string::npos) {
+                                copy_of = trim(rest.substr(colon + 3));
+                                rest = trim(rest.substr(0, colon));
+                            }
+                            const std::string layer_name = rest.empty() ? ("layer_" + std::to_string(out.recipe.layers.size())) : unquote(rest);
+                            LayerSpec layer;
+                            if (!copy_of.empty()) {
+                                const auto& ls = out.recipe.layers;
+                                const auto src = std::find_if(ls.begin(), ls.end(), [&](const LayerSpec& l) { return l.name == copy_of; });
+                                if (src == ls.end()) return fail("no earlier layer named '" + copy_of + "'");
+                                layer = *src;
+                            }
+                            layer.name = layer_name;
+                            out.recipe.layers.push_back(std::move(layer));
                             out.has_recipe = true;
                             in_layer = true;
                             continue;
@@ -374,7 +479,7 @@ namespace wauvio {
                         if (lcmd == "name")        { out.name = unquote(rest); out.recipe.name = out.name; }
                         else if (lcmd == "id")     out.id = make_id(unquote(rest));
                         else if (lcmd == "description" || lcmd == "desc") out.description = unquote(rest);
-                        else if (lcmd == "category" || lcmd == "cat") parse_category(unquote(rest), out.category);
+                        else if (lcmd == "category" || lcmd == "cat") { if (!parse_category(unquote(rest), out.category)) warn("unknown category '" + unquote(rest) + "'"); }
                         else if (lcmd == "behavior") {
                             const std::string b = lower_ascii(unquote(rest));
                             if (b == "evolving") out.behavior = Behavior::Evolving;
@@ -386,6 +491,14 @@ namespace wauvio {
                             std::string t;
                             while (std::getline(ts, t, ',')) { t = unquote(t); if (!t.empty()) out.tags.push_back(t); }
                             if (out.tags.empty()) out.tags.push_back("custom");
+                        } else if (lcmd == "emoji") {
+                            for (size_t i = 0; i < rest.size();) {
+                                std::string key;
+                                const size_t n = wauvio::emoji::match(rest, i, &key);
+                                if (n) out.emojis.push_back(key);
+                                i += n ? n : 1;
+                            }
+                            if (out.emojis.empty()) warn("no emoji in '" + line + "'");
                         } else if (lcmd == "extends" || lcmd == "base") {
                             out.extends_id = make_id(unquote(rest));
                         } else if (lcmd == "duration") {
@@ -451,6 +564,11 @@ namespace wauvio {
                     for (size_t i = 0; i < p.tags.size(); ++i) o << (i ? ", " : "") << p.tags[i];
                     o << "\n";
                 }
+                if (!p.emojis.empty()) {
+                    o << "emoji";
+                    for (const auto& e : p.emojis) o << " " << e;
+                    o << "\n";
+                }
                 if (!p.extends_id.empty()) o << "extends " << p.extends_id << "\n";
                 o << "seed " << p.seed << "\n";
                 for (const auto& [k, v] : p.param_overrides) o << "param " << k << " " << v << "\n";
@@ -495,8 +613,12 @@ namespace wauvio {
                 p.tags         = wp.tags;
                 p.default_seed = wp.seed;
                 p.reversed     = wp.recipe.reverse_all;
-                p.params.push_back(param("duration", clampd(wp.recipe.duration, 0.02, 120.0)));
-                if (wp.recipe.tail > 0.0) p.params.push_back(param("tail", clampd(wp.recipe.tail, 0.0, 30.0)));
+                ParamSpec length = param("duration", 1.0);   // a recipe may be shorter or longer than the presets go
+                length.def = clampd(wp.recipe.duration, 0.02, 120.0);
+                length.min = std::min(length.min, length.def);
+                length.max = std::max(length.max, length.def);
+                p.params.push_back(length);
+                if (wp.recipe.tail > 0.0) p.params.push_back(param("tail", clampd(wp.recipe.tail, 0.0, 20.0)));
                 const Recipe base_recipe = wp.recipe;
                 p.build = [base_recipe](Recipe& out_r, const BuildCtx& c) {
                     out_r = base_recipe;
@@ -540,12 +662,34 @@ namespace wauvio {
                 WsfxPreset wp;
                 if (!load(path, wp, err)) return false;
                 try {
-                    custom_registry().add(to_preset(wp, base_reg));
+                    Preset p = to_preset(wp, base_reg);
+                    const std::string id = p.id;
+                    custom_registry().add(std::move(p));
+                    for (const auto& e : wp.emojis) emoji_sounds::custom()[e] = id;
                     return true;
                 } catch (const std::exception& ex) {
                     if (err) *err = ex.what();
                     return false;
                 }
+            }
+
+            /// The preset an emoji plays, or nullptr. Registered presets come first, then the built-in pack.
+            inline const Preset* find_emoji(const std::string& emoji, const Registry& base_reg) {
+                const std::string key = emoji_sounds::resolve(emoji);
+                if (key.empty()) return nullptr;
+                if (const auto it = emoji_sounds::custom().find(key); it != emoji_sounds::custom().end())
+                    if (const Preset* p = custom_registry().find(it->second)) return p;
+                const auto it = emoji_sounds::builtin().find(key);
+                if (it == emoji_sounds::builtin().end()) return nullptr;
+                static std::map<std::string, Preset> ready;
+                static std::mutex guard;
+                const std::lock_guard<std::mutex> lock(guard);
+                const auto known = ready.find(it->second->id);
+                if (known != ready.end()) return &known->second;
+                WsfxPreset wp;
+                std::string err;
+                if (!parse(it->second->text, wp, &err)) throw Error(std::string(it->second->id) + ": " + err);
+                return &ready.emplace(it->second->id, to_preset(wp, &base_reg)).first->second;
             }
 
             inline size_t register_directory(const std::string& dir_path, const Registry* base_reg = nullptr) {

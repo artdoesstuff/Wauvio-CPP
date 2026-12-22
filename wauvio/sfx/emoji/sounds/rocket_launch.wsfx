@@ -1,0 +1,33 @@
+name "Rocket"
+id rocket_launch
+emoji 🚀
+category machines
+behavior one-shot
+description "Ignition and lift-off."
+tags emoji, machines
+duration 2.6
+tail 0.4
+
+layer ignition {
+    source noise color=white
+    lp exp(9000,1500)
+    env ar(0.02,1,0.01)
+    len 0.35
+    gain 0.5
+}
+
+layer roar {
+    source noise color=brown
+    lp keys(0:300, 0.35:2600:exp, 1:700:exp)
+    trem 19 0.3
+    drive 2.5
+    env keys(0:0.05, 0.3:1:smooth, 0.55:0.8, 1:0.004:exp)
+    place 0 0.7
+}
+
+layer whine {
+    source noise color=white
+    bp keys(0:900, 1:5200:exp) q=2.5
+    env keys(0:0.02, 0.45:1:smooth, 1:0.003:exp)
+    gain 0.3
+}

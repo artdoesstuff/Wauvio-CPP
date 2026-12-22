@@ -1,0 +1,25 @@
+name "Drawing a Blade"
+id sword_draw
+emoji 🗡 🥷
+category action
+behavior one-shot
+description "A blade leaving its sheath."
+tags emoji, action
+duration 0.7
+tail 0.6
+
+layer slide {
+    source noise color=white
+    bp exp(2600,8200) q=3
+    env keys(0:0.03, 0.8:1:exp, 1:0.01:exp)
+    len 0.36
+    gain 0.6
+}
+
+layer ring {
+    source modal modes="1:0.7:1, 1.47:0.6:0.7, 2.13:0.45:0.6, 3.4:0.3:0.4" pitch=91
+    strike 0.5
+    at 0.31
+    ring 0.6
+    gain 0.6
+}

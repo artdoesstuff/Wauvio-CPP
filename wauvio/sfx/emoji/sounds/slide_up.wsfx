@@ -1,0 +1,8 @@
+name "Slide Whistle Up"
+id slide_up
+emoji 📈 🎢
+category cartoon
+behavior one-shot
+description "Up it goes."
+tags emoji, cartoon
+extends slide_whistle_up

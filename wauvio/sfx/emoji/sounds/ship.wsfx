@@ -1,0 +1,10 @@
+name "Ship Horn"
+id ship
+emoji 🚢 ⛴ 🛳 ⚓
+category machines
+behavior one-shot
+description "A ship leaving the harbour."
+tags emoji, machines
+extends ship_horn
+param duration 1.8
+param tail 1

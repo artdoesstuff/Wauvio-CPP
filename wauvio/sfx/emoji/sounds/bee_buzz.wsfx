@@ -1,0 +1,16 @@
+name "Buzz"
+id bee_buzz
+emoji 🐝 🪰 🦟
+category nature
+behavior sustained
+description "A bee flying past your ear."
+tags emoji, nature
+duration 1.4
+
+layer wings {
+    source osc wave=saw pitch=keys(0:56, 0.25:58.5:smooth, 0.5:56.8:smooth, 0.75:59:smooth, 1:55:smooth)
+    unison 2 16
+    bp 1500 q=0.6
+    trem 27 0.25
+    env keys(0:0.03, 0.4:1:smooth, 0.7:0.7, 1:0.005:exp)
+}

@@ -1,0 +1,23 @@
+name "Phone Buzz"
+id phone_buzz
+emoji 📱 📳
+category machines
+behavior one-shot
+description "A phone vibrating on a table, twice."
+tags emoji, machines
+duration 0.85
+
+layer motor {
+    source osc wave=saw pitch=pitch_hz(158,164)
+    lp 900 q=1
+    gate_sec steps=1,0,1,1 sec=0.28 smooth=9
+    gain 0.8
+}
+
+layer table {
+    source noise color=pink
+    bp 420 q=2
+    pulses rate=80 decay=8
+    gate_sec steps=1,0,1,1 sec=0.28 smooth=9
+    gain 0.4
+}

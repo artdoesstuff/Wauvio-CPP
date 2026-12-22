@@ -1,0 +1,8 @@
+name "Message Pop"
+id message_pop
+emoji 💬 🗨 💭 🫧
+category game
+behavior one-shot
+description "A speech bubble popping up."
+tags emoji, game
+extends bubble_pop

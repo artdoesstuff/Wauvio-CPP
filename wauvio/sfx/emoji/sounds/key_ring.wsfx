@@ -1,0 +1,9 @@
+name "Keys"
+id key_ring
+emoji 🔑 🗝
+category foley
+behavior one-shot
+description "A bunch of keys."
+tags emoji, foley
+extends keys_jingle
+param duration 0.8

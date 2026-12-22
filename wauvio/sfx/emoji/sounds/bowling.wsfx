@@ -1,0 +1,37 @@
+name "Strike"
+id bowling
+emoji 🎳
+category game
+behavior one-shot
+description "The ball rolls, the pins fly."
+tags emoji, game
+duration 1.7
+tail 0.2
+
+layer roll {
+    source noise color=brown
+    lp lin(260,480)
+    trem lin(9,14) 0.4
+    env keys(0:0.1, 1:1:exp)
+    len 0.8
+    gain 0.55
+}
+
+layer crash {
+    source noise color=white
+    bp 1500 q=0.6
+    env ar(0.01,1,0.001)
+    at 0.8
+    len 0.13
+    gain 0.6
+}
+
+layer pins {
+    source modal modes="1:0.14:1, 2.57:0.09:0.6, 4.2:0.05:0.35" pitch=77 hits=0,0.02,0.05,0.09,0.13,0.2,0.26,0.35,0.46,0.6,0.78
+    hit_notes 0 5 -3 2 7 -5 4 -1 6 1 -4
+    jitter 0.012 0.5
+    at 0.8
+    len 0.95
+    post exp(1,0.25)
+    place 0 0.5
+}

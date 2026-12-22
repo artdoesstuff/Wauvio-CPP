@@ -1,0 +1,33 @@
+name "Bark"
+id dog_bark
+emoji 🐶 🐕 🦮 🐩 🐕‍🦺
+category nature
+behavior one-shot
+description "Woof, woof."
+tags emoji, nature
+duration 0.62
+
+layer woof {
+    source formant vowel=keys(0:4, 0.25:0:smooth, 1:3) pitch=keys(0:50, 0.25:58:smooth, 1:46:smooth) breath=0.35
+    shift 1
+    drive 2.2
+    env keys(0:0.02, 0.18:1:smooth, 0.5:0.6, 1:0.001:exp)
+    len 0.17
+}
+
+layer chuff {
+    source noise color=pink
+    bp 1300 q=0.8
+    env ar(0.15,1,0.001)
+    len 0.14
+    gain 0.35
+}
+
+layer woof_2 : woof {
+    at 0.33
+    len 0.19
+}
+
+layer chuff_2 : chuff {
+    at 0.33
+}

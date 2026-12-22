@@ -1,0 +1,8 @@
+name "Finger Snap"
+id snap
+emoji 🫰
+category foley
+behavior one-shot
+description "A finger snap."
+tags emoji, foley
+extends finger_snap

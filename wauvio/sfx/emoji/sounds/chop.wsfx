@@ -1,0 +1,22 @@
+name "Axe"
+id chop
+emoji 🪓
+category foley
+behavior one-shot
+description "An axe biting into a log."
+tags emoji, foley
+duration 0.5
+
+layer bite {
+    source noise color=pink
+    bp 1300 q=0.8
+    env ar(0.01,1,0.001)
+    len 0.08
+    gain 0.7
+}
+
+layer log {
+    source modal modes=wood pitch=53
+    strike 5
+    decay_scale 0.7
+}

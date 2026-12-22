@@ -1,0 +1,16 @@
+name "Sweeping"
+id sweeping
+emoji 🧹
+category foley
+behavior one-shot
+description "Two strokes of a broom."
+tags emoji, foley
+duration 1.05
+
+layer bristles {
+    source noise color=white
+    bp 3000 q=0.7
+    lfo smooth 24 0.3
+    pulses times=0,0.5 decay=520 attack=130
+    place 0 0.3
+}

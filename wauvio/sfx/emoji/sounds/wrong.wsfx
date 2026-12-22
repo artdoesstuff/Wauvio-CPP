@@ -1,0 +1,8 @@
+name "Wrong"
+id wrong
+emoji ❌ ✖ 🚫 ⛔ 🙅
+category game
+behavior one-shot
+description "No."
+tags emoji, game
+extends error_buzz

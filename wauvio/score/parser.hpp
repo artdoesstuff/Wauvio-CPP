@@ -1,6 +1,7 @@
 #pragma once
 
 #include "types.hpp"
+#include "../sfx/emoji/emoji_sounds.hpp"
 
 #include <algorithm>
 #include <cctype>
@@ -136,6 +137,15 @@ namespace wauvio {
                     if (i > start) out.push_back(s.substr(start, i - start));
                 }
                 return out;
+            }
+
+            inline double apply_swing_beat(double beat, double swing) noexcept {
+                if (swing <= 0.0) return beat;
+                const double pos = std::fmod(beat, 1.0);
+                if (pos > 0.35 && pos < 0.65) {
+                    return beat + swing * (1.0 / 6.0);
+                }
+                return beat;
             }
 
             /// Expand `[ ... ]*N` repeat groups (supports nesting).
@@ -498,9 +508,29 @@ namespace wauvio {
                 double drum_step      = 0.25; // 16th note
             };
 
+            /// An emoji met in a track. Where it plays is settled once everything is parsed, because a later
+            /// `-` can still lengthen its note and a later line can still change the swing.
+            struct EmojiHit {
+                std::string key;
+                std::string track;
+                TrackKind   kind = TrackKind::Instrument;
+                int         note = -1;        ///< index of the note it belongs to, or -1 for `beat`
+                double      where = 0.0;      ///< position inside that note, 0..1
+                double      beat = 0.0;
+                double      length_beats = 0.0; ///< written length, or 0
+                float       gain = 1.0f;
+                bool        swings = true;
+            };
+
+            /// Level of an emoji written with a dynamic (`📸@p`), relative to mf.
+            inline float emoji_gain(wauvio::music::Dynamics d) {
+                return static_cast<float>(wauvio::music::dynamics_to_velocity(d) / wauvio::music::dynamics_to_velocity(wauvio::music::Dynamics::mf));
+            }
+
             inline void parse_melodic_token(const std::string& raw_tok,
                                             TrackDef& track,
                                             ParseCursor& cur,
+                                            std::vector<EmojiHit>& emojis,
                                             int line_no)
             {
                 if (raw_tok.empty()) return;
@@ -566,6 +596,7 @@ namespace wauvio {
                 std::string lyric;
                 double dur_beats = cur.default_dur;
                 bool has_explicit_dur = false;
+                bool has_explicit_dyn = false;
 
                 // Extract trailing @dyn or !art outside () and {}
                 auto strip_suffix = [&](char marker, std::string& extracted) -> bool {
@@ -590,6 +621,7 @@ namespace wauvio {
                 while (strip_suffix('@', ex)) {
                     if (!parse_dynamics(ex, note_dyn))
                         throw ScoreError("wscore line " + std::to_string(line_no) + ": unknown dynamic '" + ex + "'");
+                    has_explicit_dyn = true;
                 }
                 while (strip_suffix('!', ex)) {
                     if (!parse_articulation(ex, note_art))
@@ -639,6 +671,38 @@ namespace wauvio {
                     }
                 }
                 if (has_explicit_dur) cur.default_dur = dur_beats;
+
+                const auto play_emoji = [&](const wauvio::emoji::Found& e, int note, double where, double length) {
+                    EmojiHit hit;
+                    hit.key = e.key;
+                    hit.track = track.name;
+                    hit.kind = track.kind;
+                    hit.note = note;
+                    hit.where = where;
+                    hit.beat = cur.beat;
+                    hit.length_beats = length;
+                    if (note < 0 && has_explicit_dyn) hit.gain = emoji_gain(note_dyn);
+                    emojis.push_back(std::move(hit));
+                };
+
+                // An emoji of its own: `📸` plays here and takes no time, `📸/4` takes a quarter note.
+                if (wauvio::emoji::starts_with_emoji(tok)) {
+                    std::string rest = tok;
+                    const auto found = wauvio::emoji::extract(rest);
+                    if (!trim(rest).empty() || !lyric.empty())
+                        throw ScoreError("wscore line " + std::to_string(line_no) + ": put a space between '" + tok.substr(0, wauvio::emoji::match(tok, 0)) + "' and the note in '" + raw_tok + "'");
+                    for (const auto& e : found) play_emoji(e, -1, 0.0, has_explicit_dur ? dur_beats : 0.0);
+                    if (has_explicit_dur) cur.beat += dur_beats;
+                    return;
+                }
+
+                // Emojis in the lyric play where they stand in it: `C4:た📸` at the end of the note.
+                const auto lyric_emojis = wauvio::emoji::extract(lyric);
+                if (!lyric_emojis.empty() && trim(lyric).empty() && track.kind == TrackKind::Vocal) {   // nothing left to sing
+                    for (const auto& e : lyric_emojis) play_emoji(e, -1, 0.0, dur_beats);
+                    cur.beat += dur_beats;
+                    return;
+                }
 
                 // Tie/extend previous note (`-` or `-/8`)
                 if (tok == "-") {
@@ -700,6 +764,7 @@ namespace wauvio {
                 }
 
                 track.events.push_back(std::move(ev));
+                for (const auto& e : lyric_emojis) play_emoji(e, static_cast<int>(track.events.size()) - 1, e.where, 0.0);
                 cur.beat += dur_beats;
             }
 
@@ -972,6 +1037,7 @@ namespace wauvio {
                 std::set<std::pair<std::string, int>> applied_lines;          ///< track name, line number
                 std::map<std::pair<std::string, double>, size_t> lanes_in_block; ///< "track/target", section start
                 size_t pattern_uses = 0;
+                std::vector<EmojiHit> emojis;
 
                 /// True only the first time this line applies to this track. A repeated section or pattern
                 /// must not stack another copy of its effects and harmonies on the track.
@@ -1431,7 +1497,17 @@ namespace wauvio {
                                 }
                                 else throw ScoreError("wscore line " + std::to_string(ln) + ": unknown say option '" + t[i] + "'");
                             }
+                            for (const auto& e : wauvio::emoji::extract(se.text)) {
+                                EmojiHit hit;
+                                hit.key = e.key;
+                                hit.track = tr.name;
+                                hit.kind = tr.kind;
+                                hit.beat = beat_after_seconds(sc, cur.beat, e.where * se.duration_sec);
+                                hit.swings = false;
+                                ctx.emojis.push_back(std::move(hit));
+                            }
                             cur.beat = beat_after_seconds(sc, cur.beat, se.duration_sec);
+                            if (trim(se.text).empty()) continue;   // only emojis: a pause with sound effects
                             tr.say_events.push_back(std::move(se));
                             continue;
                         }
@@ -1453,6 +1529,23 @@ namespace wauvio {
                     }
 
                     // Drum lane
+                    if (tr.kind == TrackKind::Drums && wauvio::emoji::starts_with_emoji(head)) {   // an emoji as a drum: 📸 E(3,8)
+                        TrackDef lane;
+                        const double span = parse_drum_lane(0, rest, lane, drum_lane_base, cur.drum_step, ln);
+                        drum_lane_max = std::max(drum_lane_max, span);
+                        for (const auto& e : wauvio::emoji::extract(head))
+                            for (const auto& ev : lane.events) {
+                                EmojiHit hit;
+                                hit.key = e.key;
+                                hit.track = tr.name;
+                                hit.kind = tr.kind;
+                                hit.beat = ev.start_beat;
+                                hit.length_beats = ev.duration_beats;   // sounds that can last stay as short as the hit
+                                hit.gain = emoji_gain(ev.dynamics);
+                                ctx.emojis.push_back(std::move(hit));
+                            }
+                        continue;
+                    }
                     if (tr.kind == TrackKind::Drums) {
                         const int dm = resolve_drum_note(head);
                         if (dm < 0)
@@ -1465,7 +1558,7 @@ namespace wauvio {
                     // Melodic / vocal note sequence line
                     auto toks = expand_repeats(tokenize_expr(line), ln);
                     for (const auto& t : toks) {
-                        parse_melodic_token(t, tr, cur, ln);
+                        parse_melodic_token(t, tr, cur, ctx.emojis, ln);
                     }
                 }
                 if (tr.kind == TrackKind::Drums) flush_drum_lanes();
@@ -1510,6 +1603,7 @@ namespace wauvio {
                         else if (k == "gain" || k == "vol")       ev.gain = std::stof(v);
                         else if (k == "pan")                      ev.pan = std::clamp(std::stof(v), -1.0f, 1.0f);
                         else if (k == "seed")                     ev.seed = std::stoull(v);
+                        else if (k == "track")                    ev.track = v;
                         else                                      ev.params[k] = std::stod(v);
                     } catch (...) {
                         throw ScoreError("wscore line " + std::to_string(line_no) + ": bad sfx option '" + t + "'");
@@ -1681,6 +1775,72 @@ namespace wauvio {
                 return names.count(lower_ascii(name)) != 0;
             }
 
+            /// `emoji off`, `emoji 🔔 gain=0.5`, `emoji 🥑 : "splat" pan=0.3`, `emoji 🎉 off`
+            inline void parse_emoji_line(Score& sc, const std::string& rest, int line_no) {
+                const std::string word = lower_ascii(rest);
+                if (word == "off" || word == "on") { sc.emoji_sounds = (word == "on"); return; }
+                std::string left = rest;
+                std::vector<std::string> keys;
+                std::string key;
+                while (const size_t n = wauvio::emoji::match(left, 0, &key)) {
+                    keys.push_back(key);
+                    left = trim(left.substr(n));
+                }
+                if (keys.empty())
+                    throw ScoreError("wscore line " + std::to_string(line_no) + ": 'emoji' expects on, off, or an emoji and its sound, such as: emoji 🥑 : \"splat\" gain=0.8");
+                const bool silent = lower_ascii(left) == "off";
+                for (const std::string& k : keys) {
+                    SfxEvent rule;
+                    if (!silent) rule = parse_sfx_line(!left.empty() && left[0] == ':' ? k + " " + left : k + " : \"" + k + "\" " + left, 0.0, line_no);
+                    sc.emoji_rules[k] = std::move(rule);
+                }
+            }
+
+            /// Turn the emojis found in tracks and lyrics into SFX events.
+            inline void place_emojis(Score& sc, const std::vector<EmojiHit>& hits) {
+                if (!sc.emoji_sounds) return;
+                std::set<std::string> unknown;
+                for (const EmojiHit& h : hits) {
+                    std::string key = h.key;
+                    auto rule = sc.emoji_rules.find(key);
+                    if (rule == sc.emoji_rules.end()) {
+                        key = wauvio::emoji::base_of(h.key);
+                        rule = sc.emoji_rules.find(key);
+                    }
+                    if (rule != sc.emoji_rules.end()) {
+                        if (rule->second.preset.empty()) continue;      // switched off
+                    } else {
+                        key = wauvio::sfx::emoji_sounds::resolve(h.key);
+                        if (key.empty()) {
+                            if (unknown.insert(h.key).second)
+                                sc.warnings.push_back("emoji " + h.key + " has no sound and stays silent; give it one with: emoji " + h.key + " : \"preset or file.wsfx\"");
+                            continue;
+                        }
+                    }
+
+                    double swing = sc.swing;
+                    const TrackDef* tr = nullptr;
+                    for (const auto& t : sc.tracks) if (t.name == h.track && t.kind == h.kind) { tr = &t; break; }
+                    if (tr && tr->swing >= 0.0) swing = tr->swing;
+                    const auto swung = [&](double b) { return h.swings ? apply_swing_beat(b, swing) : b; };
+
+                    SfxEvent ev;
+                    ev.name   = "emoji";
+                    ev.preset = key;
+                    ev.track  = h.track;
+                    ev.gain   = h.gain;
+                    ev.start_beat = swung(h.beat);
+                    if (h.note >= 0 && tr && static_cast<size_t>(h.note) < tr->events.size()) {
+                        const NoteEvent& n = tr->events[static_cast<size_t>(h.note)];
+                        const double from = swung(n.start_beat), to = swung(n.start_beat + n.duration_beats);
+                        ev.start_beat = from + h.where * (to - from);
+                    }
+                    if (h.length_beats > 0.0)
+                        ev.duration = sc.beat_to_seconds(ev.start_beat + h.length_beats) - sc.beat_to_seconds(ev.start_beat);
+                    sc.sfx_events.push_back(std::move(ev));
+                }
+            }
+
             inline void collect_warnings(Score& sc) {
                 const auto check_fx = [&sc](const std::vector<FxSpec>& specs, const std::string& where) {
                     for (const auto& fx : specs)
@@ -1781,6 +1941,7 @@ namespace wauvio {
                 }
                 if (lcmd == "swing")       { sc.swing = std::clamp(to_double(rest, ln), 0.0, 1.0); continue; }
                 if (lcmd == "genre")       { sc.genre = unquote(rest); continue; }
+                if (lcmd == "emoji")       { parse_emoji_line(sc, rest, ln); continue; }
                 if (lcmd == "master_gain") { sc.master_gain = to_float(rest, ln); continue; }
                 if (lcmd == "master") {
                     auto t = tokenize_expr(rest);
@@ -1926,6 +2087,7 @@ namespace wauvio {
             std::stable_sort(sc.key_events.begin(), sc.key_events.end(),
                              [](const KeyEvent& a, const KeyEvent& b) { return a.beat < b.beat; });
 
+            place_emojis(sc, ctx.emojis);
             collect_warnings(sc);
             return sc;
         }

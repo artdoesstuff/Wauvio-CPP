@@ -1,0 +1,9 @@
+name "Ambulance"
+id ambulance
+emoji 🚑 🚒
+category machines
+behavior sustained
+description "An ambulance."
+tags emoji, machines
+extends ambulance_siren
+param duration 2.4

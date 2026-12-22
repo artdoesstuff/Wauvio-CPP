@@ -1,0 +1,25 @@
+name "Glint"
+id glint
+emoji 💎 💍 🔪
+category ear_candy
+behavior one-shot
+description "Light catching an edge."
+tags emoji, ear_candy
+duration 0.5
+tail 0.8
+
+layer ping {
+    source modal modes="1:0.9:1, 1.51:0.7:0.6, 2.63:0.4:0.4" pitch=103
+    strike 0.2
+    ring 0.8
+    env keys(0:0.05, 0.08:1:smooth, 1:0.9)
+    gain 0.7
+}
+
+layer shing {
+    source noise color=white
+    bp exp(5000,10500) q=5
+    env keys(0:0.02, 0.35:1:exp, 1:0.002:exp)
+    len 0.35
+    gain 0.35
+}

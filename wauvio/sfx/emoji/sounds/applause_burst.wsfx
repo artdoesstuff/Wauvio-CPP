@@ -1,0 +1,9 @@
+name "Applause"
+id applause_burst
+emoji 👏 🙌
+category foley
+behavior sustained
+description "A round of applause."
+tags emoji, foley
+extends applause
+param duration 2.2

@@ -1,0 +1,9 @@
+name "Sad Trombone"
+id sad_trombone_short
+emoji 📉 😞
+category cartoon
+behavior one-shot
+description "Womp womp."
+tags emoji, cartoon
+extends sad_trombone
+param duration 2.2

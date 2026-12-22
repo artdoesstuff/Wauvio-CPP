@@ -1,0 +1,8 @@
+name "Correct"
+id correct
+emoji ✅ ✔ 🆗 ⭕
+category game
+behavior one-shot
+description "Yes."
+tags emoji, game
+extends confirm

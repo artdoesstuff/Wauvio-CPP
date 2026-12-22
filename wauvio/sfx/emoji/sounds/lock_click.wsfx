@@ -1,0 +1,32 @@
+name "Lock"
+id lock_click
+emoji 🔒 🔓 🔐
+category foley
+behavior one-shot
+description "A bolt turning and snapping into place."
+tags emoji, foley
+duration 0.4
+
+layer turn {
+    source noise color=white
+    bp exp(1800,3200) q=3
+    pulses rate=55 decay=6 jitter=0.2
+    len 0.13
+    gain 0.25
+}
+
+layer snap {
+    source modal modes="1:0.05:1, 1.8:0.04:0.8, 3.3:0.03:0.6, 5.7:0.02:0.4" pitch=79
+    strike 1.2
+    at 0.14
+    len 0.2
+    gain 0.9
+}
+
+layer thunk {
+    source osc wave=sine pitch=pitch_hz(190,95,exp)
+    env ar(0.02,1,0.001)
+    at 0.142
+    len 0.07
+    gain 0.45
+}

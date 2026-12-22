@@ -1,0 +1,21 @@
+name "Mouse Click"
+id mouse_click
+emoji 🖱 👆 👇
+category foley
+behavior one-shot
+description "A mouse button going down and up."
+tags emoji, foley
+duration 0.14
+
+layer down {
+    source noise color=white
+    bp 3400 q=2
+    env ar(0.03,1,0.001)
+    len 0.014
+}
+
+layer up : down {
+    bp 4600 q=1.5
+    at 0.085
+    gain 0.55
+}

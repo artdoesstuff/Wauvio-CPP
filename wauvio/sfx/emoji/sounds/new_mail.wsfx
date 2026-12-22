@@ -1,0 +1,8 @@
+name "New Mail"
+id new_mail
+emoji ✉ 📧 📨 📩 💌
+category game
+behavior one-shot
+description "A message arriving."
+tags emoji, game
+extends notification

@@ -1,0 +1,23 @@
+name "Hammer"
+id hammer
+emoji 🔨 ⚒ 🛠 ⛏
+category foley
+behavior one-shot
+description "Three hammer blows on a nail."
+tags emoji, foley
+duration 0.95
+
+layer nail {
+    source modal modes="1:0.16:1, 1.47:0.12:0.7, 2.6:0.08:0.5, 3.9:0.05:0.3" pitch=88 hits=0,0.32,0.64
+    hit_notes 0 0.6 1.3
+    jitter 0 0.15
+    gain 0.6
+}
+
+layer wood {
+    source modal modes=wood pitch=50 hits=0,0.32,0.64
+    decay_scale 0.35
+    strike 4
+    jitter 0 0.15
+    gain 0.85
+}

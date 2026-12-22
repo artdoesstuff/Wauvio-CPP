@@ -1,0 +1,8 @@
+name "Door Knock"
+id door_knocking
+emoji 🚪
+category foley
+behavior one-shot
+description "Someone at the door."
+tags emoji, foley
+extends door_knock

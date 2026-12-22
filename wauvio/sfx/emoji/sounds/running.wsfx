@@ -1,0 +1,10 @@
+name "Running"
+id running
+emoji 🏃
+category foley
+behavior evolving
+description "Running feet."
+tags emoji, foley
+extends footsteps_walking
+param duration 1.5
+param steps 8

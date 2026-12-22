@@ -70,6 +70,16 @@ layer wash {
     place pan=0 width=1.0
     gain 0.42
 }</code></pre>
+<p>Nearly everything a C++ recipe can do can be written in a layer:</p>
+<table><thead><tr><th>Lines</th><th>What they do</th></tr></thead><tbody>
+<tr><td><code>source osc|noise|additive|modal|formant|grain|pluck|chaos ...</code></td><td>The sound of the layer. <code>modal</code> takes <code>modes=bell|glass|metal|gong|wood</code> or a body of your own, <code>modes="1:0.5:1, 2.7:0.3:0.6"</code> (ratio:seconds:level), and <code>hits=0,0.2,0.5</code>.</td></tr>
+<tr><td><code>stack 1 1.34 1.81</code>, <code>hit_notes 0 4 7</code>, <code>jitter TIME VEL</code>, <code>strike MS</code>, <code>decay_scale X</code>, <code>inharmonic B</code>, <code>spread CENTS</code>, <code>shift SEMITONES</code>, <code>whisper B</code>, <code>scatter PITCH POS</code>, <code>grain_pitch</code>, <code>grain_pos</code>, <code>chaos_depth</code>, <code>variation N</code></td><td>Details of the source; write them after the <code>source</code> line.</td></tr>
+<tr><td><code>gate steps=1,0,1 beats=0.25</code>, <code>gate_sec steps=1,0 sec=0.1</code>, <code>pulses rate=8 decay=40</code>, <code>pulses times=0,0.3 decay=90 attack=5</code>, <code>stutter</code>, <code>freeze</code>, <code>dropout</code></td><td>Rhythm and damage.</td></tr>
+<tr><td><code>lfo smooth RATE OCTAVES</code></td><td>Moves the filter written just before it (<code>sine</code>, <code>tri</code>, <code>square</code>, <code>saw</code>, <code>smooth</code>, <code>steps</code>; <code>beats=1</code> follows the tempo).</td></tr>
+<tr><td><code>layer second : first { at 0.2 }</code></td><td>Starts as a copy of an earlier layer.</td></tr>
+<tr><td><code>emoji 🥑</code> (outside the layers)</td><td>Plays for that emoji in <a href="score.html#emoji">scores</a> once the file is registered.</td></tr>
+</tbody></table>
+<p>Lines and names that are not understood have no effect and are listed in <code>WsfxPreset::warnings</code>.</p>
 <p>Load into <code>wauvio::sfx::wsfx::custom_registry()</code> with <code>wsfx::register_file(path, &amp;sfx::builtin_registry())</code>, or render directly via <code>wsfx::render_file(path).save("boom.wav")</code> (watermarked with <code>SUB_SFX</code>).</p>
 
 <h2><code>.wgp</code> &amp; <code>.wmgp</code> — Genre &amp; MIDI genre presets</h2>

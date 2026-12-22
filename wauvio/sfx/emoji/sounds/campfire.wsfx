@@ -1,0 +1,9 @@
+name "Fire"
+id campfire
+emoji 🔥 🏕 🪵
+category nature
+behavior sustained
+description "Crackling fire."
+tags emoji, nature
+extends fire_crackle
+param duration 2.5

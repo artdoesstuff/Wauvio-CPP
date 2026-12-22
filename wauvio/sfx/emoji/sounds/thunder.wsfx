@@ -1,0 +1,10 @@
+name "Thunder"
+id thunder
+emoji ⛈ 🌩
+category nature
+behavior one-shot
+description "Thunder close by."
+tags emoji, nature
+extends thunderclap
+param duration 2.5
+param tail 1.5
