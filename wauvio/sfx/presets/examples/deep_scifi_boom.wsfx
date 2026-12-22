@@ -1,0 +1,27 @@
+# Example Wauvio SFX Recipe (.wsfx)
+name "Deep Sci-Fi Boom"
+id deep_scifi_boom
+category impacts
+behavior one-shot
+description "Multi-layer sub dive, saturated saw body, and pink noise tail"
+tags impact, scifi, boom, custom
+duration 2.2
+tail 1.4
+seed 42
+
+layer sub {
+    source osc wave=sine pitch=pitch_hz(95,28,exp)
+    env exp(1.0,0.002)
+    drive 2.0 tanh
+    gain 0.9
+    fade 0.5 25
+}
+
+layer wash {
+    source noise color=pink
+    lp exp(4800,220) q=1.0 poles=4
+    env ar(0.01,1.0,0.002)
+    reverb t60=2.2 damp=0.5 mix=0.7
+    place pan=0 width=1.0
+    gain 0.42
+}

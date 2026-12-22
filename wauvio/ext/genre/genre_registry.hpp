@@ -4,8 +4,10 @@
 //   for (auto& g : wauvio::music::genre::all()) ...             // every built-in preset
 //   wauvio::music::genre::add(my_preset);                       // your own presets join the same lookup
 
-#include "genre_presets.hpp"
-#include "genre_presets_extra.hpp"
+#ifndef WAUVIO_NO_BUILTIN_GENRES
+#  include "genre_presets.hpp"
+#  include "genre_presets_extra.hpp"
+#endif
 #include "genre_blend.hpp"
 
 #include <algorithm>
@@ -28,6 +30,7 @@ namespace wauvio {
                 inline std::vector<GenrePresetPtr>& registry_storage() {
                     static std::vector<GenrePresetPtr> v = [] {
                         std::vector<GenrePresetPtr> r;
+#ifndef WAUVIO_NO_BUILTIN_GENRES
                         auto with_meta = [&](GenrePresetPtr base, const char* fam, std::vector<std::string> aliases, double lo, double hi) {
                             auto p = std::make_shared<GenrePreset>(*base); p->family = fam; p->aliases = std::move(aliases); p->bpm_min = lo; p->bpm_max = hi; r.push_back(p);
                         };
@@ -127,6 +130,7 @@ namespace wauvio {
                         r.push_back(presets::vocaloid());
                         r.push_back(presets::sixteen_bit());
                         r.push_back(presets::ballad());
+#endif
                         return r;
                     }();
                     return v;

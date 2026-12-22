@@ -22,6 +22,7 @@ wauvio::music::genre::add(my_preset);                    // your own presets joi
 <ul>
 <li><code>find(name)</code> ignores case, spaces and punctuation and also matches aliases (“Drum &amp; Bass”, “drum and bass” and “dnb” all work).</li>
 <li><code>all()</code>, <code>names()</code>, <code>families()</code>, <code>in_family(family)</code>, <code>for_bpm(bpm)</code> (presets whose typical tempo range contains <code>bpm</code>), <code>add(preset)</code> (adds or replaces by name).</li>
+<li>External <code>.wgp</code> files (<code>wauvio/ext/genre/wgp_format.hpp</code>): load or save human-readable genre presets with <code>wgp::register_file(path)</code>, <code>wgp::register_directory(dir)</code>, and <code>wgp::save(path, preset)</code>. Define <code>WAUVIO_NO_BUILTIN_GENRES</code> to compile without the 96 built-in C++ genre definitions. See <a href="presets.html">Preset formats</a>.</li>
 <li>The registry and the extra presets are <strong>generated</strong> by <code>wauvio/ext/genre/gen_genres.py</code> (see <a href="tools.html">Tools</a>): edit its table and re-run it to add or change a genre.</li>
 </ul>
 <h2>Applying a preset</h2>

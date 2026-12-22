@@ -30,7 +30,7 @@
       <a class="btn" href="showcases.html">Listen to showcases</a>
     </div>
     <div class="hero-stats">
-      <div><strong>9</strong><span>Modules</span></div>
+      <div><strong>10</strong><span>Modules</span></div>
       <div><strong>442</strong><span>Instruments</span></div>
       <div><strong>96</strong><span>Genre presets</span></div>
       <div><strong>369</strong><span>SFX presets</span></div>
@@ -43,19 +43,19 @@
 <div class="mod-grid">
   <a class="mod-card" data-tag="core" href="core.html">
     <div class="mod-head"><strong>Core engine</strong><code>wauvio.hpp</code></div>
-    <p>Buffers, band-limited oscillators, DAHDSR/ADSR envelopes, LFOs, filters, FM &amp; polyphony, basic FX, sequencing, WAV export, playback, and SSE FTZ/DAZ guards.</p>
+    <p>Buffers, band-limited oscillators, DAHDSR/ADSR envelopes, LFOs, filters, FM &amp; polyphony, unified <code>fx::Effect</code>/<code>Chain</code> &amp; basic FX, sequencing, WAV export, playback, and SSE FTZ/DAZ guards.</p>
   </a>
   <a class="mod-card" data-tag="music-layer" href="ext.html">
     <div class="mod-head"><strong>Music layer &amp; Files</strong><code>wauvio/ext.hpp</code></div>
-    <p>Notes, dynamics, articulations, 442 modeled instruments, sampling, arrangements, 96 genre presets, WAV rendering, and FFmpeg post-render conversion (<code>wauvio/ext/files</code>).</p>
+    <p>Notes, dynamics, articulations, 442 modeled instruments, unified <code>InstrumentRegistry</code>, <code>.winst</code> &amp; <code>.wgp</code> preset formats, sampling, arrangements, 96 genre presets, WAV rendering, and FFmpeg conversion.</p>
   </a>
   <a class="mod-card" data-tag="fx" href="fx.html">
     <div class="mod-head"><strong>FX &amp; Mastering</strong><code>wauvio/fx.hpp</code></div>
-    <p>Parametric EQ, dynamics, half-band oversampled saturation, modulation, delay, stereo tools, FDN &amp; convolution reverb, LUFS/true-peak mastering, and mixer bridges.</p>
+    <p>Parametric EQ, dynamics, half-band oversampled saturation, modulation, delay, stereo tools, FDN &amp; convolution reverb, LUFS/true-peak mastering, and mixer bridges (unified with core FX).</p>
   </a>
   <a class="mod-card" data-tag="midi" href="midi.html">
     <div class="mod-head"><strong>MIDI layer</strong><code>wauvio/midi.hpp</code></div>
-    <p>Track-bounded Standard MIDI File parser, SMPTE/tempo maps, General MIDI program resolution, O(1) genre restyling, multi-threaded rendering, stems, and MIDI export.</p>
+    <p>Track-bounded Standard MIDI File parser, SMPTE/tempo maps, General MIDI program resolution, O(1) genre restyling + <code>.wmgp</code> presets, multi-threaded rendering, stems, and MIDI export.</p>
   </a>
   <a class="mod-card" data-tag="sf2" href="sf2.html">
     <div class="mod-head"><strong>SoundFont (SF2)</strong><code>wauvio/sf2.hpp</code></div>
@@ -67,7 +67,11 @@
   </a>
   <a class="mod-card" data-tag="sfx" href="sfx.html">
     <div class="mod-head"><strong>SFX engine</strong><code>wauvio/sfx.hpp</code></div>
-    <p>Recipe-based sound-effect synthesizer, trajectories, multi-layer composites, 369 presets across 22 categories with O(1) registry lookup, and CLI tool.</p>
+    <p>Recipe-based sound-effect synthesizer, trajectories, multi-layer composites, 369 presets across 22 categories, external <code>.wsfx</code> presets/recipes, and CLI tool.</p>
+  </a>
+  <a class="mod-card" data-tag="score" href="score.html">
+    <div class="mod-head"><strong>Score DSL</strong><code>wauvio/score.hpp</code></div>
+    <p>Compact <code>.wscore</code> text-score &amp; pattern language: chords, glides, Euclidean drums, inline Yune V3 lyrics, per-track FX, SFX triggers, external presets, and CLI renderer.</p>
   </a>
   <a class="mod-card" data-tag="vocal" href="vocal.html">
     <div class="mod-head"><strong>Vocal engine (Yune)</strong><code>wauvio/vocal.hpp</code></div>
@@ -84,6 +88,8 @@
 <li><a href="getting-started.html">Getting started</a> — requirements, including headers, compiling, first sounds.</li>
 <li><a href="guide-concepts.html">Concepts for beginners</a> — the handful of ideas behind everything, plus troubleshooting.</li>
 <li>Guides with runnable examples: <a href="guide-core.html">Core</a>, <a href="guide-music.html">Music layer</a>, <a href="guide-fx.html">FX</a>, <a href="guide-midi.html">MIDI &amp; SoundFont</a>, <a href="guide-compose.html">Compose</a>, <a href="guide-sfx.html">SFX</a>, <a href="guide-vocal.html">Vocal</a>.</li>
+<li><a href="score.html">Score DSL (<code>.wscore</code>)</a> — sketch multi-track songs, Euclidean drums, FX, SFX, and Yune vocals in compact text scores.</li>
+<li><a href="presets.html">Preset formats &amp; compile-time diet</a> — external <code>.winst</code>, <code>.wsfx</code>, <code>.wgp</code>, and <code>.wmgp</code> presets, unified <code>InstrumentRegistry</code>, and opt-in build switches.</li>
 <li><a href="ext-files.html">File conversion (<code>wauvio/ext/files</code>)</a> — convert rendered WAV files to MP3, FLAC, AAC/M4A, Ogg, Opus, AIFF, ALAC, and WebM.</li>
 <li><a href="melovio.html">Melovio Studio (<code>wauvio/melovio.hpp</code>)</a> — load, render, and export <code>.mvp</code> projects and <code>.mvc</code> derived voicebanks.</li>
 <li><a href="changelog.html">What’s new in 2.12.3</a> — new modules, behavioral fixes, and engine hardening.</li>

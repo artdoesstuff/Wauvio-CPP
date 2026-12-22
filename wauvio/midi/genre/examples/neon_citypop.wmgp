@@ -1,0 +1,11 @@
+# Example Wauvio MIDI Genre Preset (.wmgp)
+name "Neon City Pop"
+base "../../ext/genre/examples/neon_citypop.wgp"
+
+[midi]
+percussion_kit Kit808
+program 4-5 RhodesMarkI
+program 33-36 SlapBass
+program 38-39 SynthBass
+program 80-81 SynthLead
+program 88-89 SynthPad

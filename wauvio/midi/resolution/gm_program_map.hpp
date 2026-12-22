@@ -17,6 +17,10 @@ namespace wauvio {
         inline InstrumentPtr make_instrument() { return std::make_shared<T>(); }
 
         inline InstrumentPtr make_gm_instrument(int program) {
+#ifdef WAUVIO_NO_BUILTIN_INSTRUMENTS
+            (void)program;
+            return std::make_shared<wauvio::music::BasicSynthInstrument>();
+#else
             using namespace wauvio::instruments;
             switch (program & 0x7F) {
                 case 0:  return make_instrument<AcousticGrandPiano>();
@@ -149,9 +153,14 @@ namespace wauvio {
                 case 127: return make_instrument<Whip>();
                 default: return make_instrument<AcousticGrandPiano>();
             }
+#endif
         }
 
         inline InstrumentPtr make_gm_percussion_instrument(int note) {
+#ifdef WAUVIO_NO_BUILTIN_INSTRUMENTS
+            (void)note;
+            return std::make_shared<wauvio::music::BasicSynthInstrument>();
+#else
             using namespace wauvio::instruments;
             switch (note) {
                 case 27: return make_instrument<Claves>();
@@ -217,6 +226,7 @@ namespace wauvio {
                 case 87: return make_instrument<Surdo>();
                 default: return make_instrument<Woodblock>();
             }
+#endif
         }
 
         inline bool guess_program_from_name(const std::string& name, int& out_program) {

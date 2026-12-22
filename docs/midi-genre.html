@@ -30,6 +30,8 @@ music.setGenre(wauvio::midi::genre::with_strength(jazz, 0.5));   // half-way bet
 <ul>
 <li><code>find(name)</code> — a genre looked up by name or alias (case, spaces and punctuation ignored). A preset you added to the music-layer registry without a MIDI counterpart is returned with just its base profile.</li>
 <li><code>all()</code> — every genre, in the music-layer registry’s order.</li>
+<li><code>add(preset)</code> — registers (or replaces) a <code>MidiGenrePresetPtr</code> at runtime so custom presets join <code>find()</code> and <code>all()</code>.</li>
+<li>External <code>.wmgp</code> files (<code>wauvio/midi/genre/wmgp_format.hpp</code>, <code>.wmp</code> also accepted): load MIDI genre presets with <code>wmgp::register_file(path)</code> or <code>wmgp::load(path)</code>. See <a href="presets.html">Preset formats</a>.</li>
 <li><code>with_strength(preset, s)</code> — the same genre at a fraction of its strength (1 = unchanged, 0 = none). Kit and instrument choices are kept at 0.5 and above, dropped below.</li>
 </ul>
 <h2>Presets</h2>

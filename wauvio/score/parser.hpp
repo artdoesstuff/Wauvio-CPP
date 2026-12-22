@@ -1,0 +1,1356 @@
+#pragma once
+
+#include "types.hpp"
+
+#include <algorithm>
+#include <cctype>
+#include <cmath>
+#include <filesystem>
+#include <fstream>
+#include <sstream>
+#include <string>
+#include <unordered_map>
+#include <vector>
+
+namespace wauvio {
+    namespace score {
+        namespace detail {
+
+            inline std::string trim(const std::string& s) {
+                const size_t a = s.find_first_not_of(" \t\r\n");
+                if (a == std::string::npos) return {};
+                const size_t b = s.find_last_not_of(" \t\r\n");
+                return s.substr(a, b - a + 1);
+            }
+
+            inline std::string lower_ascii(std::string s) {
+                for (char& c : s) c = static_cast<char>(std::tolower(static_cast<unsigned char>(c)));
+                return s;
+            }
+
+            inline std::string unquote(const std::string& s) {
+                std::string t = trim(s);
+                if (t.size() >= 2 && ((t.front() == '"' && t.back() == '"') || (t.front() == '\'' && t.back() == '\'')))
+                    return t.substr(1, t.size() - 2);
+                return t;
+            }
+
+            /// Strip '#' or '//' comments without breaking sharp notes (C#4, F#m7) or quoted strings.
+            inline std::string strip_comment(const std::string& line) {
+                bool in_sq = false, in_dq = false;
+                for (size_t i = 0; i < line.size(); ++i) {
+                    const char c = line[i];
+                    if (c == '"' && !in_sq) { in_dq = !in_dq; continue; }
+                    if (c == '\'' && !in_dq) { in_sq = !in_sq; continue; }
+                    if (in_sq || in_dq) continue;
+                    if (c == '/' && i + 1 < line.size() && line[i + 1] == '/') {
+                        return line.substr(0, i);
+                    }
+                    if (c == '#') {
+                        const bool at_start = (i == 0);
+                        const bool after_ws = (!at_start && std::isspace(static_cast<unsigned char>(line[i - 1])));
+                        if (at_start || after_ws) {
+                            return line.substr(0, i);
+                        }
+                    }
+                }
+                return line;
+            }
+
+            /// Tokenize a line respecting quotes, parentheses (...), curly braces {...}, and brackets [...].
+            inline std::vector<std::string> tokenize_expr(const std::string& s) {
+                std::vector<std::string> out;
+                size_t i = 0, n = s.size();
+                while (i < n) {
+                    while (i < n && std::isspace(static_cast<unsigned char>(s[i]))) ++i;
+                    if (i >= n) break;
+                    if (s[i] == '|') { ++i; continue; } // barline visual separator
+                    if (s[i] == '[' || s[i] == ']') {
+                        if (s[i] == ']' && i + 1 < n && s[i + 1] == '*') {
+                            size_t j = i + 2;
+                            while (j < n && std::isdigit(static_cast<unsigned char>(s[j]))) ++j;
+                            out.push_back(s.substr(i, j - i));
+                            i = j;
+                        } else {
+                            out.push_back(std::string(1, s[i]));
+                            ++i;
+                        }
+                        continue;
+                    }
+                    if (s[i] == '"' || s[i] == '\'') {
+                        const char q = s[i];
+                        size_t j = i + 1;
+                        while (j < n && s[j] != q) ++j;
+                        if (j < n) ++j;
+                        out.push_back(s.substr(i, j - i));
+                        i = j;
+                        continue;
+                    }
+                    size_t start = i;
+                    int paren = 0, brace = 0;
+                    while (i < n) {
+                        const char c = s[i];
+                        if (c == '(') ++paren;
+                        else if (c == ')' && paren > 0) --paren;
+                        else if (c == '{') ++brace;
+                        else if (c == '}' && brace > 0) --brace;
+                        else if (paren == 0 && brace == 0 && (std::isspace(static_cast<unsigned char>(c)) || c == '[' || c == ']' || c == '|'))
+                            break;
+                        ++i;
+                    }
+                    if (i > start) out.push_back(s.substr(start, i - start));
+                }
+                return out;
+            }
+
+            /// Expand `[ ... ]*N` repeat groups (supports nesting).
+            inline std::vector<std::string> expand_repeats(const std::vector<std::string>& toks, int line_no) {
+                struct Frame { std::vector<std::string> items; };
+                std::vector<Frame> stack;
+                stack.push_back(Frame{});
+                for (const auto& t : toks) {
+                    if (t == "[") {
+                        stack.push_back(Frame{});
+                    } else if (!t.empty() && t[0] == ']') {
+                        if (stack.size() <= 1)
+                            throw ScoreError("wscore line " + std::to_string(line_no) + ": unmatched ']'");
+                        int rep = 1;
+                        if (t.size() > 2 && t[1] == '*') {
+                            try { rep = std::stoi(t.substr(2)); }
+                            catch (...) { throw ScoreError("wscore line " + std::to_string(line_no) + ": bad repeat count in '" + t + "'"); }
+                            if (rep < 0 || rep > 256)
+                                throw ScoreError("wscore line " + std::to_string(line_no) + ": repeat count out of range (0..256)");
+                        }
+                        auto group = std::move(stack.back().items);
+                        stack.pop_back();
+                        for (int r = 0; r < rep; ++r) {
+                            stack.back().items.insert(stack.back().items.end(), group.begin(), group.end());
+                        }
+                    } else {
+                        stack.back().items.push_back(t);
+                    }
+                }
+                if (stack.size() != 1)
+                    throw ScoreError("wscore line " + std::to_string(line_no) + ": unclosed '['");
+                return stack.back().items;
+            }
+
+            inline bool parse_dynamics(const std::string& raw, wauvio::music::Dynamics& out) {
+                using D = wauvio::music::Dynamics;
+                std::string s = lower_ascii(raw);
+                if (!s.empty() && s[0] == '@') s.erase(0, 1);
+                if (s == "ppp") { out = D::ppp; return true; }
+                if (s == "pp")  { out = D::pp;  return true; }
+                if (s == "p")   { out = D::p;   return true; }
+                if (s == "mp")  { out = D::mp;  return true; }
+                if (s == "mf")  { out = D::mf;  return true; }
+                if (s == "f")   { out = D::f;   return true; }
+                if (s == "ff")  { out = D::ff;  return true; }
+                if (s == "fff") { out = D::fff; return true; }
+                return false;
+            }
+
+            inline bool parse_articulation(const std::string& raw, wauvio::music::Articulation& out) {
+                using A = wauvio::music::Articulation;
+                std::string s = lower_ascii(raw);
+                if (!s.empty() && s[0] == '!') s.erase(0, 1);
+                if (s == "sustain" || s == "norm" || s == "normal") { out = A::Sustain; return true; }
+                if (s == "legato" || s == "leg")    { out = A::Legato; return true; }
+                if (s == "staccato" || s == "stac") { out = A::Staccato; return true; }
+                if (s == "marcato" || s == "marc")  { out = A::Marcato; return true; }
+                if (s == "accent" || s == "acc")    { out = A::Accent; return true; }
+                if (s == "soft")                    { out = A::Soft; return true; }
+                if (s == "hard")                    { out = A::Hard; return true; }
+                if (s == "pizz" || s == "pizzicato"){ out = A::Pizzicato; return true; }
+                if (s == "trem" || s == "tremolo")  { out = A::Tremolo; return true; }
+                if (s == "pm" || s == "palmmute")   { out = A::PalmMute; return true; }
+                if (s == "harm" || s == "harmonic") { out = A::Harmonic; return true; }
+                if (s == "mute" || s == "muted")    { out = A::Muted; return true; }
+                if (s == "fall")                    { out = A::Fall; return true; }
+                if (s == "doit")                    { out = A::Doit; return true; }
+                if (s == "flutter")                 { out = A::FlutterTongue; return true; }
+                if (s == "rim" || s == "rimshot")   { out = A::Rimshot; return true; }
+                if (s == "spicc" || s == "spiccato"){ out = A::Spiccato; return true; }
+                if (s == "stab")                    { out = A::ShortStab; return true; }
+                if (s == "whisper")                 { out = A::Whisper; return true; }
+                if (s == "breath")                  { out = A::Breath; return true; }
+                if (s == "hum" || s == "humming")   { out = A::Humming; return true; }
+                return false;
+            }
+
+            /// Parse a duration string like "/4", "/8.", "/8t", "/2", "/16", or "/1.5b" (explicit beats).
+            inline bool parse_duration_spec(const std::string& raw, double& out_beats) {
+                if (raw.empty()) return false;
+                std::string s = raw;
+                if (s[0] == '/') s.erase(0, 1);
+                if (s.empty()) return false;
+
+                // Explicit beats: e.g. 1.5b or 3b
+                if (s.back() == 'b' || s.back() == 'B') {
+                    try {
+                        const double b = std::stod(s.substr(0, s.size() - 1));
+                        if (!std::isfinite(b) || b <= 0.0) return false;
+                        out_beats = b;
+                        return true;
+                    } catch (...) { return false; }
+                }
+
+                int dots = 0;
+                bool triplet = false;
+                while (!s.empty() && (s.back() == '.' || s.back() == 't' || s.back() == 'T')) {
+                    if (s.back() == '.') ++dots;
+                    else triplet = true;
+                    s.pop_back();
+                }
+                if (s.empty()) return false;
+                double denom = 0.0;
+                try {
+                    size_t pos = 0;
+                    denom = std::stod(s, &pos);
+                    if (pos != s.size() || !std::isfinite(denom) || denom <= 0.0) return false;
+                } catch (...) { return false; }
+
+                double beats = 4.0 / denom;
+                double add = beats * 0.5;
+                for (int d = 0; d < dots; ++d) { beats += add; add *= 0.5; }
+                if (triplet) beats *= (2.0 / 3.0);
+                out_beats = beats;
+                return true;
+            }
+
+            /// Parse pitch class from start of string (e.g. "C#", "Bb", "F"). Returns consumed chars.
+            inline size_t parse_pitch_class_prefix(const std::string& s, int& pc) {
+                if (s.empty()) return 0;
+                const char ch = static_cast<char>(std::toupper(static_cast<unsigned char>(s[0])));
+                int base = -1;
+                switch (ch) {
+                    case 'C': base = 0; break;
+                    case 'D': base = 2; break;
+                    case 'E': base = 4; break;
+                    case 'F': base = 5; break;
+                    case 'G': base = 7; break;
+                    case 'A': base = 9; break;
+                    case 'B': base = 11; break;
+                    default: return 0;
+                }
+                size_t used = 1;
+                if (used < s.size()) {
+                    if (s[used] == '#') { base = (base + 1) % 12; ++used; }
+                    else if (s[used] == 'b') { base = (base + 11) % 12; ++used; }
+                }
+                pc = base;
+                return used;
+            }
+
+            /// Parse a single pitch like "C4", "F#5", "Bb3", "m60".
+            inline bool parse_single_pitch(const std::string& s, int& midi_out) {
+                if (s.empty()) return false;
+                if ((s[0] == 'm' || s[0] == 'M') && s.size() >= 2 && (std::isdigit(static_cast<unsigned char>(s[1])) || s[1] == '-')) {
+                    try {
+                        size_t pos = 0;
+                        int m = std::stoi(s.substr(1), &pos);
+                        if (pos + 1 != s.size() || m < 0 || m > 127) return false;
+                        midi_out = m;
+                        return true;
+                    } catch (...) { return false; }
+                }
+                int pc = 0;
+                const size_t used = parse_pitch_class_prefix(s, pc);
+                if (used == 0 || used >= s.size()) return false;
+                try {
+                    size_t pos = 0;
+                    int oct = std::stoi(s.substr(used), &pos);
+                    if (used + pos != s.size() || oct < -1 || oct > 9) return false;
+                    const int m = (oct + 1) * 12 + pc;
+                    if (m < 0 || m > 127) return false;
+                    midi_out = m;
+                    return true;
+                } catch (...) { return false; }
+            }
+
+            /// Parse a chord symbol like "Cmaj7", "Am7", "F#m", "Bbadd9", "Gsus4", "Ddim", "C/E".
+            inline bool parse_chord_symbol(const std::string& raw, int default_octave, std::vector<int>& out_notes) {
+                if (raw.empty() || !std::isupper(static_cast<unsigned char>(raw[0]))) return false;
+                int root_pc = 0;
+                const size_t used = parse_pitch_class_prefix(raw, root_pc);
+                if (used == 0) return false;
+
+                std::string qual = raw.substr(used);
+                // Must NOT look like a pitched note (e.g. C4, F#-1)
+                if (!qual.empty() && (std::isdigit(static_cast<unsigned char>(qual[0])) || qual[0] == '-'))
+                    return false;
+
+                int bass_pc = -1;
+                const size_t slash = qual.find('/');
+                if (slash != std::string::npos) {
+                    int bpc = 0;
+                    const std::string bstr = qual.substr(slash + 1);
+                    const size_t bused = parse_pitch_class_prefix(bstr, bpc);
+                    if (bused != 0 && bused == bstr.size()) {
+                        bass_pc = bpc;
+                        qual = qual.substr(0, slash);
+                    } else {
+                        return false;
+                    }
+                }
+
+                std::vector<int> iv;
+                if (qual.empty() || qual == "maj" || qual == "M")        iv = {0, 4, 7};
+                else if (qual == "m" || qual == "min")                   iv = {0, 3, 7};
+                else if (qual == "5" || qual == "pow")                   iv = {0, 7, 12};
+                else if (qual == "dim")                                  iv = {0, 3, 6};
+                else if (qual == "aug" || qual == "+")                   iv = {0, 4, 8};
+                else if (qual == "sus2")                                 iv = {0, 2, 7};
+                else if (qual == "sus4" || qual == "sus")                iv = {0, 5, 7};
+                else if (qual == "6")                                    iv = {0, 4, 7, 9};
+                else if (qual == "m6")                                   iv = {0, 3, 7, 9};
+                else if (qual == "7")                                    iv = {0, 4, 7, 10};
+                else if (qual == "maj7" || qual == "M7")                 iv = {0, 4, 7, 11};
+                else if (qual == "m7" || qual == "min7")                 iv = {0, 3, 7, 10};
+                else if (qual == "mMaj7")                                iv = {0, 3, 7, 11};
+                else if (qual == "dim7")                                 iv = {0, 3, 6, 9};
+                else if (qual == "m7b5" || qual == "halfdim")            iv = {0, 3, 6, 10};
+                else if (qual == "add9")                                 iv = {0, 4, 7, 14};
+                else if (qual == "madd9")                                iv = {0, 3, 7, 14};
+                else if (qual == "9")                                    iv = {0, 4, 7, 10, 14};
+                else if (qual == "maj9" || qual == "M9")                 iv = {0, 4, 7, 11, 14};
+                else if (qual == "m9")                                   iv = {0, 3, 7, 10, 14};
+                else if (qual == "7sus4")                                iv = {0, 5, 7, 10};
+                else return false;
+
+                const int root_midi = std::clamp((default_octave + 1) * 12 + root_pc, 24, 96);
+                out_notes.clear();
+                if (bass_pc >= 0 && bass_pc != root_pc) {
+                    int b = (default_octave) * 12 + bass_pc;
+                    while (b >= root_midi) b -= 12;
+                    if (b >= 24) out_notes.push_back(b);
+                }
+                for (int semis : iv) {
+                    const int m = root_midi + semis;
+                    if (m >= 0 && m <= 127) out_notes.push_back(m);
+                }
+                return !out_notes.empty();
+            }
+
+            /// Map friendly drum piece names to General MIDI percussion note numbers.
+            inline int resolve_drum_note(const std::string& raw) {
+                const std::string s = lower_ascii(raw);
+                if (s == "kick" || s == "bd" || s == "bassdrum")         return 36;
+                if (s == "kick2")                                        return 35;
+                if (s == "rim" || s == "sidestick")                      return 37;
+                if (s == "snare" || s == "sd")                           return 38;
+                if (s == "clap" || s == "cp" || s == "handclap")         return 39;
+                if (s == "snare2" || s == "esnare")                      return 40;
+                if (s == "ftom" || s == "lowfloortom")                   return 41;
+                if (s == "hat" || s == "ch" || s == "hihat" || s == "hh")return 42;
+                if (s == "ftom2" || s == "hifloortom")                   return 43;
+                if (s == "pedal" || s == "ph" || s == "pedalhat")        return 44;
+                if (s == "ltom" || s == "lowtom")                        return 45;
+                if (s == "ohat" || s == "oh" || s == "openhat")          return 46;
+                if (s == "mtom" || s == "midtom")                        return 47;
+                if (s == "mtom2")                                        return 48;
+                if (s == "crash" || s == "cr")                           return 49;
+                if (s == "htom" || s == "hitom")                         return 50;
+                if (s == "ride" || s == "rd")                            return 51;
+                if (s == "china")                                        return 52;
+                if (s == "bell" || s == "ridebell")                      return 53;
+                if (s == "tamb" || s == "tambourine")                    return 54;
+                if (s == "splash")                                       return 55;
+                if (s == "cowbell" || s == "cb")                         return 56;
+                if (s == "crash2")                                       return 57;
+                if (s == "ride2")                                        return 59;
+                if (s == "bongo" || s == "hbongo")                       return 60;
+                if (s == "lbongo")                                       return 61;
+                if (s == "conga" || s == "hconga")                       return 63;
+                if (s == "lconga")                                       return 64;
+                if (s == "timbale")                                      return 65;
+                if (s == "agogo")                                        return 67;
+                if (s == "cabasa")                                       return 69;
+                if (s == "shaker" || s == "maracas")                     return 70;
+                if (s == "clave" || s == "claves")                       return 75;
+                if (s == "woodblock" || s == "wb")                       return 76;
+                if (s == "triangle")                                     return 81;
+                if (s.size() >= 2 && (s[0] == 'n' || s[0] == 'm') && std::isdigit(static_cast<unsigned char>(s[1]))) {
+                    try { return std::clamp(std::stoi(s.substr(1)), 0, 127); } catch (...) {}
+                }
+                if (!s.empty() && std::isdigit(static_cast<unsigned char>(s[0]))) {
+                    try { return std::clamp(std::stoi(s), 0, 127); } catch (...) {}
+                }
+                return -1;
+            }
+
+            /// Bjorklund's algorithm for Euclidean rhythms E(k, n, rot).
+            inline std::vector<bool> euclidean_rhythm(int k, int n, int rot = 0) {
+                if (n <= 0) return {};
+                k = std::clamp(k, 0, n);
+                if (k == 0) return std::vector<bool>(static_cast<size_t>(n), false);
+                if (k == n) return std::vector<bool>(static_cast<size_t>(n), true);
+
+                std::vector<std::vector<bool>> seqs;
+                seqs.reserve(static_cast<size_t>(n));
+                for (int i = 0; i < k; ++i) seqs.push_back({true});
+                for (int i = k; i < n; ++i) seqs.push_back({false});
+
+                int count_ones = k;
+                int count_rem  = n - k;
+                while (count_rem > 1) {
+                    const int pairs = std::min(count_ones, count_rem);
+                    for (int i = 0; i < pairs; ++i) {
+                        const auto& tail = seqs.back();
+                        seqs[static_cast<size_t>(i)].insert(seqs[static_cast<size_t>(i)].end(), tail.begin(), tail.end());
+                        seqs.pop_back();
+                    }
+                    count_ones = pairs;
+                    count_rem  = static_cast<int>(seqs.size()) - pairs;
+                }
+
+                std::vector<bool> pat;
+                pat.reserve(static_cast<size_t>(n));
+                for (const auto& s : seqs) pat.insert(pat.end(), s.begin(), s.end());
+
+                if (rot != 0 && !pat.empty()) {
+                    const int r = ((rot % n) + n) % n;
+                    std::rotate(pat.begin(), pat.begin() + (n - r) % n, pat.end());
+                }
+                return pat;
+            }
+
+            /// Parse FX spec like `reverb(decay=1.8,mix=0.25)` or `comp(-18,4)` or `reverb`.
+            inline bool parse_fx_spec(const std::string& raw, FxSpec& out) {
+                std::string s = trim(raw);
+                if (s.empty()) return false;
+                out = FxSpec{};
+                const size_t lp = s.find('(');
+                if (lp == std::string::npos) {
+                    out.name = lower_ascii(s);
+                    return !out.name.empty();
+                }
+                const size_t rp = s.rfind(')');
+                if (rp == std::string::npos || rp < lp) return false;
+                out.name = lower_ascii(trim(s.substr(0, lp)));
+                const std::string body = s.substr(lp + 1, rp - lp - 1);
+                std::istringstream is(body);
+                std::string item;
+                while (std::getline(is, item, ',')) {
+                    item = trim(item);
+                    if (item.empty()) continue;
+                    const size_t eq = item.find('=');
+                    if (eq != std::string::npos) {
+                        const std::string k = lower_ascii(trim(item.substr(0, eq)));
+                        const std::string v = unquote(item.substr(eq + 1));
+                        out.named_str[k] = v;
+                        try { out.named[k] = std::stod(v); } catch (...) {}
+                    } else {
+                        try { out.positional.push_back(std::stod(item)); } catch (...) {}
+                    }
+                }
+                return !out.name.empty();
+            }
+
+            /// Parse a single melodic/vocal note token (e.g. `C4/8`, `F#4~A4:き/4.`, `(C4 E4 G4)/2@ff!stac`, `Cmaj7/2`).
+            struct ParseCursor {
+                double beat           = 0.0;
+                double default_dur    = 1.0; // quarter note
+                int    default_octave = 4;
+                int    transpose      = 0;
+                wauvio::music::Dynamics     dyn = wauvio::music::Dynamics::mf;
+                wauvio::music::Articulation art = wauvio::music::Articulation::Sustain;
+                double expression     = 1.0;
+                double drum_step      = 0.25; // 16th note
+            };
+
+            inline void parse_melodic_token(const std::string& raw_tok,
+                                            TrackDef& track,
+                                            ParseCursor& cur,
+                                            int line_no)
+            {
+                if (raw_tok.empty()) return;
+
+                // Standalone dynamic or articulation state toggles
+                if (raw_tok[0] == '@') {
+                    wauvio::music::Dynamics d;
+                    if (parse_dynamics(raw_tok, d)) { cur.dyn = d; return; }
+                }
+                if (raw_tok[0] == '!') {
+                    wauvio::music::Articulation a;
+                    if (parse_articulation(raw_tok, a)) { cur.art = a; return; }
+                }
+
+                // Standalone note-modifier attached to previous event (e.g. `vib=0.5,5.5,0.15`, `novib`, `porta=0.05`, `orn=scoop`, `expr=0.8`)
+                auto apply_extra_to = [&](NoteEvent& ev, const std::string& ex) -> bool {
+                    const std::string lx = lower_ascii(ex);
+                    if (lx == "novib") { ev.vibrato_depth = 0.0f; return true; }
+                    if (lx.rfind("vib=", 0) == 0) {
+                        float d = 0.35f, rt = -1.f, dl = -1.f;
+                        std::sscanf(ex.c_str() + 4, "%f,%f,%f", &d, &rt, &dl);
+                        ev.vibrato_depth = d; ev.vibrato_rate = rt; ev.vibrato_delay = dl;
+                        return true;
+                    }
+                    if (lx.rfind("porta=", 0) == 0) { ev.portamento = std::stof(ex.substr(6)); return true; }
+                    if (lx.rfind("expr=", 0) == 0)  { ev.expression = std::stod(ex.substr(5)); return true; }
+                    if (lx.rfind("orn=", 0) == 0) {
+                        const std::string v = ex.substr(4);
+                        const size_t c = v.find(',');
+                        ev.ornament = (c == std::string::npos) ? v : v.substr(0, c);
+                        if (c != std::string::npos) ev.ornament_depth = std::stof(v.substr(c + 1));
+                        return true;
+                    }
+                    if (lx.rfind("persona=", 0) == 0) {
+                        const std::string v = ex.substr(8);
+                        const size_t c = v.find(',');
+                        ev.persona = (c == std::string::npos) ? v : v.substr(0, c);
+                        if (c != std::string::npos) ev.persona_amount = std::stof(v.substr(c + 1));
+                        return true;
+                    }
+                    if (lx.rfind("phrasing=", 0) == 0) {
+                        const std::string v = ex.substr(9);
+                        const size_t c = v.find(',');
+                        ev.phrasing = (c == std::string::npos) ? v : v.substr(0, c);
+                        if (c != std::string::npos) ev.phrasing_amount = std::stof(v.substr(c + 1));
+                        return true;
+                    }
+                    return false;
+                };
+
+                if (!track.events.empty()) {
+                    if (raw_tok == "novib" || raw_tok.find('=') != std::string::npos) {
+                        if (apply_extra_to(track.events.back(), raw_tok)) return;
+                    }
+                }
+
+                // Split out inline modifiers (@dyn, !art) and :lyric and /duration
+                // Respect (...) and {...} so we don't split inside them.
+                std::string tok = raw_tok;
+                wauvio::music::Dynamics note_dyn = cur.dyn;
+                wauvio::music::Articulation note_art = cur.art;
+                std::string lyric;
+                double dur_beats = cur.default_dur;
+                bool has_explicit_dur = false;
+
+                // Extract trailing @dyn or !art outside () and {}
+                auto strip_suffix = [&](char marker, std::string& extracted) -> bool {
+                    int par = 0, br = 0;
+                    for (size_t i = 0; i < tok.size(); ++i) {
+                        if (tok[i] == '(') ++par;
+                        else if (tok[i] == ')' && par > 0) --par;
+                        else if (tok[i] == '{') ++br;
+                        else if (tok[i] == '}' && br > 0) --br;
+                        else if (par == 0 && br == 0 && tok[i] == marker && i > 0) {
+                            size_t end = i + 1;
+                            while (end < tok.size() && tok[end] != '@' && tok[end] != '!' && tok[end] != '/' && tok[end] != ':') ++end;
+                            extracted = tok.substr(i, end - i);
+                            tok.erase(i, end - i);
+                            return true;
+                        }
+                    }
+                    return false;
+                };
+
+                std::string ex;
+                while (strip_suffix('@', ex)) {
+                    if (!parse_dynamics(ex, note_dyn))
+                        throw ScoreError("wscore line " + std::to_string(line_no) + ": unknown dynamic '" + ex + "'");
+                }
+                while (strip_suffix('!', ex)) {
+                    if (!parse_articulation(ex, note_art))
+                        throw ScoreError("wscore line " + std::to_string(line_no) + ": unknown articulation '" + ex + "'");
+                }
+
+                // Extract :lyric (supports C4:あ/8 and C4/8:あ and C4:{k a}/8)
+                {
+                    int par = 0, br = 0;
+                    for (size_t i = 0; i < tok.size(); ++i) {
+                        if (tok[i] == '(') ++par;
+                        else if (tok[i] == ')' && par > 0) --par;
+                        else if (tok[i] == '{') ++br;
+                        else if (tok[i] == '}' && br > 0) --br;
+                        else if (par == 0 && br == 0 && tok[i] == ':') {
+                            size_t end = i + 1;
+                            int lbr = 0;
+                            while (end < tok.size()) {
+                                if (tok[end] == '{') ++lbr;
+                                else if (tok[end] == '}' && lbr > 0) --lbr;
+                                else if (lbr == 0 && tok[end] == '/') break;
+                                ++end;
+                            }
+                            lyric = unquote(tok.substr(i + 1, end - (i + 1)));
+                            tok.erase(i, end - i);
+                            break;
+                        }
+                    }
+                }
+
+                // Extract /duration (from the LAST '/' outside (), provided it parses as a duration — so slash chords like C/G/2 work!)
+                {
+                    int par = 0;
+                    size_t last_slash = std::string::npos;
+                    for (size_t i = 0; i < tok.size(); ++i) {
+                        if (tok[i] == '(') ++par;
+                        else if (tok[i] == ')' && par > 0) --par;
+                        else if (par == 0 && tok[i] == '/') last_slash = i;
+                    }
+                    if (last_slash != std::string::npos) {
+                        double d = 0.0;
+                        if (parse_duration_spec(tok.substr(last_slash), d)) {
+                            dur_beats = d;
+                            has_explicit_dur = true;
+                            tok.erase(last_slash);
+                        }
+                    }
+                }
+                if (has_explicit_dur) cur.default_dur = dur_beats;
+
+                // Tie/extend previous note (`-` or `-/8`)
+                if (tok == "-") {
+                    if (!track.events.empty()) {
+                        track.events.back().duration_beats += dur_beats;
+                    }
+                    cur.beat += dur_beats;
+                    return;
+                }
+
+                // Rest (`r`, `R`, `_`, `.`)
+                if (tok == "r" || tok == "R" || tok == "_" || tok == ".") {
+                    cur.beat += dur_beats;
+                    return;
+                }
+
+                NoteEvent ev;
+                ev.start_beat     = cur.beat;
+                ev.duration_beats = dur_beats;
+                ev.dynamics       = note_dyn;
+                ev.articulation   = note_art;
+                ev.expression     = cur.expression;
+                ev.lyric          = lyric;
+
+                // Explicit chord `(C4 E4 G4)`
+                if (tok.size() >= 2 && tok.front() == '(' && tok.back() == ')') {
+                    std::istringstream cis(tok.substr(1, tok.size() - 2));
+                    std::string p;
+                    while (cis >> p) {
+                        int m = 0;
+                        if (!parse_single_pitch(p, m))
+                            throw ScoreError("wscore line " + std::to_string(line_no) + ": invalid pitch '" + p + "' inside chord '" + raw_tok + "'");
+                        ev.midi_notes.push_back(std::clamp(m + cur.transpose, 0, 127));
+                    }
+                }
+                // Glide `C4~E4`
+                else if (const size_t tilde = tok.find('~'); tilde != std::string::npos) {
+                    int m0 = 0, m1 = 0;
+                    if (!parse_single_pitch(tok.substr(0, tilde), m0) ||
+                        !parse_single_pitch(tok.substr(tilde + 1), m1))
+                        throw ScoreError("wscore line " + std::to_string(line_no) + ": invalid glide '" + raw_tok + "'");
+                    ev.glide_from_midi = std::clamp(m0 + cur.transpose, 0, 127);
+                    ev.midi_notes.push_back(std::clamp(m1 + cur.transpose, 0, 127));
+                }
+                // Single pitch `C4`, `F#5`, `m60`
+                else {
+                    int m = 0;
+                    if (parse_single_pitch(tok, m)) {
+                        ev.midi_notes.push_back(std::clamp(m + cur.transpose, 0, 127));
+                    } else {
+                        // Try chord symbol `Cmaj7`, `Am7`, `F#m`, `C/G`
+                        std::vector<int> cnotes;
+                        if (parse_chord_symbol(tok, cur.default_octave, cnotes)) {
+                            for (int cn : cnotes) ev.midi_notes.push_back(std::clamp(cn + cur.transpose, 0, 127));
+                        } else {
+                            throw ScoreError("wscore line " + std::to_string(line_no) + ": unrecognized token '" + raw_tok + "'");
+                        }
+                    }
+                }
+
+                track.events.push_back(std::move(ev));
+                cur.beat += dur_beats;
+            }
+
+            /// Parse a drum grid / Euclidean line into a Drums track, returning the total beats spanned by this lane.
+            inline double parse_drum_lane(int drum_midi,
+                                          const std::string& pattern_str,
+                                          TrackDef& track,
+                                          double lane_start_beat,
+                                          double step_beats,
+                                          int line_no)
+            {
+                std::string s = trim(pattern_str);
+                if (s.empty()) return 0.0;
+
+                // Optional trailing dynamic override `@ff`
+                wauvio::music::Dynamics default_dyn = wauvio::music::Dynamics::mf;
+                double offset = 0.0;
+
+                // Tokenize so we can support combinations like `E(5,16) E(3,16)` or `x... x...` or `E(4,16)*2`
+                auto toks = expand_repeats(tokenize_expr(s), line_no);
+                for (const auto& t : toks) {
+                    if (t.empty()) continue;
+                    if (t[0] == '@') {
+                        parse_dynamics(t, default_dyn);
+                        continue;
+                    }
+                    // Euclidean rhythm E(k,n) or E(k,n,rot) with optional *rep
+                    if ((t[0] == 'E' || t[0] == 'e') && t.size() >= 5 && t[1] == '(') {
+                        const size_t rp = t.find(')');
+                        if (rp == std::string::npos)
+                            throw ScoreError("wscore line " + std::to_string(line_no) + ": malformed Euclidean rhythm '" + t + "'");
+                        int k = 0, n = 0, rot = 0;
+                        const std::string args = t.substr(2, rp - 2);
+                        const int cnt = std::sscanf(args.c_str(), "%d,%d,%d", &k, &n, &rot);
+                        if (cnt < 2 || n <= 0)
+                            throw ScoreError("wscore line " + std::to_string(line_no) + ": Euclidean rhythm needs E(k,n[,rot]) in '" + t + "'");
+                        int rep = 1;
+                        if (rp + 1 < t.size() && t[rp + 1] == '*') {
+                            try { rep = std::stoi(t.substr(rp + 2)); } catch (...) { rep = 1; }
+                        }
+                        auto pat = euclidean_rhythm(k, n, rot);
+                        for (int r = 0; r < rep; ++r) {
+                            for (size_t i = 0; i < pat.size(); ++i) {
+                                if (pat[i]) {
+                                    NoteEvent ev;
+                                    ev.start_beat     = lane_start_beat + offset;
+                                    ev.duration_beats = step_beats;
+                                    ev.midi_notes     = { drum_midi };
+                                    ev.dynamics       = default_dyn;
+                                    track.events.push_back(std::move(ev));
+                                }
+                                offset += step_beats;
+                            }
+                        }
+                        continue;
+                    }
+
+                    // Step-grid string: X (ff), x (mf), o (p), g (pp), . / _ / - (rest)
+                    for (char c : t) {
+                        if (c == '|' || c == ' ' || c == '\t') continue;
+                        if (c == '.' || c == '_' || c == '-') {
+                            offset += step_beats;
+                        } else if (c == 'X' || c == 'x' || c == 'o' || c == 'O' || c == 'g' || c == 'G' || c == '1') {
+                            NoteEvent ev;
+                            ev.start_beat     = lane_start_beat + offset;
+                            ev.duration_beats = step_beats;
+                            ev.midi_notes     = { drum_midi };
+                            if (c == 'X') ev.dynamics = wauvio::music::Dynamics::ff;
+                            else if (c == 'o' || c == 'O') ev.dynamics = wauvio::music::Dynamics::p;
+                            else if (c == 'g' || c == 'G') ev.dynamics = wauvio::music::Dynamics::pp;
+                            else ev.dynamics = default_dyn;
+                            track.events.push_back(std::move(ev));
+                            offset += step_beats;
+                        } else if (c == '0') {
+                            offset += step_beats;
+                        } else {
+                            throw ScoreError("wscore line " + std::to_string(line_no) + ": unexpected drum grid char '" + std::string(1, c) + "'");
+                        }
+                    }
+                }
+                return offset;
+            }
+
+            struct PatternBlock {
+                std::vector<std::pair<int, std::string>> lines;
+            };
+
+            struct SectionBlock {
+                std::string name;
+                double explicit_bars = -1.0;
+                std::vector<std::pair<int, std::string>> lines;
+            };
+
+            inline void parse_track_options(TrackDef& tr, const std::vector<std::string>& opts, int line_no) {
+                for (const auto& o : opts) {
+                    const std::string lo = lower_ascii(o);
+                    if (lo == "mute") { tr.mute = true; continue; }
+                    if (lo == "solo") { tr.solo = true; continue; }
+                    if (lo == "humanize") { tr.vocal_humanize = true; continue; }
+                    const size_t eq = o.find('=');
+                    if (eq == std::string::npos) continue;
+                    const std::string k = lower_ascii(o.substr(0, eq));
+                    const std::string v = unquote(o.substr(eq + 1));
+                    try {
+                        if (k == "gain" || k == "vol")       tr.gain = std::stof(v);
+                        else if (k == "pan")                 tr.pan = std::clamp(std::stof(v), -1.0f, 1.0f);
+                        else if (k == "oct" || k == "octave")tr.default_octave = std::stoi(v);
+                        else if (k == "transpose" || k == "tr") tr.transpose = std::stoi(v);
+                        else if (k == "swing")               tr.swing = std::clamp(std::stod(v), 0.0, 1.0);
+                        else if (k == "natural")             tr.vocal_natural = std::stof(v);
+                        else if (k == "double" || k == "doubles") tr.vocal_doubles = std::stoi(v);
+                        else if (k == "chain")               tr.vocal_chain = v;
+                        else if (k == "seed")                tr.vocal_seed = static_cast<unsigned>(std::stoul(v));
+                        else if (k == "auto_expression")     tr.vocal_auto_expression = (lower_ascii(v) != "off" && v != "0" && lower_ascii(v) != "false");
+                        else if (k == "persona") {
+                            const size_t c = v.find(',');
+                            tr.vocal_persona = (c == std::string::npos) ? v : v.substr(0, c);
+                            if (c != std::string::npos) tr.vocal_persona_amount = std::stof(v.substr(c + 1));
+                        } else if (k == "phrasing") {
+                            const size_t c = v.find(',');
+                            tr.vocal_phrasing = (c == std::string::npos) ? v : v.substr(0, c);
+                            if (c != std::string::npos) tr.vocal_phrasing_amount = std::stof(v.substr(c + 1));
+                        } else if (k == "harmony") {
+                            HarmonySpec h;
+                            std::sscanf(v.c_str(), "%d,%f,%f", &h.semitones, &h.pan, &h.gain);
+                            tr.vocal_harmonies.push_back(h);
+                        } else if (k == "fx") {
+                            FxSpec fx;
+                            if (parse_fx_spec(v, fx)) tr.fx.push_back(std::move(fx));
+                        }
+                    } catch (...) {
+                        throw ScoreError("wscore line " + std::to_string(line_no) + ": bad track option '" + o + "'");
+                    }
+                }
+            }
+
+            inline void parse_track_body_lines(TrackDef& tr,
+                                               const std::vector<std::pair<int, std::string>>& lines,
+                                               const std::unordered_map<std::string, PatternBlock>& patterns,
+                                               ParseCursor& cur,
+                                               double base_beat_offset,
+                                               int meter_num,
+                                               int depth = 0)
+            {
+                if (depth > 12) throw ScoreError("wscore: pattern recursion limit exceeded");
+                double drum_lane_base = cur.beat;
+                double drum_lane_max  = 0.0;
+                auto flush_drum_lanes = [&]() {
+                    if (drum_lane_max > 0.0) {
+                        cur.beat = drum_lane_base + drum_lane_max;
+                        drum_lane_base = cur.beat;
+                        drum_lane_max = 0.0;
+                    }
+                };
+
+                for (const auto& [ln, raw_line] : lines) {
+                    const std::string line = trim(strip_comment(raw_line));
+                    if (line.empty()) {
+                        if (tr.kind == TrackKind::Drums) flush_drum_lanes();
+                        continue;
+                    }
+                    if (line == "---") {
+                        if (tr.kind == TrackKind::Drums) flush_drum_lanes();
+                        continue;
+                    }
+
+                    std::istringstream is(line);
+                    std::string head;
+                    is >> head;
+                    const std::string lhead = lower_ascii(head);
+                    std::string rest;
+                    std::getline(is, rest);
+                    rest = trim(rest);
+
+                    // Shared track directives
+                    if (lhead == "gain" || lhead == "vol") { tr.gain = std::stof(rest); continue; }
+                    if (lhead == "pan")       { tr.pan = std::clamp(std::stof(rest), -1.0f, 1.0f); continue; }
+                    if (lhead == "oct" || lhead == "octave") { cur.default_octave = std::stoi(rest); tr.default_octave = cur.default_octave; continue; }
+                    if (lhead == "transpose") { cur.transpose = std::stoi(rest); continue; }
+                    if (lhead == "swing")     { tr.swing = std::clamp(std::stod(rest), 0.0, 1.0); continue; }
+                    if (lhead == "len" || lhead == "length") {
+                        double d = 0.0;
+                        if (!parse_duration_spec(rest, d))
+                            throw ScoreError("wscore line " + std::to_string(ln) + ": bad len '" + rest + "'");
+                        cur.default_dur = d;
+                        continue;
+                    }
+                    if (lhead == "step") {
+                        double d = 0.0;
+                        if (!parse_duration_spec(rest, d))
+                            throw ScoreError("wscore line " + std::to_string(ln) + ": bad step '" + rest + "'");
+                        cur.drum_step = d;
+                        continue;
+                    }
+                    if (lhead == "at") {
+                        flush_drum_lanes();
+                        cur.beat = base_beat_offset + std::stod(rest);
+                        drum_lane_base = cur.beat;
+                        continue;
+                    }
+                    if (lhead == "bar") {
+                        flush_drum_lanes();
+                        const double b = std::stod(rest);
+                        cur.beat = base_beat_offset + std::max(0.0, b - 1.0) * static_cast<double>(meter_num);
+                        drum_lane_base = cur.beat;
+                        continue;
+                    }
+                    if (lhead == "fx") {
+                        for (const auto& t : tokenize_expr(rest)) {
+                            FxSpec fx;
+                            if (parse_fx_spec(t, fx)) tr.fx.push_back(std::move(fx));
+                        }
+                        continue;
+                    }
+                    if (lhead == "use") {
+                        flush_drum_lanes();
+                        auto utoks = tokenize_expr(rest);
+                        if (utoks.empty()) throw ScoreError("wscore line " + std::to_string(ln) + ": 'use' expects a pattern name");
+                        std::string pname = utoks[0];
+                        int rep = 1;
+                        int tr_delta = 0;
+                        const size_t star = pname.find('*');
+                        if (star != std::string::npos) {
+                            rep = std::stoi(pname.substr(star + 1));
+                            pname = pname.substr(0, star);
+                        }
+                        for (size_t i = 1; i < utoks.size(); ++i) {
+                            if (utoks[i][0] == '*') rep = std::stoi(utoks[i].substr(1));
+                            else if (utoks[i].rfind("transpose=", 0) == 0) tr_delta = std::stoi(utoks[i].substr(10));
+                            else if (utoks[i].rfind("tr=", 0) == 0) tr_delta = std::stoi(utoks[i].substr(3));
+                        }
+                        auto pit = patterns.find(pname);
+                        if (pit == patterns.end())
+                            throw ScoreError("wscore line " + std::to_string(ln) + ": unknown pattern '" + pname + "'");
+                        const int saved_tr = cur.transpose;
+                        cur.transpose += tr_delta;
+                        for (int r = 0; r < rep; ++r) {
+                            parse_track_body_lines(tr, pit->second.lines, patterns, cur, cur.beat, meter_num, depth + 1);
+                        }
+                        cur.transpose = saved_tr;
+                        drum_lane_base = cur.beat;
+                        continue;
+                    }
+
+                    // Vocal track directives
+                    if (tr.kind == TrackKind::Vocal) {
+                        if (lhead == "persona") {
+                            auto t = tokenize_expr(rest);
+                            if (!t.empty()) tr.vocal_persona = unquote(t[0]);
+                            if (t.size() >= 2) tr.vocal_persona_amount = std::stof(t[1]);
+                            continue;
+                        }
+                        if (lhead == "phrasing") {
+                            auto t = tokenize_expr(rest);
+                            if (!t.empty()) tr.vocal_phrasing = unquote(t[0]);
+                            if (t.size() >= 2) tr.vocal_phrasing_amount = std::stof(t[1]);
+                            continue;
+                        }
+                        if (lhead == "natural") { tr.vocal_natural = std::stof(rest); continue; }
+                        if (lhead == "auto_expression") { tr.vocal_auto_expression = (lower_ascii(rest) != "off" && rest != "0" && lower_ascii(rest) != "false"); continue; }
+                        if (lhead == "humanize") { tr.vocal_humanize = true; continue; }
+                        if (lhead == "double")   { tr.vocal_doubles = std::stoi(rest); continue; }
+                        if (lhead == "chain")    { tr.vocal_chain = unquote(rest); continue; }
+                        if (lhead == "seed")     { tr.vocal_seed = static_cast<unsigned>(std::stoul(rest)); continue; }
+                        if (lhead == "harmony") {
+                            auto t = tokenize_expr(rest);
+                            HarmonySpec h;
+                            if (!t.empty()) h.semitones = std::stoi(t[0]);
+                            if (t.size() >= 2) h.pan = std::stof(t[1]);
+                            if (t.size() >= 3) h.gain = std::stof(t[2]);
+                            tr.vocal_harmonies.push_back(h);
+                            continue;
+                        }
+                        if (lhead == "style") {
+                            auto t = tokenize_expr(rest);
+                            if (t.size() >= 2) tr.vocal_style[t[0]] = std::stof(t[1]);
+                            continue;
+                        }
+                        if (lhead == "say") {
+                            auto t = tokenize_expr(rest);
+                            if (t.size() >= 2) {
+                                VocalSayEvent se;
+                                se.start_beat = cur.beat;
+                                se.text = unquote(t[0]);
+                                se.duration_sec = std::stod(t[1]);
+                                for (size_t i = 2; i < t.size(); ++i) {
+                                    if (t[i].rfind("accent=", 0) == 0) se.accent = std::stoi(t[i].substr(7));
+                                    else if (std::isdigit(static_cast<unsigned char>(t[i][0])) || t[i][0] == '-') se.midi_note = std::stoi(t[i]);
+                                    else se.kind = t[i];
+                                }
+                                tr.say_events.push_back(std::move(se));
+                            }
+                            continue;
+                        }
+                        if (lhead == "event") {
+                            auto t = tokenize_expr(rest);
+                            if (t.size() >= 3) {
+                                VocalSpecialEvent ve;
+                                ve.start_beat = cur.beat;
+                                ve.kind = t[0];
+                                ve.midi_note = std::stoi(t[1]);
+                                ve.duration_sec = std::stod(t[2]);
+                                if (t.size() >= 4) ve.intensity = std::stof(t[3]);
+                                if (t.size() >= 5) ve.variant = t[4];
+                                tr.special_events.push_back(std::move(ve));
+                            }
+                            continue;
+                        }
+                    }
+
+                    // Drum lane
+                    if (tr.kind == TrackKind::Drums) {
+                        const int dm = resolve_drum_note(head);
+                        if (dm < 0)
+                            throw ScoreError("wscore line " + std::to_string(ln) + ": unknown drum piece '" + head + "'");
+                        const double span = parse_drum_lane(dm, rest, tr, drum_lane_base, cur.drum_step, ln);
+                        drum_lane_max = std::max(drum_lane_max, span);
+                        continue;
+                    }
+
+                    // Melodic / vocal note sequence line
+                    auto toks = expand_repeats(tokenize_expr(line), ln);
+                    for (const auto& t : toks) {
+                        parse_melodic_token(t, tr, cur, ln);
+                    }
+                }
+                if (tr.kind == TrackKind::Drums) flush_drum_lanes();
+            }
+
+            inline SfxEvent parse_sfx_line(const std::string& rest, double base_beat_offset, int line_no) {
+                SfxEvent ev;
+                auto toks = tokenize_expr(rest);
+                size_t idx = 0;
+                if (toks.size() >= 3 && toks[1] == ":") {
+                    ev.name = toks[0];
+                    ev.preset = unquote(toks[2]);
+                    idx = 3;
+                } else if (!toks.empty()) {
+                    ev.preset = unquote(toks[0]);
+                    ev.name = ev.preset;
+                    idx = 1;
+                } else {
+                    throw ScoreError("wscore line " + std::to_string(line_no) + ": 'sfx' expects a preset name or .wsfx path");
+                }
+
+                ev.start_beat = base_beat_offset;
+                for (; idx < toks.size(); ++idx) {
+                    const std::string& t = toks[idx];
+                    if (lower_ascii(t) == "sec") { ev.start_in_seconds = true; continue; }
+                    const size_t eq = t.find('=');
+                    if (eq == std::string::npos) continue;
+                    const std::string k = lower_ascii(t.substr(0, eq));
+                    const std::string v = unquote(t.substr(eq + 1));
+                    try {
+                        if (k == "at") {
+                            if (!v.empty() && (v.back() == 's' || v.back() == 'S')) {
+                                ev.start_in_seconds = true;
+                                ev.start_sec = std::stod(v.substr(0, v.size() - 1));
+                            } else {
+                                ev.start_beat = base_beat_offset + std::stod(v);
+                            }
+                        } else if (k == "at_sec") {
+                            ev.start_in_seconds = true;
+                            ev.start_sec = std::stod(v);
+                        } else if (k == "dur" || k == "duration") ev.duration = std::stod(v);
+                        else if (k == "gain" || k == "vol")       ev.gain = std::stof(v);
+                        else if (k == "pan")                      ev.pan = std::clamp(std::stof(v), -1.0f, 1.0f);
+                        else if (k == "seed")                     ev.seed = std::stoull(v);
+                        else                                      ev.params[k] = std::stod(v);
+                    } catch (...) {
+                        throw ScoreError("wscore line " + std::to_string(line_no) + ": bad sfx option '" + t + "'");
+                    }
+                }
+                return ev;
+            }
+
+            inline TrackDef* find_or_create_track(Score& sc, const std::string& name, TrackKind kind, const std::string& source) {
+                for (auto& t : sc.tracks) {
+                    if (t.name == name && t.kind == kind) {
+                        if (t.source.empty()) t.source = source;
+                        return &t;
+                    }
+                }
+                TrackDef tr;
+                tr.name = name;
+                tr.kind = kind;
+                tr.source = source;
+                sc.tracks.push_back(std::move(tr));
+                return &sc.tracks.back();
+            }
+
+            /// Parse a sequence of top-level or section-level track/sfx definitions at `base_beat_offset`.
+            /// Returns the maximum beat length contributed by this scope.
+            inline double parse_scope_blocks(Score& sc,
+                                             const std::vector<std::pair<int, std::string>>& lines,
+                                             const std::unordered_map<std::string, PatternBlock>& patterns,
+                                             double base_beat_offset)
+            {
+                double max_end = base_beat_offset;
+                size_t i = 0;
+                while (i < lines.size()) {
+                    const int ln = lines[i].first;
+                    std::string line = trim(strip_comment(lines[i].second));
+                    ++i;
+                    if (line.empty()) continue;
+
+                    std::istringstream is(line);
+                    std::string cmd;
+                    is >> cmd;
+                    const std::string lcmd = lower_ascii(cmd);
+                    std::string rest;
+                    std::getline(is, rest);
+                    rest = trim(rest);
+
+                    if (lcmd == "sfx") {
+                        sc.sfx_events.push_back(parse_sfx_line(rest, base_beat_offset, ln));
+                        continue;
+                    }
+
+                    if (lcmd == "track" || lcmd == "drums" || lcmd == "vocal") {
+                        TrackKind kind = TrackKind::Instrument;
+                        if (lcmd == "drums") kind = TrackKind::Drums;
+                        else if (lcmd == "vocal") kind = TrackKind::Vocal;
+
+                        bool has_open_brace = false;
+                        if (!rest.empty() && rest.back() == '{') {
+                            has_open_brace = true;
+                            rest.pop_back();
+                            rest = trim(rest);
+                        }
+
+                        // Parse `<name> : <source> [opts...]`
+                        auto toks = tokenize_expr(rest);
+                        if (toks.empty())
+                            throw ScoreError("wscore line " + std::to_string(ln) + ": expected track name");
+                        std::string tname = toks[0];
+                        std::string tsrc;
+                        size_t opt_start = 1;
+                        if (toks.size() >= 3 && toks[1] == ":") {
+                            tsrc = unquote(toks[2]);
+                            opt_start = 3;
+                        } else if (toks.size() >= 2 && toks[1].find('=') == std::string::npos) {
+                            tsrc = unquote(toks[1]);
+                            opt_start = 2;
+                        } else {
+                            tsrc = (kind == TrackKind::Drums) ? "RockKit" : (kind == TrackKind::Vocal ? "yune" : "AcousticGrandPiano");
+                        }
+
+                        TrackDef* tr = find_or_create_track(sc, tname, kind, tsrc);
+                        std::vector<std::string> opts(toks.begin() + static_cast<std::ptrdiff_t>(opt_start), toks.end());
+                        parse_track_options(*tr, opts, ln);
+
+                        // Consume '{' if it's on the next non-empty line
+                        while (!has_open_brace && i < lines.size()) {
+                            std::string nxt = trim(strip_comment(lines[i].second));
+                            if (nxt.empty()) { ++i; continue; }
+                            if (nxt == "{") { has_open_brace = true; ++i; break; }
+                            throw ScoreError("wscore line " + std::to_string(lines[i].first) + ": expected '{' to open track '" + tname + "'");
+                        }
+                        if (!has_open_brace)
+                            throw ScoreError("wscore line " + std::to_string(ln) + ": missing '{' for track '" + tname + "'");
+
+                        std::vector<std::pair<int, std::string>> body;
+                        int brace_depth = 1;
+                        while (i < lines.size() && brace_depth > 0) {
+                            const int bln = lines[i].first;
+                            const std::string raw = lines[i].second;
+                            ++i;
+                            const std::string stripped = trim(strip_comment(raw));
+                            if (stripped == "}") { --brace_depth; continue; }
+                            body.push_back({bln, raw});
+                        }
+                        if (brace_depth != 0)
+                            throw ScoreError("wscore line " + std::to_string(ln) + ": unclosed '{' in track '" + tname + "'");
+
+                        ParseCursor cur;
+                        cur.beat           = base_beat_offset;
+                        cur.default_octave = tr->default_octave;
+                        cur.transpose      = tr->transpose;
+                        parse_track_body_lines(*tr, body, patterns, cur, base_beat_offset, sc.meter_num);
+                        max_end = std::max(max_end, std::max(cur.beat, tr->end_beat()));
+                        continue;
+                    }
+
+                    throw ScoreError("wscore line " + std::to_string(ln) + ": unexpected directive '" + cmd + "'");
+                }
+                return max_end - base_beat_offset;
+            }
+
+        } // namespace detail
+
+        /// Parse a `.wscore` text document into a Score AST.
+        inline Score parse(const std::string& text, const std::string& base_dir = {}) {
+            using namespace detail;
+            Score sc;
+            sc.base_dir = base_dir;
+
+            std::vector<std::pair<int, std::string>> all_lines;
+            {
+                std::istringstream in(text);
+                std::string line;
+                int ln = 0;
+                while (std::getline(in, line)) {
+                    ++ln;
+                    if (ln == 1 && line.compare(0, 3, "\xEF\xBB\xBF") == 0) line.erase(0, 3);
+                    all_lines.push_back({ln, line});
+                }
+            }
+
+            std::unordered_map<std::string, PatternBlock> patterns;
+            std::unordered_map<std::string, SectionBlock> sections;
+            std::vector<std::string> arrange_order;
+            std::vector<std::pair<int, std::string>> top_scope_lines;
+
+            size_t i = 0;
+            while (i < all_lines.size()) {
+                const int ln = all_lines[i].first;
+                std::string line = trim(strip_comment(all_lines[i].second));
+                ++i;
+                if (line.empty()) continue;
+
+                std::istringstream is(line);
+                std::string cmd;
+                is >> cmd;
+                const std::string lcmd = lower_ascii(cmd);
+                std::string rest;
+                std::getline(is, rest);
+                rest = trim(rest);
+
+                if (lcmd == "title" || lcmd == "name") { sc.title = unquote(rest); continue; }
+                if (lcmd == "author") { sc.author = unquote(rest); continue; }
+                if (lcmd == "tempo" || lcmd == "bpm") {
+                    sc.tempo = std::stod(rest);
+                    if (!std::isfinite(sc.tempo) || sc.tempo <= 10.0 || sc.tempo > 400.0)
+                        throw ScoreError("wscore line " + std::to_string(ln) + ": tempo out of range (10..400)");
+                    continue;
+                }
+                if (lcmd == "meter" || lcmd == "time") {
+                    int n = 4, d = 4;
+                    if (std::sscanf(rest.c_str(), "%d/%d", &n, &d) != 2 || n <= 0 || d <= 0)
+                        throw ScoreError("wscore line " + std::to_string(ln) + ": meter must be N/D (e.g. 4/4)");
+                    sc.meter_num = n; sc.meter_den = d;
+                    continue;
+                }
+                if (lcmd == "key")         { sc.key_name = unquote(rest); continue; }
+                if (lcmd == "swing")       { sc.swing = std::clamp(std::stod(rest), 0.0, 1.0); continue; }
+                if (lcmd == "genre")       { sc.genre = unquote(rest); continue; }
+                if (lcmd == "master_gain") { sc.master_gain = std::stof(rest); continue; }
+                if (lcmd == "master") {
+                    auto t = tokenize_expr(rest);
+                    if (!t.empty()) sc.master_preset = lower_ascii(unquote(t[0]));
+                    for (size_t k = 1; k < t.size(); ++k) {
+                        if (t[k].rfind("lufs=", 0) == 0) {
+                            sc.master_lufs = std::stod(t[k].substr(5));
+                            sc.has_master_lufs = true;
+                        }
+                    }
+                    continue;
+                }
+                if (lcmd == "master_fx") {
+                    for (const auto& t : tokenize_expr(rest)) {
+                        FxSpec fx;
+                        if (parse_fx_spec(t, fx)) sc.master_fx.push_back(std::move(fx));
+                    }
+                    continue;
+                }
+                if (lcmd == "arrange" || lcmd == "order") {
+                    for (const auto& t : expand_repeats(tokenize_expr(rest), ln)) {
+                        const size_t star = t.find('*');
+                        if (star != std::string::npos) {
+                            const std::string sn = t.substr(0, star);
+                            const int rep = std::stoi(t.substr(star + 1));
+                            for (int r = 0; r < rep; ++r) arrange_order.push_back(sn);
+                        } else {
+                            arrange_order.push_back(t);
+                        }
+                    }
+                    continue;
+                }
+
+                // Collect `pattern <name> { ... }`
+                if (lcmd == "pattern") {
+                    bool opened = false;
+                    if (!rest.empty() && rest.back() == '{') { opened = true; rest.pop_back(); rest = trim(rest); }
+                    const std::string pname = rest;
+                    if (pname.empty()) throw ScoreError("wscore line " + std::to_string(ln) + ": pattern needs a name");
+                    while (!opened && i < all_lines.size()) {
+                        std::string nxt = trim(strip_comment(all_lines[i].second));
+                        if (nxt.empty()) { ++i; continue; }
+                        if (nxt == "{") { opened = true; ++i; break; }
+                        throw ScoreError("wscore line " + std::to_string(all_lines[i].first) + ": expected '{' for pattern '" + pname + "'");
+                    }
+                    PatternBlock pb;
+                    int depth = 1;
+                    while (i < all_lines.size() && depth > 0) {
+                        const int bln = all_lines[i].first;
+                        const std::string raw = all_lines[i].second;
+                        ++i;
+                        if (trim(strip_comment(raw)) == "}") { --depth; continue; }
+                        pb.lines.push_back({bln, raw});
+                    }
+                    if (depth != 0) throw ScoreError("wscore line " + std::to_string(ln) + ": unclosed pattern '" + pname + "'");
+                    patterns[pname] = std::move(pb);
+                    continue;
+                }
+
+                // Collect `section <name> [bars=N] { ... }`
+                if (lcmd == "section") {
+                    bool opened = false;
+                    if (!rest.empty() && rest.back() == '{') { opened = true; rest.pop_back(); rest = trim(rest); }
+                    auto toks = tokenize_expr(rest);
+                    if (toks.empty()) throw ScoreError("wscore line " + std::to_string(ln) + ": section needs a name");
+                    SectionBlock sb;
+                    sb.name = toks[0];
+                    for (size_t k = 1; k < toks.size(); ++k) {
+                        if (toks[k].rfind("bars=", 0) == 0) sb.explicit_bars = std::stod(toks[k].substr(5));
+                    }
+                    while (!opened && i < all_lines.size()) {
+                        std::string nxt = trim(strip_comment(all_lines[i].second));
+                        if (nxt.empty()) { ++i; continue; }
+                        if (nxt == "{") { opened = true; ++i; break; }
+                        throw ScoreError("wscore line " + std::to_string(all_lines[i].first) + ": expected '{' for section '" + sb.name + "'");
+                    }
+                    int depth = 1;
+                    while (i < all_lines.size() && depth > 0) {
+                        const int bln = all_lines[i].first;
+                        const std::string raw = all_lines[i].second;
+                        ++i;
+                        const std::string stripped = trim(strip_comment(raw));
+                        if (!stripped.empty() && stripped.back() == '{') ++depth;
+                        if (stripped == "}") {
+                            --depth;
+                            if (depth == 0) continue;
+                        }
+                        sb.lines.push_back({bln, raw});
+                    }
+                    if (depth != 0) throw ScoreError("wscore line " + std::to_string(ln) + ": unclosed section '" + sb.name + "'");
+                    sections[sb.name] = std::move(sb);
+                    continue;
+                }
+
+                // Otherwise it belongs to the top-level scope (track / drums / vocal / sfx)
+                top_scope_lines.push_back({ln, all_lines[i - 1].second});
+                if (lcmd == "track" || lcmd == "drums" || lcmd == "vocal") {
+                    bool opened = (!rest.empty() && rest.back() == '{');
+                    int depth = opened ? 1 : 0;
+                    while (!opened && i < all_lines.size()) {
+                        top_scope_lines.push_back(all_lines[i]);
+                        if (trim(strip_comment(all_lines[i].second)) == "{") { opened = true; depth = 1; ++i; break; }
+                        ++i;
+                    }
+                    while (i < all_lines.size() && depth > 0) {
+                        top_scope_lines.push_back(all_lines[i]);
+                        if (trim(strip_comment(all_lines[i].second)) == "}") --depth;
+                        ++i;
+                    }
+                }
+            }
+
+            // Parse top-level inline tracks/sfx at beat 0
+            if (!top_scope_lines.empty()) {
+                parse_scope_blocks(sc, top_scope_lines, patterns, 0.0);
+            }
+
+            // Assemble sections according to `arrange`
+            double cursor_beat = 0.0;
+            for (const auto& sname : arrange_order) {
+                auto it = sections.find(sname);
+                if (it == sections.end())
+                    throw ScoreError("wscore: 'arrange' references unknown section '" + sname + "'");
+                const double dur = parse_scope_blocks(sc, it->second.lines, patterns, cursor_beat);
+                if (it->second.explicit_bars > 0.0) {
+                    cursor_beat += it->second.explicit_bars * static_cast<double>(sc.meter_num);
+                } else {
+                    cursor_beat += dur;
+                }
+            }
+
+            return sc;
+        }
+
+        /// Load and parse a `.wscore` file from disk.
+        inline Score load(const std::string& path) {
+            std::ifstream f(path);
+            if (!f) throw ScoreError("wscore: cannot open '" + path + "'");
+            std::ostringstream ss;
+            ss << f.rdbuf();
+            std::string dir;
+            try { dir = std::filesystem::path(path).parent_path().string(); } catch (...) {}
+            return parse(ss.str(), dir);
+        }
+
+    } // namespace score
+} // namespace wauvio
