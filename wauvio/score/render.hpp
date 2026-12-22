@@ -55,6 +55,7 @@ namespace wauvio {
                 return beat;
             }
 
+            /// Knows the names listed in the parser's is_known_fx(); others are skipped.
             inline void append_fx_specs(wauvio::fx::Chain& chain, const std::vector<FxSpec>& specs, double score_bpm = 120.0) {
                 using namespace wauvio::fx;
                 for (const auto& s : specs) {
@@ -250,7 +251,14 @@ namespace wauvio {
                 }
             }
 
-            inline StereoBuffer render_instrument_track(const TrackDef& tr, const Score& sc, int sr) {
+#ifndef WAUVIO_SCORE_NO_SF2
+            /// SoundFonts already read for this render, by path. They are large and often shared by tracks.
+            using SoundFontCache = std::unordered_map<std::string, std::shared_ptr<wauvio::sf2::SoundFont>>;
+#else
+            struct SoundFontCache {};
+#endif
+
+            inline StereoBuffer render_instrument_track(const TrackDef& tr, const Score& sc, int sr, SoundFontCache* fonts = nullptr) {
                 wauvio::music::InstrumentPtr inst;
 
                 // 1) WAV Sampler / Loop Slicer source
@@ -271,13 +279,16 @@ namespace wauvio {
                 if (!inst && !tr.sf2_path.empty()) {
 #ifndef WAUVIO_SCORE_NO_SF2
                     const std::string resolved = resolve_relative_path(tr.sf2_path, sc.base_dir);
-                    wauvio::sf2::SoundFont sf(resolved);
-                    inst = sf.create_instrument(tr.sf2_bank, 0, tr.sf2_program);
+                    SoundFontCache local;
+                    auto& sf = (fonts ? *fonts : local)[resolved];
+                    if (!sf) sf = std::make_shared<wauvio::sf2::SoundFont>(resolved);
+                    inst = sf->create_instrument(tr.sf2_bank, 0, tr.sf2_program);
                     if (!inst) {
                         throw ScoreError("wscore: SF2 '" + tr.sf2_path + "' has no preset bank=" +
                                          std::to_string(tr.sf2_bank) + " program=" + std::to_string(tr.sf2_program));
                     }
 #else
+                    (void)fonts;
                     throw ScoreError("wscore: SF2 track '" + tr.name + "' disabled by WAUVIO_SCORE_NO_SF2");
 #endif
                 }
@@ -443,10 +454,14 @@ namespace wauvio {
                     }
                 }
 
+                // say() and event() work at the cursor, so put it where each of them belongs.
+                const auto move_to = [&](double beat) { singer.rest_sec(sc.beat_to_seconds(beat) - singer.cursor()); };
                 for (const auto& se : tr.say_events) {
+                    move_to(se.start_beat);
                     singer.say(se.text, se.duration_sec, se.kind, se.midi_note, se.velocity, se.accent);
                 }
                 for (const auto& ve : tr.special_events) {
+                    move_to(ve.start_beat);
                     singer.event(ve.kind, ve.midi_note, ve.duration_sec, ve.intensity, ve.variant);
                 }
 
@@ -522,6 +537,7 @@ namespace wauvio {
                 for (const auto& tr : sc.tracks) if (tr.solo) { any_solo = true; break; }
 
                 std::unordered_map<std::string, size_t> name_to_src;
+                SoundFontCache fonts;
                 std::vector<std::pair<size_t, const TrackDef*>> pending_sc;
 
                 for (const auto& tr : sc.tracks) {
@@ -530,7 +546,7 @@ namespace wauvio {
 
                     StereoBuffer audio;
                     if (tr.kind == TrackKind::Instrument) {
-                        audio = render_instrument_track(tr, sc, sr);
+                        audio = render_instrument_track(tr, sc, sr, &fonts);
                     } else if (tr.kind == TrackKind::Drums) {
                         audio = render_drums_track(tr, sc, sr);
                     } else if (tr.kind == TrackKind::Vocal) {

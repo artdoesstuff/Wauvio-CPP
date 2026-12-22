@@ -29,6 +29,10 @@ static void print_usage(const char* prog) {
         prog, prog, prog);
 }
 
+static void print_warnings(const wauvio::score::Score& sc) {
+    for (const auto& w : sc.warnings) std::fprintf(stderr, "warning: %s\n", w.c_str());
+}
+
 static void print_info(const wauvio::score::Score& sc) {
     std::printf("Score: %s\n", sc.title.empty() ? "(untitled)" : sc.title.c_str());
     std::printf("  Tempo: %.1f BPM (%zu changes)  Meter: %d/%d  Key: %s  Length: %.2f beats (%.2f s)\n",
@@ -108,6 +112,7 @@ int main(int argc, char** argv) {
     auto run_once = [&]() -> int {
         try {
             auto sc = wauvio::score::load(in_path);
+            print_warnings(sc);
             const bool has_output_action = !out_path.empty() || !stems_dir.empty() ||
                                            !export_mvp_path.empty() || !export_mid_path.empty();
             if (info_only || check_only || !has_output_action) {

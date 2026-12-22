@@ -243,7 +243,7 @@ namespace wauvio {
             std::string key_name  = "C major";
             double      swing     = 0.0;             ///< 0..1 eighth-note swing
             std::string genre;                       ///< optional genre preset name or .wgp path
-            std::string master_preset;               ///< gentle|streaming|loud|warm|bright|club|lofi
+            std::string master_preset;               ///< clean|streaming|warm|club|loud|gentle|lofi
             double      master_lufs   = -14.0;
             bool        has_master_lufs = false;
             float       master_gain   = 1.0f;
@@ -258,6 +258,7 @@ namespace wauvio {
             std::vector<TrackDef> tracks;
             std::vector<SfxEvent> sfx_events;
 
+            /// Things the parser accepted but could not make full sense of (unknown effect names and so on).
             std::vector<std::string> warnings;
 
             double beat_seconds() const noexcept { return tempo > 0.0 ? 60.0 / tempo : 0.5; }
@@ -301,7 +302,7 @@ namespace wauvio {
                         cur_b = te.beat;
                     }
                     if (te.ramp_beats > 1e-6) {
-                        const double ramp_end = te.beat + te.ramp_beats;
+                        const double ramp_end = cur_b + te.ramp_beats;
                         if (target_beat <= ramp_end) {
                             const double u = (target_beat - cur_b) / te.ramp_beats;
                             const double end_bpm = cur_bpm + (te.bpm - cur_bpm) * u;
@@ -321,19 +322,41 @@ namespace wauvio {
                 return t_sec;
             }
 
-            /// Inverse of `beat_to_seconds()` via monotonic binary search.
+            /// Exact inverse of `beat_to_seconds()`: walks the same tempo steps and ramps.
             double seconds_to_beat(double target_sec) const noexcept {
                 if (target_sec <= 0.0) return 0.0;
                 if (tempo_events.empty()) return target_sec / beat_seconds();
-                double lo = 0.0;
-                double hi = std::max(16.0, target_sec * 8.0);
-                while (beat_to_seconds(hi) < target_sec) hi *= 2.0;
-                for (int it = 0; it < 48; ++it) {
-                    const double mid = 0.5 * (lo + hi);
-                    if (beat_to_seconds(mid) < target_sec) lo = mid;
-                    else hi = mid;
+
+                double t_sec   = 0.0;
+                double cur_b   = 0.0;
+                double cur_bpm = (tempo > 0.0) ? tempo : 120.0;
+
+                for (const auto& te : tempo_events) {
+                    if (te.beat > cur_b) {
+                        const double sec_per_beat = 60.0 / std::max(10.0, cur_bpm);
+                        const double span = (te.beat - cur_b) * sec_per_beat;
+                        if (t_sec + span >= target_sec) return cur_b + (target_sec - t_sec) / sec_per_beat;
+                        t_sec += span;
+                        cur_b = te.beat;
+                    }
+                    if (te.ramp_beats > 1e-6) {
+                        const double b0 = std::max(10.0, cur_bpm);
+                        const double b1 = std::max(10.0, te.bpm);
+                        const bool   flat = std::fabs(b1 - b0) < 1e-6;
+                        const double span = flat ? te.ramp_beats * 60.0 / b0
+                                                 : (60.0 * te.ramp_beats / (b1 - b0)) * std::log(b1 / b0);
+                        if (t_sec + span >= target_sec) {
+                            const double dt = target_sec - t_sec;
+                            if (flat) return cur_b + dt * b0 / 60.0;
+                            const double bpm_here = b0 * std::exp(dt * (b1 - b0) / (60.0 * te.ramp_beats));
+                            return cur_b + (bpm_here - b0) * te.ramp_beats / (b1 - b0);
+                        }
+                        t_sec += span;
+                        cur_b += te.ramp_beats;
+                    }
+                    cur_bpm = te.bpm;
                 }
-                return 0.5 * (lo + hi);
+                return cur_b + (target_sec - t_sec) * std::max(10.0, cur_bpm) / 60.0;
             }
 
             double total_beats() const noexcept {
