@@ -69,6 +69,25 @@ namespace {
                 }
     }
 
+    /// A deep voice on a cheap microphone: the rumble of a computer is as loud as the hum.
+    void low_hum_over_a_rumble() {
+        const int sr = 48000;
+        std::vector<Hummed> want = tune();
+        for (Hummed& h : want) h.midi -= 24;                  // down to C2 .. G2
+        want[7].midi = 40;
+        Buffer b = hum(want, 5.6, sr, 0.0, 0.1f);
+        std::mt19937 rng(3);
+        std::normal_distribution<float> noise(0.0f, 0.004f);
+        for (size_t i = 0; i < b.size(); ++i) b[i] += 0.08f * static_cast<float>(std::sin(TWO_PI * 48.0 * static_cast<double>(i) / sr)) + noise(rng);
+        const HumTake take = analyze::transcribe_hum(b, sr);
+        CHECK(take.notes.size() == want.size());
+        if (take.notes.size() != want.size()) return;
+        for (size_t i = 0; i < want.size(); ++i) {
+            CHECK(take.notes[i].midi == static_cast<int>(want[i].midi));
+            CHECK(near(take.notes[i].start_sec, want[i].start, 0.05));
+        }
+    }
+
     void nothing_hummed_gives_no_notes() {
         CHECK(analyze::transcribe_hum(Buffer(), 44100).notes.empty());
         CHECK(analyze::transcribe_hum(Buffer(100, 0.1f), 44100).notes.empty());
@@ -157,6 +176,7 @@ namespace {
 
 int main() {
     hum_becomes_notes();
+    low_hum_over_a_rumble();
     nothing_hummed_gives_no_notes();
     lyrics_find_their_notes();
     particles_after_kanji_are_read_as_particles();

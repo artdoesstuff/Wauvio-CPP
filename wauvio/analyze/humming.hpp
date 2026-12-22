@@ -98,6 +98,74 @@ namespace wauvio {
                 return out;
             }
 
+            /// Takes steady background noise (a fan, mains hum) out of the recording. Noise is what is there in the
+            /// quietest moments and also most of the rest of the time, so a note of the tune is not mistaken for it.
+            inline void remove_steady_noise(std::vector<float>& x, int sr) {
+                const size_t size = next_pow2(static_cast<size_t>(0.08 * sr)), step = size / 4, bins = size / 2 + 1;
+                if (x.size() < 4 * size) return;
+                std::vector<double> win(size);
+                for (size_t i = 0; i < size; ++i) win[i] = 0.5 - 0.5 * std::cos(TWO_PI * static_cast<double>(i) / static_cast<double>(size));
+                const size_t frames = (x.size() + size) / step + 1;      // the first ones start before the recording
+                std::vector<Complex> buf(size);
+                const auto spectrum = [&](size_t f) {
+                    for (size_t i = 0; i < size; ++i) {
+                        const size_t k = f * step + i;
+                        buf[i] = Complex{ k >= size && k - size < x.size() ? win[i] * x[k - size] : 0.0, 0.0 };
+                    }
+                    fft_inplace(buf, false);
+                };
+
+                std::vector<std::pair<double, size_t>> order;            // whole frames only, digital silence left out
+                std::vector<double> db;
+                for (size_t f = 4; f * step <= x.size(); ++f) {
+                    double e = 0.0, weakest = 1.0;
+                    for (size_t q = 0; q < 4; ++q) {
+                        double part = 0.0;
+                        for (size_t i = q * step; i < (q + 1) * step; ++i) { const double v = x[f * step + i - size]; part += v * v; }
+                        e += part; weakest = std::min(weakest, part / static_cast<double>(step));
+                    }
+                    if (weakest < 1e-8) continue;
+                    db.push_back(10.0 * std::log10(e / static_cast<double>(size)));
+                    order.push_back({ db.back(), f });
+                }
+                if (order.size() < 10) return;
+                std::sort(order.begin(), order.end());
+                const size_t quiet = std::max<size_t>(3, order.size() / 20);
+                if (percentile(db, 0.95) - order[quiet - 1].first < 2.5) return;
+                std::vector<double> noise(bins, 0.0);
+                for (size_t q = 0; q < quiet; ++q) {
+                    spectrum(order[q].second);
+                    for (size_t b = 0; b < bins; ++b) noise[b] += (buf[b].re * buf[b].re + buf[b].im * buf[b].im) / static_cast<double>(quiet);
+                }
+
+                {
+                    std::vector<std::vector<double>> seen(bins);
+                    for (size_t i = 0; i < order.size(); ++i) {
+                        if (order[i].second % 4 != 0) continue;
+                        spectrum(order[i].second);
+                        for (size_t b = 0; b < bins; ++b) seen[b].push_back(buf[b].re * buf[b].re + buf[b].im * buf[b].im);
+                    }
+                    for (size_t b = 0; b < bins; ++b) noise[b] = std::min(noise[b], 3.5 * percentile(std::move(seen[b]), 0.25));
+                }
+
+                std::vector<double> out(x.size(), 0.0);
+                for (size_t f = 0; f < frames; ++f) {
+                    spectrum(f);
+                    for (size_t b = 0; b < bins; ++b) {
+                        const double power = buf[b].re * buf[b].re + buf[b].im * buf[b].im;
+                        const double gain = std::sqrt(std::max(0.003, 1.0 - 3.0 * noise[b] / (power + 1e-20)));
+                        buf[b].re *= gain; buf[b].im *= gain;
+                        if (b > 0 && b < size / 2) { buf[size - b].re *= gain; buf[size - b].im *= gain; }
+                    }
+                    fft_inplace(buf, true);
+                    for (size_t i = 0; i < size; ++i) {
+                        const size_t k = f * step + i;
+                        if (k >= size && k - size < x.size()) out[k - size] += buf[i].re * win[i] / 1.5;
+                    }
+                }
+                for (size_t i = 0; i < x.size(); ++i) x[i] = static_cast<float>(out[i]);
+            }
+
             struct Restart { size_t dip, start; double depth; };   // where a new note is sung
 
             /// Dips in level inside [a, b): the "l" of "la", the gap of "da". Vibrato makes the level wobble too, so
@@ -196,7 +264,6 @@ namespace wauvio {
             pc.silence_db = -200.0;                              // the level gate below adapts to the recording
             pc.voicing_bias = 0.7;                               // a wide vibrato is still a voice
             const double hop = take.hop_sec = static_cast<double>(pc.hop_size) / sr;
-            const size_t pad = pc.frame_size / 2;
 
             std::vector<float> x(n);                             // without DC and rumble
             {
@@ -209,9 +276,19 @@ namespace wauvio {
                     x[i] = static_cast<float>(z);
                 }
             }
-            std::vector<float> padded(n + 2 * pad, 0.0f);
-            std::copy(x.begin(), x.end(), padded.begin() + static_cast<std::ptrdiff_t>(pad));
-            const PitchContour contour = track_pitch(padded.data(), padded.size(), sr, pc);
+            remove_steady_noise(x, sr);
+            const auto track = [&] {
+                const size_t pad = pc.frame_size / 2;
+                std::vector<float> padded(n + 2 * pad, 0.0f);
+                std::copy(x.begin(), x.end(), padded.begin() + static_cast<std::ptrdiff_t>(pad));
+                return track_pitch(padded.data(), padded.size(), sr, pc);
+            };
+            PitchContour contour = track();
+            if (const double f0 = contour.median_f0_hz(); f0 > 0.0 && f0 < 150.0) {   // a low voice needs longer windows, and
+                pc.voicing_bias = 2.5;                                                 // stands out less from the noise
+                pc.frame_size = 2 * static_cast<size_t>(std::lround(0.036 * sr));
+                contour = track();
+            }
             const size_t frames = contour.frames.size();
 
             std::vector<double> level = levels(x, frames, hop, sr);
@@ -259,6 +336,17 @@ namespace wauvio {
                 }
                 runs.clear();
                 for (const auto& r : kept) if (static_cast<double>(r.second - r.first) * hop >= 0.05) runs.push_back(r);
+            }
+            {
+                // Very short with silence on both sides: noise, not a note
+                std::vector<std::pair<size_t, size_t>> kept;
+                for (size_t i = 0; i < runs.size(); ++i) {
+                    const auto [a, b] = runs[i];
+                    const bool alone = (i == 0 || static_cast<double>(a - runs[i - 1].second) * hop >= cfg.join_gap_sec) &&
+                                       (i + 1 == runs.size() || static_cast<double>(runs[i + 1].first - b) * hop >= cfg.join_gap_sec);
+                    if (!alone || static_cast<double>(b - a) * hop >= 0.13) kept.push_back(runs[i]);
+                }
+                runs = std::move(kept);
             }
             if (runs.empty()) return take;
 
@@ -317,6 +405,8 @@ namespace wauvio {
                     while (begin + 1 < look && level[begin] < top - 8.0) ++begin;
                 }
                 onsets.insert(onsets.begin(), Restart{ begin, begin, 12.0 });
+
+                if (onsets.size() > 1 && static_cast<double>(onsets[1].start - begin) * hop < cfg.min_note_sec) onsets.erase(onsets.begin());
 
                 for (size_t o = 0; o < onsets.size(); ++o) {
                     const size_t a = onsets[o].start, b = o + 1 < onsets.size() ? onsets[o + 1].start : r.second;
@@ -377,7 +467,7 @@ namespace wauvio {
                         const bool first = take.notes.empty();
                         const double gap = first ? 0.0 : note.start_sec - take.notes.back().end_sec();
                         note.phrase_start = first || gap >= cfg.phrase_gap_sec;
-                        if (note.duration_sec < 0.6 * cfg.min_note_sec) continue;     // a blip between silences
+                        if (note.duration_sec < cfg.min_note_sec && cut.size() == 2 && onsets.size() == 1) continue;   // a blip between silences
                         if (!first && gap < cfg.join_gap_sec) take.notes.back().duration_sec += gap;
                         take.notes.push_back(note);
                     }

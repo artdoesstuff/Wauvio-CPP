@@ -144,7 +144,7 @@ namespace wauvio {
 
             } // namespace hum_detail
 
-            /// Adds the hummed tune to `singer`, sung on `lyrics` (kana, kanji or romaji; all "ら" if empty). The notes are
+            /// Adds the hummed tune to `singer`, sung on `lyrics` (kana, kanji or romaji; "ら" if empty). The notes are
             /// at the same times as in the recording. Line breaks are worth writing: they are matched to the breaths of
             /// the hum. The Singer's own timing wobble (humanize) is switched off, because the hum brings its own.
             template <class S>
@@ -157,8 +157,8 @@ namespace wauvio {
                 Syllables syl = read_lyrics(lyrics, singer.parse_options(), singer.kanji_dictionary(), fit.warnings);
                 std::vector<size_t> count;
                 if (syl.morae.empty()) {
+                    for (const auto& n : notes) count.push_back(n.phrase_start || n.attack >= 0.25 ? 1 : 0);   // slurs stay slurs
                     syl.morae.assign(notes.size(), parse_kana("ら").front());
-                    count.assign(notes.size(), 1);
                 } else count = fit_lyrics(notes, syl);
 
                 double sum = 0.0, weight = 0.0;
