@@ -1,15 +1,35 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>What’s new (v2.14.2) · Wauvio Docs</title><meta name="description" content="Changes in Wauvio 2.14.0–2.14.2 (audio analysis &amp; MIR, real-time streaming engine, sidechain/tempo-sync FX, WAV sampler/slicer, .wscore expressive upgrades, and .wscore &lt;-&gt; .mvp/.mid interoperability) and earlier updates.">
+<title>What’s new (v2.15.1) · Wauvio Docs</title><meta name="description" content="Changes in Wauvio 2.15.1 (sing a hummed tune with Yune), 2.15.0 (bug fixes and performance), 2.14.0–2.14.2 (audio analysis &amp; MIR, real-time streaming engine, sidechain/tempo-sync FX, WAV sampler/slicer, .wscore expressive upgrades, and .wscore &lt;-&gt; .mvp/.mid interoperability) and earlier updates.">
 <script>try{var t=localStorage.getItem("wauvio-docs:theme");if(t)document.documentElement.setAttribute("data-theme",t)}catch(e){}</script>
 <link rel="stylesheet" href="style.css"></head><body>
 <div class="layout">
 <nav class="side" id="sidebar" aria-label="Documentation"><noscript><a href="index.html">Documentation index</a></noscript></nav>
-<main><div class="content"><div class="crumbs">Overview</div><h1>What’s new in Wauvio 2.14.2</h1>
+<main><div class="content"><div class="crumbs">Overview</div><h1>What’s new in Wauvio 2.15.1</h1>
 
+<p><strong>Wauvio 2.15.1</strong> lets you hum a tune, type the Japanese lyrics, and have Yune sing them. <strong>Wauvio 2.15.0</strong> fixes a long list of bugs across the library.</p>
+
+<h2 id="v2-15-1">New in 2.15.1</h2>
+<table><thead><tr><th>Area</th><th>Change</th><th>Docs</th></tr></thead><tbody>
+<tr><td><strong>Listening to a hum (<code>wauvio/analyze/humming.hpp</code>)</strong></td><td>Added <code>transcribe_hum()</code>: turns a recording of one humming voice into notes, phrases, and exact pitch and level curves. Vibrato and slides stay inside a note, repeated “la la la” notes are separated, the hummer’s own tuning is measured, and steady background noise is removed first.</td><td><a href="analyze.html">Audio analysis</a></td></tr>
+<tr><td><strong>Sing it to Yune (<code>yune-v3/hum.hpp</code>)</strong></td><td>Added <code>sing_hum()</code> for the v3 and v4 <code>Singer</code>: Yune sings Japanese lyrics (kana, kanji or romaji) on a hummed tune, with the hum’s timing, slides, vibrato and dynamics. <code>Singer::note_at()</code> also accepts syllables that are already parsed.</td><td><a href="guide-vocal.html#vocal_10_sing_a_hum">Vocal guide</a></td></tr>
+<tr><td><strong><code>sing_hum</code> tool</strong></td><td>Command-line version that reads WAV directly and phone recordings or videos through FFmpeg, and prints which syllable landed on which note.</td><td><a href="vocal-tools.html#sing_hum">Vocal tools</a></td></tr>
+<tr><td><strong>Versioning</strong></td><td>The library banner, the documentation and the embedded watermark engine version all say <code>2.15.1</code>, and <code>tests/run.sh</code> checks that they agree.</td><td></td></tr>
+</tbody></table>
+
+<h2 id="v2-15-0">Wauvio 2.15.0</h2>
+<p>A bug-fix release. Everything that includes <code>wauvio/ext.hpp</code> compiles again, and Yune V3 sounds exactly as before.</p>
+<table><thead><tr><th>Area</th><th>Change</th><th>Docs</th></tr></thead><tbody>
+<tr><td><strong>Core, instruments &amp; rendering</strong></td><td>Removed the duplicated <code>Arrangement</code> methods that stopped <code>ext</code> from compiling. Short notes are no longer silent, <code>limiter()</code> stays under its threshold, reverb <code>damping</code> darkens the tail, effect tails are no longer cut off, and <code>channels = 1</code> writes a real mono WAV.</td><td><a href="ext-render.html">Rendering</a></td></tr>
+<tr><td><strong>SoundFont, MIDI &amp; Melovio</strong></td><td>Stereo SoundFonts play both halves together, MIDI files that set program, volume or pan in another track load correctly, and <code>render_mvp()</code> plays MIDI tracks, doubles and harmony.</td><td><a href="sf2.html">SoundFont</a>, <a href="melovio.html">Melovio</a></td></tr>
+<tr><td><strong><code>.wscore</code></strong></td><td>Bars follow the full meter, so a 6/8 bar is 3 beats instead of 6 (<strong>existing 6/8 scores change length</strong>). Errors name their line, repeated sections no longer stack effects, and saving keeps tempo, meter and key changes, articulations and vocal settings.</td><td><a href="score.html">Score DSL (.wscore)</a></td></tr>
+<tr><td><strong>Streaming &amp; Yune V4</strong></td><td>Notes start on their exact sample at any block size, short loops wrap correctly, and the V4 style mask holds every style name.</td><td><a href="stream.html">Streaming</a>, <a href="vocal-v4.html">Yune v4</a></td></tr>
+<tr><td><strong>Watermarking</strong></td><td>A mix counts as already watermarked only when everything in it is, so a vocal mixed with unmarked music is now marked reliably on export.</td><td></td></tr>
+<tr><td><strong>Performance &amp; cleanup</strong></td><td>Shared SoundFonts, long MIDI files, automation lanes and several SFX render faster or use less memory. Removed committed binaries and duplicate code, and added regression tests and a CI check.</td><td></td></tr>
+</tbody></table>
+
+<h2 id="v2-14-2">Wauvio 2.14.2</h2>
 <p><strong>Wauvio 2.14.0 – 2.14.2</strong> expands Wauvio into a full interactive DAW &amp; MIR toolkit: adding modular DSP analysis &amp; real-time BS.1770 metering (<code>wauvio/analyze.hpp</code>), a lock-free real-time block-streaming playback engine &amp; watermarked stem exporter (<code>wauvio/stream.hpp</code>), beat-synced sidechain/modulation FX, a chromatic WAV sampler &amp; onset loop slicer, expressive <code>.wscore</code> upgrades (tempo ramps, automation, <code>.sf2</code>, <code>sampler</code>, <code>sidechain</code>, <code>compose</code>), and full bidirectional <code>.wscore</code> ↔ Melovio Studio <code>.mvp</code> &amp; Standard MIDI <code>.mid</code> interoperability.</p>
-
-<h2 id="v2-14-2">New in 2.14.2</h2>
 <table><thead><tr><th>Area</th><th>Change</th><th>Docs</th></tr></thead><tbody>
 <tr><td><strong><code>.wscore</code> ↔ Melovio <code>.mvp</code> Interop</strong></td><td>Added <code>wauvio/score/mvp_interop.hpp</code> with lossless bidirectional <code>to_mvp()</code> / <code>export_mvp()</code> / <code>from_mvp()</code> / <code>import_mvp()</code> / <code>mvp_to_wscore_file()</code> (schema v5): maps Instrument/Drum/SoundFont tracks (including <code>sf2_path</code>/<code>bank</code>/<code>program</code>) ↔ <code>MvpMidiTrack</code>, Yune V3 vocal tracks (lyrics, glides, ornaments, vibrato, persona, doubles, harmony, vocal chain, speech) ↔ <code>MvpVocalTrack</code>, FX slots ↔ <code>MvpFxSlot</code>, mastering settings, and embeds rendered timeline SFX as <code>MvpEmbeddedAsset</code> clips.</td><td><a href="score.html">Score DSL (.wscore)</a>, <a href="melovio.html">Melovio (.mvp)</a></td></tr>
 <tr><td><strong><code>.wscore</code> ↔ Standard MIDI (<code>.mid</code>) &amp; Serializer</strong></td><td>Added <code>wauvio/score/serializer.hpp</code> with <code>to_wscore_text()</code> / <code>save_wscore()</code> (emitting readable 16th-note step grids for drum tracks), Standard MIDI Type 1 export (<code>to_midi_file()</code> with stepped tempo-ramp map, GM programs, channel-10 drums, and vocal lyric meta events), and <code>from_midi_file()</code> with optional quantization and chord grouping.</td><td><a href="score.html">Score DSL (.wscore)</a></td></tr>

@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # Checks the whole library. Run it from anywhere; needs a C++17 compiler (set CXX to choose one).
-#   tests/run.sh            headers, programs, regression tests and vocal self-checks
+#   tests/run.sh            versions, headers, programs, regression tests and vocal self-checks
+#   tests/run.sh versions   the banner, the docs and the watermark state the same version
 #   tests/run.sh headers    every header compiles on its own
 #   tests/run.sh programs   the README example, all examples and all tools compile
 #   tests/run.sh tests      build and run the regression tests
@@ -16,6 +17,30 @@ JOBS=$(nproc 2>/dev/null || sysctl -n hw.ncpu 2>/dev/null || echo 2)
 
 # Runs a command per input line in parallel; fails if any of them does.
 each() { xargs -P "$JOBS" -I{} bash -c "$1"; }
+
+versions() {
+    echo "== versions"
+    local v bad=0
+    v=$(sed -nE 's/.*kDefaultEngineVersion = pack_engine_version\(([0-9]+)u, ([0-9]+)u, ([0-9]+)u\).*/\1.\2.\3/p' wauvio/ext/watermark.hpp)
+    # file | text around the version; every place that names the current version
+    while IFS='|' read -r file text; do
+        grep -qF -- "${text//@/$v}" "$file" || { echo "FAILED $file: expected \"${text//@/$v}\""; bad=1; }
+    done <<'END'
+wauvio.hpp|Music Synthesis Engine  v@
+docs/nav.js|What’s new (v@)
+docs/nav.js|View v@ changelog">v@</a>
+docs/index.html|<title>Wauvio @ documentation
+docs/index.html|documentation for Wauvio @:
+docs/index.html|<span class="ver-pill">Wauvio v@</span>
+docs/index.html|class="btn" href="changelog.html">What’s new in @</a>
+docs/index.html|<li><a href="changelog.html">What’s new in @</a>
+docs/index.html|compiled against <strong>Wauvio @</strong>
+docs/getting-started.html|<strong>Wauvio @ note:</strong>
+docs/changelog.html|<title>What’s new (v@)
+docs/changelog.html|<h1>What’s new in Wauvio @</h1>
+END
+    return $bad
+}
 
 headers() {
     echo "== headers"
@@ -42,10 +67,10 @@ vocal() {
         each '$CXX $FLAGS -O2 wauvio/vocal/yune-v{}/tools/selfcheck.cpp -o "$OUT/vocal{}" -pthread && "$OUT/vocal{}" > "$OUT/vocal{}.log" 2>&1; r=$?; echo "Yune v{}: $(tail -n 1 "$OUT/vocal{}.log")"; [ $r -eq 0 ] || cat "$OUT/vocal{}.log"; exit $r'
 }
 
-if [ $# -eq 0 ]; then set -- headers programs tests vocal; fi
+if [ $# -eq 0 ]; then set -- versions headers programs tests vocal; fi
 for step in "$@"; do
     case $step in
-        headers|programs|tests|vocal) "$step" ;;
+        versions|headers|programs|tests|vocal) "$step" ;;
         *) echo "unknown step: $step" >&2; exit 2 ;;
     esac
 done

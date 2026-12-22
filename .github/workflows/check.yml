@@ -18,6 +18,8 @@ jobs:
       CXX: ${{ matrix.compiler }}
     steps:
       - uses: actions/checkout@v4
+      - name: Version numbers agree
+        run: tests/run.sh versions
       - name: Every header compiles on its own
         run: tests/run.sh headers
       - name: README example, examples and tools compile

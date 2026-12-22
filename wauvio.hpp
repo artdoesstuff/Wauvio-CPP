@@ -1,5 +1,5 @@
 // =============================================================================
-//  W A U V I O . H P P  -  Advanced Music Synthesis Engine  v2.14.2
+//  W A U V I O . H P P  -  Advanced Music Synthesis Engine  v2.15.1
 //  Header-only C++ music synthesis library
 //
 //  Refer to https://github.com/artdoesstuff-ex/Wauvio-Graveyard if examples are needed.

@@ -87,7 +87,7 @@ inline constexpr void unpack_engine_version(uint16_t packed,
     patch = static_cast<uint8_t>(packed & 0x0Fu);
 }
 
-inline constexpr uint16_t kDefaultEngineVersion = pack_engine_version(2u, 14u, 2u);
+inline constexpr uint16_t kDefaultEngineVersion = pack_engine_version(2u, 15u, 1u);
 
 // 64-bit payload layout:
 //   [63..56] 8-bit magic (0x57 = 'W')
