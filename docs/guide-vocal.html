@@ -183,7 +183,37 @@ int main() {
 
     for (const std::string&amp; problem : s.diagnostics()) std::printf(&quot;diagnostic: %s\n&quot;, problem.c_str());
     s.save(&quot;vocal_09_kanji.wav&quot;);
-}</code></pre><p class="muted"><a href="examples/vocal_09_kanji.cpp" download>Download vocal_09_kanji.cpp</a></p><p><strong>Try this:</strong> add your own words with <code>kanji_dictionary().add()</code>.</p><h2>Earlier generations</h2><p>v1 and v2 are kept for compatibility: <a href="vocal-v1.html">v1</a>, <a href="vocal-v2.html">v2 — differences from v1</a>. New projects should use v3.</p>
+}</code></pre><p class="muted"><a href="examples/vocal_09_kanji.cpp" download>Download vocal_09_kanji.cpp</a></p><p><strong>Try this:</strong> add your own words with <code>kanji_dictionary().add()</code>.</p><h2 id="vocal_10_sing_a_hum">10. Sing a hummed tune</h2><p>Hum a tune on “la la la”, write the Japanese lyrics as text, and Yune sings them with your timing, slides, vibrato and dynamics. You do not need to pronounce the lyrics yourself. The command-line version, which also reads phone recordings, is <a href="vocal-tools.html#sing_hum"><code>sing_hum</code></a>.</p><pre><code>// Hum a tune, type the Japanese lyrics, and Yune sings them with your timing, slides, vibrato and dynamics.
+// Usage: ./vocal_10_sing_a_hum hum.wav [voice-id-or-file.wvc]
+#include &quot;wauvio/vocal/v3.hpp&quot;
+#include &quot;wauvio/fx/core/fx_io.hpp&quot;
+#include &lt;cstdio&gt;
+using namespace wauvio;
+using namespace wauvio::vocal::v3;
+
+int main(int argc, char** argv) {
+    if (argc &lt; 2) { std::printf(&quot;usage: %s hum.wav [voice]\n&quot;, argv[0]); return 0; }
+
+    // 1. Listen: which notes, when, how loud, and the exact pitch in between.
+    const fx::AudioData recording = fx::read_wav(argv[1]);
+    const analyze::HumTake take = analyze::transcribe_hum(recording.to_stereo(), recording.sample_rate);
+
+    // 2. Sing. One line of lyrics per breath of the hum.
+    VoiceProfile voice; std::string err;
+    Singer s;
+    if (make_voice(argc &gt; 2 ? argv[2] : &quot;yune&quot;, voice, &amp;err)) s.set_profile(voice);   // set the voice BEFORE adding notes
+
+    HumOptions options;
+    options.tune = 1.0f;        // 1 = land in tune, 0 = exactly the pitch you hummed
+    options.dynamics = 0.7f;    // how much of your loud and soft is kept
+    const HumFit fit = sing_hum(s, take, &quot;さくらのはなが\nちるよるに&quot;, options);
+
+    for (size_t i = 0; i &lt; take.notes.size(); ++i)
+        std::printf(&quot;%6.2f s  %s\n&quot;, take.notes[i].start_sec, fit.lyrics[i].c_str());
+    for (const std::string&amp; warning : fit.warnings) std::printf(&quot;warning: %s\n&quot;, warning.c_str());
+
+    s.save(&quot;vocal_10_sing_a_hum.wav&quot;);
+}</code></pre><p class="muted"><a href="examples/vocal_10_sing_a_hum.cpp" download>Download vocal_10_sing_a_hum.cpp</a></p><p><strong>Try this:</strong> set <code>options.tune</code> to 0 and compare.</p><h2>Earlier generations</h2><p>v1 and v2 are kept for compatibility: <a href="vocal-v1.html">v1</a>, <a href="vocal-v2.html">v2 — differences from v1</a>. New projects should use v3.</p>
 <div class="pager"><a href="guide-sfx.html"><small>Previous</small>SFX guide</a><a class="r" href="core.html"><small>Next</small>Core overview</a></div></div><aside class="toc" id="toc" aria-label="On this page"></aside></main>
 </div>
 <script src="nav.js"></script></body></html>

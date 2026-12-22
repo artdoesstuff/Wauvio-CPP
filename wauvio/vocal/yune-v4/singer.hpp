@@ -160,6 +160,9 @@ namespace wauvio {
                 NoteRef note_at(double start_sec, int midi, double seconds, const std::string& lyric, float velocity = 0.75f) {
                     return base_.note_at(start_sec, midi, seconds, lyric, velocity);
                 }
+                NoteRef note_at(double start_sec, int midi, double seconds, const std::vector<v3::Mora>& morae, float velocity = 0.75f) {
+                    return base_.note_at(start_sec, midi, seconds, morae, velocity);
+                }
                 void clear() { base_.clear(); phrase_curve_.clear(); lanes_.clear(); }
                 size_t size() const { return base_.size(); }
                 const std::deque<v3::SynthNote>& notes() const { return base_.notes(); }

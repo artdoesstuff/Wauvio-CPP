@@ -15,3 +15,4 @@
 #include "yune-v3/mic.hpp"
 #include "yune-v3/singer.hpp"
 #include "yune-v3/ensemble.hpp"
+#include "yune-v3/hum.hpp"

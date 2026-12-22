@@ -8,6 +8,7 @@
 //    - wauvio/analyze/fft.hpp      : Radix-2 FFT, STFT, spectral features, log-band spectrum
 //    - wauvio/analyze/metering.hpp : RealTimeMeter (zero-alloc block tap) & BS.1770 LUFS report
 //    - wauvio/analyze/pitch.hpp    : FFT-accelerated YIN & pYIN (Viterbi HMM) pitch + energy tracker
+//    - wauvio/analyze/humming.hpp  : Hummed tune -> notes, with its slides, vibrato and dynamics
 //    - wauvio/analyze/rhythm.hpp   : SuperFlux/HFC onset detection, BPM tempo & DP beat tracker
 //    - wauvio/analyze/harmony.hpp  : Tuning-aware chromagram, Viterbi chord detection & K-S key
 // =============================================================================
@@ -15,6 +16,7 @@
 #include "analyze/fft.hpp"
 #include "analyze/metering.hpp"
 #include "analyze/pitch.hpp"
+#include "analyze/humming.hpp"
 #include "analyze/rhythm.hpp"
 #include "analyze/harmony.hpp"
 
