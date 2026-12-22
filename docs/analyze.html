@@ -7,7 +7,7 @@
 <nav class="side" id="sidebar" aria-label="Documentation"><noscript><a href="index.html">Documentation index</a></noscript></nav>
 <main><div class="content"><div class="crumbs">Analysis &amp; MIR (wauvio/analyze)</div><h1>Audio Analysis &amp; MIR (<code>wauvio/analyze.hpp</code>)</h1>
 
-<p>Header <code>"wauvio/analyze.hpp"</code>, namespace <code>wauvio::analyze</code>. Self-contained, zero-dependency DSP analysis and Music Information Retrieval (MIR) split into five lightweight sub-headers that depend only on <code>wauvio/core/common.hpp</code> and <code>wauvio/core/theory.hpp</code>.</p>
+<p>Header <code>"wauvio/analyze.hpp"</code>, namespace <code>wauvio::analyze</code>. Self-contained, zero-dependency DSP analysis and Music Information Retrieval (MIR) split into six lightweight sub-headers that depend only on <code>wauvio/core/common.hpp</code> and <code>wauvio/core/theory.hpp</code>.</p>
 
 <h2>Sub-headers</h2>
 <table>
@@ -16,6 +16,7 @@
 <tr><td><code>wauvio/analyze/fft.hpp</code></td><td>Radix-2 Cooley-Tukey FFT/IFFT, window functions, STFT with spectral centroid / flatness / rolloff / flux, and log-spaced spectrum bands.</td></tr>
 <tr><td><code>wauvio/analyze/metering.hpp</code></td><td>Zero-allocation <code>RealTimeMeter</code> (peak, 4x Catmull-Rom true-peak, RMS, stereo correlation/balance, momentary/short-term/integrated BS.1770 LUFS, ring-buffered spectrum) and offline <code>measure_audio()</code>.</td></tr>
 <tr><td><code>wauvio/analyze/pitch.hpp</code></td><td>FFT-accelerated YIN and probabilistic pYIN (Beta(2,18) multi-threshold prior + Viterbi HMM) pitch &amp; energy tracker, plus <code>PitchContour::segment_notes()</code>.</td></tr>
+<tr><td><code>wauvio/analyze/humming.hpp</code></td><td><code>transcribe_hum()</code>: a hummed tune to notes. Vibrato and slides stay inside a note, repeated “la la la” notes are separated, and the hummer’s own tuning is measured. Keeps the full pitch and level curves, for <a href="vocal-tools.html#sing_hum">sing_hum</a>.</td></tr>
 <tr><td><code>wauvio/analyze/rhythm.hpp</code></td><td>SuperFlux/HFC log-spectral-flux onset detector, autocorrelation + comb-filterbank tempo (BPM) estimator with perceptual prior, and Ellis-style DP beat tracker.</td></tr>
 <tr><td><code>wauvio/analyze/harmony.hpp</code></td><td>Tuning-aware 8192-point HPCP (parabolic peak-reassigned) chromagram with low-register bass tracking, Viterbi HMM chord detector (13 qualities × 12 roots + <code>N</code>), and Krumhansl-Schmuckler key detection.</td></tr>
 </tbody>

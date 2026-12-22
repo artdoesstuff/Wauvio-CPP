@@ -247,6 +247,14 @@ namespace wauvio {
                     return NoteRef(notes_.back(), &profile_.personas);
                 }
 
+                // The same with morae that are already parsed, for callers that split one lyric over several notes. No morae
+                // at all = hold the previous vowel.
+                NoteRef note_at(double start_sec, int midi, double seconds, const std::vector<Mora>& morae, float velocity = 0.75f) {
+                    NoteRef r = note_at(start_sec, midi, seconds, std::string(), velocity);
+                    notes_.back().morae = morae;
+                    return r;
+                }
+
                 void clear() { notes_.clear(); kanji_issues_.clear(); cursor_ = 0.0; phrase_curve_.clear(); lanes_.clear(); }
                 size_t size() const { return notes_.size(); }
                 const std::deque<SynthNote>& notes() const { return notes_; }
