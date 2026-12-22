@@ -28,7 +28,7 @@ namespace wauvio {
             constexpr float    WVB_FMAX_HZ       = 14000.0f;
 
             enum SectionFlag : uint32_t { SEC_REQUIRED = 1u };
-            enum HeadFlag    : uint32_t { HEAD_FLAT_BAKED = 1u };
+            enum HeadFlag    : uint32_t { HEAD_FLAT_BAKED = 1u, HEAD_WIDE_STYLE_MASK = 2u };
             enum UnitType    : uint8_t  { UT_CV_ONSET = 0, UT_STEADY_VOWEL = 1, UT_N_TSU = 2, UT_COUNT = 3 };
             enum UnitFlag    : uint8_t  { UF_LOOPABLE = 1, UF_PHRASE_INITIAL = 2 };
 
@@ -61,7 +61,20 @@ namespace wauvio {
                 float    fmin_hz, fmax_hz;
                 uint64_t style_mask;
                 float    layer_vel[8];
-                uint32_t reserved[3];
+                uint32_t style_mask_high;   ///< style bits 64 and up, valid with HEAD_WIDE_STYLE_MASK
+                uint32_t reserved[2];
+
+                // One bit per name in profile_detail::style_names(), then one for "devoicing".
+                // Banks from before HEAD_WIDE_STYLE_MASK folded bits 64 and up onto the low ones.
+                bool style_bit(size_t i) const noexcept {
+                    if (i >= 64 && (flags & HEAD_WIDE_STYLE_MASK)) return i < 96 && ((style_mask_high >> (i - 64)) & 1u);
+                    return (style_mask >> (i & 63)) & 1u;
+                }
+                void set_style_bit(size_t i) noexcept {
+                    flags |= HEAD_WIDE_STYLE_MASK;
+                    if (i < 64)      style_mask |= uint64_t(1) << i;
+                    else if (i < 96) style_mask_high |= uint32_t(1) << (i - 64);
+                }
             };
             struct UnitRecord {
                 uint32_t id;

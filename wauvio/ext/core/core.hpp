@@ -446,6 +446,13 @@ namespace wauvio {
 
             const Instrument* instrument() const { return instrument_; }
 
+            /// The instrument as a shared pointer. If the track was built from a plain reference, the
+            /// pointer does not keep the instrument alive; whoever created the instrument must.
+            std::shared_ptr<const Instrument> shared_instrument() const {
+                if (owned_instrument_) return owned_instrument_;
+                return std::shared_ptr<const Instrument>(std::shared_ptr<const Instrument>(), instrument_);
+            }
+
             size_t entry_count() const noexcept { return entries_.size(); }
             bool entry_is_chord(size_t i) const { return entries_.at(i).is_chord; }
             const Note& entry_note(size_t i) const { return entries_.at(i).note; }

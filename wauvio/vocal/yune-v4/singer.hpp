@@ -257,7 +257,7 @@ namespace wauvio {
                     for (size_t pi = 0; pi < looks.size() && pi < bank_->head().persona_count; ++pi) {
                         float d = 0.f;
                         for (size_t i = 0; i < nm.size(); ++i) {
-                            if ((bank_->head().style_mask >> i) & 1u) continue;
+                            if (bank_->head().style_bit(i)) continue;
                             auto m = v3::style_field(nm[i]);
                             if (m) d = std::max(d, std::fabs(s.*m - looks[pi].*m));
                         }

@@ -69,8 +69,8 @@ namespace wauvio {
             size_t                    next_note_idx = 0;
 
             struct ActiveSchedNote {
-                double end_sec = 0.0;
-                int    midi    = 60;
+                uint64_t end_sample = 0;
+                int      midi       = 60;
             };
             std::vector<ActiveSchedNote> active_sched;
         };
@@ -116,12 +116,13 @@ namespace wauvio {
                 t->voices.prepare(sr_);
                 t->fx.prepare(sr_);
                 t->meter.prepare(sr_, spectrum_bands_);
+                t->active_sched.reserve(StreamingVoicePool::kMaxVoices);
                 tracks_.push_back(std::move(t));
                 return tracks_.size() - 1;
             }
 
             /// Add a live/scheduled instrument track.
-            size_t add_instrument_track(const std::string& name, music::InstrumentPtr inst = nullptr,
+            size_t add_instrument_track(const std::string& name, std::shared_ptr<const music::Instrument> inst = nullptr,
                                         float gain = 1.0f, float pan = 0.0f) {
                 const size_t idx = add_audio_track(name.empty() ? ("Inst " + std::to_string(tracks_.size() + 1)) : name, gain, pan);
                 if (inst) tracks_[idx]->voices.set_instrument(std::move(inst));
@@ -151,7 +152,9 @@ namespace wauvio {
 
             /// Convenience: load all tracks of a wauvio::music::Arrangement into the streaming engine.
             /// If `pre_render_tracks == true`, each track is rendered once into a StereoBuffer clip for
-            /// instant scrub/loop playback; otherwise notes are scheduled live through StreamingVoicePool.
+            /// instant scrub/loop playback; otherwise notes are scheduled live through StreamingVoicePool,
+            /// with the notes each track needs rendered here, before playback starts. Instruments that were
+            /// added to the arrangement by reference must then outlive the engine's tracks.
             void load_arrangement(const music::Arrangement& arr, bool pre_render_tracks = true) {
                 clear_tracks();
                 for (size_t i = 0; i < arr.track_count(); ++i) {
@@ -167,7 +170,7 @@ namespace wauvio {
                         StereoBuffer rendered = tr.render(sr_);
                         add_clip(idx, std::move(rendered), start_sec, 1.0f, tname);
                     } else {
-                        const size_t idx = add_instrument_track(tname, nullptr, g, 0.0f);
+                        const size_t idx = add_audio_track(tname, g, 0.0f);
                         const auto onsets = tr.entry_onsets();
                         for (size_t e = 0; e < tr.entry_count(); ++e) {
                             const double t0 = start_sec + onsets[e];
@@ -187,6 +190,11 @@ namespace wauvio {
                         }
                         std::sort(tracks_[idx]->notes.begin(), tracks_[idx]->notes.end(),
                                   [](const auto& a, const auto& b) { return a.start_sec < b.start_sec; });
+
+                        double longest = 0.0;
+                        for (const auto& n : tracks_[idx]->notes) longest = std::max(longest, n.duration_sec);
+                        tracks_[idx]->voices.set_instrument(tr.shared_instrument(), std::max(2.5, longest));
+                        for (const auto& n : tracks_[idx]->notes) tracks_[idx]->voices.prewarm(n.midi_note, n.midi_note);
                     }
                 }
             }
@@ -266,25 +274,18 @@ namespace wauvio {
                 for (const auto& t : tracks_) if (t->solo) { any_solo = true; break; }
 
                 const bool is_play = playing_.load(std::memory_order_relaxed);
-                const uint64_t pos0 = playhead_samples_.load(std::memory_order_relaxed);
-                const double sr_d = static_cast<double>(std::max(1, sr_));
+                const bool looping = is_play && loop_enabled_ && loop_end_samples_ > loop_start_samples_;
 
-                // Handle loop wrap cleanly by splitting blocks if a loop boundary occurs mid-block
-                if (is_play && loop_enabled_ && loop_end_samples_ > loop_start_samples_ &&
-                    pos0 < loop_end_samples_ && pos0 + frames > loop_end_samples_) {
-                    const size_t first = static_cast<size_t>(loop_end_samples_ - pos0);
-                    render_subblock(outL, outR, first, any_solo, is_play);
-                    seek_internal(loop_start_samples_);
-                    render_subblock(outL + first, outR + first, frames - first, any_solo, is_play);
-                    return;
+                // Split the block at the loop end, as often as a short loop needs it.
+                for (size_t done = 0; done < frames;) {
+                    const uint64_t pos = playhead_samples_.load(std::memory_order_relaxed);
+                    size_t n = frames - done;
+                    if (looping && pos < loop_end_samples_)
+                        n = static_cast<size_t>(std::min<uint64_t>(n, loop_end_samples_ - pos));
+                    render_subblock(outL + done, outR + done, n, any_solo, is_play);
+                    done += n;
+                    if (looping && pos + n >= loop_end_samples_) seek_internal(loop_start_samples_);
                 }
-
-                render_subblock(outL, outR, frames, any_solo, is_play);
-                if (is_play && loop_enabled_ && loop_end_samples_ > loop_start_samples_ &&
-                    playhead_samples_.load(std::memory_order_relaxed) >= loop_end_samples_) {
-                    seek_internal(loop_start_samples_);
-                }
-                (void)sr_d;
             }
 
             /// Convenience offline render through the exact streaming engine (useful for testing & bouncing).
@@ -293,17 +294,21 @@ namespace wauvio {
                 StereoBuffer out(total);
                 out.provenance = PROVENANCE_USER;
                 if (!master_fx_.empty()) out.sub_flags = static_cast<uint8_t>(out.sub_flags | SUB_FX);
+                WatermarkMix mark;
                 for (const auto& t : tracks_) {
+                    if (!t->notes.empty() || t->voices.active_voice_count() > 0) mark.add(false);
                     if (!t->fx.empty()) out.sub_flags = static_cast<uint8_t>(out.sub_flags | SUB_FX);
                     for (const auto& c : t->clips) {
                         if (c.audio) {
                             out.provenance  = static_cast<uint8_t>(out.provenance | c.audio->provenance);
-                            out.watermarked = out.watermarked || c.audio->watermarked;
+                            mark.add(*c.audio);
                             out.sub_flags   = static_cast<uint8_t>(out.sub_flags | c.audio->sub_flags);
                             merge_singers(out.singers, c.audio->singers);
                         }
                     }
                 }
+                out.watermarked = mark.marked();
+                block_size = std::max<size_t>(1, block_size);
                 for (size_t pos = 0; pos < total; pos += block_size) {
                     const size_t n = std::min(block_size, total - pos);
                     render_block(out.L.data() + pos, out.R.data() + pos, n);
@@ -329,15 +334,52 @@ namespace wauvio {
 
             bool push_cmd(const Command& c) noexcept { return cmd_queue_.push(c); }
 
+            uint64_t to_samples(double sec) const noexcept {
+                return static_cast<uint64_t>(std::llround(std::max(0.0, sec) * std::max(1, sr_)));
+            }
+
+            /// Voices of one track, with scheduled notes starting and ending on their exact sample.
+            void render_voices(StreamTrack& t, uint64_t pos0, size_t frames, bool is_play) {
+                size_t done = 0;
+                while (is_play && done < frames) {
+                    const uint64_t now = pos0 + done;
+                    for (size_t a = 0; a < t.active_sched.size();) {
+                        if (t.active_sched[a].end_sample <= now) {
+                            t.voices.note_off(t.active_sched[a].midi);
+                            t.active_sched[a] = t.active_sched.back();
+                            t.active_sched.pop_back();
+                        } else {
+                            ++a;
+                        }
+                    }
+                    uint64_t next = pos0 + frames;   // the next sample at which a note starts or ends
+                    for (; t.next_note_idx < t.notes.size(); ++t.next_note_idx) {
+                        const auto& sn = t.notes[t.next_note_idx];
+                        const uint64_t on  = to_samples(sn.start_sec);
+                        const uint64_t off = std::max(on + 1, to_samples(sn.start_sec + sn.duration_sec));
+                        if (on > now) { next = std::min(next, on); break; }
+                        if (off <= now) continue;
+                        t.voices.note_on(sn.midi_note, sn.velocity, sn.pan);
+                        t.active_sched.push_back({off, sn.midi_note});
+                    }
+                    for (const auto& an : t.active_sched) next = std::min(next, an.end_sample);
+
+                    const size_t n = static_cast<size_t>(next - now);
+                    t.voices.render_block(scratch_l_.data() + done, scratch_r_.data() + done, n, false);
+                    done += n;
+                }
+                // Live notes also sound while the transport is stopped, for auditioning.
+                if (!is_play) t.voices.render_block(scratch_l_.data(), scratch_r_.data(), frames, false);
+            }
+
             void seek_internal(uint64_t target_samples) noexcept {
                 playhead_samples_.store(target_samples, std::memory_order_release);
-                const double t_sec = static_cast<double>(target_samples) / static_cast<double>(std::max(1, sr_));
                 for (auto& t : tracks_) {
                     // Release scheduled notes on seek and reposition note cursor
                     for (const auto& an : t->active_sched) t->voices.note_off(an.midi);
                     t->active_sched.clear();
                     size_t idx = 0;
-                    while (idx < t->notes.size() && t->notes[idx].start_sec < t_sec) ++idx;
+                    while (idx < t->notes.size() && to_samples(t->notes[idx].start_sec) < target_samples) ++idx;
                     t->next_note_idx = idx;
                 }
             }
@@ -405,40 +447,16 @@ namespace wauvio {
             void render_subblock(float* outL, float* outR, size_t frames, bool any_solo, bool is_play) {
                 const uint64_t pos0 = playhead_samples_.load(std::memory_order_relaxed);
                 const double sr_d = static_cast<double>(std::max(1, sr_));
-                const double block_t0 = static_cast<double>(pos0) / sr_d;
-                const double block_t1 = static_cast<double>(pos0 + frames) / sr_d;
 
                 for (auto& t : tracks_) {
                     const bool audible = (!t->muted) && (!any_solo || t->solo);
                     std::fill(scratch_l_.begin(), scratch_l_.begin() + static_cast<std::ptrdiff_t>(frames), 0.0f);
                     std::fill(scratch_r_.begin(), scratch_r_.begin() + static_cast<std::ptrdiff_t>(frames), 0.0f);
 
-                    // 1) Scheduled MIDI/Instrument notes when playing
-                    if (is_play && !t->notes.empty()) {
-                        // Release ended scheduled notes
-                        for (size_t a = 0; a < t->active_sched.size();) {
-                            if (t->active_sched[a].end_sec <= block_t1) {
-                                t->voices.note_off(t->active_sched[a].midi);
-                                t->active_sched[a] = t->active_sched.back();
-                                t->active_sched.pop_back();
-                            } else {
-                                ++a;
-                            }
-                        }
-                        // Trigger new scheduled notes starting within [block_t0, block_t1)
-                        while (t->next_note_idx < t->notes.size() && t->notes[t->next_note_idx].start_sec < block_t1) {
-                            const auto& sn = t->notes[t->next_note_idx++];
-                            if (sn.start_sec + sn.duration_sec > block_t0) {
-                                t->voices.note_on(sn.midi_note, sn.velocity, sn.pan);
-                                t->active_sched.push_back({sn.start_sec + sn.duration_sec, sn.midi_note});
-                            }
-                        }
-                    }
+                    // 1) Live and scheduled voices
+                    render_voices(*t, pos0, frames, is_play);
 
-                    // 2) Render live + scheduled voices (always runs so piano-roll auditioning works even when paused!)
-                    t->voices.render_block(scratch_l_.data(), scratch_r_.data(), frames, false);
-
-                    // 3) Render audio clips when playing
+                    // 2) Render audio clips when playing
                     if (is_play && !t->clips.empty()) {
                         for (const auto& clip : t->clips) {
                             if (!clip.audio || clip.audio->empty()) continue;
@@ -475,10 +493,10 @@ namespace wauvio {
                         }
                     }
 
-                    // 4) Per-track streaming FX chain
+                    // 3) Per-track streaming FX chain
                     t->fx.process_block(scratch_l_.data(), scratch_r_.data(), frames);
 
-                    // 5) Apply smoothed fader + pan and feed per-track real-time meter
+                    // 4) Apply smoothed fader + pan and feed per-track real-time meter
                     for (size_t i = 0; i < frames; ++i) {
                         const float g = audible ? t->smooth_gain.next() : (t->smooth_gain.next(), 0.0f);
                         const float p = t->smooth_pan.next();
@@ -493,7 +511,7 @@ namespace wauvio {
                     t->meter.process_block(scratch_l_.data(), scratch_r_.data(), frames);
                 }
 
-                // 6) Master FX chain + optional soft-clip safety + Master real-time meter
+                // 5) Master FX chain + optional soft-clip safety + Master real-time meter
                 master_fx_.process_block(outL, outR, frames);
                 if (master_soft_clip) {
                     for (size_t i = 0; i < frames; ++i) {

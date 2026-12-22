@@ -23,7 +23,8 @@ namespace wauvio {
         //
         //  Supports 3 backends for zero-latency live auditioning & playback:
         //    1. Built-in subtractive synth (zero heap allocation in render_block)
-        //    2. Streaming SampledInstrument / SamplerInstrument zones (zero alloc)
+        //    2. Streaming SampledInstrument / SamplerInstrument zones (render_block does not
+        //       allocate; note_on makes a few small allocations to pick the zones)
         //    3. Any wauvio::music::Instrument via pre-warmed / cached note buffers
         //       with real-time smooth release envelope on note_off()
         // =====================================================================
@@ -72,7 +73,7 @@ namespace wauvio {
             }
             SynthParams& synth_params() noexcept { return synth_; }
 
-            /// Attach a SamplerInstrument / SampledInstrument for direct zero-alloc streaming.
+            /// Attach a SamplerInstrument / SampledInstrument for direct streaming.
             void set_sampler(std::shared_ptr<const music::SampledInstrument> smp) {
                 sampler_ = std::move(smp);
                 if (sampler_) backend_ = Backend::Sampler;
@@ -80,7 +81,7 @@ namespace wauvio {
 
             /// Attach any wauvio::music::Instrument (modeled, .winst, drum kit, SF2, etc.).
             /// Call `prewarm(low_midi, high_midi)` on a non-audio thread for zero-alloc live auditioning.
-            void set_instrument(music::InstrumentPtr inst, double render_hold_sec = 2.5) {
+            void set_instrument(std::shared_ptr<const music::Instrument> inst, double render_hold_sec = 2.5) {
                 inst_ = std::move(inst);
                 inst_hold_sec_ = std::clamp(render_hold_sec, 0.25, 10.0);
                 note_cache_.clear();
@@ -114,26 +115,19 @@ namespace wauvio {
                 pan = std::clamp(pan, -1.0f, 1.0f);
                 if (velocity <= 0.0001f) { note_off(midi); return; }
 
-                Voice& v = allocate_voice();
-                v = Voice{};
-                v.active     = true;
-                v.releasing  = false;
-                v.midi       = midi;
-                v.velocity   = velocity;
-                v.pan        = pan;
-                v.age        = ++age_counter_;
-                v.env_stage  = EnvStage::Attack;
-                v.env_level  = 0.0f;
-
-                const double ang = (static_cast<double>(pan) + 1.0) * 0.25 * PI;
-                v.pan_l = static_cast<float>(std::cos(ang) * 1.41421356);
-                v.pan_r = static_cast<float>(std::sin(ang) * 1.41421356);
-
                 if (backend_ == Backend::Sampler && sampler_ && !sampler_->samples.empty()) {
-                    const music::SampleZone* z = sampler_->samples.find_zone(midi, velocity, music::Articulation::Sustain);
-                    if (z && !z->buffer().empty()) {
+                    bool started = false;
+                    // One voice per zone: layers and stereo halves sound together.
+                    for (const music::SampleZone* z : sampler_->samples.find_zones(midi, velocity, music::Articulation::Sustain)) {
+                        if (z->buffer().empty()) continue;
+                        started = true;
+                        Voice& v = start_voice(midi, velocity, pan);
+                        const auto zone_pan = music::SamplePlayer::pan_gains(z->pan);
+                        v.pan_l        *= zone_pan.first;
+                        v.pan_r        *= zone_pan.second;
                         v.kind          = Backend::Sampler;
                         v.zone          = z;
+                        v.zone_owner    = sampler_;
                         v.sample_pos    = static_cast<double>(std::min(z->start, z->buffer().size()));
                         const double sr_ratio   = static_cast<double>(z->sample_rate) / static_cast<double>(std::max(1, sr_));
                         const double tune_ratio = std::pow(2.0, (z->coarse_tune_semitones + z->fine_tune_cents / 100.0) / 12.0);
@@ -148,13 +142,14 @@ namespace wauvio {
                         v.decay_sec     = std::max(0.001, z->envelope.decay);
                         v.sustain_lvl   = static_cast<float>(std::clamp(z->envelope.sustain, 0.0, 1.0));
                         v.release_sec   = std::max(0.005, z->envelope.release);
-                        return;
                     }
+                    if (started) return;
                 }
 
                 if (backend_ == Backend::CachedInstrument && inst_) {
                     auto buf = ensure_cached_note(midi);
                     if (buf && !buf->empty()) {
+                        Voice& v      = start_voice(midi, velocity, pan);
                         v.kind        = Backend::CachedInstrument;
                         v.cached_buf  = buf;
                         v.sample_pos  = 0.0;
@@ -167,6 +162,7 @@ namespace wauvio {
                 }
 
                 // Default: Built-in low-latency subtractive synth
+                Voice& v      = start_voice(midi, velocity, pan);
                 v.kind        = Backend::BuiltinSynth;
                 const double hz = theory::midi_to_freq(midi);
                 const double det = std::pow(2.0, synth_.detune_cents / 1200.0);
@@ -268,11 +264,20 @@ namespace wauvio {
                             const size_t le = (v.zone->loop_end > 0) ? std::min(v.zone->loop_end, src.size()) : end;
                             if (lm == music::LoopMode::Forward && le > ls && v.sample_pos >= static_cast<double>(le)) {
                                 v.sample_pos = static_cast<double>(ls) + std::fmod(v.sample_pos - static_cast<double>(le), static_cast<double>(le - ls));
+                            } else if (lm == music::LoopMode::PingPong && le > ls) {
+                                const double loop_len = static_cast<double>(le - ls);
+                                if (!v.backwards && v.sample_pos >= static_cast<double>(le)) {
+                                    v.sample_pos = static_cast<double>(le) - std::fmod(v.sample_pos - static_cast<double>(le), loop_len);
+                                    v.backwards  = true;
+                                } else if (v.backwards && v.sample_pos <= static_cast<double>(ls)) {
+                                    v.sample_pos = static_cast<double>(ls) + std::fmod(static_cast<double>(ls) - v.sample_pos, loop_len);
+                                    v.backwards  = false;
+                                }
                             } else if (v.sample_pos >= static_cast<double>(end)) {
                                 v.active = false;
                                 break;
                             }
-                            const size_t i0 = static_cast<size_t>(v.sample_pos);
+                            const size_t i0 = std::min(static_cast<size_t>(v.sample_pos), end - 1);
                             const size_t i1 = std::min(i0 + 1, end - 1);
                             const float frac = static_cast<float>(v.sample_pos - static_cast<double>(i0));
                             float l = src.L[i0] * (1.0f - frac) + src.L[i1] * frac;
@@ -284,7 +289,7 @@ namespace wauvio {
                             const float amp = v.zone_gain * v.velocity * v.env_level;
                             sl   = l * amp * v.pan_l;
                             sr_v = r * amp * v.pan_r;
-                            v.sample_pos += v.sample_step;
+                            v.sample_pos += v.backwards ? -v.sample_step : v.sample_step;
                         } else if (v.kind == Backend::CachedInstrument && v.cached_buf) {
                             const size_t idx = static_cast<size_t>(v.sample_pos);
                             if (idx >= v.cached_buf->size()) {
@@ -330,6 +335,8 @@ namespace wauvio {
                 double   phase_inc2  = 0.0;
 
                 const music::SampleZone*            zone = nullptr;
+                std::shared_ptr<const music::SampledInstrument> zone_owner;   ///< keeps `zone` valid while it sounds
+                bool                                backwards = false;        ///< on the way back in a ping-pong loop
                 std::shared_ptr<const StereoBuffer> cached_buf;
                 double   sample_pos  = 0.0;
                 double   sample_step = 1.0;
@@ -348,6 +355,21 @@ namespace wauvio {
                     case SynthParams::Wave::Triangle: return static_cast<float>(p < 0.5 ? (4.0 * p - 1.0) : (3.0 - 4.0 * p));
                 }
                 return 0.0f;
+            }
+
+            Voice& start_voice(int midi, float velocity, float pan) {
+                Voice& v = allocate_voice();
+                v = Voice{};
+                v.active     = true;
+                v.midi       = midi;
+                v.velocity   = velocity;
+                v.pan        = pan;
+                v.age        = ++age_counter_;
+
+                const double ang = (static_cast<double>(pan) + 1.0) * 0.25 * PI;
+                v.pan_l = static_cast<float>(std::cos(ang) * 1.41421356);
+                v.pan_r = static_cast<float>(std::sin(ang) * 1.41421356);
+                return v;
             }
 
             Voice& allocate_voice() noexcept {
@@ -381,7 +403,7 @@ namespace wauvio {
             Backend backend_ = Backend::BuiltinSynth;
             SynthParams synth_;
             std::shared_ptr<const music::SampledInstrument> sampler_;
-            music::InstrumentPtr inst_;
+            std::shared_ptr<const music::Instrument> inst_;
             double  inst_hold_sec_ = 2.5;
             std::unordered_map<int, std::shared_ptr<const StereoBuffer>> note_cache_;
 

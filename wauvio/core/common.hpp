@@ -216,10 +216,12 @@ namespace wauvio {
     struct WatermarkMix {
         bool any = false;
         bool all = true;
-        void add(const StereoBuffer& src) noexcept {
-            if (src.empty()) return;
+        void add(bool source_marked) noexcept {
             any = true;
-            all = all && src.watermarked;
+            all = all && source_marked;
+        }
+        void add(const StereoBuffer& src) noexcept {
+            if (!src.empty()) add(src.watermarked);
         }
         bool marked() const noexcept { return any && all; }
     };
