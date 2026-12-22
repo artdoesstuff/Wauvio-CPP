@@ -18,6 +18,7 @@
 // segments.csv gives the start time and label of every segment inside every file.
 //
 // instrument_catalog.hpp is generated: run `python3 gen_catalog.py` (same folder) after adding or removing an instrument class.
+#include "../../core/fft.hpp"
 #include "../../ext.hpp"
 #include "instrument_catalog.hpp"
 
@@ -60,20 +61,11 @@ namespace {
         for (size_t i = 0; i < src.L.size(); ++i) { dst.L[offset + i] += src.L[i]; dst.R[offset + i] += src.R[i]; }
     }
 
-    void fft(std::vector<std::complex<double>>& a) {
-        const size_t n = a.size();
-        for (size_t i = 1, j = 0; i < n; ++i) { size_t bit = n >> 1; for (; j & bit; bit >>= 1) j ^= bit; j ^= bit; if (i < j) std::swap(a[i], a[j]); }
-        for (size_t len = 2; len <= n; len <<= 1) {
-            const double ang = -2.0 * M_PI / static_cast<double>(len); const std::complex<double> wl(std::cos(ang), std::sin(ang));
-            for (size_t i = 0; i < n; i += len) { std::complex<double> w(1); for (size_t k = 0; k < len / 2; ++k) {
-                auto u = a[i + k], v = a[i + k + len / 2] * w; a[i + k] = u + v; a[i + k + len / 2] = u - v; w *= wl; } }
-        }
-    }
     double spectral_centroid(const Buffer& x, size_t from, int sr) {
         const size_t N = 8192; if (from + N > x.size()) return NAN;
         std::vector<std::complex<double>> a(N);
         for (size_t i = 0; i < N; ++i) a[i] = x[from + i] * (0.5 - 0.5 * std::cos(2.0 * M_PI * static_cast<double>(i) / static_cast<double>(N - 1)));
-        fft(a); double num = 0, den = 0;
+        wauvio::detail::fft(a); double num = 0, den = 0;
         for (size_t k = 1; k < N / 2; ++k) { const double m = std::abs(a[k]); num += m * (static_cast<double>(k) * sr / N); den += m; }
         return den > 1e-9 ? num / den : NAN;
     }
@@ -83,7 +75,7 @@ namespace {
         const size_t N = 32768; if (from + len > x.size() || len < 2048) return NAN;
         std::vector<std::complex<double>> a(N, 0.0);
         for (size_t i = 0; i < len; ++i) a[i] = x[from + i] * (0.5 - 0.5 * std::cos(2.0 * M_PI * static_cast<double>(i) / static_cast<double>(len - 1)));
-        fft(a);
+        wauvio::detail::fft(a);
         const double bin = static_cast<double>(sr) / N;
         const size_t lo = static_cast<size_t>(expected_hz * std::pow(2.0, -0.5) / bin), hi = static_cast<size_t>(expected_hz * std::pow(2.0, 0.5) / bin) + 1;
         size_t best = lo; double bm = 0, total = 0;

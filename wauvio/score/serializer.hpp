@@ -6,7 +6,10 @@
 #include "../midi/track/midi_writer.hpp"
 
 #include <algorithm>
+#include <array>
+#include <cctype>
 #include <cmath>
+#include <cstdlib>
 #include <fstream>
 #include <iomanip>
 #include <map>
@@ -33,26 +36,111 @@ namespace wauvio {
                 return std::string(kNames[pc]) + std::to_string(oct);
             }
 
+            /// Shortest text that reads back as the same number (to about 9 digits).
+            inline std::string number(double v) {
+                for (int digits = 6;; ++digits) {
+                    std::ostringstream o;
+                    o << std::setprecision(digits) << v;
+                    if (digits >= 12 || std::fabs(std::strtod(o.str().c_str(), nullptr) - v) <= 1e-9 * std::max(1.0, std::fabs(v))) return o.str();
+                }
+            }
+            inline std::string number(float v) {
+                std::ostringstream o;
+                o << v;
+                return o.str();
+            }
+
             inline std::string format_duration_beats(double beats) {
-                // Match clean standard rhythmic durations first
+                // Clean standard rhythmic durations first, then explicit beats
                 struct DurMatch { double b; const char* tok; };
                 static constexpr DurMatch kStd[] = {
                     {4.0, "1"}, {3.0, "2."}, {2.0, "2"}, {1.5, "4."}, {1.0, "4"},
                     {0.75, "8."}, {0.5, "8"}, {0.375, "16."}, {0.25, "16"}, {0.125, "32"},
-                    {4.0 / 3.0, "2t"}, {2.0 / 3.0, "4t"}, {1.0 / 3.0, "8t"}
+                    {4.0 / 3.0, "2t"}, {2.0 / 3.0, "4t"}, {1.0 / 3.0, "8t"}, {1.0 / 6.0, "16t"}
                 };
                 for (const auto& m : kStd) {
-                    if (std::fabs(beats - m.b) < 0.015) return m.tok;
+                    if (std::fabs(beats - m.b) < 1e-6) return m.tok;
                 }
-                // Fallback to exact beat fraction `4` denominator style or decimal beats
-                std::ostringstream o;
-                o << std::fixed << std::setprecision(3);
-                // wscore duration parser accepts `4 / (denom)` -> write exact denom = 4 / beats
-                const double denom = 4.0 / std::max(0.03125, beats);
-                o << denom;
-                std::string s = o.str();
-                while (s.find('.') != std::string::npos && (s.back() == '0' || s.back() == '.')) s.pop_back();
-                return s;
+                return number(beats) + "b";
+            }
+
+            inline std::string quoted(const std::string& text) {
+                std::string out = "\"";
+                for (char c : text) out.push_back(c == '"' ? '\'' : (c == '\n' || c == '\r') ? ' ' : c);
+                return out + "\"";
+            }
+
+            /// Bare word if the parser reads it back as one token, otherwise quoted.
+            inline std::string word(const std::string& text) {
+                const bool plain = !text.empty() && std::all_of(text.begin(), text.end(), [](unsigned char c) {
+                    return std::isalnum(c) || c == '_' || c == '-' || c == '.' || c >= 0x80;
+                });
+                return plain ? text : quoted(text);
+            }
+
+            inline std::string format_automation(const AutomationLane& lane) {
+                std::string out = "automate " + lane.target;
+                for (const auto& pt : lane.points) {
+                    out += " " + number(pt.beat) + "b:" + number(pt.value);
+                    if (pt.curve == AutoCurve::Smooth) out += ":smooth";
+                    if (pt.curve == AutoCurve::Step)   out += ":step";
+                }
+                return out;
+            }
+
+            inline const char* articulation_token(wauvio::music::Articulation a) {
+                using A = wauvio::music::Articulation;
+                switch (a) {
+                    case A::Legato: return "!legato";       case A::Staccato: return "!stac";
+                    case A::Marcato: return "!marc";        case A::Accent: return "!accent";
+                    case A::Soft: return "!soft";           case A::Hard: return "!hard";
+                    case A::Pizzicato: return "!pizz";      case A::Tremolo: return "!trem";
+                    case A::PalmMute: return "!pm";         case A::Harmonic: return "!harm";
+                    case A::Muted: return "!mute";          case A::Fall: return "!fall";
+                    case A::Doit: return "!doit";           case A::FlutterTongue: return "!flutter";
+                    case A::Rimshot: return "!rim";         case A::Spiccato: return "!spicc";
+                    case A::SulPonticello: return "!sulpont"; case A::ColLegno: return "!collegno";
+                    case A::ShortStab: return "!stab";      case A::Whisper: return "!whisper";
+                    case A::Breath: return "!breath";       case A::Humming: return "!hum";
+                    case A::Sustain: break;
+                }
+                return "";
+            }
+
+            /// Per-note settings the grammar writes as separate words after the note.
+            inline std::string format_note_extras(const NoteEvent& ev, bool vocal) {
+                std::string out;
+                const auto with_amount = [](const std::string& key, const std::string& name, float amount) {
+                    return " " + key + "=" + name + (amount != 1.0f ? "," + number(amount) : "");
+                };
+                if (ev.expression != 1.0) out += " expr=" + number(ev.expression);
+                if (ev.pan != 0.0)        out += " pan=" + number(ev.pan);
+                if (!vocal) return out;
+                if (ev.vibrato_depth == 0.0f) out += " novib";
+                else if (ev.vibrato_depth > 0.0f)
+                    out += " vib=" + number(ev.vibrato_depth) + "," + number(ev.vibrato_rate) + "," + number(ev.vibrato_delay);
+                if (ev.portamento >= 0.0f) out += " porta=" + number(ev.portamento);
+                if (!ev.ornament.empty())  out += with_amount("orn", ev.ornament, ev.ornament_depth);
+                if (!ev.persona.empty())   out += with_amount("persona", ev.persona, ev.persona_amount);
+                if (!ev.phrasing.empty())  out += with_amount("phrasing", ev.phrasing, ev.phrasing_amount);
+                return out;
+            }
+
+            /// Longest step ("4".."64") whose grid holds every one of these onsets, or 0 if none does.
+            struct DrumStep { double beats = 0.0; const char* token = ""; };
+            inline DrumStep find_drum_step(const std::vector<double>& onsets, double bar_beats) {
+                static constexpr DrumStep kSteps[] = {
+                    {0.25, "16"}, {1.0 / 3.0, "8t"}, {1.0 / 6.0, "16t"}, {0.125, "32"}, {1.0 / 12.0, "32t"}, {0.0625, "64"}
+                };
+                const auto on_grid = [](double beat, double step) {
+                    const double q = beat / step;
+                    return std::fabs(q - std::round(q)) * step < 1e-4;
+                };
+                for (const auto& st : kSteps) {
+                    if (on_grid(bar_beats, st.beats) &&
+                        std::all_of(onsets.begin(), onsets.end(), [&](double b) { return on_grid(b, st.beats); })) return st;
+                }
+                return {};
             }
 
             inline std::string dynamics_token(wauvio::music::Dynamics d) {
@@ -79,12 +167,13 @@ namespace wauvio {
                     for (double v : fx.positional) {
                         if (!first) o << ",";
                         first = false;
-                        o << v;
+                        o << number(v);
                     }
                     for (const auto& [k, v] : fx.named) {
+                        if (fx.named_str.count(k)) continue;   // written below, as it was typed
                         if (!first) o << ",";
                         first = false;
-                        o << k << "=" << v;
+                        o << k << "=" << number(v);
                     }
                     for (const auto& [k, v] : fx.named_str) {
                         if (!first) o << ",";
@@ -178,11 +267,18 @@ namespace wauvio {
             using namespace interop_detail;
             std::ostringstream o;
             o << "# Generated by Wauvio Score Serializer\n";
-            if (!sc.title.empty())  o << "title \"" << sc.title << "\"\n";
-            if (!sc.author.empty()) o << "author \"" << sc.author << "\"\n";
-            o << "tempo " << sc.tempo << "\n";
+            if (!sc.title.empty())  o << "title " << quoted(sc.title) << "\n";
+            if (!sc.author.empty()) o << "author " << quoted(sc.author) << "\n";
+            o << "tempo " << number(sc.tempo) << "\n";
             o << "meter " << sc.meter_num << "/" << sc.meter_den << "\n";
             if (!sc.key_name.empty()) o << "key " << sc.key_name << "\n";
+            for (const auto& te : sc.tempo_events) {
+                o << "tempo " << number(te.bpm) << " at " << number(te.beat) << "b";
+                if (te.ramp_beats > 0.0) o << " over " << number(te.ramp_beats) << "b";
+                o << "\n";
+            }
+            for (const auto& me : sc.meter_events) o << "meter " << me.num << "/" << me.den << " at " << number(me.beat) << "b\n";
+            for (const auto& ke : sc.key_events)   o << "key " << ke.key_name << " at " << number(ke.beat) << "b\n";
             if (sc.swing > 1e-4)      o << "swing " << sc.swing << "\n";
             if (!sc.genre.empty())    o << "genre \"" << sc.genre << "\"\n";
             if (std::fabs(sc.master_gain - 1.0f) > 1e-3f) o << "master_gain " << sc.master_gain << "\n";
@@ -197,17 +293,30 @@ namespace wauvio {
                 o << "\n";
             }
             for (const auto& lane : sc.master_automation) {
-                o << "automate " << lane.target;
-                for (const auto& pt : lane.points) o << " " << pt.beat << "b:" << pt.value;
-                o << "\n";
+                o << format_automation(lane) << "\n";
             }
             o << "\n";
+
+            // Names as written below: unique, because the parser merges tracks that share one.
+            std::vector<std::string> track_names;
+            std::map<std::string, std::string> written_name;   // original (lower case) -> written
+            for (size_t ti = 0; ti < sc.tracks.size(); ++ti) {
+                const std::string base = sanitize_ident(sc.tracks[ti].name, "track" + std::to_string(ti + 1));
+                std::string name = base;
+                const auto taken = [&](const std::string& n) {
+                    return std::any_of(track_names.begin(), track_names.end(),
+                                       [&](const std::string& t) { return detail::lower_ascii(t) == detail::lower_ascii(n); });
+                };
+                for (int k = 2; taken(name); ++k) name = base + "_" + std::to_string(k);
+                track_names.push_back(name);
+                written_name.emplace(detail::lower_ascii(sc.tracks[ti].name), name);
+            }
 
             for (size_t ti = 0; ti < sc.tracks.size(); ++ti) {
                 const auto& tr = sc.tracks[ti];
                 const char* kw = (tr.kind == TrackKind::Drums) ? "drums"
                                : (tr.kind == TrackKind::Vocal) ? "vocal" : "track";
-                const std::string tname = sanitize_ident(tr.name, "track" + std::to_string(ti + 1));
+                const std::string& tname = track_names[ti];
 
                 std::string src = tr.source;
                 if (!tr.sf2_path.empty()) src = "sf2:" + tr.sf2_path;
@@ -220,6 +329,7 @@ namespace wauvio {
                 if (std::fabs(tr.pan) > 1e-3f) o << " pan=" << tr.pan;
                 if (tr.mute) o << " mute";
                 if (tr.solo) o << " solo";
+                if (tr.swing >= 0.0) o << " swing=" << number(tr.swing);
                 if (!tr.sf2_path.empty()) {
                     o << " bank=" << tr.sf2_bank << " program=" << tr.sf2_program;
                 }
@@ -230,13 +340,17 @@ namespace wauvio {
                     if (tr.sampler_reverse) o << " reverse";
                 }
                 if (!tr.sidechain_source.empty()) {
-                    o << " sidechain=" << tr.sidechain_source;
+                    const auto it = written_name.find(detail::lower_ascii(tr.sidechain_source));
+                    o << " sidechain=" << (it != written_name.end() ? it->second : word(tr.sidechain_source))
+                      << " sc_th=" << number(tr.sidechain_threshold_db) << " sc_ratio=" << number(tr.sidechain_ratio)
+                      << " sc_attack=" << number(tr.sidechain_attack_ms) << " sc_release=" << number(tr.sidechain_release_ms);
                 }
                 if (tr.kind == TrackKind::Vocal) {
                     if (tr.vocal_natural >= 0.0f) o << " natural=" << tr.vocal_natural;
-                    if (!tr.vocal_chain.empty()) o << " chain=" << tr.vocal_chain;
-                    if (!tr.vocal_persona.empty() && tr.vocal_persona != "Normal") o << " persona=" << tr.vocal_persona;
-                    if (!tr.vocal_phrasing.empty()) o << " phrasing=" << tr.vocal_phrasing;
+                    if (!tr.vocal_chain.empty()) o << " chain=" << word(tr.vocal_chain);
+                    if (!tr.vocal_auto_expression) o << " auto_expression=off";
+                    if (tr.vocal_humanize) o << " humanize";
+                    if (tr.vocal_seed != 0) o << " seed=" << tr.vocal_seed;
                     if (tr.vocal_doubles > 0) o << " double=" << tr.vocal_doubles;
                 }
                 o << " {\n";
@@ -246,13 +360,18 @@ namespace wauvio {
                     for (const auto& fx : tr.fx) o << " " << format_fx_spec(fx);
                     o << "\n";
                 }
+                if (tr.kind == TrackKind::Vocal) {
+                    if (!tr.vocal_persona.empty() && tr.vocal_persona != "Normal")
+                        o << "    persona " << quoted(tr.vocal_persona) << " " << tr.vocal_persona_amount << "\n";
+                    if (!tr.vocal_phrasing.empty())
+                        o << "    phrasing " << quoted(tr.vocal_phrasing) << " " << tr.vocal_phrasing_amount << "\n";
+                    for (const auto& [k, v] : tr.vocal_style) o << "    style " << k << " " << v << "\n";
+                }
                 for (const auto& h : tr.vocal_harmonies) {
                     o << "    harmony " << h.semitones << " " << h.pan << " " << h.gain << "\n";
                 }
                 for (const auto& lane : tr.automation) {
-                    o << "    automate " << lane.target;
-                    for (const auto& pt : lane.points) o << " " << pt.beat << "b:" << pt.value;
-                    o << "\n";
+                    o << "    " << format_automation(lane) << "\n";
                 }
 
                 // Emit sorted note events
@@ -274,37 +393,63 @@ namespace wauvio {
                             default: return "n" + std::to_string(std::clamp(m, 0, 127));
                         }
                     };
+                    // The grid characters stand for four dynamics; the others get a lane of their own with @dyn.
                     auto dyn_char = [](wauvio::music::Dynamics d) -> char {
                         using D = wauvio::music::Dynamics;
-                        if (d == D::fff || d == D::ff || d == D::f) return 'X';
-                        if (d == D::mf || d == D::mp) return 'x';
-                        if (d == D::p) return 'o';
-                        return 'g';
+                        if (d == D::ff) return 'X';
+                        if (d == D::p)  return 'o';
+                        if (d == D::pp) return 'g';
+                        return 'x';
+                    };
+                    auto lane_dyn = [](wauvio::music::Dynamics d) -> std::string {
+                        using D = wauvio::music::Dynamics;
+                        return (d == D::ff || d == D::mf || d == D::p || d == D::pp) ? "" : dynamics_token(d);
                     };
 
-                    const double bar_beats = static_cast<double>(std::max(1, sc.meter_num));
-                    const int steps_per_bar = std::max(4, sc.meter_num * 4); // 16th-note grid
-                    // Group drum hits by bar -> piece -> step grid
-                    std::map<int, std::map<int, std::string>> bars;
+                    const double bar_beats = detail::bar_length_beats(sc.meter_num, sc.meter_den);
+                    std::map<int, std::vector<const NoteEvent*>> bars;
                     for (const auto& ev : evs) {
                         if (ev.is_rest()) continue;
-                        const int bar_idx = std::max(0, static_cast<int>(std::floor((ev.start_beat + 1e-4) / bar_beats)));
-                        const double in_bar = ev.start_beat - bar_idx * bar_beats;
-                        const int step = std::clamp(static_cast<int>(std::llround(in_bar * 4.0)), 0, steps_per_bar - 1);
-                        for (int m : ev.midi_notes) {
-                            auto& grid = bars[bar_idx][m];
-                            if (grid.empty()) grid.assign(static_cast<size_t>(steps_per_bar), '.');
-                            grid[static_cast<size_t>(step)] = dyn_char(ev.dynamics);
-                        }
+                        bars[std::max(0, static_cast<int>(std::floor((ev.start_beat + 1e-4) / bar_beats)))].push_back(&ev);
                     }
-                    o << "    step 16\n";
-                    for (const auto& [bar_idx, pieces] : bars) {
-                        o << "    at " << (bar_idx * bar_beats) << "\n";
-                        for (const auto& [midi_p, grid] : pieces) {
-                            o << "    " << std::left << std::setw(8) << drum_name(midi_p) << " ";
-                            for (size_t s = 0; s < grid.size(); ++s) {
-                                if (s > 0 && (s % 4) == 0) o << " ";
-                                o << grid[s];
+                    std::string last_step;
+                    auto write_step = [&](const std::string& token) {
+                        if (token != last_step) o << "    step " << token << "\n";
+                        last_step = token;
+                    };
+                    for (const auto& [bar_idx, hits] : bars) {
+                        const double bar_start = bar_idx * bar_beats;
+                        std::vector<double> onsets;
+                        for (const NoteEvent* ev : hits) onsets.push_back(ev->start_beat - bar_start);
+                        const DrumStep step = find_drum_step(onsets, bar_beats);
+                        if (step.beats <= 0.0) {   // free timing: one hit at a time
+                            write_step("16");
+                            for (const NoteEvent* ev : hits) {
+                                o << "    at " << number(ev->start_beat) << "\n";
+                                for (int m : ev->midi_notes)
+                                    o << "    " << drum_name(m) << " " << lane_dyn(ev->dynamics) << " " << dyn_char(ev->dynamics) << "\n";
+                            }
+                            continue;
+                        }
+                        const size_t steps_per_bar  = static_cast<size_t>(std::llround(bar_beats / step.beats));
+                        const size_t steps_per_beat = static_cast<size_t>(std::max(1LL, std::llround(1.0 / step.beats)));
+                        std::map<std::pair<int, std::string>, std::string> lanes;   // (piece, @dyn) -> grid
+                        for (size_t h = 0; h < hits.size(); ++h) {
+                            const size_t at = std::min(steps_per_bar - 1, static_cast<size_t>(std::llround(std::max(0.0, onsets[h]) / step.beats)));
+                            for (int m : hits[h]->midi_notes) {
+                                auto& grid = lanes[{m, lane_dyn(hits[h]->dynamics)}];
+                                if (grid.empty()) grid.assign(steps_per_bar, '.');
+                                grid[at] = dyn_char(hits[h]->dynamics);
+                            }
+                        }
+                        write_step(step.token);
+                        o << "    at " << number(bar_start) << "\n";
+                        for (const auto& [lane, grid] : lanes) {
+                            o << "    " << std::left << std::setw(8) << drum_name(lane.first);
+                            if (!lane.second.empty()) o << " " << lane.second;
+                            for (size_t k = 0; k < grid.size(); ++k) {
+                                if (k % steps_per_beat == 0) o << " ";
+                                o << grid[k];
                             }
                             o << "\n";
                         }
@@ -328,14 +473,14 @@ namespace wauvio {
                         if (ev.is_rest() || ev.duration_beats <= 1e-4) continue;
 
                         const double gap = ev.start_beat - cursor;
-                        if (std::fabs(gap) > 0.02) {
-                            if (gap > 0.02 && gap <= 4.0) {
+                        if (std::fabs(gap) > 1e-5) {
+                            if (gap > 0.0 && gap <= 4.0) {
                                 if (items_on_line > 0) line_buf << " ";
                                 line_buf << "r/" << format_duration_beats(gap);
                                 ++items_on_line;
                             } else {
                                 flush_line();
-                                o << "    at " << ev.start_beat << "\n";
+                                o << "    at " << number(ev.start_beat) << "\n";
                             }
                             cursor = ev.start_beat;
                         }
@@ -371,6 +516,7 @@ namespace wauvio {
                             }
                             line_buf << "/" << format_duration_beats(ev.duration_beats);
                         }
+                        line_buf << articulation_token(ev.articulation) << format_note_extras(ev, tr.kind == TrackKind::Vocal);
                         ++items_on_line;
                         cursor = ev.start_beat + ev.duration_beats;
                         if (items_on_line >= 8) flush_line();
@@ -379,20 +525,30 @@ namespace wauvio {
                 }
 
                 for (const auto& se : tr.say_events) {
-                    o << "    at " << se.start_beat << "\n";
-                    o << "    say \"" << se.text << "\" dur=" << se.duration_sec
-                      << " kind=" << se.kind << " note=" << midi_to_note_name(se.midi_note) << "\n";
+                    o << "    at " << number(se.start_beat) << "\n";
+                    o << "    say " << quoted(se.text) << " " << number(se.duration_sec) << " kind=" << word(se.kind)
+                      << " note=" << se.midi_note << " vel=" << se.velocity;
+                    if (se.accent >= 0) o << " accent=" << se.accent;
+                    o << "\n";
+                }
+                for (const auto& ve : tr.special_events) {
+                    o << "    at " << number(ve.start_beat) << "\n";
+                    o << "    event " << ve.kind << " " << ve.midi_note << " " << number(ve.duration_sec) << " " << ve.intensity;
+                    if (!ve.variant.empty()) o << " " << ve.variant;
+                    o << "\n";
                 }
                 o << "}\n\n";
             }
 
             for (const auto& sfx : sc.sfx_events) {
                 o << "sfx " << sanitize_ident(sfx.name, "fx") << " : \"" << sfx.preset << "\"";
-                if (sfx.start_in_seconds) o << " at_sec=" << sfx.start_sec;
-                else o << " at=" << sfx.start_beat;
+                if (sfx.start_in_seconds) o << " at_sec=" << number(sfx.start_sec);
+                else o << " at=" << number(sfx.start_beat);
                 if (sfx.duration > 0.0) o << " dur=" << sfx.duration;
                 o << " gain=" << sfx.gain;
                 if (std::fabs(sfx.pan) > 1e-3f) o << " pan=" << sfx.pan;
+                if (sfx.seed != 1) o << " seed=" << sfx.seed;
+                for (const auto& [k, v] : sfx.params) o << " " << k << "=" << number(v);
                 o << "\n";
             }
 
@@ -523,6 +679,22 @@ namespace wauvio {
             bool first_tempo = true;
             bool first_meter = true;
 
+            // First setting of each channel in any track, for files that keep all of them in one track.
+            struct ChannelSetup { int program = -1, volume = -1, pan = -1; };
+            std::array<ChannelSetup, 16> channel_setup{};
+            for (const auto& pt : mf.tracks) {
+                for (const auto& ev : pt.events) {
+                    if (ev.channel >= 16) continue;
+                    ChannelSetup& cs = channel_setup[ev.channel];
+                    const auto set_first = [](int& slot, int value) { if (slot < 0) slot = value; };
+                    if (ev.type == MidiEventType::ProgramChange) set_first(cs.program, ev.data1);
+                    else if (ev.type == MidiEventType::ControlChange && ev.data1 == 7)  set_first(cs.volume, ev.data2);
+                    else if (ev.type == MidiEventType::ControlChange && ev.data1 == 10) set_first(cs.pan, ev.data2);
+                }
+            }
+            const auto volume_from_cc = [](int v) { return std::clamp(static_cast<float>(v) / 100.0f, 0.05f, 1.25f); };
+            const auto pan_from_cc    = [](int v) { return std::clamp((static_cast<float>(v) - 64.0f) / 63.0f, -1.0f, 1.0f); };
+
             for (size_t ti = 0; ti < mf.tracks.size(); ++ti) {
                 const auto& pt = mf.tracks[ti];
                 int program = 0;
@@ -530,6 +702,14 @@ namespace wauvio {
                 bool has_lyrics = false;
                 float vol = 0.85f;
                 float pan = 0.0f;
+                for (const auto& ev : pt.events) {
+                    if (ev.type != MidiEventType::NoteOn || ev.channel >= 16) continue;
+                    const ChannelSetup& cs = channel_setup[ev.channel];
+                    if (cs.program >= 0) program = cs.program;
+                    if (cs.volume >= 0)  vol = volume_from_cc(cs.volume);
+                    if (cs.pan >= 0)     pan = pan_from_cc(cs.pan);
+                    break;
+                }
 
                 struct PendingNote { uint64_t start_tick; int vel; std::string lyric; };
                 std::map<std::pair<int, int>, PendingNote> open_notes; // (ch, note)
@@ -563,8 +743,8 @@ namespace wauvio {
                     } else if (ev.type == MidiEventType::ProgramChange) {
                         program = ev.data1;
                     } else if (ev.type == MidiEventType::ControlChange) {
-                        if (ev.data1 == 7)  vol = std::clamp(static_cast<float>(ev.data2) / 100.0f, 0.05f, 1.25f);
-                        if (ev.data1 == 10) pan = std::clamp((static_cast<float>(ev.data2) - 64.0f) / 63.0f, -1.0f, 1.0f);
+                        if (ev.data1 == 7)  vol = volume_from_cc(ev.data2);
+                        if (ev.data1 == 10) pan = pan_from_cc(ev.data2);
                     } else if (ev.type == MidiEventType::NoteOn && ev.data2 > 0) {
                         if (ev.channel == 9) is_drum = true;
                         std::string lyr;

@@ -1,0 +1,28 @@
+name: Check
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        compiler: [g++, clang++]
+    env:
+      CXX: ${{ matrix.compiler }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Every header compiles on its own
+        run: tests/run.sh headers
+      - name: README example, examples and tools compile
+        run: tests/run.sh programs
+      - name: Regression tests
+        run: tests/run.sh tests
+      - name: Vocal self-checks
+        run: tests/run.sh vocal

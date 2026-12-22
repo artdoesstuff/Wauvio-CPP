@@ -53,31 +53,7 @@ namespace wauvio {
                 local.sample_rate = sr;
                 if (buf.provenance == PROVENANCE_NONE) buf.provenance = PROVENANCE_USER;
 
-                std::vector<uint8_t> meta_chunks;
-                const bool mandatory_vocal = ((buf.sub_flags & SUB_VOCAL) != 0u) || !buf.singers.empty();
-                if (mandatory_vocal || (local.watermark_enabled && global_config().watermark_enabled)) {
-                    const uint8_t pflags = local.watermark_origin_override ? local.watermark_origin_override : buf.provenance;
-                    auto ecfg = wauvio::detail::make_default_embed_cfg(pflags, buf.sub_flags, buf.singers);
-                    if (local.watermark_creator_id != 0u) {
-                        if (ecfg.sub_flags != wauvio::watermark::kSubNone || !ecfg.singers.empty()) {
-                            ecfg.payload = wauvio::watermark::pack_extended_payload(
-                                ecfg.engine_version, ecfg.sub_flags, ecfg.singers, local.watermark_creator_id);
-                        } else {
-                            ecfg.payload = wauvio::watermark::pack_payload(ecfg.engine_version, local.watermark_creator_id);
-                        }
-                    }
-                    float* ptrs[2] = { buf.L.data(), buf.R.data() };
-                    const bool embedded = buf.watermarked
-                        ? true
-                        : wauvio::watermark::embed_planar(
-                              ptrs, buf.size(), static_cast<uint32_t>(sr), 2u, ecfg);
-                    const auto mcfg = wauvio::detail::make_default_meta_cfg(ecfg, sr, embedded);
-                    meta_chunks = wauvio::watermark::build_wav_metadata_chunks(mcfg);
-                }
-
-                render_detail::write_wav_custom(buf, path, sr, local.bit_depth, local.dither,
-                                                local.seed, local.deterministic_seed_enabled,
-                                                meta_chunks.empty() ? nullptr : &meta_chunks);
+                render_detail::write_watermarked_wav(std::move(buf), path, sr, local);
             }
         } // namespace stem_detail
 
@@ -99,6 +75,7 @@ namespace wauvio {
             pack.master = StereoBuffer(total);
             pack.master.provenance = arr.provenance();
             pack.stems.reserve(n_tracks);
+            WatermarkMix marks;
 
             for (size_t i = 0; i < n_tracks; ++i) {
                 const size_t off = static_cast<size_t>(std::llround(std::max(0.0, arr.start_time_at(i)) * sr));
@@ -119,7 +96,7 @@ namespace wauvio {
                 }
 
                 pack.master.sub_flags   = static_cast<uint8_t>(pack.master.sub_flags | aligned.sub_flags);
-                pack.master.watermarked = pack.master.watermarked || aligned.watermarked;
+                marks.add(raw[i]);
                 merge_singers(pack.master.singers, aligned.singers);
 
                 const auto& tr = arr.track_at(i);
@@ -127,6 +104,7 @@ namespace wauvio {
                                   : (tr.instrument() ? tr.instrument()->name : ("track_" + std::to_string(i + 1)));
                 pack.stems.push_back({std::move(label), std::move(aligned)});
             }
+            pack.master.watermarked = marks.marked();
 
             if (apply_master_fx) {
                 if (arr.has_master_fx()) {
@@ -137,9 +115,7 @@ namespace wauvio {
                     r.process(pack.master, sr);
                 }
                 if (arr.has_limiter()) {
-                    const float th = arr.limiter_threshold();
-                    for (auto& s : pack.master.L) s = wauvio::fx::basic::distortion::soft_clip(s, 1.0f / std::max(0.05f, th));
-                    for (auto& s : pack.master.R) s = wauvio::fx::basic::distortion::soft_clip(s, 1.0f / std::max(0.05f, th));
+                    wauvio::fx::basic::distortion::soft_limit(pack.master, arr.limiter_threshold());
                     pack.master.sub_flags = static_cast<uint8_t>(pack.master.sub_flags | SUB_FX);
                 }
                 if (arr.has_master_fx() || arr.has_master_reverb() || arr.has_limiter()) {

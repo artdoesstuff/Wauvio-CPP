@@ -3,10 +3,10 @@
 #include "midi_music.hpp"
 
 #include <algorithm>
-#include <atomic>
 #include <cctype>
 #include <filesystem>
-#include <thread>
+#include <memory>
+#include <mutex>
 
 namespace wauvio {
     namespace midi {
@@ -38,44 +38,24 @@ namespace wauvio {
                 size_t total = music.total_samples(sample_rate);
                 const size_t n_parts = music.part_count();
 
-                std::vector<StereoBuffer> rendered(n_parts);
-                unsigned workers = wauvio::render_detail::resolve_worker_count(opts.worker_threads);
-
-                if (workers <= 1 || n_parts <= 1) {
-                    for (size_t i = 0; i < n_parts; ++i)
-                        rendered[i] = music.render_part(i, sample_rate, total);
-                } else {
-                    std::atomic<size_t> next{0};
-                    std::mutex err_mtx;
-                    std::exception_ptr err;
-                    std::vector<std::thread> pool;
-                    pool.reserve(workers);
-                    for (unsigned w = 0; w < workers; ++w) {
-                        pool.emplace_back([&]() {
-                            try {
-                                size_t idx;
-                                while ((idx = next.fetch_add(1)) < n_parts)
-                                    rendered[idx] = music.render_part(idx, sample_rate, total);
-                            } catch (...) {
-                                std::lock_guard<std::mutex> lk(err_mtx);
-                                if (!err) err = std::current_exception();
-                            }
-                        });
-                    }
-                    for (auto& th : pool) th.join();
-                    if (err) std::rethrow_exception(err);
-                }
-
                 StereoBuffer mix(total, 0.0f);
                 mix.sub_flags = SUB_MIDI;
-                for (size_t i = 0; i < n_parts; ++i) {
-                    mix.sub_flags = static_cast<uint8_t>(mix.sub_flags | rendered[i].sub_flags);
-                    merge_singers(mix.singers, rendered[i].singers);
-                    for (size_t s = 0; s < rendered[i].size(); ++s) {
-                        mix.L[s] += rendered[i].L[s];
-                        mix.R[s] += rendered[i].R[s];
+
+                // Parts are added in order as they finish and freed straight away, so memory use follows
+                // the number of threads, not the number of parts, and the result never depends on timing.
+                std::vector<std::unique_ptr<MidiMusic::PartAudio>> finished(n_parts);
+                std::mutex mix_mtx;
+                size_t next_to_mix = 0;
+                const unsigned workers = wauvio::render_detail::resolve_worker_count(opts.worker_threads);
+                wauvio::render_detail::parallel_for(n_parts, workers, opts.interpolation, [&](size_t i) {
+                    auto span = std::make_unique<MidiMusic::PartAudio>(music.render_part_span(i, sample_rate, total));
+                    std::lock_guard<std::mutex> lk(mix_mtx);
+                    finished[i] = std::move(span);
+                    for (; next_to_mix < n_parts && finished[next_to_mix]; ++next_to_mix) {
+                        finished[next_to_mix]->add_to(mix);
+                        finished[next_to_mix].reset();
                     }
-                }
+                });
 
                 return mix;
             }
@@ -112,28 +92,7 @@ namespace wauvio {
                     written_paths[i] = full_path;
                 };
 
-                if (workers <= 1 || n_parts <= 1) {
-                    for (size_t i = 0; i < n_parts; ++i) render_and_write(i);
-                } else {
-                    std::atomic<size_t> next{0};
-                    std::mutex err_mtx;
-                    std::exception_ptr err;
-                    std::vector<std::thread> pool;
-                    pool.reserve(workers);
-                    for (unsigned w = 0; w < workers; ++w) {
-                        pool.emplace_back([&]() {
-                            try {
-                                size_t idx;
-                                while ((idx = next.fetch_add(1)) < n_parts) render_and_write(idx);
-                            } catch (...) {
-                                std::lock_guard<std::mutex> lk(err_mtx);
-                                if (!err) err = std::current_exception();
-                            }
-                        });
-                    }
-                    for (auto& th : pool) th.join();
-                    if (err) std::rethrow_exception(err);
-                }
+                wauvio::render_detail::parallel_for(n_parts, workers, opts.interpolation, render_and_write);
                 return written_paths;
             }
 

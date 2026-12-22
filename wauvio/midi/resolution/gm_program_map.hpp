@@ -280,5 +280,28 @@ namespace wauvio {
             return false;
         }
 
+        /// General MIDI program for an instrument, by its name: the program that loads as this very
+        /// instrument if there is one, then a guess from the words in the name, then `fallback`.
+        inline int gm_program_for_instrument(const std::string& name, int fallback = 0) {
+            static const std::vector<std::string> gm_names = [] {
+                std::vector<std::string> names;
+                for (int p = 0; p < 128; ++p) names.push_back(make_gm_instrument(p)->name);
+                return names;
+            }();
+            if (fallback >= 0 && fallback < 128 && gm_names[static_cast<size_t>(fallback)] == name) return fallback;
+            for (size_t p = 0; p < gm_names.size(); ++p)
+                if (gm_names[p] == name) return static_cast<int>(p);
+
+            std::string words;   // "NylonGuitar" -> "Nylon Guitar"
+            for (size_t i = 0; i < name.size(); ++i) {
+                const bool upper = std::isupper(static_cast<unsigned char>(name[i])) != 0;
+                if (i > 0 && upper && std::islower(static_cast<unsigned char>(name[i - 1]))) words.push_back(' ');
+                words.push_back(name[i]);
+            }
+            int guessed = fallback;
+            guess_program_from_name(words, guessed);
+            return guessed;
+        }
+
     }
 }

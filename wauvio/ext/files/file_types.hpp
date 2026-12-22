@@ -183,8 +183,8 @@ namespace wauvio {
         /// Infer Format from a file path or extension (case-insensitive). Returns Format::Auto if unknown.
         inline Format format_from_extension(const std::string& path_or_ext) {
             std::string ext = std::filesystem::path(path_or_ext).extension().string();
-            if (ext.empty() && !path_or_ext.empty() && path_or_ext[0] != '.')
-                ext = "." + path_or_ext;
+            if (ext.empty() && !path_or_ext.empty())   // a bare "mp3" or ".mp3"
+                ext = (path_or_ext[0] == '.') ? path_or_ext : "." + path_or_ext;
             ext = detail::to_lower_ascii(std::move(ext));
 
             if (ext == ".wav"  || ext == ".wave") return Format::Wav;

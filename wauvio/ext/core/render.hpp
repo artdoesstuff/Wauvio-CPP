@@ -61,90 +61,148 @@ namespace wauvio {
 
         inline void write_wav_custom(const StereoBuffer& buf, const std::string& path, int sample_rate,
                                       int bit_depth, DitherType dither, uint64_t seed, bool use_seed,
-                                      const std::vector<uint8_t>* meta_chunks = nullptr)
+                                      const std::vector<uint8_t>* meta_chunks = nullptr, int channels = 2)
         {
-            std::mt19937 rng(use_seed ? static_cast<uint32_t>(seed) : std::random_device{}());
-            const uint16_t channels = 2;
-            const uint32_t n_frames = static_cast<uint32_t>(buf.size());
-
             if (bit_depth != 16 && bit_depth != 24 && bit_depth != 32)
                 throw std::invalid_argument("write_wav_custom: unsupported bit depth");
+            if (channels != 1 && channels != 2)
+                throw std::invalid_argument("write_wav_custom: channels must be 1 or 2");
             if (sample_rate <= 0) sample_rate = global_config().sample_rate;
-            uint16_t format_tag = (bit_depth == 32) ? 3 : 1;
-            uint16_t bytes_per_sample = static_cast<uint16_t>(bit_depth / 8);
-            uint32_t data_size = n_frames * channels * bytes_per_sample;
+
+            std::mt19937 rng(use_seed ? static_cast<uint32_t>(seed) : std::random_device{}());
+            const size_t   n_frames         = buf.size();
+            const uint16_t format_tag       = (bit_depth == 32) ? 3 : 1;
+            const size_t   bytes_per_sample = static_cast<size_t>(bit_depth / 8);
+            const size_t   frame_bytes      = bytes_per_sample * static_cast<size_t>(channels);
+            const size_t   meta_sz          = meta_chunks ? meta_chunks->size() : 0u;
+            if (n_frames > (0xFFFFFFFFu - 37u - meta_sz) / frame_bytes)
+                throw std::overflow_error("write_wav_custom: audio exceeds the 4 GiB WAV limit");
 
             std::vector<unsigned char> data;
-            data.reserve(data_size);
+            data.reserve(n_frames * frame_bytes + 1u);
 
-            for (uint32_t i = 0; i < n_frames; ++i) {
-                float l = dither_sample(buf.L[i], dither, rng, bit_depth);
-                float r = dither_sample(buf.R[i], dither, rng, bit_depth);
-                l = std::max(-1.0f, std::min(1.0f, l));
-                r = std::max(-1.0f, std::min(1.0f, r));
-
+            const auto put = [&](float s) {
+                s = std::max(-1.0f, std::min(1.0f, dither_sample(s, dither, rng, bit_depth)));
                 if (bit_depth == 16) {
-                    int16_t li = static_cast<int16_t>(std::lround(l * 32767.0f));
-                    int16_t ri = static_cast<int16_t>(std::lround(r * 32767.0f));
-                    data.push_back(static_cast<unsigned char>(li & 0xFF));
-                    data.push_back(static_cast<unsigned char>((li >> 8) & 0xFF));
-                    data.push_back(static_cast<unsigned char>(ri & 0xFF));
-                    data.push_back(static_cast<unsigned char>((ri >> 8) & 0xFF));
+                    write_u16le(data, static_cast<uint16_t>(std::lround(s * 32767.0f)));
                 } else if (bit_depth == 24) {
-                    int32_t li = static_cast<int32_t>(std::lround(l * 8388607.0f));
-                    int32_t ri = static_cast<int32_t>(std::lround(r * 8388607.0f));
-                    data.push_back(static_cast<unsigned char>(li & 0xFF));
-                    data.push_back(static_cast<unsigned char>((li >> 8) & 0xFF));
-                    data.push_back(static_cast<unsigned char>((li >> 16) & 0xFF));
-                    data.push_back(static_cast<unsigned char>(ri & 0xFF));
-                    data.push_back(static_cast<unsigned char>((ri >> 8) & 0xFF));
-                    data.push_back(static_cast<unsigned char>((ri >> 16) & 0xFF));
-                } else if (bit_depth == 32) {
-                    unsigned char lb[4], rb[4];
-                    std::memcpy(lb, &l, 4);
-                    std::memcpy(rb, &r, 4);
-                    for (int k = 0; k < 4; ++k) data.push_back(lb[k]);
-                    for (int k = 0; k < 4; ++k) data.push_back(rb[k]);
+                    const uint32_t v = static_cast<uint32_t>(std::lround(s * 8388607.0f));
+                    data.push_back(static_cast<unsigned char>(v & 0xFF));
+                    data.push_back(static_cast<unsigned char>((v >> 8) & 0xFF));
+                    data.push_back(static_cast<unsigned char>((v >> 16) & 0xFF));
                 } else {
-                    throw std::runtime_error("write_wav_custom: unsupported bit depth " + std::to_string(bit_depth));
+                    uint32_t v;
+                    std::memcpy(&v, &s, 4);
+                    write_u32le(data, v);
+                }
+            };
+            for (size_t i = 0; i < n_frames; ++i) {
+                if (channels == 1) {
+                    put(0.5f * (buf.L[i] + buf.R[i]));
+                } else {
+                    put(buf.L[i]);
+                    put(buf.R[i]);
                 }
             }
 
-            const uint32_t pad_byte = static_cast<uint32_t>(data.size() & 1u);
-            const uint32_t meta_sz  = (meta_chunks != nullptr) ? static_cast<uint32_t>(meta_chunks->size()) : 0u;
+            const uint32_t data_size = static_cast<uint32_t>(data.size());
+            const uint32_t pad_byte  = data_size & 1u;
+            if (pad_byte != 0u) data.push_back(0u);
+
             std::vector<unsigned char> header;
             header.reserve(44);
             header.insert(header.end(), {'R','I','F','F'});
-            write_u32le(header, 36u + static_cast<uint32_t>(data.size()) + pad_byte + meta_sz);
+            write_u32le(header, 36u + data_size + pad_byte + static_cast<uint32_t>(meta_sz));
             header.insert(header.end(), {'W','A','V','E'});
             header.insert(header.end(), {'f','m','t',' '});
             write_u32le(header, 16);
             write_u16le(header, format_tag);
-            write_u16le(header, channels);
+            write_u16le(header, static_cast<uint16_t>(channels));
             write_u32le(header, static_cast<uint32_t>(sample_rate));
-            write_u32le(header, static_cast<uint32_t>(sample_rate) * channels * bytes_per_sample);
-            write_u16le(header, static_cast<uint16_t>(channels * bytes_per_sample));
+            write_u32le(header, static_cast<uint32_t>(sample_rate) * static_cast<uint32_t>(frame_bytes));
+            write_u16le(header, static_cast<uint16_t>(frame_bytes));
             write_u16le(header, static_cast<uint16_t>(bit_depth));
             header.insert(header.end(), {'d','a','t','a'});
-            write_u32le(header, static_cast<uint32_t>(data.size()));
+            write_u32le(header, data_size);
 
-            FILE* f = std::fopen(path.c_str(), "wb");
-            if (!f) throw std::runtime_error("write_wav_custom: cannot open for writing: " + path);
-            std::fwrite(header.data(), 1, header.size(), f);
-            std::fwrite(data.data(), 1, data.size(), f);
-            if (pad_byte != 0u) {
-                const unsigned char zero = 0u;
-                std::fwrite(&zero, 1, 1, f);
+            wauvio::detail::OutputFile f(path, "write_wav_custom");
+            std::fwrite(header.data(), 1, header.size(), f.get());
+            std::fwrite(data.data(), 1, data.size(), f.get());
+            if (meta_sz != 0u) std::fwrite(meta_chunks->data(), 1, meta_sz, f.get());
+            f.finish();
+        }
+
+        /// Watermarks `buf` as `opts` asks (always for vocals) and writes it exactly as it is otherwise.
+        /// Every stereo export goes through here.
+        inline void write_watermarked_wav(StereoBuffer buf, const std::string& path, int sr, const RenderOptions& opts) {
+            const int channels = (opts.channels == 1) ? 1 : 2;
+            if (channels == 1) {
+                buf.L = buf.to_mono();
+                buf.R = buf.L;
             }
-            if (meta_chunks != nullptr && !meta_chunks->empty()) {
-                std::fwrite(meta_chunks->data(), 1, meta_chunks->size(), f);
+            std::vector<uint8_t> meta_chunks;
+            const bool mandatory_vocal = ((buf.sub_flags & SUB_VOCAL) != 0u) || !buf.singers.empty();
+            if (mandatory_vocal || (opts.watermark_enabled && global_config().watermark_enabled)) {
+                const uint8_t pflags = opts.watermark_origin_override ? opts.watermark_origin_override : buf.provenance;
+                auto ecfg = wauvio::detail::make_default_embed_cfg(pflags, buf.sub_flags, buf.singers);
+                if (opts.watermark_creator_id != 0u) {
+                    if (ecfg.sub_flags != wauvio::watermark::kSubNone || !ecfg.singers.empty()) {
+                        ecfg.payload = wauvio::watermark::pack_extended_payload(
+                            ecfg.engine_version, ecfg.sub_flags, ecfg.singers, opts.watermark_creator_id);
+                    } else {
+                        ecfg.payload = wauvio::watermark::pack_payload(ecfg.engine_version, opts.watermark_creator_id);
+                    }
+                }
+                float* ptrs[2] = { buf.L.data(), buf.R.data() };
+                const bool embedded = buf.watermarked
+                    ? true
+                    : wauvio::watermark::embed_planar(
+                          ptrs, buf.size(), static_cast<uint32_t>(sr), static_cast<uint32_t>(channels), ecfg);
+                if (channels == 1) buf.R = buf.L;
+                const auto mcfg = wauvio::detail::make_default_meta_cfg(ecfg, sr, embedded);
+                meta_chunks = wauvio::watermark::build_wav_metadata_chunks(mcfg);
             }
-            std::fclose(f);
+            write_wav_custom(buf, path, sr, opts.bit_depth, opts.dither,
+                             opts.seed, opts.deterministic_seed_enabled,
+                             meta_chunks.empty() ? nullptr : &meta_chunks, channels);
+        }
+
+        /// Runs `job(i)` for every i below `count` on up to `workers` threads, with `interp` as each
+        /// thread's interpolation quality (that setting is per thread). Rethrows the first error.
+        template <class Job>
+        inline void parallel_for(size_t count, unsigned workers, wauvio::music::InterpolationQuality interp, Job job) {
+            workers = static_cast<unsigned>(std::min<size_t>(workers, count));
+            if (workers <= 1) {
+                for (size_t i = 0; i < count; ++i) job(i);
+                return;
+            }
+            std::atomic<size_t> next{0};
+            std::mutex err_mtx;
+            std::exception_ptr err;
+            std::vector<std::thread> pool;
+            pool.reserve(workers);
+            for (unsigned w = 0; w < workers; ++w) {
+                pool.emplace_back([&]() {
+                    try {
+                        wauvio::music::default_interpolation_quality() = interp;
+                        size_t idx;
+                        while ((idx = next.fetch_add(1)) < count) job(idx);
+                    } catch (...) {
+                        std::lock_guard<std::mutex> lk(err_mtx);
+                        if (!err) err = std::current_exception();
+                    }
+                });
+            }
+            for (auto& th : pool) th.join();
+            if (err) std::rethrow_exception(err);
         }
 
     }
 
-    inline void apply_render_options(StereoBuffer& buf, const RenderOptions& opts) {
+    /// `loop_len` is the length of one loop pass in samples, before `render_tail_sec`. Anything past it
+    /// (an effect tail) rings on over the next pass. 0 = the whole buffer.
+    inline void apply_render_options(StereoBuffer& buf, const RenderOptions& opts, size_t loop_len = 0) {
+        const size_t rendered_len = buf.size();
         if (opts.render_tail_sec > 0.0) {
             const int sr = opts.sample_rate > 0 ? opts.sample_rate : global_config().sample_rate;
             size_t tail_samples = static_cast<size_t>(opts.render_tail_sec * sr);
@@ -158,12 +216,14 @@ namespace wauvio {
             buf = std::move(padded);
         }
         if (opts.loop_count > 1) {
-            size_t unit = buf.size();
-            StereoBuffer looped(unit * static_cast<size_t>(opts.loop_count));
-            for (int rep = 0; rep < opts.loop_count; ++rep)
-                for (size_t i = 0; i < unit; ++i) {
-                    looped.L[static_cast<size_t>(rep) * unit + i] = buf.L[i];
-                    looped.R[static_cast<size_t>(rep) * unit + i] = buf.R[i];
+            const size_t tail_pad = buf.size() - rendered_len;
+            const size_t unit     = (loop_len > 0 && loop_len < rendered_len) ? loop_len + tail_pad : buf.size();
+            const size_t passes   = static_cast<size_t>(opts.loop_count);
+            StereoBuffer looped(unit * (passes - 1) + buf.size());
+            for (size_t rep = 0; rep < passes; ++rep)
+                for (size_t i = 0; i < buf.size(); ++i) {
+                    looped.L[rep * unit + i] += buf.L[i];
+                    looped.R[rep * unit + i] += buf.R[i];
                 }
             looped.provenance = buf.provenance;
             looped.watermarked = buf.watermarked;
@@ -179,30 +239,7 @@ namespace wauvio {
         StereoBuffer buf = buf_in;
         apply_render_options(buf, opts);
         const int sr = opts.sample_rate > 0 ? opts.sample_rate : global_config().sample_rate;
-        std::vector<uint8_t> meta_chunks;
-        const bool mandatory_vocal = ((buf.sub_flags & SUB_VOCAL) != 0u) || !buf.singers.empty();
-        if (mandatory_vocal || (opts.watermark_enabled && global_config().watermark_enabled)) {
-            const uint8_t pflags = opts.watermark_origin_override ? opts.watermark_origin_override : buf.provenance;
-            auto ecfg = detail::make_default_embed_cfg(pflags, buf.sub_flags, buf.singers);
-            if (opts.watermark_creator_id != 0u) {
-                if (ecfg.sub_flags != wauvio::watermark::kSubNone || !ecfg.singers.empty()) {
-                    ecfg.payload = wauvio::watermark::pack_extended_payload(
-                        ecfg.engine_version, ecfg.sub_flags, ecfg.singers, opts.watermark_creator_id);
-                } else {
-                    ecfg.payload = wauvio::watermark::pack_payload(ecfg.engine_version, opts.watermark_creator_id);
-                }
-            }
-            float* ptrs[2] = { buf.L.data(), buf.R.data() };
-            const bool embedded = buf.watermarked
-                ? true
-                : wauvio::watermark::embed_planar(
-                      ptrs, buf.size(), static_cast<uint32_t>(sr), 2u, ecfg);
-            const auto mcfg = detail::make_default_meta_cfg(ecfg, sr, embedded);
-            meta_chunks = wauvio::watermark::build_wav_metadata_chunks(mcfg);
-        }
-        render_detail::write_wav_custom(buf, path, sr, opts.bit_depth, opts.dither,
-                                         opts.seed, opts.deterministic_seed_enabled,
-                                         meta_chunks.empty() ? nullptr : &meta_chunks);
+        render_detail::write_watermarked_wav(std::move(buf), path, sr, opts);
     }
 
     namespace music {
@@ -218,31 +255,9 @@ namespace wauvio {
             const size_t n_tracks = arr.track_count();
             std::vector<StereoBuffer> rendered(n_tracks);
 
-            unsigned workers = wauvio::render_detail::resolve_worker_count(opts.worker_threads);
-            if (workers <= 1 || n_tracks <= 1) {
-                for (size_t i = 0; i < n_tracks; ++i)
-                    rendered[i] = arr.track_at(i).render(sr);
-            } else {
-                std::atomic<size_t> next{0};
-                std::mutex err_mtx;
-                std::exception_ptr err;
-                std::vector<std::thread> pool;
-                pool.reserve(workers);
-                for (unsigned w = 0; w < workers; ++w) {
-                    pool.emplace_back([&]() {
-                        try {
-                            size_t idx;
-                            while ((idx = next.fetch_add(1)) < n_tracks)
-                                rendered[idx] = arr.track_at(idx).render(sr);
-                        } catch (...) {
-                            std::lock_guard<std::mutex> lk(err_mtx);
-                            if (!err) err = std::current_exception();
-                        }
-                    });
-                }
-                for (auto& th : pool) th.join();
-                if (err) std::rethrow_exception(err);
-            }
+            const unsigned workers = wauvio::render_detail::resolve_worker_count(opts.worker_threads);
+            wauvio::render_detail::parallel_for(n_tracks, workers, opts.interpolation,
+                                                [&](size_t i) { rendered[i] = arr.track_at(i).render(sr); });
 
             wauvio::seq::MasterBus bus(sr);
             for (size_t i = 0; i < n_tracks; ++i)
@@ -262,9 +277,7 @@ namespace wauvio {
                 r.process(out, sr);
             }
             if (arr.has_limiter()) {
-                float th = arr.limiter_threshold();
-                for (auto& s : out.L) s = wauvio::fx::basic::distortion::soft_clip(s, 1.0f / std::max(0.05f, th));
-                for (auto& s : out.R) s = wauvio::fx::basic::distortion::soft_clip(s, 1.0f / std::max(0.05f, th));
+                wauvio::fx::basic::distortion::soft_limit(out, arr.limiter_threshold());
             }
 
             if (arr.has_master_fx() || arr.has_master_reverb() || arr.has_limiter()) {
@@ -280,31 +293,9 @@ namespace wauvio {
         StereoBuffer buf = wauvio::music::render_to_buffer(arr, opts);
         RenderOptions post = opts;
         if (arr.has_master_reverb()) post.render_tail_sec = 0.0;
-        apply_render_options(buf, post);
         const int sr = opts.sample_rate > 0 ? opts.sample_rate : global_config().sample_rate;
-        std::vector<uint8_t> meta_chunks;
-        const bool mandatory_vocal = ((buf.sub_flags & SUB_VOCAL) != 0u) || !buf.singers.empty();
-        if (mandatory_vocal || (opts.watermark_enabled && global_config().watermark_enabled)) {
-            const uint8_t pflags = opts.watermark_origin_override ? opts.watermark_origin_override : buf.provenance;
-            auto ecfg = detail::make_default_embed_cfg(pflags, buf.sub_flags, buf.singers);
-            if (opts.watermark_creator_id != 0u) {
-                if (ecfg.sub_flags != wauvio::watermark::kSubNone || !ecfg.singers.empty()) {
-                    ecfg.payload = wauvio::watermark::pack_extended_payload(
-                        ecfg.engine_version, ecfg.sub_flags, ecfg.singers, opts.watermark_creator_id);
-                } else {
-                    ecfg.payload = wauvio::watermark::pack_payload(ecfg.engine_version, opts.watermark_creator_id);
-                }
-            }
-            float* ptrs[2] = { buf.L.data(), buf.R.data() };
-            const bool embedded = buf.watermarked
-                ? true
-                : wauvio::watermark::embed_planar(
-                      ptrs, buf.size(), static_cast<uint32_t>(sr), 2u, ecfg);
-            const auto mcfg = detail::make_default_meta_cfg(ecfg, sr, embedded);
-            meta_chunks = wauvio::watermark::build_wav_metadata_chunks(mcfg);
-        }
-        render_detail::write_wav_custom(buf, path, sr, opts.bit_depth, opts.dither,
-                                         opts.seed, opts.deterministic_seed_enabled,
-                                         meta_chunks.empty() ? nullptr : &meta_chunks);
+        const size_t musical_len = static_cast<size_t>(std::llround(arr.musical_duration() * sr));
+        apply_render_options(buf, post, musical_len);
+        render_detail::write_watermarked_wav(std::move(buf), path, sr, opts);
     }
 }

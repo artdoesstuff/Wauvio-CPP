@@ -3,6 +3,7 @@
 #include "../ext.hpp"
 #include "../fx.hpp"
 #include "../compose.hpp"
+#include "../sf2.hpp"
 #include "../vocal/v3_fx.hpp"
 #include "mvc_resolver.hpp"
 #include "mvp_schema.hpp"
@@ -147,6 +148,12 @@ namespace wauvio {
 
                 for (const auto& n : vt.notes) {
                     if (n.duration_sec <= 0.005) continue;
+                    if (n.speech_mode) {
+                        singer.rest_sec(n.start_sec - singer.cursor());   // say() speaks at the cursor
+                        singer.say(n.lyric.empty() ? "あ" : n.lyric, n.duration_sec, n.speech_kind,
+                                   n.midi_note, n.velocity, n.speech_accent);
+                        continue;
+                    }
                     NoteRef ref = singer.note_at(n.start_sec, n.midi_note, n.duration_sec,
                                                  n.lyric.empty() ? "あ" : n.lyric, n.velocity);
                     ref.portamento(n.portamento);
@@ -168,21 +175,73 @@ namespace wauvio {
                     if (!vt.expr_lanes[ch].empty()) singer.lane(kExprNames[ch], vt.expr_lanes[ch]);
                 }
 
-                Buffer mono = singer.render(sr);
                 MicModel mic;
                 mic.proximity = vt.mic_proximity; mic.air = vt.mic_air;
                 mic.de_ess = vt.mic_de_ess; mic.mouth_noise = vt.mic_mouth_noise;
                 const bool use_mic = (mic.proximity > 0.f || mic.air > 0.f || mic.de_ess > 0.f || mic.mouth_noise > 0.f);
+                const bool use_fx = !vt.vocal_fx_preset.empty() && vt.vocal_fx_preset != "none";
                 StereoBuffer st;
-                if (!vt.vocal_fx_preset.empty() && vt.vocal_fx_preset != "none") {
-                    st = process_vocal(std::move(mono), vt.vocal_fx_preset, use_mic ? &mic : nullptr, sr, bpm);
+                if (vt.ensemble_doubles > 0 || vt.ensemble_harmony_semitones != 0) {
+                    Ensemble ens;
+                    ens.add(singer, "lead");
+                    if (vt.ensemble_doubles > 0) ens.add_double(singer, vt.ensemble_doubles);
+                    if (vt.ensemble_harmony_semitones != 0)
+                        ens.add_harmony(singer, vt.ensemble_harmony_semitones, "", 0.0f, vt.ensemble_harmony_gain);
+                    st = ens.render_stereo(sr);
+                    if (use_mic) { apply_mic(st.L, sr, mic); apply_mic(st.R, sr, mic); }
+                    if (use_fx) st = process_vocal(std::move(st), vt.vocal_fx_preset, sr, bpm);
                 } else {
-                    if (use_mic) apply_mic(mono, sr, mic);
-                    st = pan_mono(mono, 0.0f, sr);
+                    Buffer mono = singer.render(sr);
+                    if (use_fx) {
+                        st = process_vocal(std::move(mono), vt.vocal_fx_preset, use_mic ? &mic : nullptr, sr, bpm);
+                    } else {
+                        if (use_mic) apply_mic(mono, sr, mic);
+                        st = pan_mono(mono, 0.0f, sr);
+                    }
                 }
                 st.sub_flags = static_cast<uint8_t>(st.sub_flags | SUB_VOCAL);
                 merge_singers(st.singers, { make_singer_tag(singer.profile().id, VOCAL_GEN_V3) });
                 return st;
+            }
+
+            /// The track's SoundFont preset if it can be loaded, else its named instrument, else a piano,
+            /// so a project from another computer still plays every note.
+            inline wauvio::music::InstrumentPtr find_midi_instrument(const ::melovio::format::MvpMidiTrack& mt) {
+                if (!mt.sf2_path.empty() && std::filesystem::exists(mt.sf2_path)) {
+                    if (auto inst = wauvio::sf2::SoundFont(mt.sf2_path).create_instrument(mt.sf2_bank, 0, mt.sf2_program))
+                        return inst;
+                }
+                if (auto inst = wauvio::instruments::create_by_name(mt.instrument_name)) return inst;
+#ifndef WAUVIO_NO_BUILTIN_INSTRUMENTS
+                return std::make_shared<wauvio::instruments::AcousticGrandPiano>();
+#else
+                return std::make_shared<wauvio::music::BasicSynthInstrument>();
+#endif
+            }
+
+            inline StereoBuffer render_midi_track(const ::melovio::format::MvpMidiTrack& mt, int sr) {
+                std::shared_ptr<wauvio::music::DrumKit> kit;
+                if (mt.sf2_path.empty()) kit = wauvio::instruments::create_kit_by_name(mt.instrument_name);
+                const wauvio::music::InstrumentPtr inst = kit ? nullptr : find_midi_instrument(mt);
+
+                wauvio::seq::MasterBus bus(sr);
+                for (const auto& n : mt.notes) {
+                    if (n.duration_sec <= 0.0 || n.velocity <= 0.0f || n.midi_note < 0 || n.midi_note > 127) continue;
+                    const double velocity = std::min(1.0, static_cast<double>(n.velocity));
+                    const auto   dynamics = wauvio::music::velocity_to_dynamics(velocity);
+                    const double level    = velocity / wauvio::music::dynamics_to_velocity(dynamics);
+                    StereoBuffer audio;
+                    if (kit) {
+                        audio = kit->play(n.midi_note, dynamics, std::max(0.35, n.duration_sec), sr).audio;
+                        apply_gain(audio, static_cast<float>(level));
+                    } else {
+                        wauvio::music::Note note(n.midi_note, n.duration_sec, dynamics);
+                        note.expression = level;
+                        audio = inst->play(note, sr).audio;
+                    }
+                    if (!audio.empty()) bus.schedule(std::move(audio), n.start_sec);
+                }
+                return bus.mix_stereo();
             }
         } // namespace detail
 
@@ -201,6 +260,8 @@ namespace wauvio {
                 StereoBuffer tr_audio;
                 if (t.type == 1u && !t.vocal.notes.empty()) {
                     tr_audio = detail::render_vocal_track(t.vocal, doc.bpm, sr);
+                } else if (t.type == 2u && !t.midi.notes.empty()) {
+                    tr_audio = detail::render_midi_track(t.midi, sr);
                 } else {
                     wauvio::seq::MasterBus tr_bus(sr);
                     std::unordered_map<std::string, StereoBuffer> wav_cache;

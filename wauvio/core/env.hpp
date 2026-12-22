@@ -28,7 +28,9 @@ namespace wauvio {
 
                 const size_t a_end   = static_cast<size_t>(attack * sr);
                 const size_t d_end   = a_end + static_cast<size_t>(decay * sr);
-                if (note_off < 0.0) note_off = total_seconds - release;
+                // Notes shorter than twice the release keep at least half their length before it starts;
+                // otherwise a note shorter than the release would be silent.
+                if (note_off < 0.0) note_off = std::max(total_seconds - release, 0.5 * total_seconds);
                 note_off = std::max(0.0, note_off);
                 const size_t r_start = static_cast<size_t>(note_off * sr);
                 const size_t r_end   = r_start + static_cast<size_t>(release * sr);

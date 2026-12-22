@@ -14,7 +14,7 @@
 <thead><tr><th>Header</th><th>Purpose</th></tr></thead>
 <tbody>
 <tr><td><code>wauvio/stream/ring_buffer.hpp</code></td><td>Wait-free <code>SpscQueue&lt;T, Capacity&gt;</code> for UI→audio thread control commands and zipper-free <code>SmoothedValue</code> ramps.</td></tr>
-<tr><td><code>wauvio/stream/voice_pool.hpp</code></td><td>64-voice polyphonic <code>StreamingVoicePool</code> supporting built-in subtractive synth, zero-alloc <code>SamplerInstrument</code>/<code>SampledInstrument</code> streaming, and pre-warmed cached <code>music::Instrument</code> auditioning.</td></tr>
+<tr><td><code>wauvio/stream/voice_pool.hpp</code></td><td>64-voice polyphonic <code>StreamingVoicePool</code> supporting built-in subtractive synth, <code>SamplerInstrument</code>/<code>SampledInstrument</code> streaming, and pre-warmed cached <code>music::Instrument</code> auditioning.</td></tr>
 <tr><td><code>wauvio/stream/engine.hpp</code></td><td><code>StreamEngine</code> with lock-free transport (play/pause/stop/seek/loop), live <code>note_on</code>/<code>note_off</code> auditioning (even while paused), audio clip &amp; scheduled note playback, per-track/master streaming <code>fx::Chain</code>, mute/solo/gain/pan, and live <code>analyze::RealTimeMeter</code> taps.</td></tr>
 <tr><td><code>wauvio/stream/stems.hpp</code></td><td>One-pass <code>export_arrangement_stems()</code>, <code>export_mixer_stems()</code>, and <code>save_stems_wav()</code> producing sample-aligned watermarked WAV stems + master.</td></tr>
 </tbody>

@@ -1,9 +1,8 @@
 #pragma once
 
 #include "../core/core.hpp"
+#include "../../core/wav_reader.hpp"
 
-#include <cstdio>
-#include <cstring>
 #include <unordered_map>
 #include <algorithm>
 
@@ -15,143 +14,18 @@ namespace wauvio {
             int          sample_rate = 44100;
         };
 
-        namespace wav_detail {
-
-            inline uint32_t read_u32(const unsigned char* p) {
-                return static_cast<uint32_t>(p[0]) | (static_cast<uint32_t>(p[1]) << 8) |
-                       (static_cast<uint32_t>(p[2]) << 16) | (static_cast<uint32_t>(p[3]) << 24);
-            }
-            inline uint16_t read_u16(const unsigned char* p) {
-                return static_cast<uint16_t>(p[0]) | (static_cast<uint16_t>(p[1]) << 8);
-            }
-
-        }
-
+        /// Load a WAV file as stereo. Mono is copied to both sides; channels past the second are dropped.
         inline WavData load_wav(const std::string& path) {
-            FILE* f = std::fopen(path.c_str(), "rb");
-            if (!f) throw std::runtime_error("load_wav: cannot open " + path);
-
-            std::vector<unsigned char> raw;
-            std::fseek(f, 0, SEEK_END);
-            long sz = std::ftell(f);
-            std::fseek(f, 0, SEEK_SET);
-            if (sz <= 44) { std::fclose(f); throw std::runtime_error("load_wav: file too small: " + path); }
-            raw.resize(static_cast<size_t>(sz));
-            size_t got = std::fread(raw.data(), 1, raw.size(), f);
-            std::fclose(f);
-            if (got != raw.size()) throw std::runtime_error("load_wav: short read: " + path);
-
-            if (raw.size() < 12 || std::memcmp(raw.data(), "RIFF", 4) != 0 ||
-                std::memcmp(raw.data() + 8, "WAVE", 4) != 0)
-                throw std::runtime_error("load_wav: not a RIFF/WAVE file: " + path);
-
-            uint16_t format_tag = 1, channels = 1, bits_per_sample = 16;
-            uint32_t sample_rate = 44100;
-            bool has_fmt = false;
-            const unsigned char* data_ptr = nullptr;
-            uint32_t data_size = 0;
-            uint8_t wav_prov = PROVENANCE_NONE;
-            bool wav_watermarked = false;
-            uint8_t wav_sub = SUB_NONE;
-            std::vector<SingerTag> wav_singers;
-
-            size_t pos = 12;
-            while (pos + 8 <= raw.size()) {
-                char id[5] = {0};
-                std::memcpy(id, &raw[pos], 4);
-                uint32_t chunk_size = wav_detail::read_u32(&raw[pos + 4]);
-                size_t body = pos + 8;
-                if (static_cast<size_t>(chunk_size) > raw.size() - body)
-                    chunk_size = static_cast<uint32_t>(raw.size() - body);
-
-                if (std::memcmp(id, "fmt ", 4) == 0 && chunk_size >= 16) {
-                    format_tag      = wav_detail::read_u16(&raw[body]);
-                    channels        = wav_detail::read_u16(&raw[body + 2]);
-                    sample_rate     = wav_detail::read_u32(&raw[body + 4]);
-                    bits_per_sample = wav_detail::read_u16(&raw[body + 14]);
-                    has_fmt         = true;
-                } else if (std::memcmp(id, "data", 4) == 0) {
-                    data_ptr  = &raw[body];
-                    data_size = chunk_size;
-                } else if (std::memcmp(id, "wauv", 4) == 0 && chunk_size >= 36 && std::memcmp(&raw[body], "WVWM", 4) == 0) {
-                    const uint32_t wflags = wav_detail::read_u32(&raw[body + 24]);
-                    if ((wflags & 1u) != 0u) wav_watermarked = true;
-                    const uint8_t origin_bits = static_cast<uint8_t>((wflags >> 2u) & 0x03u);
-                    if (origin_bits != 0u) wav_prov = static_cast<uint8_t>(wav_prov | origin_bits);
-                    if (chunk_size >= 42 && std::memcmp(&raw[body + 36], "WEX1", 4) == 0) {
-                        wav_sub = static_cast<uint8_t>(wav_sub | (raw[body + 40] & 0x0Fu));
-                        const size_t scount = raw[body + 41];
-                        size_t soff = body + 42;
-                        const size_t send = body + chunk_size;
-                        for (size_t si = 0; si < scount && soff + 3 <= send; ++si) {
-                            const uint8_t sgen = raw[soff];
-                            const bool soff_flag = raw[soff + 1] != 0;
-                            const size_t slen = raw[soff + 2];
-                            soff += 3;
-                            if (soff + slen > send) break;
-                            if (sgen != 1u && slen > 0) {
-                                SingerTag tag;
-                                tag.id.assign(reinterpret_cast<const char*>(&raw[soff]), slen);
-                                tag.gen = (sgen == VOCAL_GEN_V2 || sgen == VOCAL_GEN_V3 || sgen == VOCAL_GEN_V4) ? sgen : VOCAL_GEN_NONE;
-                                tag.official = soff_flag || is_official_singer_id(tag.id);
-                                merge_singers(wav_singers, { tag });
-                            }
-                            soff += slen;
-                        }
-                    }
-                }
-                const size_t pad = chunk_size & 1u;
-                if (static_cast<size_t>(chunk_size) + pad > raw.size() - body) break;
-                pos = body + chunk_size + pad;
-            }
-
-            if (!has_fmt || !data_ptr || channels == 0 || sample_rate == 0)
-                throw std::runtime_error("load_wav: missing fmt/data chunk: " + path);
-            const bool valid_pcm = (format_tag == 1 && (bits_per_sample == 8 || bits_per_sample == 16 || bits_per_sample == 24 || bits_per_sample == 32));
-            const bool valid_flt = (format_tag == 3 && bits_per_sample == 32);
-            if (!valid_pcm && !valid_flt)
-                throw std::runtime_error("load_wav: unsupported WAV format/bit depth: " + path);
-
-            const size_t bytes_per_sample = bits_per_sample / 8;
-            const size_t frame_bytes      = bytes_per_sample * channels;
-            const size_t n_frames         = frame_bytes > 0 ? data_size / frame_bytes : 0;
-
+            wauvio::detail::WavContents w = wauvio::detail::read_wav_contents(path, "load_wav");
             WavData out;
-            out.sample_rate       = static_cast<int>(sample_rate);
-            out.audio.provenance  = wav_prov;
-            out.audio.watermarked = wav_watermarked;
-            out.audio.sub_flags   = wav_sub;
-            out.audio.singers     = std::move(wav_singers);
-            out.was_mono    = (channels == 1);
-            out.audio.resize(n_frames);
-
-            auto sample_at = [&](size_t frame, int ch) -> float {
-                const unsigned char* p = data_ptr + frame * frame_bytes + ch * bytes_per_sample;
-                if (format_tag == 3 && bits_per_sample == 32) {
-                    float v; std::memcpy(&v, p, 4); return v;
-                }
-                if (bits_per_sample == 8) {
-                    return (static_cast<int>(p[0]) - 128) / 128.0f;
-                } else if (bits_per_sample == 16) {
-                    int16_t v = static_cast<int16_t>(wav_detail::read_u16(p));
-                    return v / 32768.0f;
-                } else if (bits_per_sample == 24) {
-                    int32_t v = (p[0]) | (p[1] << 8) | (p[2] << 16);
-                    if (v & 0x800000) v |= ~0xFFFFFF;
-                    return v / 8388608.0f;
-                } else if (bits_per_sample == 32) {
-                    int32_t v = static_cast<int32_t>(wav_detail::read_u32(p));
-                    return v / 2147483648.0f;
-                }
-                return 0.0f;
-            };
-
-            for (size_t i = 0; i < n_frames; ++i) {
-                float l = sample_at(i, 0);
-                float r = (channels >= 2) ? sample_at(i, 1) : l;
-                out.audio.L[i] = l;
-                out.audio.R[i] = r;
-            }
+            out.sample_rate       = w.sample_rate;
+            out.was_mono          = (w.channels.size() == 1);
+            out.audio.provenance  = w.provenance;
+            out.audio.watermarked = w.watermarked;
+            out.audio.sub_flags   = w.sub_flags;
+            out.audio.singers     = std::move(w.singers);
+            out.audio.L           = std::move(w.channels[0]);
+            out.audio.R           = out.was_mono ? out.audio.L : std::move(w.channels[1]);
             return out;
         }
 
@@ -188,8 +62,10 @@ namespace wauvio {
             double scale_tuning          = 1.0;
             wauvio::env::DAHDSR envelope { 0.0, 0.0, 0.0, 0.0, 1.0, 0.005 };
 
+            /// Zones that match the same note and share a group take turns; zones in different groups
+            /// sound together (layers, or the left and right half of a stereo sample).
             int          round_robin_group = 0;
-            int          exclusive_class   = 0;
+            int          exclusive_class   = 0;   ///< read from SoundFonts for reference; playback does not cut other notes
             Articulation articulation      = Articulation::Sustain;
             bool         is_release_sample = false;
 
@@ -216,41 +92,68 @@ namespace wauvio {
             bool empty() const { return zones_.empty(); }
             size_t zone_count() const { return zones_.size(); }
 
-            const SampleZone* find_zone(int midi_note, double velocity01, Articulation art) const {
-                if (zones_.empty()) return nullptr;
+            /// Every zone to sound for a note: one per round_robin_group.
+            std::vector<const SampleZone*> find_zones(int midi_note, double velocity01, Articulation art) const {
+                std::vector<const SampleZone*> candidates;
+                if (zones_.empty()) return candidates;
                 const int vel127 = static_cast<int>(std::round(std::max(0.0, std::min(1.0, velocity01)) * 127.0));
 
-                std::vector<const SampleZone*> candidates;
-                for (auto& z : zones_)
-                    if (!z.is_release_sample && z.matches(midi_note, vel127, art))
-                        candidates.push_back(&z);
-
-                if (candidates.empty() && art != Articulation::Sustain) {
+                const auto collect = [&](Articulation a) {
                     for (auto& z : zones_)
-                        if (!z.is_release_sample && z.matches(midi_note, vel127, Articulation::Sustain))
-                            candidates.push_back(&z);
-                }
+                        if (!z.is_release_sample && z.matches(midi_note, vel127, a)) candidates.push_back(&z);
+                };
+                collect(art);
+                if (candidates.empty() && art != Articulation::Sustain) collect(Articulation::Sustain);
 
-                if (candidates.empty()) {
-                    const SampleZone* best = nullptr;
-                    int best_dist = INT32_MAX;
-                    for (auto& z : zones_) {
-                        if (z.is_release_sample) continue;
-                        int dist = (midi_note < z.low_note) ? z.low_note - midi_note
-                                 : (midi_note > z.high_note) ? midi_note - z.high_note : 0;
-                        if (dist < best_dist) { best_dist = dist; best = &z; }
-                    }
-                    return best;
-                }
-                if (candidates.size() == 1) return candidates[0];
+                if (candidates.empty()) return nearest_zones(midi_note, vel127);
+                if (candidates.size() == 1) return candidates;
 
                 const size_t bucket = static_cast<size_t>(
                     (static_cast<uint32_t>(midi_note) * 31u + static_cast<uint32_t>(art)) & 63u);
-                const uint32_t counter = rr_counters_.fetch_add(bucket);
-                return candidates[static_cast<size_t>(counter) % candidates.size()];
+                return one_per_group(candidates, rr_counters_.fetch_add(bucket));
+            }
+
+            /// The first zone of find_zones(), or nullptr.
+            const SampleZone* find_zone(int midi_note, double velocity01, Articulation art) const {
+                const auto zones = find_zones(midi_note, velocity01, art);
+                return zones.empty() ? nullptr : zones.front();
             }
 
         private:
+            /// Picks the `turn`-th zone (wrapping) of each group, keeping the groups in zone order.
+            static std::vector<const SampleZone*> one_per_group(const std::vector<const SampleZone*>& zones, size_t turn) {
+                std::vector<const SampleZone*> out;
+                for (size_t i = 0; i < zones.size(); ++i) {
+                    const int group = zones[i]->round_robin_group;
+                    const auto in_group = [group](const SampleZone* z) { return z->round_robin_group == group; };
+                    if (std::any_of(zones.begin(), zones.begin() + static_cast<std::ptrdiff_t>(i), in_group)) continue;
+                    size_t k = turn % static_cast<size_t>(std::count_if(zones.begin(), zones.end(), in_group));
+                    for (const SampleZone* z : zones)
+                        if (in_group(z) && k-- == 0) { out.push_back(z); break; }
+                }
+                return out;
+            }
+
+            /// For a note outside every key range: the zones closest to it, at its velocity if possible.
+            std::vector<const SampleZone*> nearest_zones(int midi_note, int vel127) const {
+                const auto distance = [midi_note](const SampleZone& z) {
+                    return (midi_note < z.low_note) ? z.low_note - midi_note
+                         : (midi_note > z.high_note) ? midi_note - z.high_note : 0;
+                };
+                int best = INT32_MAX;
+                for (auto& z : zones_)
+                    if (!z.is_release_sample) best = std::min(best, distance(z));
+                std::vector<const SampleZone*> nearest, at_velocity;
+                for (auto& z : zones_) {
+                    if (z.is_release_sample || distance(z) != best) continue;
+                    nearest.push_back(&z);
+                    if (vel127 >= z.low_vel && vel127 <= z.high_vel) at_velocity.push_back(&z);
+                }
+                if (!at_velocity.empty()) return one_per_group(at_velocity, 0);
+                if (nearest.size() > 1) nearest.resize(1);
+                return nearest;
+            }
+
             struct CopyableAtomicCounters {
                 using Arr = std::array<std::atomic<uint32_t>, 64>;
                 std::shared_ptr<Arr> v;
@@ -269,6 +172,21 @@ namespace wauvio {
 
         class SamplePlayer {
         public:
+            /// Equal-power pan gains, scaled so that the centre is exactly 1.
+            static std::pair<float, float> pan_gains(double pan) noexcept {
+                const double p = std::clamp(pan, -1.0, 1.0);
+                if (p == 0.0) return { 1.0f, 1.0f };
+                const double angle = (p + 1.0) * 0.25 * PI;
+                return { static_cast<float>(std::cos(angle) * 1.41421356237309505),
+                         static_cast<float>(std::sin(angle) * 1.41421356237309505) };
+            }
+            static void apply_pan(StereoBuffer& buf, double pan) noexcept {
+                const auto gains = pan_gains(pan);
+                if (gains.first == 1.0f && gains.second == 1.0f) return;
+                for (auto& v : buf.L) v *= gains.first;
+                for (auto& v : buf.R) v *= gains.second;
+            }
+
             static StereoBuffer render(const SampleZone& zone, const Note& note, int sample_rate,
                                         InterpolationQuality quality = InterpolationQuality::Linear)
             {
@@ -400,6 +318,7 @@ namespace wauvio {
                 zone.envelope.apply(out.L, note.duration, -1.0, sample_rate);
                 zone.envelope.apply(out.R, note.duration, -1.0, sample_rate);
                 fade_in(out, 0.002, sample_rate);
+                apply_pan(out, zone.pan);
                 out.provenance = static_cast<uint8_t>(out.provenance | src.provenance);
                 out.sub_flags  = static_cast<uint8_t>(out.sub_flags | src.sub_flags);
                 merge_singers(out.singers, src.singers);
@@ -422,8 +341,14 @@ namespace wauvio {
 
                 if (!samples.empty()) {
                     double vel = dynamics_to_velocity(note.dynamics);
-                    if (const SampleZone* z = samples.find_zone(note.midi_note, vel, note.articulation))
-                        return SamplePlayer::render(*z, note, sample_rate, default_interpolation_quality());
+                    const auto zones = samples.find_zones(note.midi_note, vel, note.articulation);
+                    if (!zones.empty()) {
+                        StereoBuffer out = SamplePlayer::render(*zones[0], note, sample_rate, default_interpolation_quality());
+                        for (size_t i = 1; i < zones.size(); ++i)
+                            mix_into(out, SamplePlayer::render(*zones[i], note, sample_rate, default_interpolation_quality()));
+                        SamplePlayer::apply_pan(out, note.pan);
+                        return out;
+                    }
                 }
                 if (fallback_model) return fallback_model(note, sample_rate);
                 return render_fallback(note, sample_rate);

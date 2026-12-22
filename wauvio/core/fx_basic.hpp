@@ -18,6 +18,20 @@ namespace wauvio {
                     return std::tanh(x * drive) / std::tanh(drive);
                 }
 
+                /// Limiter curve: linear up to 80 % of `threshold`, then a smooth knee that never
+                /// goes above `threshold`.
+                inline float soft_limit(float x, float threshold) noexcept {
+                    const float th   = std::max(0.05f, threshold);
+                    const float knee = 0.8f * th;
+                    const float a    = std::abs(x);
+                    if (a <= knee) return x;
+                    return std::copysign(knee + (th - knee) * std::tanh((a - knee) / (th - knee)), x);
+                }
+                inline void soft_limit(StereoBuffer& buf, float threshold) noexcept {
+                    for (auto& s : buf.L) s = soft_limit(s, threshold);
+                    for (auto& s : buf.R) s = soft_limit(s, threshold);
+                }
+
                 /// Hard clip at ±threshold.
                 inline float hard_clip(float x, float threshold = 0.5f) noexcept {
                     if (threshold <= 1e-6f) return 0.0f;
@@ -293,7 +307,7 @@ namespace wauvio {
                     for (int i = 0; i < 4; ++i) {
                         auto& cb = st.comb_buf[i];
                         const float delayed  = cb[static_cast<size_t>(st.comb_head[i])];
-                        const float dampened = st.comb_fb[i] * (1.0f - damp) + delayed * damp;
+                        const float dampened = st.comb_fb[i] * damp + delayed * (1.0f - damp);
                         st.comb_fb[i]        = dampened;
                         cb[static_cast<size_t>(st.comb_head[i])] = x + dampened * room;
                         st.comb_head[i]      = (st.comb_head[i] + 1) % static_cast<int>(cb.size());

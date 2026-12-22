@@ -1,6 +1,7 @@
 #pragma once
 
 #include "instrument_registry.hpp"
+#include "../instruments/all.hpp"
 
 namespace wauvio {
     namespace instruments {
@@ -32,6 +33,15 @@ namespace wauvio {
             }();
             (void)initialized;
             return registry();
+        }
+
+        /// Convenience helpers. Return nullptr for an unknown name.
+        inline wauvio::music::InstrumentPtr create_by_name(const std::string& name_or_id) {
+            return ensure_builtin_instruments_registered().create_instrument(name_or_id);
+        }
+
+        inline std::shared_ptr<wauvio::music::DrumKit> create_kit_by_name(const std::string& name_or_id) {
+            return ensure_builtin_instruments_registered().create_drum_kit(name_or_id);
         }
 
     } // namespace instruments

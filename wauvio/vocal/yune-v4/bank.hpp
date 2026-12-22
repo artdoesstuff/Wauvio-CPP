@@ -73,8 +73,8 @@ namespace wauvio {
                 bool style_honored(const std::string& name) const {
                     const auto& nm = v3::profile_detail::style_names();
                     for (size_t i = 0; i < nm.size(); ++i)
-                        if (nm[i] == name) return (head_.style_mask >> i) & 1u;
-                    if (name == "devoicing") return (head_.style_mask >> nm.size()) & 1u;
+                        if (nm[i] == name) return head_.style_bit(i);
+                    if (name == "devoicing") return head_.style_bit(nm.size());
                     return false;
                 }
 

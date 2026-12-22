@@ -1,0 +1,16 @@
+# Build output
+build/
+*.o
+*.obj
+*.exe
+*.out
+*.bin
+
+# Tool binaries built next to their sources
+wauvio/*/tools/*
+wauvio/*/*/tools/*
+!wauvio/**/tools/*.*
+
+# Rendered audio and probe tables
+*.wav
+*_probe.csv

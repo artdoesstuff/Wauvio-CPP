@@ -6,6 +6,7 @@
 #include <algorithm>
 #include <cmath>
 #include <fstream>
+#include <set>
 
 namespace wauvio {
     namespace vocal {
@@ -37,7 +38,7 @@ namespace wauvio {
                 uint16_t grid_step_cents = 300, grid_count = 1, persona_count = 1;
                 uint32_t flags = HEAD_FLAT_BAKED;
                 float    fmin_hz = WVB_FMIN_HZ, fmax_hz = WVB_FMAX_HZ;
-                uint64_t style_mask = 0;
+                std::set<size_t> honored_styles;   ///< style bits, see HeadBlock::set_style_bit()
                 float    layer_vel[8] = { 0.7f, 0, 0, 0, 0, 0, 0, 0 };
                 std::string profile_text;
 
@@ -48,8 +49,8 @@ namespace wauvio {
                 bool honor(const std::string& name) {
                     const auto& nm = v3::profile_detail::style_names();
                     for (size_t i = 0; i < nm.size(); ++i)
-                        if (nm[i] == name) { style_mask |= uint64_t(1) << i; return true; }
-                    if (name == "devoicing") { style_mask |= uint64_t(1) << nm.size(); return true; }
+                        if (nm[i] == name) { honored_styles.insert(i); return true; }
+                    if (name == "devoicing") { honored_styles.insert(nm.size()); return true; }
                     return false;
                 }
                 static const std::vector<std::string>& v4_honored_fields() {
@@ -114,7 +115,7 @@ namespace wauvio {
                     h.grid_low_midi = grid_low_midi; h.grid_step_cents = grid_step_cents;
                     h.grid_count = grid_count; h.persona_count = persona_count;
                     h.flags = flags; h.fmin_hz = fmin_hz; h.fmax_hz = fmax_hz;
-                    h.style_mask = style_mask;
+                    for (size_t i : honored_styles) h.set_style_bit(i);
                     std::memcpy(h.layer_vel, layer_vel, sizeof layer_vel);
 
                     std::vector<uint8_t> head(sizeof h); std::memcpy(head.data(), &h, sizeof h);
