@@ -294,10 +294,7 @@ namespace wauvio {
                 StereoBuffer buf = render_note(note, sample_rate);
                 buf = apply_fx_chain(std::move(buf), sample_rate);
                 apply_gain(buf, gain);
-                if (pan != 0.0f) {
-                    Buffer m = buf.to_mono();
-                    buf = pan_mono(m, pan, sample_rate);
-                }
+                if (pan != 0.0f) pan_stereo(buf, pan);
                 return PlayedNote{ std::move(buf), sample_rate };
             }
 
@@ -311,6 +308,7 @@ namespace wauvio {
                 }
                 out = apply_fx_chain(std::move(out), sample_rate);
                 apply_gain(out, gain);
+                if (pan != 0.0f) pan_stereo(out, pan);
                 return PlayedNote{ std::move(out), sample_rate };
             }
 
@@ -416,21 +414,33 @@ namespace wauvio {
                 return t;
             }
 
+            /// Renders every entry at its onset. The result runs past total_duration() when the last
+            /// notes ring on (reverb, delay or a long release), and is never shorter than it.
             StereoBuffer render(int sample_rate = 0) const {
                 if (!instrument_) throw std::runtime_error("Track::render: no instrument attached");
                 if (sample_rate <= 0) sample_rate = global_config().sample_rate;
-                StereoBuffer out = make_stereo(total_duration(), sample_rate);
-                size_t off = 0;
+                const size_t musical_end = samples_at(total_duration(), sample_rate);
+                StereoBuffer out(musical_end);
+                WatermarkMix marks;
+                double t = 0.0;
                 for (auto& e : entries_) {
                     StereoBuffer nb = e.is_chord
                         ? instrument_->play_chord(e.chord, sample_rate).audio
                         : instrument_->play(e.note, sample_rate).audio;
-                    for (size_t i = 0; i < nb.size() && off + i < out.size(); ++i) {
+                    const size_t off = samples_at(t, sample_rate);
+                    const size_t end = off + audible_size(nb);
+                    if (end > out.size()) out.resize(end);
+                    out.sub_flags  = static_cast<uint8_t>(out.sub_flags | nb.sub_flags);
+                    out.provenance = static_cast<uint8_t>(out.provenance | nb.provenance);
+                    merge_singers(out.singers, nb.singers);
+                    marks.add(nb);
+                    for (size_t i = 0, n = std::min(nb.size(), out.size() - off); i < n; ++i) {
                         out.L[off + i] += nb.L[i];
                         out.R[off + i] += nb.R[i];
                     }
-                    off += static_cast<size_t>(std::max(0.0, e.note.duration) * sample_rate);
+                    t += std::max(0.0, e.note.duration);
                 }
+                out.watermarked = marks.marked();
                 return out;
             }
 
@@ -450,6 +460,16 @@ namespace wauvio {
             }
 
         private:
+            static size_t samples_at(double seconds, int sample_rate) {
+                return static_cast<size_t>(std::llround(std::max(0.0, seconds) * sample_rate));
+            }
+            /// Length of a note without its inaudible end (below -100 dBFS).
+            static size_t audible_size(const StereoBuffer& b) {
+                size_t n = b.size();
+                while (n > 0 && std::abs(b.L[n - 1]) < 1e-5f && std::abs(b.R[n - 1]) < 1e-5f) --n;
+                return n;
+            }
+
             struct Entry { Note note; bool is_chord = false; Chord chord = Chord({}, 0.0); };
             InstrumentPtr      owned_instrument_;
             const Instrument*  instrument_ = nullptr;
@@ -463,6 +483,20 @@ namespace wauvio {
             explicit StaticAudioInstrument(StereoBuffer b, std::string label = "AudioClip")
                 : clip(std::move(b)) { name = std::move(label); }
             StereoBuffer render_note(const Note&, int) const override { return clip; }
+        };
+
+        /// Plays a core DrumSequencer, rendered at whatever sample rate the arrangement asks for.
+        class DrumSequenceInstrument : public Instrument {
+        public:
+            wauvio::seq::DrumSequencer sequencer;
+            int                        num_bars = 1;
+            DrumSequenceInstrument(wauvio::seq::DrumSequencer ds, int bars, std::string label = "DrumSequencer")
+                : sequencer(std::move(ds)), num_bars(bars) { name = std::move(label); }
+            StereoBuffer render_note(const Note& note, int sample_rate = 0) const override {
+                if (sample_rate <= 0) sample_rate = global_config().sample_rate;
+                if (note.is_rest()) return make_stereo(std::max(0.0, note.duration), sample_rate);
+                return pan_mono(sequencer.render(num_bars, sample_rate), 0.0f, sample_rate);
+            }
         };
 
         using MasterBus = wauvio::seq::MasterBus;
@@ -500,22 +534,20 @@ namespace wauvio {
                 return *tracks_.back();
             }
 
-            /// Render a core `wauvio::seq::DrumSequencer` into a track on this `music::Arrangement`.
+            /// Add a core `wauvio::seq::DrumSequencer` as a track on this `music::Arrangement`. It is rendered
+            /// at the arrangement's own sample rate, so `sample_rate` is only kept for existing callers.
             Track& add_drum_sequence(const wauvio::seq::DrumSequencer& ds, int num_bars = 1,
                                      double start_time = 0.0, float track_gain = 1.0f, int sample_rate = 0)
             {
-                const int sr = sample_rate > 0 ? sample_rate : global_config().sample_rate;
-                Buffer mono = ds.render(num_bars, sr);
-                StereoBuffer st = pan_mono(mono, 0.0f, sr);
-                const double dur = sr > 0 ? static_cast<double>(st.size()) / sr : 0.0;
-                auto clip_inst = std::make_shared<StaticAudioInstrument>(std::move(st), "DrumSequencer");
-                tracks_.push_back(std::make_unique<Track>(std::move(clip_inst)));
+                (void)sample_rate;
+                const double dur = (num_bars > 0 && ds.bpm > 0.0 && ds.steps_per_bar > 0) ? num_bars * 240.0 / ds.bpm : 0.0;
+                auto inst = std::make_shared<DrumSequenceInstrument>(ds, num_bars);
+                tracks_.push_back(std::make_unique<Track>(std::move(inst)));
                 tracks_.back()->add(Note(60, std::max(0.01, dur)));
                 placements_.push_back({start_time, track_gain});
                 provenance_ = static_cast<uint8_t>(provenance_ | PROVENANCE_USER);
                 return *tracks_.back();
             }
-
 
             void add_track(const Track& t, double start_time = 0.0, float track_gain = 1.0f) {
                 tracks_.push_back(std::make_unique<Track>(t));
@@ -552,6 +584,13 @@ namespace wauvio {
             const Track& track_at(size_t i) const { return *tracks_.at(i); }
             double start_time_at(size_t i) const { return placements_.at(i).start_time; }
             float gain_at(size_t i) const { return placements_.at(i).gain; }
+            /// Length in seconds up to the end of the last written note, without effect tails.
+            double musical_duration() const {
+                double t = 0.0;
+                for (size_t i = 0; i < tracks_.size(); ++i)
+                    t = std::max(t, std::max(0.0, placements_[i].start_time) + tracks_[i]->total_duration());
+                return t;
+            }
             bool has_limiter() const noexcept { return limiter_on_; }
             float limiter_threshold() const noexcept { return limiter_threshold_; }
             bool has_master_reverb() const noexcept { return master_reverb_on_; }
@@ -573,8 +612,7 @@ namespace wauvio {
                     r.process(out, sample_rate);
                 }
                 if (limiter_on_) {
-                    for (auto& s : out.L) s = wauvio::fx::basic::distortion::soft_clip(s, 1.0f / std::max(0.05f, limiter_threshold_));
-                    for (auto& s : out.R) s = wauvio::fx::basic::distortion::soft_clip(s, 1.0f / std::max(0.05f, limiter_threshold_));
+                    wauvio::fx::basic::distortion::soft_limit(out, limiter_threshold_);
                     out.sub_flags = static_cast<uint8_t>(out.sub_flags | SUB_FX);
                 }
                 normalize(out, 0.95f);

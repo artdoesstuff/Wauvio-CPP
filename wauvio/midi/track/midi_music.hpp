@@ -27,6 +27,7 @@ namespace wauvio {
                 double pitch_bend_semitones = 0.0;
                 std::vector<std::pair<double,double>> pitch_bend_curve;
                 int glide_from_midi = -1;
+                double pan = 0.0;   ///< channel pan (CC 10) when the note started, -1..1
             };
 
             class MidiPart {
@@ -107,15 +108,43 @@ namespace wauvio {
                     return static_cast<size_t>((d + 2.0) * sample_rate) + 1;
                 }
 
+                /// One rendered part, without the silence before its first and after its last note.
+                struct PartAudio {
+                    size_t       offset = 0;
+                    StereoBuffer audio;
+
+                    void add_to(StereoBuffer& mix) const {
+                        for (size_t i = 0, n = audio.size(); i < n && offset + i < mix.size(); ++i) {
+                            mix.L[offset + i] += audio.L[i];
+                            mix.R[offset + i] += audio.R[i];
+                        }
+                        mix.sub_flags = static_cast<uint8_t>(mix.sub_flags | audio.sub_flags);
+                        merge_singers(mix.singers, audio.singers);
+                    }
+                };
+
                 StereoBuffer render_part(size_t part_index, int sample_rate, size_t total_len) const {
-                    if (sample_rate <= 0) sample_rate = global_config().sample_rate;
                     StereoBuffer out(total_len, 0.0f);
                     out.sub_flags = SUB_MIDI;
+                    render_part_span(part_index, sample_rate, total_len).add_to(out);
+                    return out;
+                }
+
+                PartAudio render_part_span(size_t part_index, int sample_rate, size_t total_len) const {
+                    if (sample_rate <= 0) sample_rate = global_config().sample_rate;
+                    PartAudio span;
+                    StereoBuffer& out = span.audio;
+                    out.sub_flags = SUB_MIDI;
                     const MidiPart& p = parts.at(part_index);
+                    double first_onset = -1.0;
+                    for (const auto& n : p.notes)
+                        if (std::isfinite(n.t) && n.t >= 0.0 && (first_onset < 0.0 || n.t < first_onset)) first_onset = n.t;
+                    if (first_onset < 0.0 || first_onset * sample_rate >= static_cast<double>(total_len)) return span;
+                    span.offset = static_cast<size_t>(first_onset * sample_rate);
                     for (const auto& n : p.notes) {
                         if (!std::isfinite(n.dur) || n.dur <= 0.0 || !std::isfinite(n.t) || n.t < 0.0) continue;
                         const double off_d = n.t * sample_rate;
-                        if (off_d >= static_cast<double>(out.size())) continue;
+                        if (off_d >= static_cast<double>(total_len)) continue;
 
                         StereoBuffer note_audio;
                         if (p.is_percussion) {
@@ -124,6 +153,7 @@ namespace wauvio {
                                                                      std::min(0.5, std::max(0.08, n.dur)),
                                                                      sample_rate);
                             note_audio = std::move(pn.audio);
+                            if (n.expression != 1.0) apply_gain(note_audio, static_cast<float>(std::clamp(n.expression, 0.0, 1.0)));
                         } else {
                             if (!p.instrument) continue;
                             wauvio::music::Note note(n.midi_note, n.dur, n.dyn, n.articulation);
@@ -135,14 +165,21 @@ namespace wauvio {
                             note_audio = std::move(pn.audio);
                         }
 
-                        const size_t off = static_cast<size_t>(off_d);
-                        const size_t n_copy = std::min(note_audio.size(), out.size() - off);
+                        if (n.pan != 0.0) {
+                            pan_stereo(note_audio, static_cast<float>(n.pan));
+                            apply_gain(note_audio, 1.41421356f);   // a centred note is not turned down, so match it
+                        }
+
+                        const size_t onset  = static_cast<size_t>(off_d);
+                        const size_t n_copy = std::min(note_audio.size(), total_len - onset);
+                        const size_t off    = onset - span.offset;
+                        if (off + n_copy > out.size()) out.resize(off + n_copy);
                         for (size_t i = 0; i < n_copy; ++i) {
                             out.L[off + i] += note_audio.L[i];
                             out.R[off + i] += note_audio.R[i];
                         }
                     }
-                    return out;
+                    return span;
                 }
 
                 StereoBuffer render(int sample_rate = 0) const {
@@ -152,11 +189,7 @@ namespace wauvio {
                     mix.sub_flags = SUB_MIDI;
 
                     for (size_t pi = 0; pi < parts.size(); ++pi) {
-                        StereoBuffer part_audio = render_part(pi, sample_rate, total);
-                        for (size_t i = 0; i < part_audio.size(); ++i) {
-                            mix.L[i] += part_audio.L[i];
-                            mix.R[i] += part_audio.R[i];
-                        }
+                        render_part_span(pi, sample_rate, total).add_to(mix);
                     }
 
                     normalize(mix, 0.92f);

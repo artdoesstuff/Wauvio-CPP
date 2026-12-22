@@ -226,14 +226,15 @@ namespace wauvio {
         };
 
         /// Global unified instrument & drum kit registry.
-        /// Built-in classes are auto-populated when builtin instrument headers are included
-        /// (see populate_builtin_registry()).
+        /// It starts out empty: call ensure_builtin_instruments_registered() (builtin_registry.hpp) to get
+        /// it with the built-in classes, or use create_by_name(), which does that for you.
         inline InstrumentRegistry& registry() {
             static InstrumentRegistry reg;
             return reg;
         }
 
-        /// Convenience helpers
+#ifdef WAUVIO_NO_BUILTIN_INSTRUMENTS
+        /// Convenience helpers. With built-in instruments these are in builtin_registry.hpp.
         inline wauvio::music::InstrumentPtr create_by_name(const std::string& name_or_id) {
             return registry().create_instrument(name_or_id);
         }
@@ -241,6 +242,7 @@ namespace wauvio {
         inline std::shared_ptr<wauvio::music::DrumKit> create_kit_by_name(const std::string& name_or_id) {
             return registry().create_drum_kit(name_or_id);
         }
+#endif
 
     } // namespace instruments
 } // namespace wauvio

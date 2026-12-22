@@ -111,6 +111,7 @@ namespace wauvio {
                 }
                 // 3) buses
                 std::vector<StereoBuffer> busbuf(buses_.size());
+                std::vector<WatermarkMix> bus_marks(buses_.size());
                 for (const Send& sd : sends_) {
                     const StereoBuffer& s = buf[sd.src];
                     const double start = srcs_[sd.src].src.start_sec;
@@ -120,7 +121,8 @@ namespace wauvio {
                     const float g = sd.amount * (sd.post ? srcs_[sd.src].src.gain : 1.0f);
                     for (size_t j = 0; j < s.size(); ++j) { b.L[off + j] += s.L[j] * g; b.R[off + j] += s.R[j] * g; }
                     b.provenance = static_cast<uint8_t>(b.provenance | s.provenance);
-                    b.watermarked = b.watermarked || s.watermarked;
+                    bus_marks[sd.bus].add(s);
+                    b.watermarked = bus_marks[sd.bus].marked();
                     b.sub_flags = static_cast<uint8_t>(b.sub_flags | s.sub_flags);
                     merge_singers(b.singers, s.singers);
                 }
@@ -153,6 +155,7 @@ namespace wauvio {
 
                 StemMixResult res;
                 res.master = StereoBuffer(total);
+                WatermarkMix marks;
                 res.source_stems.reserve(N);
                 res.bus_stems.reserve(buses_.size());
 
@@ -174,7 +177,7 @@ namespace wauvio {
                     res.source_stems.push_back({srcs_[i].src.name.empty() ? ("track_" + std::to_string(i + 1)) : srcs_[i].src.name, std::move(stem)});
 
                     res.master.provenance = static_cast<uint8_t>(res.master.provenance | buf[i].provenance);
-                    res.master.watermarked = res.master.watermarked || buf[i].watermarked;
+                    marks.add(buf[i]);
                     res.master.sub_flags = static_cast<uint8_t>(res.master.sub_flags | buf[i].sub_flags);
                     merge_singers(res.master.singers, buf[i].singers);
                 }
@@ -194,10 +197,12 @@ namespace wauvio {
                     res.bus_stems.push_back({buses_[i].name.empty() ? ("bus_" + std::to_string(i + 1)) : buses_[i].name, std::move(bstem)});
 
                     res.master.provenance = static_cast<uint8_t>(res.master.provenance | b.provenance);
-                    res.master.watermarked = res.master.watermarked || b.watermarked;
+                    marks.add(b);
                     res.master.sub_flags = static_cast<uint8_t>(res.master.sub_flags | b.sub_flags);
                     merge_singers(res.master.singers, b.singers);
                 }
+
+                res.master.watermarked = marks.marked();
 
                 // 5) master chain, then optional loudness mastering
                 if (!master_.empty()) master_.process(res.master, sr_, true);

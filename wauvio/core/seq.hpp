@@ -196,17 +196,23 @@ namespace wauvio {
 
             /// Mix all scheduled content into a stereo output.
             StereoBuffer mix_stereo() const {
-                double total = 0.0;
-                for (auto& s : mono_slots_)
-                    total = std::max(total, s.onset + (double)s.buf.size() / sample_rate);
-                for (auto& s : stereo_slots_)
-                    total = std::max(total, s.onset + (double)s.buf.size() / sample_rate);
+                const auto offset_of = [this](double onset) {
+                    return static_cast<size_t>(std::llround(std::max(0.0, onset) * sample_rate));
+                };
+                size_t total = 0;
+                for (auto& s : mono_slots_)   total = std::max(total, offset_of(s.onset) + s.buf.size());
+                for (auto& s : stereo_slots_) total = std::max(total, offset_of(s.onset) + s.buf.size());
 
-                StereoBuffer out(static_cast<size_t>(total * sample_rate), 0.0f);
+                StereoBuffer out(total, 0.0f);
+                WatermarkMix marks;
 
                 for (auto& s : mono_slots_) {
-                    if (!s.buf.empty()) out.provenance = static_cast<uint8_t>(out.provenance | PROVENANCE_USER);
-                    const size_t off = static_cast<size_t>(s.onset * sample_rate);
+                    if (!s.buf.empty()) {
+                        out.provenance = static_cast<uint8_t>(out.provenance | PROVENANCE_USER);
+                        marks.any = true;
+                        marks.all = false;   // a mono Buffer carries no watermark flag
+                    }
+                    const size_t off = offset_of(s.onset);
                     for (size_t i = 0; i < s.buf.size() && off+i < out.size(); ++i) {
                         const float v = s.buf[i] * s.gain;
                         out.L[off+i] += v;
@@ -217,16 +223,17 @@ namespace wauvio {
                     if (!s.buf.empty() || s.buf.provenance != PROVENANCE_NONE) {
                         const uint8_t sp = (s.buf.provenance != PROVENANCE_NONE) ? s.buf.provenance : PROVENANCE_USER;
                         out.provenance = static_cast<uint8_t>(out.provenance | sp);
-                        out.watermarked = out.watermarked || s.buf.watermarked;
+                        marks.add(s.buf);
                         out.sub_flags   = static_cast<uint8_t>(out.sub_flags | s.buf.sub_flags);
                         merge_singers(out.singers, s.buf.singers);
                     }
-                    const size_t off = static_cast<size_t>(s.onset * sample_rate);
+                    const size_t off = offset_of(s.onset);
                     for (size_t i = 0; i < s.buf.size() && off+i < out.size(); ++i) {
                         out.L[off+i] += s.buf.L[i] * s.gain;
                         out.R[off+i] += s.buf.R[i] * s.gain;
                     }
                 }
+                out.watermarked = marks.marked();
                 if (master_fx_ && !master_fx_->empty()) {
                     master_fx_->process(out, sample_rate, true);
                 }

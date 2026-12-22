@@ -4,7 +4,6 @@
 #include "../ext.hpp"
 
 #include <algorithm>
-#include <mutex>
 #include <cmath>
 #include <map>
 
@@ -111,9 +110,6 @@ namespace wauvio {
             RawSoundFont raw_;
             std::shared_ptr<const StereoBuffer> shared_buffer_;
             std::map<std::pair<int,int>, size_t> preset_index_;
-            std::shared_ptr<std::mutex> perc_cache_mtx_ = std::make_shared<std::mutex>();
-            mutable wauvio::music::InstrumentPtr cached_percussion_kit_;
-            mutable int cached_percussion_preset_idx_ = -1;
 
             std::shared_ptr<const StereoBuffer> build_shared_buffer() const {
                 auto sb = std::make_shared<StereoBuffer>(raw_.sample_data_frames);
@@ -277,6 +273,9 @@ namespace wauvio {
 
                         zone.envelope = wauvio::env::DAHDSR(delay_vol, attack_vol, hold_vol, decay_vol, sustain_lvl,
                                                std::max(0.005, release_vol));
+
+                        // Every matching SoundFont zone sounds (layers and stereo pairs), so none share a group.
+                        zone.round_robin_group = static_cast<int>(instr->samples.zone_count());
 
                         instr->samples.add_zone(std::move(zone));
                     }

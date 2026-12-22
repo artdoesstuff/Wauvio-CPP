@@ -8,6 +8,7 @@
 #include <cmath>
 #include <condition_variable>
 #include <cstdint>
+#include <cstdio>
 #include <cstring>
 #include <functional>
 #include <limits>
@@ -41,7 +42,8 @@
 #  include <mmsystem.h>
 #else
 #  define WAUVIO_LINUX
-#  include <cstdio>
+#  include <pthread.h>
+#  include <signal.h>
 #endif
 
 namespace wauvio {
@@ -209,6 +211,19 @@ namespace wauvio {
         }
     };
 
+    /// Tracks whether a mix can keep its `watermarked` flag. A mix only counts as marked when every
+    /// source in it is marked, so audio with one marked clip in it still gets its own mark on export.
+    struct WatermarkMix {
+        bool any = false;
+        bool all = true;
+        void add(const StereoBuffer& src) noexcept {
+            if (src.empty()) return;
+            any = true;
+            all = all && src.watermarked;
+        }
+        bool marked() const noexcept { return any && all; }
+    };
+
     // ---------------------------------------------------------------------------
     //  Mono buffer helpers
     // ---------------------------------------------------------------------------
@@ -246,7 +261,14 @@ namespace wauvio {
                 dst.provenance = static_cast<uint8_t>(dst.provenance | src_p);
             }
         }
-        dst.watermarked = dst.watermarked || src.watermarked;
+        if (src_has_audio && dst.watermarked != src.watermarked) {
+            // Audio past the overlap counts too, so look at all of dst before deciding.
+            const auto audible = [](float s) { return s != 0.0f; };
+            const bool dst_audible = dst_had_audio
+                || std::any_of(dst.L.begin() + static_cast<std::ptrdiff_t>(n), dst.L.end(), audible)
+                || std::any_of(dst.R.begin() + static_cast<std::ptrdiff_t>(n), dst.R.end(), audible);
+            dst.watermarked = src.watermarked && !dst_audible;
+        }
         dst.sub_flags   = static_cast<uint8_t>(dst.sub_flags | src.sub_flags);
         merge_singers(dst.singers, src.singers);
     }
@@ -345,6 +367,22 @@ namespace wauvio {
             out.R[i] = mono[i] * gainR;
         }
         return out;
+    }
+
+    /// Equal-power stereo pan. Gives the same result as pan_mono() for a centred source, and
+    /// keeps the stereo width (narrowing it towards the edges) for a stereo one.
+    inline void pan_stereo(StereoBuffer& buf, float pan) noexcept {
+        const float p     = std::clamp(pan, -1.0f, 1.0f);
+        const float angle = (p + 1.0f) * static_cast<float>(PI) * 0.25f;
+        const float gainL = std::cos(angle);
+        const float gainR = std::sin(angle);
+        const float width = 1.0f - std::abs(p);
+        for (size_t i = 0, n = buf.size(); i < n; ++i) {
+            const float mid  = 0.5f * (buf.L[i] + buf.R[i]);
+            const float side = 0.5f * (buf.L[i] - buf.R[i]) * width;
+            buf.L[i] = (mid + side) * gainL;
+            buf.R[i] = (mid - side) * gainR;
+        }
     }
 
     /// Haas stereo widening: L = original, R = original + tiny delay (1–30 ms).

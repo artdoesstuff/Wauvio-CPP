@@ -103,8 +103,12 @@ namespace wauvio {
             /// Process a whole buffer from a clean state. Output is aligned with the input
             /// (latency removed) and, if keep_tail, extended by tail_seconds() so reverb and
             /// delay tails are not cut off.
+            /// Safe to call from several threads at once: tracks that share an instrument share its
+            /// chain, so whole-buffer passes take turns.
             void process(StereoBuffer& buf, int sr = 0, bool keep_tail = true) {
                 if (fx_.empty()) return;
+                std::unique_lock<std::mutex> lock;
+                if (process_mtx_) lock = std::unique_lock<std::mutex>(*process_mtx_);
                 if (sr <= 0) sr = global_config().sample_rate;
                 for (auto& e : fx_) { e->ensure_prepared(sr); e->reset(); }
                 const size_t n = buf.size(), lat = latency_samples();
@@ -133,6 +137,7 @@ namespace wauvio {
 
         private:
             std::vector<std::unique_ptr<Effect>> fx_;
+            std::unique_ptr<std::mutex> process_mtx_ = std::make_unique<std::mutex>();   ///< on the heap so Chain stays movable
         };
     } // namespace fx
 } // namespace wauvio
