@@ -1,0 +1,25 @@
+# Example Wauvio Instrument Preset (.winst)
+name "Midnight Pad"
+id midnight_pad
+family synthesized
+description "Warm detuned saw/triangle analog pad with gentle filter sweep"
+gain 0.88
+pan 0.0
+
+model subtractive
+osc1_shape bl_sawtooth
+osc2_shape triangle
+osc2_ratio 1.0
+osc_mix 0.45
+detune_cents 9.0
+noise_mix 0.02
+envelope 0.0 0.25 0.0 0.4 0.78 0.55
+filter_cutoff 2400.0
+filter_q 1.1
+filter_env true
+filter_env_amount 1400.0
+vibrato_rate_hz 4.5
+vibrato_depth_cents 8.0
+vibrato_delay_sec 0.25
+stereo_width 0.55
+recipe_gain 0.85

@@ -254,9 +254,12 @@ namespace wauvio {
                 out.resize(out.size() + tail_samples, 0.0f);
             }
 
+            if (arr.has_master_fx()) {
+                arr.master_fx_ptr()->process(out, sr, true);
+            }
             if (arr.has_master_reverb()) {
-                wauvio::fx::basic::Reverb rL = arr.master_reverb_settings(), rR = arr.master_reverb_settings();
-                rL.process(out.L); rR.process(out.R);
+                wauvio::fx::basic::Reverb r = arr.master_reverb_settings();
+                r.process(out, sr);
             }
             if (arr.has_limiter()) {
                 float th = arr.limiter_threshold();
@@ -264,7 +267,7 @@ namespace wauvio {
                 for (auto& s : out.R) s = wauvio::fx::basic::distortion::soft_clip(s, 1.0f / std::max(0.05f, th));
             }
 
-            if (arr.has_master_reverb() || arr.has_limiter()) {
+            if (arr.has_master_fx() || arr.has_master_reverb() || arr.has_limiter()) {
                 out.sub_flags = static_cast<uint8_t>(out.sub_flags | SUB_FX);
             }
             out.provenance = arr.provenance();

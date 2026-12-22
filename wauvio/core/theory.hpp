@@ -12,6 +12,15 @@ namespace wauvio {
             return 440.0 * std::pow(2.0, (midi_note - 69) / 12.0);
         }
 
+        inline double midi_to_freq_f(double midi_note) noexcept {
+            return 440.0 * std::pow(2.0, (midi_note - 69.0) / 12.0);
+        }
+
+        inline double freq_to_midi(double hz) noexcept {
+            if (hz <= 0.0) return -1.0;
+            return 69.0 + 12.0 * std::log2(hz / 440.0);
+        }
+
         namespace notes {
             constexpr double C0   =   16.35; constexpr double Cs0  =   17.32;
             constexpr double D0   =   18.35; constexpr double Ds0  =   19.45;

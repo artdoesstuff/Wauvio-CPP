@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Preset formats (.winst / .wsfx / .wgp / .wmgp) · Wauvio Docs</title><meta name="description" content="External text preset formats for Wauvio instruments, SFX, genres, MIDI genres, runtime InstrumentRegistry, and opt-in compile-time diet switches.">
+<script>try{var t=localStorage.getItem("wauvio-docs:theme");if(t)document.documentElement.setAttribute("data-theme",t)}catch(e){}</script>
+<link rel="stylesheet" href="style.css"></head><body>
+<div class="layout">
+<nav class="side" id="sidebar" aria-label="Documentation"><noscript><a href="index.html">Documentation index</a></noscript></nav>
+<main><div class="content"><div class="crumbs">Music layer (wauvio/ext)</div><h1>Preset formats &amp; compile-time diet</h1>
+
+<p>Wauvio provides four human-readable text preset formats that load into the same runtime registries as the built-in catalogs—making user presets shareable across C++, <a href="score.html"><code>.wscore</code></a>, and Melovio Studio:</p>
+
+<table><thead><tr><th>Extension</th><th>Header &amp; Namespace</th><th>Purpose</th><th>Example</th></tr></thead><tbody>
+<tr><td><code>.winst</code></td><td><code>wauvio/ext/presets/winst_format.hpp</code><br><code>wauvio::music::winst</code></td><td>Custom modeled instruments (from scratch or <code>extends &lt;Instrument&gt;</code>)</td><td><code>wauvio/ext/presets/examples/midnight_synth.winst</code></td></tr>
+<tr><td><code>.wsfx</code></td><td><code>wauvio/sfx/presets/wsfx_format.hpp</code><br><code>wauvio::sfx::wsfx</code></td><td>SFX parameter presets (<code>extends &lt;preset_id&gt;</code>) or declarative multi-layer recipes</td><td><code>wauvio/sfx/presets/examples/deep_scifi_boom.wsfx</code></td></tr>
+<tr><td><code>.wgp</code></td><td><code>wauvio/ext/genre/wgp_format.hpp</code><br><code>wauvio::music::genre::wgp</code></td><td>Extension genre presets (<code>[default]</code>, <code>[bass]</code>, <code>[percussion]</code>, <code>extends</code>)</td><td><code>wauvio/ext/genre/examples/neon_citypop.wgp</code></td></tr>
+<tr><td><code>.wmgp</code><br><small>(alias <code>.wmp</code>)</small></td><td><code>wauvio/midi/genre/wmgp_format.hpp</code><br><code>wauvio::midi::genre::wmgp</code></td><td>MIDI genre presets (<code>base</code> genre/<code>.wgp</code> + <code>[midi]</code> drum kit &amp; GM program overrides)</td><td><code>wauvio/midi/genre/examples/neon_citypop.wmgp</code></td></tr>
+</tbody></table>
+
+<h2>Unified runtime <code>InstrumentRegistry</code></h2>
+<p>Header <code>wauvio/ext/core/instrument_registry.hpp</code> (populated automatically by <code>wauvio/ext/core/builtin_registry.hpp</code> when built-ins are enabled). Both built-in C++ instrument/kit classes and loaded <code>.winst</code> files live in one lookup table:</p>
+<pre><code>#include "wauvio/ext.hpp"
+
+auto&amp; reg = wauvio::instruments::ensure_builtin_instruments_registered();
+auto piano = reg.create_instrument("AcousticGrandPiano"); // or "piano", "grand_piano"
+auto kit   = reg.create_drum_kit("Kit808");               // or "808"
+
+// Load custom .winst files into the exact same registry
+wauvio::music::winst::register_file("midnight_synth.winst");
+wauvio::music::winst::register_directory("./my_instruments");
+auto pad = wauvio::instruments::create_by_name("midnight_pad");</code></pre>
+
+<h2><code>.winst</code> — Instrument presets</h2>
+<p>Supports inheriting from any registered instrument (<code>extends RhodesMarkI</code>) or defining a subtractive / wind / bowed / plucked / organ / vocal <code>TimbreRecipe</code> directly. Any <code>ModeledInstrument</code> can also be exported to <code>.winst</code> via <code>winst::from_instrument()</code> + <code>winst::save()</code>.</p>
+<pre><code>name "Midnight Pad"
+id midnight_pad
+family synthesized
+gain 0.88
+model subtractive
+osc1_shape bl_sawtooth
+osc2_shape triangle
+osc_mix 0.45
+detune_cents 9.0
+envelope 0.0 0.25 0.0 0.4 0.78 0.55
+filter_cutoff 2400.0
+filter_env_amount 1400.0
+stereo_width 0.55</code></pre>
+
+<h2><code>.wsfx</code> — SFX presets &amp; declarative recipes</h2>
+<p>Supports either tweaking a built-in SFX preset (<code>extends cinematic_impact</code> + parameter overrides) or writing a standalone multi-layer recipe using trajectory expressions (<code>lin(a,b)</code>, <code>exp(a,b)</code>, <code>smooth(a,b)</code>, <code>pitch_hz(a,b,exp)</code>, <code>ar(att,peak,floor)</code>, <code>decay(floor)</code>, <code>keys(...)</code>):</p>
+<pre><code>name "Deep Sci-Fi Boom"
+id deep_scifi_boom
+category impacts
+behavior one-shot
+tags impact, scifi, boom
+duration 2.2
+tail 1.4
+seed 42
+
+layer sub {
+    source osc wave=sine pitch=pitch_hz(95,28,exp)
+    env exp(1.0,0.002)
+    drive 2.0 tanh
+    gain 0.9
+}
+layer wash {
+    source noise color=pink
+    lp exp(4800,220) q=1.0 poles=4
+    env ar(0.01,1.0,0.002)
+    reverb t60=2.2 damp=0.5 mix=0.7
+    place pan=0 width=1.0
+    gain 0.42
+}</code></pre>
+<p>Load into <code>wauvio::sfx::wsfx::custom_registry()</code> with <code>wsfx::register_file(path, &amp;sfx::builtin_registry())</code>, or render directly via <code>wsfx::render_file(path).save("boom.wav")</code> (watermarked with <code>SUB_SFX</code>).</p>
+
+<h2><code>.wgp</code> &amp; <code>.wmgp</code> — Genre &amp; MIDI genre presets</h2>
+<p><code>.wgp</code> files register directly into <code>wauvio::music::genre::find()</code> via <code>wgp::register_file()</code>. <code>.wmgp</code> files (using <code>.wmgp</code> to avoid clashes with Windows Media Player’s <code>.wmp</code>, though <code>.wmp</code> is still accepted) register into <code>wauvio::midi::genre::find()</code> via <code>wmgp::register_file()</code> and support GM program ranges like <code>program 38-39 SynthBass</code>:</p>
+<pre><code># neon_citypop.wmgp
+name "Neon City Pop"
+base "../../ext/genre/examples/neon_citypop.wgp"
+
+[midi]
+percussion_kit Kit808
+program 4-5 RhodesMarkI
+program 33-36 SlapBass
+program 38-39 SynthBass
+program 80-81 SynthLead</code></pre>
+
+<h2>Compile-time diet switches</h2>
+<p>By default, including <code>wauvio/ext.hpp</code>, <code>wauvio/sfx.hpp</code>, or <code>wauvio/midi.hpp</code> compiles all built-in catalogs in memory (ideal for host apps like Melovio Studio that need instant drag-and-drop with zero external asset dependencies). For fast single-file scripts or builds that load external preset files, define any combination before including Wauvio headers:</p>
+<table><thead><tr><th>Macro</th><th>Effect</th></tr></thead><tbody>
+<tr><td><code>WAUVIO_NO_BUILTIN_INSTRUMENTS</code></td><td>Skips the 23 built-in instrument/kit headers; keeps the full synthesis engine, <code>InstrumentRegistry</code>, and <code>.winst</code> loader (GM MIDI fallback uses <code>BasicSynthInstrument</code>).</td></tr>
+<tr><td><code>WAUVIO_NO_BUILTIN_GENRES</code></td><td>Skips the 96 built-in genre / MIDI genre C++ tables; keeps <code>genre_apply</code>, registries, and <code>.wgp</code> / <code>.wmgp</code> loaders.</td></tr>
+<tr><td><code>WAUVIO_NO_BUILTIN_SFX</code></td><td>Skips the 369 built-in SFX lambdas; keeps the SFX synthesis engine and <code>.wsfx</code> loader.</td></tr>
+<tr><td><code>WAUVIO_SCORE_NO_VOCAL</code> / <code>WAUVIO_SCORE_NO_SFX</code></td><td>Omits Yune V3 vocal and/or SFX headers from <code>wauvio/score.hpp</code>.</td></tr>
+</tbody></table>
+
+<div class="pager"><a href="score.html"><small>Previous</small>Score DSL (.wscore)</a><a class="r" href="ext-instruments.html"><small>Next</small>Instrument catalog</a></div></div><aside class="toc" id="toc" aria-label="On this page"></aside></main>
+</div>
+<script src="nav.js"></script></body></html>

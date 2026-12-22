@@ -14,4 +14,18 @@
 
 #include "sfx/presets/registry.hpp"
 #include "sfx/layers/layered.hpp"
-#include "sfx/presets/builtin.hpp"
+
+#ifndef WAUVIO_NO_BUILTIN_SFX
+#  include "sfx/presets/builtin.hpp"
+#else
+namespace wauvio {
+    namespace sfx {
+        inline const Registry& builtin_registry() {
+            static const Registry empty;
+            return empty;
+        }
+    }
+}
+#endif
+
+#include "sfx/presets/wsfx_format.hpp"

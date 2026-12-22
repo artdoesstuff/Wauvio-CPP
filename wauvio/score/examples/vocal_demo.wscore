@@ -1,0 +1,19 @@
+# Wauvio .wscore example: Yune V3 vocal + piano ballad
+title "Yozora Sketch"
+tempo 96
+meter 4/4
+key D major
+master warm
+
+track piano : AcousticGrandPiano gain=0.72 fx=reverb(decay=2.2,mix=0.28) {
+    oct 3
+    Dmaj7/1 | Bm7/1 | Gmaj7/1 | A7/1
+}
+
+vocal lead : yune gain=0.95 natural=0.65 chain=pop {
+    double 1
+    @mf F#4:よ/4 A4:ぞ/4 B4:ら/4 A4:に/4
+    @mp F#4:ひ/4 E4:か/4 D4:る/2
+    @mf G4:ほ/4 A4:し/4 B4~C#5:を/2
+    @f  A4:み/4 G4:て/4 F#4:た/2
+}

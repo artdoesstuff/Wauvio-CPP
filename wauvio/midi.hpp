@@ -10,9 +10,12 @@
 
 #include "midi/track/midi_music.hpp"
 #include "midi/genre/genre_midi.hpp"
-#include "midi/genre/genre_midi_presets.hpp"
-#include "midi/genre/genre_midi_presets_extra.hpp"
+#ifndef WAUVIO_NO_BUILTIN_GENRES
+#  include "midi/genre/genre_midi_presets.hpp"
+#  include "midi/genre/genre_midi_presets_extra.hpp"
+#endif
 #include "midi/genre/genre_midi_registry.hpp"
+#include "midi/genre/wmgp_format.hpp"
 #include "midi/track/loader.hpp"
 #include "midi/track/render.hpp"
 #include "midi/track/midi_writer.hpp"

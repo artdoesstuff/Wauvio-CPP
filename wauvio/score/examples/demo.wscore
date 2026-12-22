@@ -1,0 +1,43 @@
+# Wauvio .wscore example: multi-track arrangement with Euclidean drums, chords, and SFX
+title "Neon Sketch"
+tempo 124
+meter 4/4
+key C minor
+swing 0.12
+master streaming lufs=-14
+
+pattern groove {
+    kick  E(4,16)
+    snare .... X... .... X...
+    hat   E(11,16) @p
+}
+
+pattern bass_riff {
+    C2/8 r/8 C2/8 Eb2/8 F2/4 G2/8 Bb2/8
+    Ab1/8 r/8 Ab1/8 Bb1/8 G1/4 G1/4
+}
+
+section intro bars=2 {
+    track keys : RhodesMarkI gain=0.75 pan=-0.15 fx=reverb(decay=2.0,mix=0.3) {
+        Cm7/1 | Abmaj7/2 G7/2
+    }
+    sfx riser : "cinematic_impact" at=7.5 dur=1.5 gain=0.45
+}
+
+section main bars=4 {
+    track keys : RhodesMarkI gain=0.72 pan=-0.2 fx=chorus(rate=0.6,mix=0.25) {
+        [Cm7/2 Fm7/2 | Abmaj7/2 G7/2]*2
+    }
+    track bass : SynthBass gain=0.85 {
+        use bass_riff*2
+    }
+    track lead : SynthLead gain=0.62 pan=0.2 fx=delay(ms=242,fb=0.32,mix=0.22) {
+        @mf G4/8 Bb4 C5/4 Eb5/8 D5 C5/4 | Bb4~C5/2 G4/2
+        @f  F4/8 G4 Ab4/4 C5/8 Bb4 Ab4/4 | G4/2 -/2
+    }
+    drums kit : Kit808 gain=0.85 {
+        use groove*4
+    }
+}
+
+arrange intro main

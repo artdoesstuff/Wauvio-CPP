@@ -151,6 +151,30 @@ namespace wauvio {
                 }
                 return pitch_bend_curve.back().second;
             }
+
+            /// Build a music::Note from a frequency in Hz (exact micro-pitch preserved in pitch_bend_semitones).
+            static Note from_hz(double hz, double dur, double amplitude = 0.8) noexcept {
+                if (hz < 1.0) return Note(REST_NOTE, dur);
+                const double exact = wauvio::theory::freq_to_midi(hz);
+                const int    nearest = std::clamp(static_cast<int>(std::llround(exact)), 0, 127);
+                Note n(nearest, dur, velocity_to_dynamics(std::clamp(amplitude, 0.0, 1.0)));
+                n.pitch_bend_semitones = exact - static_cast<double>(nearest);
+                const double dv = dynamics_to_velocity(n.dynamics);
+                if (dv > 1e-6) n.expression = std::clamp(amplitude / dv, 0.0, 2.0);
+                return n;
+            }
+
+            /// Convert a core wauvio::seq::Note into a wauvio::music::Note.
+            static Note from_seq(const wauvio::seq::Note& sn) noexcept {
+                return from_hz(sn.frequency, sn.duration, sn.amplitude);
+            }
+
+            /// Convert this music::Note into a core wauvio::seq::Note.
+            wauvio::seq::Note to_seq() const noexcept {
+                if (is_rest()) return wauvio::seq::Note(0.0, duration, 0.0);
+                const double f = wauvio::theory::midi_to_freq_f(static_cast<double>(midi_note) + pitch_bend_semitones);
+                return wauvio::seq::Note(f, duration, dynamics_to_velocity(dynamics) * expression);
+            }
         };
 
         inline Note rest(double duration) { return Note(REST_NOTE, duration); }
@@ -305,21 +329,55 @@ namespace wauvio {
             Instrument& eq(wauvio::filter::ParametricEQ e) { eq_fx = e; eq_on = true; return *this; }
             Instrument& distortion(float drive = 2.0f) { distortion_drive = drive; distortion_on = true; return *this; }
 
+            /// Unified FX chain (accepts any wauvio::fx::Effect, including fx::FdnReverb, fx::EQ, fx::Compressor, and fx::basic effects).
+            wauvio::fx::Chain& fx() {
+                if (!fx_chain_) fx_chain_ = std::make_shared<wauvio::fx::Chain>();
+                return *fx_chain_;
+            }
+            template <class E, class... A>
+            E& add_fx(A&&... a) { return fx().template add<E>(std::forward<A>(a)...); }
+            bool has_fx_chain() const noexcept { return fx_chain_ && !fx_chain_->empty(); }
+
         protected:
+            std::shared_ptr<wauvio::fx::Chain> fx_chain_;
+
             StereoBuffer apply_fx_chain(StereoBuffer buf, int sample_rate) const {
                 if (distortion_on) {
                     for (auto& s : buf.L) s = wauvio::fx::basic::distortion::soft_clip(s, distortion_drive);
                     for (auto& s : buf.R) s = wauvio::fx::basic::distortion::soft_clip(s, distortion_drive);
+                    buf.sub_flags = static_cast<uint8_t>(buf.sub_flags | SUB_FX);
                 }
-                if (eq_on)     { wauvio::filter::ParametricEQ e = eq_fx; e.process(buf, sample_rate); }
-                if (chorus_on) { wauvio::fx::basic::Chorus c = chorus_fx; c.process(buf.L); wauvio::fx::basic::Chorus c2 = chorus_fx; c2.process(buf.R); }
-                if (delay_on)  { wauvio::fx::basic::DelayLine d1 = delay_fx; d1.process(buf.L); wauvio::fx::basic::DelayLine d2 = delay_fx; d2.process(buf.R); }
-                if (reverb_on) { wauvio::fx::basic::Reverb r1 = reverb_fx; r1.process(buf.L); wauvio::fx::basic::Reverb r2 = reverb_fx; r2.process(buf.R); }
+                if (eq_on)     { wauvio::filter::ParametricEQ e = eq_fx; e.process(buf, sample_rate); buf.sub_flags = static_cast<uint8_t>(buf.sub_flags | SUB_FX); }
+                if (chorus_on) { wauvio::fx::basic::Chorus c = chorus_fx; c.process(buf, sample_rate); }
+                if (delay_on)  { wauvio::fx::basic::DelayLine d = delay_fx; d.process(buf, sample_rate); }
+                if (reverb_on) { wauvio::fx::basic::Reverb r = reverb_fx; r.process(buf, sample_rate); }
+                if (fx_chain_ && !fx_chain_->empty()) {
+                    fx_chain_->process(buf, sample_rate, true);
+                }
                 return buf;
             }
         };
 
         using InstrumentPtr = std::shared_ptr<Instrument>;
+
+        /// Adapter that brings a core `wauvio::seq::Instrument` into the unified `wauvio::music::Instrument`
+        /// hierarchy so it can be used in `music::Track`, `music::Arrangement`, `fx::Mixer`, and `.wscore`.
+        class BasicSynthInstrument : public Instrument {
+        public:
+            wauvio::seq::Instrument synth;
+
+            BasicSynthInstrument() { name = "BasicSynth"; }
+            explicit BasicSynthInstrument(wauvio::seq::Instrument s, std::string label = "BasicSynth")
+                : synth(std::move(s)) { name = std::move(label); }
+
+            StereoBuffer render_note(const Note& note, int sample_rate = 0) const override {
+                if (sample_rate <= 0) sample_rate = global_config().sample_rate;
+                if (note.is_rest() || note.duration <= 0.0)
+                    return make_stereo(std::max(0.0, note.duration), sample_rate);
+                Buffer mono = synth.render_note(note.to_seq(), sample_rate);
+                return pan_mono(mono, static_cast<float>(note.pan), sample_rate);
+            }
+        };
 
         class IBankProvider {
         public:
@@ -336,11 +394,21 @@ namespace wauvio {
 
             Track() = default;
             explicit Track(const Instrument& instr) : instrument_(&instr) {}
+            explicit Track(InstrumentPtr instr) : owned_instrument_(std::move(instr)), instrument_(owned_instrument_.get()) {}
 
-            Track& add(const Note& n)      { entries_.push_back({n, false}); return *this; }
-            Track& add(const Melody& mel)  { for (auto& n : mel) entries_.push_back({n, false}); return *this; }
-            Track& add_chord(const Chord& c) { entries_.push_back({Note(REST_NOTE, c.duration), true, c}); return *this; }
-            Track& rest(double duration)   { entries_.push_back({wauvio::music::rest(duration), false}); return *this; }
+            /// Convert a core `wauvio::seq::Track` into a self-contained `wauvio::music::Track`.
+            static Track from_seq(const wauvio::seq::Track& st, std::string track_name = "SeqTrack") {
+                Track t(std::make_shared<BasicSynthInstrument>(st.instrument, track_name));
+                t.name = std::move(track_name);
+                for (const auto& n : st.notes()) t.add(Note::from_seq(n));
+                return t;
+            }
+
+            Track& add(const Note& n)              { entries_.push_back({n, false}); return *this; }
+            Track& add(const wauvio::seq::Note& n) { entries_.push_back({Note::from_seq(n), false}); return *this; }
+            Track& add(const Melody& mel)          { for (auto& n : mel) entries_.push_back({n, false}); return *this; }
+            Track& add_chord(const Chord& c)       { entries_.push_back({Note(REST_NOTE, c.duration), true, c}); return *this; }
+            Track& rest(double duration)           { entries_.push_back({wauvio::music::rest(duration), false}); return *this; }
 
             double total_duration() const {
                 double t = 0.0;
@@ -383,9 +451,21 @@ namespace wauvio {
 
         private:
             struct Entry { Note note; bool is_chord = false; Chord chord = Chord({}, 0.0); };
+            InstrumentPtr      owned_instrument_;
             const Instrument*  instrument_ = nullptr;
             std::vector<Entry> entries_;
         };
+
+        /// Instrument adapter that plays a pre-rendered buffer (used to schedule core DrumSequencer or audio stems inside Arrangement).
+        class StaticAudioInstrument : public Instrument {
+        public:
+            StereoBuffer clip;
+            explicit StaticAudioInstrument(StereoBuffer b, std::string label = "AudioClip")
+                : clip(std::move(b)) { name = std::move(label); }
+            StereoBuffer render_note(const Note&, int) const override { return clip; }
+        };
+
+        using MasterBus = wauvio::seq::MasterBus;
 
         class Arrangement {
         public:
@@ -397,6 +477,40 @@ namespace wauvio {
             {
                 tracks_.push_back(std::make_unique<Track>(instr));
                 tracks_.back()->add(melody);
+                placements_.push_back({start_time, track_gain});
+                provenance_ = static_cast<uint8_t>(provenance_ | PROVENANCE_USER);
+                return *tracks_.back();
+            }
+
+            Track& add(InstrumentPtr instr, const Melody& melody,
+                       double start_time = 0.0, float track_gain = 1.0f)
+            {
+                tracks_.push_back(std::make_unique<Track>(std::move(instr)));
+                tracks_.back()->add(melody);
+                placements_.push_back({start_time, track_gain});
+                provenance_ = static_cast<uint8_t>(provenance_ | PROVENANCE_USER);
+                return *tracks_.back();
+            }
+
+            /// Add a core `wauvio::seq::Track` directly to this `music::Arrangement`.
+            Track& add(const wauvio::seq::Track& st, double start_time = 0.0, float track_gain = 1.0f) {
+                tracks_.push_back(std::make_unique<Track>(Track::from_seq(st)));
+                placements_.push_back({start_time, track_gain});
+                provenance_ = static_cast<uint8_t>(provenance_ | PROVENANCE_USER);
+                return *tracks_.back();
+            }
+
+            /// Render a core `wauvio::seq::DrumSequencer` into a track on this `music::Arrangement`.
+            Track& add_drum_sequence(const wauvio::seq::DrumSequencer& ds, int num_bars = 1,
+                                     double start_time = 0.0, float track_gain = 1.0f, int sample_rate = 0)
+            {
+                const int sr = sample_rate > 0 ? sample_rate : global_config().sample_rate;
+                Buffer mono = ds.render(num_bars, sr);
+                StereoBuffer st = pan_mono(mono, 0.0f, sr);
+                const double dur = sr > 0 ? static_cast<double>(st.size()) / sr : 0.0;
+                auto clip_inst = std::make_shared<StaticAudioInstrument>(std::move(st), "DrumSequencer");
+                tracks_.push_back(std::make_unique<Track>(std::move(clip_inst)));
+                tracks_.back()->add(Note(60, std::max(0.01, dur)));
                 placements_.push_back({start_time, track_gain});
                 provenance_ = static_cast<uint8_t>(provenance_ | PROVENANCE_USER);
                 return *tracks_.back();
@@ -423,6 +537,16 @@ namespace wauvio {
                 master_reverb_on_ = true; master_reverb_.room_size = room; master_reverb_.wet = wet; return *this;
             }
 
+            /// Unified master FX chain (supports any wauvio::fx::Effect with latency compensation & tail extension).
+            wauvio::fx::Chain& master_fx() {
+                if (!master_fx_chain_) master_fx_chain_ = std::make_shared<wauvio::fx::Chain>();
+                return *master_fx_chain_;
+            }
+            template <class E, class... A>
+            E& add_master_fx(A&&... a) { return master_fx().template add<E>(std::forward<A>(a)...); }
+            bool has_master_fx() const noexcept { return master_fx_chain_ && !master_fx_chain_->empty(); }
+            std::shared_ptr<wauvio::fx::Chain> master_fx_ptr() const noexcept { return master_fx_chain_; }
+
             size_t track_count() const noexcept { return tracks_.size(); }
             const Track& track_at(size_t i) const { return *tracks_.at(i); }
             double start_time_at(size_t i) const { return placements_.at(i).start_time; }
@@ -440,13 +564,17 @@ namespace wauvio {
                     bus.schedule(std::move(rendered), placements_[i].start_time, placements_[i].gain);
                 }
                 StereoBuffer out = bus.mix_stereo();
+                if (master_fx_chain_ && !master_fx_chain_->empty()) {
+                    master_fx_chain_->process(out, sample_rate, true);
+                }
                 if (master_reverb_on_) {
-                    wauvio::fx::basic::Reverb rL = master_reverb_, rR = master_reverb_;
-                    rL.process(out.L); rR.process(out.R);
+                    wauvio::fx::basic::Reverb r = master_reverb_;
+                    r.process(out, sample_rate);
                 }
                 if (limiter_on_) {
                     for (auto& s : out.L) s = wauvio::fx::basic::distortion::soft_clip(s, 1.0f / std::max(0.05f, limiter_threshold_));
                     for (auto& s : out.R) s = wauvio::fx::basic::distortion::soft_clip(s, 1.0f / std::max(0.05f, limiter_threshold_));
+                    out.sub_flags = static_cast<uint8_t>(out.sub_flags | SUB_FX);
                 }
                 normalize(out, 0.95f);
                 out.provenance = provenance();
@@ -462,6 +590,7 @@ namespace wauvio {
             float  limiter_threshold_ = 0.9f;
             bool   master_reverb_on_ = false;
             wauvio::fx::basic::Reverb master_reverb_;
+            std::shared_ptr<wauvio::fx::Chain> master_fx_chain_;
         };
     }
 }

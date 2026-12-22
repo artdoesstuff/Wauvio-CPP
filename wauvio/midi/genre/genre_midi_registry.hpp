@@ -4,7 +4,11 @@
 //   music.setGenre(wauvio::midi::genre::find("jazz"));
 //   music.setGenre(wauvio::midi::genre::with_strength(p, 0.5));   // half-strength genre
 
-#include "genre_midi_presets_extra.hpp"
+#ifndef WAUVIO_NO_BUILTIN_GENRES
+#  include "genre_midi_presets_extra.hpp"
+#else
+#  include "genre_midi.hpp"
+#endif
 #include "../../ext/genre/genre_registry.hpp"
 
 #include <functional>
@@ -18,6 +22,7 @@ namespace wauvio {
             namespace detail {
                 inline std::vector<std::pair<std::string, std::function<MidiGenrePresetPtr()>>>& midi_table() {
                     static std::vector<std::pair<std::string, std::function<MidiGenrePresetPtr()>>> t = {
+#ifndef WAUVIO_NO_BUILTIN_GENRES
                         { "Classical", [] { return presets::classical(); } },
                         { "Jazz", [] { return presets::jazz(); } },
                         { "Rock", [] { return presets::rock(); } },
@@ -114,8 +119,36 @@ namespace wauvio {
                         { "Vocaloid Pop", [] { return presets::vocaloid(); } },
                         { "16-Bit", [] { return presets::sixteen_bit(); } },
                         { "Ballad", [] { return presets::ballad(); } },
+#endif
                     };
                     return t;
+                }
+
+                inline std::unordered_map<std::string, MidiGenrePresetPtr>& midi_cache() {
+                    static std::unordered_map<std::string, MidiGenrePresetPtr> cache = [] {
+                        std::unordered_map<std::string, MidiGenrePresetPtr> m;
+                        const auto& tbl = midi_table();
+                        m.reserve(tbl.size() * 2 + 16);
+                        for (const auto& e : tbl) {
+                            auto p = std::make_shared<MidiGenrePreset>(*e.second());
+                            if (auto b = wauvio::music::genre::find(e.first)) p->base = b;
+                            m.emplace(wauvio::music::genre::detail::normalize_name(e.first), std::move(p));
+                        }
+                        return m;
+                    }();
+                    return cache;
+                }
+            }
+
+            /// Register (or replace) a MIDI genre preset in the runtime registry (used by .wmgp loader).
+            inline void add(MidiGenrePresetPtr preset) {
+                if (!preset || !preset->base) return;
+                wauvio::music::genre::add(preset->base);
+                auto& cache = detail::midi_cache();
+                const std::string key = wauvio::music::genre::detail::normalize_name(preset->base->name);
+                cache[key] = preset;
+                for (const auto& a : preset->base->aliases) {
+                    cache[wauvio::music::genre::detail::normalize_name(a)] = preset;
                 }
             }
 
@@ -124,17 +157,7 @@ namespace wauvio {
             inline MidiGenrePresetPtr find(const std::string& name) {
                 auto base = wauvio::music::genre::find(name);
                 if (!base) return nullptr;
-                static const std::unordered_map<std::string, MidiGenrePresetPtr> cache = [] {
-                    std::unordered_map<std::string, MidiGenrePresetPtr> m;
-                    const auto& tbl = detail::midi_table();
-                    m.reserve(tbl.size() * 2);
-                    for (const auto& e : tbl) {
-                        auto p = std::make_shared<MidiGenrePreset>(*e.second());
-                        if (auto b = wauvio::music::genre::find(e.first)) p->base = b;
-                        m.emplace(wauvio::music::genre::detail::normalize_name(e.first), std::move(p));
-                    }
-                    return m;
-                }();
+                const auto& cache = detail::midi_cache();
                 const std::string key = wauvio::music::genre::detail::normalize_name(base->name);
                 auto it = cache.find(key);
                 if (it != cache.end()) return it->second;

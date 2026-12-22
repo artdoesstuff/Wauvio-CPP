@@ -1,0 +1,28 @@
+# Example Wauvio Genre Preset (.wgp)
+name "Neon City Pop"
+description "Crisp swung 16ths, sparkling chorus keys, tight slap-friendly bass"
+family "Japanese Pop & Game"
+aliases neon citypop, late night pop
+bpm 105 128
+tempo_scale 1.0
+
+[default]
+swing_amount 0.22
+swing_subdivision 4
+timing_humanize_sec 0.005
+velocity_variance 0.08
+accent_pattern 0.95 0.80 1.00 0.85
+filter_cutoff_mult 1.12
+chorus 0.65 1.8 0.28
+reverb 0.45 0.20 0.45
+
+[bass]
+velocity_scale 1.05
+velocity_compress 0.35
+gate_ratio 0.88
+chorus off
+reverb off
+
+[percussion]
+velocity_compress 0.4
+reverb 0.35 0.14 0.5

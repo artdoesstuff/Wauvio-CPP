@@ -35,6 +35,7 @@
 #include "wauvio/core/filter.hpp"
 #include "wauvio/core/mod.hpp"
 #include "wauvio/core/synth.hpp"
+#include "wauvio/core/fx_effect.hpp"
 #include "wauvio/core/fx_basic.hpp"
 #include "wauvio/core/theory.hpp"
 #include "wauvio/core/seq.hpp"
