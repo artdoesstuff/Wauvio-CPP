@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Audio Analysis &amp; MIR (wauvio/analyze) · Wauvio Docs</title><meta name="description" content="Header-only FFT/STFT, real-time BS.1770 LUFS metering, YIN/pYIN pitch &amp; energy tracking, onset/tempo/beat detection, and HPCP chord/key analysis for Wauvio.">
+<script>try{var t=localStorage.getItem("wauvio-docs:theme");if(t)document.documentElement.setAttribute("data-theme",t)}catch(e){}</script>
+<link rel="stylesheet" href="style.css"></head><body>
+<div class="layout">
+<nav class="side" id="sidebar" aria-label="Documentation"><noscript><a href="index.html">Documentation index</a></noscript></nav>
+<main><div class="content"><div class="crumbs">Analysis &amp; MIR (wauvio/analyze)</div><h1>Audio Analysis &amp; MIR (<code>wauvio/analyze.hpp</code>)</h1>
+
+<p>Header <code>"wauvio/analyze.hpp"</code>, namespace <code>wauvio::analyze</code>. Self-contained, zero-dependency DSP analysis and Music Information Retrieval (MIR) split into five lightweight sub-headers that depend only on <code>wauvio/core/common.hpp</code> and <code>wauvio/core/theory.hpp</code>.</p>
+
+<h2>Sub-headers</h2>
+<table>
+<thead><tr><th>Header</th><th>Purpose</th></tr></thead>
+<tbody>
+<tr><td><code>wauvio/analyze/fft.hpp</code></td><td>Radix-2 Cooley-Tukey FFT/IFFT, window functions, STFT with spectral centroid / flatness / rolloff / flux, and log-spaced spectrum bands.</td></tr>
+<tr><td><code>wauvio/analyze/metering.hpp</code></td><td>Zero-allocation <code>RealTimeMeter</code> (peak, 4x Catmull-Rom true-peak, RMS, stereo correlation/balance, momentary/short-term/integrated BS.1770 LUFS, ring-buffered spectrum) and offline <code>measure_audio()</code>.</td></tr>
+<tr><td><code>wauvio/analyze/pitch.hpp</code></td><td>FFT-accelerated YIN and probabilistic pYIN (Beta(2,18) multi-threshold prior + Viterbi HMM) pitch &amp; energy tracker, plus <code>PitchContour::segment_notes()</code>.</td></tr>
+<tr><td><code>wauvio/analyze/rhythm.hpp</code></td><td>SuperFlux/HFC log-spectral-flux onset detector, autocorrelation + comb-filterbank tempo (BPM) estimator with perceptual prior, and Ellis-style DP beat tracker.</td></tr>
+<tr><td><code>wauvio/analyze/harmony.hpp</code></td><td>Tuning-aware 8192-point HPCP (parabolic peak-reassigned) chromagram with low-register bass tracking, Viterbi HMM chord detector (13 qualities × 12 roots + <code>N</code>), and Krumhansl-Schmuckler key detection.</td></tr>
+</tbody>
+</table>
+
+<h2>Quick example</h2>
+<pre><code>#include "wauvio/analyze.hpp"
+#include "wauvio/core/io.hpp"
+#include &lt;iostream&gt;
+
+int main() {
+    wauvio::StereoBuffer audio;
+    int sr = 44100;
+    // Load or synthesize audio into `audio`...
+
+    // One-shot full analysis
+    auto report = wauvio::analyze::analyze_audio(audio, sr);
+    std::cout &lt;&lt; "Loudness: " &lt;&lt; report.loudness.integrated_lufs &lt;&lt; " LUFS\n"
+              &lt;&lt; "Tempo:    " &lt;&lt; report.tempo.bpm &lt;&lt; " BPM\n"
+              &lt;&lt; "Key:      " &lt;&lt; report.key.label &lt;&lt; "\n";
+
+    for (const auto&amp; ch : report.chords) {
+        std::cout &lt;&lt; ch.start_sec &lt;&lt; "s : " &lt;&lt; ch.label &lt;&lt; "\n";
+    }
+
+    // Real-time block metering (zero heap allocations in process_block)
+    wauvio::analyze::RealTimeMeter meter;
+    meter.prepare(sr, 32);
+    meter.process_block(audio.L.data(), audio.R.data(), std::min&lt;size_t&gt;(512, audio.size()));
+    auto snap = meter.snapshot();
+    const auto&amp; bands_db = meter.update_spectrum();
+}</code></pre>
+
+<h2>pYIN Pitch &amp; Note Transcription</h2>
+<pre><code>wauvio::analyze::PitchConfig pcfg;
+pcfg.min_hz = 75.0;
+pcfg.max_hz = 1100.0;
+pcfg.use_pyin = true; // Beta prior + Viterbi smoothing (set false for classic YIN)
+
+auto contour = wauvio::analyze::track_pitch(audio, sr, pcfg);
+auto notes   = contour.segment_notes(/*min_note_sec=*/0.06);
+for (const auto&amp; n : notes) {
+    // n.start_sec, n.duration_sec, n.nearest_midi, n.mean_f0_hz, n.peak_db
+}</code></pre>
+
+<div class="pager"><a href="score.html"><small>Previous</small>Score DSL (.wscore)</a><a class="r" href="melovio.html"><small>Next</small>Melovio (.mvp &amp; .mvc)</a></div></div><aside class="toc" id="toc" aria-label="On this page"></aside></main>
+</div>
+<script src="nav.js"></script></body></html>

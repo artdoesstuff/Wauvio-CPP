@@ -4,6 +4,7 @@
 
 #include "ext/core/core.hpp"
 #include "ext/samples/sampling.hpp"
+#include "ext/samples/sampler.hpp"
 #include "ext/core/model_instruments.hpp"
 #include "ext/core/render.hpp"
 #include "ext/core/instrument_registry.hpp"

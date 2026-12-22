@@ -86,6 +86,20 @@ namespace wauvio {
 
             void reset() { for (auto& e : fx_) e->reset(); }
 
+            /// Prepare all effects in the chain for streaming block processing.
+            void prepare(int sr) {
+                if (sr <= 0) sr = global_config().sample_rate;
+                for (auto& e : fx_) e->prepare(sr);
+            }
+
+            /// Real-time streaming block processing (no allocation, preserves filter/delay/reverb state across blocks).
+            void process_block(float* L, float* R, size_t n) {
+                if (fx_.empty() || !L || !R || n == 0) return;
+                for (auto& e : fx_) {
+                    if (!e->bypass) e->process(L, R, n);
+                }
+            }
+
             /// Process a whole buffer from a clean state. Output is aligned with the input
             /// (latency removed) and, if keep_tail, extended by tail_seconds() so reverb and
             /// delay tails are not cut off.

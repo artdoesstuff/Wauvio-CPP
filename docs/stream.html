@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Real-Time Streaming &amp; Stem Export (wauvio/stream) · Wauvio Docs</title><meta name="description" content="Lock-free real-time block-streaming engine, polyphonic voice pool, live RealTimeMeter taps, and one-pass watermarked stem export for Wauvio.">
+<script>try{var t=localStorage.getItem("wauvio-docs:theme");if(t)document.documentElement.setAttribute("data-theme",t)}catch(e){}</script>
+<link rel="stylesheet" href="style.css"></head><body>
+<div class="layout">
+<nav class="side" id="sidebar" aria-label="Documentation"><noscript><a href="index.html">Documentation index</a></noscript></nav>
+<main><div class="content"><div class="crumbs">Real-Time Streaming (wauvio/stream)</div><h1>Real-Time Streaming &amp; Stem Export (<code>wauvio/stream.hpp</code>)</h1>
+
+<p>Header <code>"wauvio/stream.hpp"</code>, namespace <code>wauvio::stream</code>. Provides a DAW-style block-streaming audio engine designed for interactive applications like Melovio Studio, paired with a one-pass watermarked stem exporter.</p>
+
+<h2>Sub-headers</h2>
+<table>
+<thead><tr><th>Header</th><th>Purpose</th></tr></thead>
+<tbody>
+<tr><td><code>wauvio/stream/ring_buffer.hpp</code></td><td>Wait-free <code>SpscQueue&lt;T, Capacity&gt;</code> for UI→audio thread control commands and zipper-free <code>SmoothedValue</code> ramps.</td></tr>
+<tr><td><code>wauvio/stream/voice_pool.hpp</code></td><td>64-voice polyphonic <code>StreamingVoicePool</code> supporting built-in subtractive synth, zero-alloc <code>SamplerInstrument</code>/<code>SampledInstrument</code> streaming, and pre-warmed cached <code>music::Instrument</code> auditioning.</td></tr>
+<tr><td><code>wauvio/stream/engine.hpp</code></td><td><code>StreamEngine</code> with lock-free transport (play/pause/stop/seek/loop), live <code>note_on</code>/<code>note_off</code> auditioning (even while paused), audio clip &amp; scheduled note playback, per-track/master streaming <code>fx::Chain</code>, mute/solo/gain/pan, and live <code>analyze::RealTimeMeter</code> taps.</td></tr>
+<tr><td><code>wauvio/stream/stems.hpp</code></td><td>One-pass <code>export_arrangement_stems()</code>, <code>export_mixer_stems()</code>, and <code>save_stems_wav()</code> producing sample-aligned watermarked WAV stems + master.</td></tr>
+</tbody>
+</table>
+
+<h2>Real-time playback &amp; live auditioning</h2>
+<pre><code>#include "wauvio/stream.hpp"
+#include "wauvio/fx/effects/sidechain.hpp"
+
+int main() {
+    wauvio::stream::StreamEngine engine(44100, 512);
+
+    size_t synth = engine.add_instrument_track("Lead", nullptr, 0.8f, 0.0f);
+    engine.track(synth).fx.add&lt;wauvio::fx::SidechainDuck&gt;().bpm = 124.0;
+    engine.track(synth).fx.prepare(44100);
+
+    // Audition live notes from a piano roll or MIDI keyboard (works even while paused)
+    engine.note_on(synth, 69, 0.85f);
+
+    float outL[512], outR[512];
+    engine.render_block(outL, outR, 512);
+
+    // Read live peak / RMS / LUFS / stereo correlation meters
+    auto master_snap = engine.master_meter().snapshot();
+    auto track_snap  = engine.track_meter(synth).snapshot();
+    const auto&amp; spectrum_db = engine.master_meter().update_spectrum();
+
+    // Load a full Arrangement with loop region &amp; transport
+    // engine.load_arrangement(arr, /*pre_render_tracks=*/true);
+    // engine.set_loop(true, 0.0, 4.0);
+    // engine.play();
+}</code></pre>
+
+<h2>One-pass watermarked stem export</h2>
+<pre><code>auto pack  = wauvio::stream::export_arrangement_stems(arr, 44100, /*apply_master_fx=*/true);
+auto files = wauvio::stream::save_stems_wav(pack, "out_stems", 44100, "track");
+// Writes track_01_*.wav, track_02_*.wav, ..., track_master.wav (all sample-aligned &amp; watermarked)</code></pre>
+
+<div class="pager"><a href="analyze.html"><small>Previous</small>Audio Analysis &amp; MIR</a><a class="r" href="melovio.html"><small>Next</small>Melovio (.mvp &amp; .mvc)</a></div></div><aside class="toc" id="toc" aria-label="On this page"></aside></main>
+</div>
+<script src="nav.js"></script></body></html>

@@ -3,6 +3,7 @@
 #include "../core/core.hpp"
 #include "../core/model_instruments.hpp"
 #include "../core/instrument_registry.hpp"
+#include "../samples/sampler.hpp"
 
 #include <algorithm>
 #include <cctype>
@@ -38,6 +39,17 @@ namespace wauvio {
                 float        pan  = 0.0f;
                 TimbreRecipe recipe;
                 std::vector<Articulation> articulations;
+
+                // Optional WAV sampler / loop slicer configuration (if `sample_path` is non-empty,
+                // `instantiate()` creates a `SamplerInstrument` instead of `WinstInstrument`).
+                std::string  sample_path;
+                int          sample_root_midi       = 60;
+                bool         sample_reverse         = false;
+                double       sample_loop_start      = 0.0;
+                double       sample_loop_end        = 0.0;
+                std::string  sample_slice_mode      = "none"; ///< "none", "equal", "onsets"
+                int          sample_slices          = 0;
+                int          sample_slice_base_midi = 36;
             };
 
             /// Runtime instrument constructed from a WinstPreset.
@@ -217,6 +229,14 @@ namespace wauvio {
                         }
                         else if (key == "gain") out.gain = std::stof(val);
                         else if (key == "pan")  out.pan  = std::clamp(std::stof(val), -1.0f, 1.0f);
+                        else if (key == "sample" || key == "sample.wav" || key == "sample.path") out.sample_path = unquote(val);
+                        else if (key == "sample.root_midi")       out.sample_root_midi       = std::clamp(std::stoi(val), 0, 127);
+                        else if (key == "sample.reverse")         out.sample_reverse         = parse_bool(val);
+                        else if (key == "sample.loop_start")      out.sample_loop_start      = std::stod(val);
+                        else if (key == "sample.loop_end")        out.sample_loop_end        = std::stod(val);
+                        else if (key == "sample.slice_mode")      out.sample_slice_mode      = lower_ascii(unquote(val));
+                        else if (key == "sample.slices")          out.sample_slices          = std::stoi(val);
+                        else if (key == "sample.slice_base_midi") out.sample_slice_base_midi = std::clamp(std::stoi(val), 0, 127);
                         else if (key == "model") {
                             const std::string m = lower_ascii(unquote(val));
                             if (m == "subtractive") {
@@ -457,6 +477,21 @@ namespace wauvio {
                     o << "vocal.breath_db " << r.vocal.breath_db << "\n";
                     o << "vocal.level " << r.vocal.level << "\n";
                 }
+                if (!p.sample_path.empty()) {
+                    o << "\n# WAV Sampler / Loop Slicer\n";
+                    o << "sample.wav \"" << p.sample_path << "\"\n";
+                    o << "sample.root_midi " << p.sample_root_midi << "\n";
+                    if (p.sample_reverse) o << "sample.reverse true\n";
+                    if (p.sample_loop_end > p.sample_loop_start) {
+                        o << "sample.loop_start " << p.sample_loop_start << "\n";
+                        o << "sample.loop_end " << p.sample_loop_end << "\n";
+                    }
+                    if (p.sample_slice_mode != "none" && !p.sample_slice_mode.empty()) {
+                        o << "sample.slice_mode " << p.sample_slice_mode << "\n";
+                        if (p.sample_slices > 0) o << "sample.slices " << p.sample_slices << "\n";
+                        o << "sample.slice_base_midi " << p.sample_slice_base_midi << "\n";
+                    }
+                }
                 return o.str();
             }
 
@@ -468,6 +503,27 @@ namespace wauvio {
             }
 
             inline InstrumentPtr instantiate(const WinstPreset& p) {
+                if (!p.sample_path.empty()) {
+                    auto smp = std::make_shared<SamplerInstrument>(
+                        SamplerInstrument::from_wav(p.sample_path, p.sample_root_midi, p.name.empty() ? p.id : p.name));
+                    smp->gain = p.gain;
+                    smp->pan  = p.pan;
+                    smp->set_envelope(p.recipe.envelope.attack, p.recipe.envelope.decay,
+                                      p.recipe.envelope.sustain, p.recipe.envelope.release);
+                    if (p.recipe.filter_cutoff < 19500.0) {
+                        smp->set_filter(p.recipe.filter_cutoff, p.recipe.filter_q);
+                    }
+                    if (p.sample_loop_end > p.sample_loop_start) {
+                        smp->set_loop(p.sample_loop_start, p.sample_loop_end, LoopMode::Forward);
+                    }
+                    if (p.sample_reverse) smp->reverse();
+                    if (p.sample_slice_mode == "equal" && p.sample_slices > 0) {
+                        smp->slice_equal(p.sample_slices, p.sample_slice_base_midi);
+                    } else if (p.sample_slice_mode == "onsets" || p.sample_slice_mode == "auto") {
+                        smp->slice_by_onsets(p.sample_slice_base_midi, {}, p.sample_slices > 0 ? static_cast<size_t>(p.sample_slices) : 64);
+                    }
+                    return smp;
+                }
                 return std::make_shared<WinstInstrument>(p);
             }
 
@@ -480,9 +536,9 @@ namespace wauvio {
                 e.class_name   = p.id;
                 e.display_name = p.name;
                 e.family       = p.family;
-                e.base_type    = "Winst";
+                e.base_type    = p.sample_path.empty() ? "Winst" : "Sampler";
                 e.is_builtin   = false;
-                e.factory      = [p]() -> InstrumentPtr { return std::make_shared<WinstInstrument>(p); };
+                e.factory      = [p]() -> InstrumentPtr { return instantiate(p); };
                 wauvio::instruments::registry().register_instrument(std::move(e));
                 return true;
             }
