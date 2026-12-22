@@ -3,6 +3,11 @@
 #include "parser.hpp"
 #include "../ext.hpp"
 #include "../fx.hpp"
+#include "../stream/stems.hpp"
+
+#ifndef WAUVIO_SCORE_NO_SF2
+#  include "../sf2.hpp"
+#endif
 
 #ifndef WAUVIO_SCORE_NO_SFX
 #  include "../sfx.hpp"
@@ -18,14 +23,15 @@
 #include <memory>
 #include <stdexcept>
 #include <string>
+#include <unordered_map>
 #include <vector>
 
 namespace wauvio {
     namespace score {
 
         struct ScoreRenderOptions {
-            int  sample_rate = 0;          ///< 0 = global_config().sample_rate
-            bool normalize   = true;       ///< normalize if no mastering preset is specified
+            int   sample_rate    = 0;     ///< 0 = global_config().sample_rate
+            bool  normalize      = true;  ///< normalize if no mastering preset is specified
             float normalize_peak = 0.92f;
         };
 
@@ -49,7 +55,7 @@ namespace wauvio {
                 return beat;
             }
 
-            inline void append_fx_specs(wauvio::fx::Chain& chain, const std::vector<FxSpec>& specs) {
+            inline void append_fx_specs(wauvio::fx::Chain& chain, const std::vector<FxSpec>& specs, double score_bpm = 120.0) {
                 using namespace wauvio::fx;
                 for (const auto& s : specs) {
                     const std::string& n = s.name;
@@ -66,6 +72,43 @@ namespace wauvio {
                         e.feedback  = std::clamp(s.get("fb", 1, s.get("feedback", 1, 0.35)), 0.0, 0.92);
                         e.mix       = std::clamp(s.get("mix", 2, 0.25), 0.0, 1.0);
                         e.ping_pong = s.get("pingpong", 3, 1.0) > 0.5;
+                    } else if (n == "syncdelay" || n == "tempo_delay") {
+                        auto& e = chain.add<TempoSyncDelay>();
+                        e.bpm         = s.get("bpm", 99, score_bpm);
+                        e.left_beats  = std::max(0.0625, s.get("left", 0, s.get("div", 0, 0.75)));
+                        e.right_beats = std::max(0.0625, s.get("right", 1, 0.5));
+                        e.feedback    = std::clamp(s.get("fb", 2, 0.38), 0.0, 0.92);
+                        e.mix         = std::clamp(s.get("mix", 3, 0.28), 0.0, 1.0);
+                        e.ping_pong   = s.get("pingpong", 99, 1.0) > 0.5;
+                    } else if (n == "duck" || n == "pump" || n == "sidechain_duck") {
+                        auto& e = chain.add<SidechainDuck>();
+                        e.bpm            = s.get("bpm", 99, score_bpm);
+                        e.depth_db       = std::max(0.0, s.get("depth", 0, 14.0));
+                        e.division_beats = std::max(0.0625, s.get("div", 1, 1.0));
+                        e.release_ms     = std::max(10.0, s.get("rel", 2, s.get("release", 2, 180.0)));
+                        e.attack_ms      = std::max(0.5, s.get("attack", 99, 4.0));
+                        e.hold_ms        = std::max(0.0, s.get("hold", 99, 15.0));
+                        e.mix            = std::clamp(s.get("mix", 99, 1.0), 0.0, 1.0);
+                    } else if (n == "syncmod" || n == "autofilt" || n == "syncgate" || n == "synctrem" || n == "syncpan") {
+                        auto& e = chain.add<TempoSyncMod>();
+                        e.bpm = s.get("bpm", 99, score_bpm);
+                        if (n == "autofilt")      e.mode = TempoSyncMod::Mode::AutoFilterLP;
+                        else if (n == "syncgate") e.mode = TempoSyncMod::Mode::Gate;
+                        else if (n == "syncpan")  e.mode = TempoSyncMod::Mode::AutoPan;
+                        else {
+                            const std::string ms = detail::lower_ascii(s.get_str("mode", "tremolo"));
+                            if (ms == "autopan" || ms == "pan") e.mode = TempoSyncMod::Mode::AutoPan;
+                            else if (ms == "lp" || ms == "filter" || ms == "autofilter") e.mode = TempoSyncMod::Mode::AutoFilterLP;
+                            else if (ms == "bp") e.mode = TempoSyncMod::Mode::AutoFilterBP;
+                            else if (ms == "gate") e.mode = TempoSyncMod::Mode::Gate;
+                            else e.mode = TempoSyncMod::Mode::Tremolo;
+                        }
+                        e.division_beats = std::max(0.0625, s.get("div", 0, 0.5));
+                        e.depth          = std::clamp(s.get("depth", 1, 0.7), 0.0, 1.0);
+                        e.base_cutoff_hz = std::max(40.0, s.get("cutoff", 99, 500.0));
+                        e.sweep_hz       = std::max(50.0, s.get("sweep", 99, 2600.0));
+                        e.resonance      = std::clamp(s.get("q", 99, 2.0), 0.3, 12.0);
+                        e.mix            = std::clamp(s.get("mix", 2, 1.0), 0.0, 1.0);
                     } else if (n == "chorus") {
                         auto& e = chain.add<StereoChorus>();
                         e.rate_hz  = std::max(0.05, s.get("rate", 0, 0.6));
@@ -129,6 +172,61 @@ namespace wauvio {
                 }
             }
 
+            inline void apply_automation_lanes(StereoBuffer& buf,
+                                               const std::vector<AutomationLane>& lanes,
+                                               const Score& sc, int sr) {
+                if (lanes.empty() || buf.empty()) return;
+                const size_t n = buf.size();
+                const double inv_sr = 1.0 / static_cast<double>(std::max(1, sr));
+
+                for (const auto& lane : lanes) {
+                    if (lane.points.empty()) continue;
+                    const std::string& tgt = lane.target;
+                    if (tgt == "gain" || tgt == "vol" || tgt == "volume" || tgt == "master.gain") {
+                        for (size_t i = 0; i < n; ++i) {
+                            const double b = sc.seconds_to_beat(static_cast<double>(i) * inv_sr);
+                            const float g = static_cast<float>(std::max(0.0, lane.evaluate(b)));
+                            buf.L[i] *= g;
+                            buf.R[i] *= g;
+                        }
+                    } else if (tgt == "pan") {
+                        for (size_t i = 0; i < n; ++i) {
+                            const double b = sc.seconds_to_beat(static_cast<double>(i) * inv_sr);
+                            const double p = std::clamp(lane.evaluate(b), -1.0, 1.0);
+                            const double ang = (p + 1.0) * 0.25 * PI;
+                            buf.L[i] *= static_cast<float>(std::cos(ang) * 1.41421356);
+                            buf.R[i] *= static_cast<float>(std::sin(ang) * 1.41421356);
+                        }
+                    } else if (tgt == "cutoff" || tgt == "lowpass" || tgt == "lp" || tgt == "filter.cutoff" || tgt == "master.cutoff") {
+                        wauvio::fx::Biquad fl, fr;
+                        for (size_t i = 0; i < n; ++i) {
+                            if ((i & 31) == 0) {
+                                const double b  = sc.seconds_to_beat(static_cast<double>(i) * inv_sr);
+                                const double fc = std::clamp(lane.evaluate(b), 30.0, sr * 0.45);
+                                const auto c = wauvio::fx::design_biquad(wauvio::fx::FilterType::LowPass, sr, fc, 0.85);
+                                fl.set(c); fr.set(c);
+                            }
+                            buf.L[i] = fl.tick(buf.L[i]);
+                            buf.R[i] = fr.tick(buf.R[i]);
+                        }
+                        buf.sub_flags = static_cast<uint8_t>(buf.sub_flags | SUB_FX);
+                    } else if (tgt == "highpass" || tgt == "hp" || tgt == "filter.hp") {
+                        wauvio::fx::Biquad fl, fr;
+                        for (size_t i = 0; i < n; ++i) {
+                            if ((i & 31) == 0) {
+                                const double b  = sc.seconds_to_beat(static_cast<double>(i) * inv_sr);
+                                const double fc = std::clamp(lane.evaluate(b), 20.0, sr * 0.45);
+                                const auto c = wauvio::fx::design_biquad(wauvio::fx::FilterType::HighPass, sr, fc, 0.7071);
+                                fl.set(c); fr.set(c);
+                            }
+                            buf.L[i] = fl.tick(buf.L[i]);
+                            buf.R[i] = fr.tick(buf.R[i]);
+                        }
+                        buf.sub_flags = static_cast<uint8_t>(buf.sub_flags | SUB_FX);
+                    }
+                }
+            }
+
             inline bool parse_master_preset(const std::string& name, wauvio::fx::MasterPreset& out) {
                 using P = wauvio::fx::MasterPreset;
                 const std::string s = detail::lower_ascii(name);
@@ -153,22 +251,56 @@ namespace wauvio {
             }
 
             inline StereoBuffer render_instrument_track(const TrackDef& tr, const Score& sc, int sr) {
-#ifndef WAUVIO_NO_BUILTIN_INSTRUMENTS
-                auto& reg = wauvio::instruments::ensure_builtin_instruments_registered();
+                wauvio::music::InstrumentPtr inst;
+
+                // 1) WAV Sampler / Loop Slicer source
+                if (!tr.sampler_path.empty()) {
+                    const std::string resolved = resolve_relative_path(tr.sampler_path, sc.base_dir);
+                    auto smp = std::make_shared<wauvio::music::SamplerInstrument>(
+                        wauvio::music::SamplerInstrument::from_wav(resolved, tr.sampler_root_midi, tr.name));
+                    if (tr.sampler_reverse) smp->reverse();
+                    if (tr.sampler_slice_mode == "equal" && tr.sampler_slices > 0) {
+                        smp->slice_equal(tr.sampler_slices, tr.sampler_slice_base_midi);
+                    } else if (tr.sampler_slice_mode == "onsets") {
+                        smp->slice_by_onsets(tr.sampler_slice_base_midi);
+                    }
+                    inst = smp;
+                }
+
+                // 2) SoundFont (.sf2) source
+                if (!inst && !tr.sf2_path.empty()) {
+#ifndef WAUVIO_SCORE_NO_SF2
+                    const std::string resolved = resolve_relative_path(tr.sf2_path, sc.base_dir);
+                    wauvio::sf2::SoundFont sf(resolved);
+                    inst = sf.create_instrument(tr.sf2_bank, 0, tr.sf2_program);
+                    if (!inst) {
+                        throw ScoreError("wscore: SF2 '" + tr.sf2_path + "' has no preset bank=" +
+                                         std::to_string(tr.sf2_bank) + " program=" + std::to_string(tr.sf2_program));
+                    }
 #else
-                auto& reg = wauvio::instruments::registry();
+                    throw ScoreError("wscore: SF2 track '" + tr.name + "' disabled by WAUVIO_SCORE_NO_SF2");
 #endif
-                wauvio::music::InstrumentPtr inst = reg.create_instrument(tr.source);
+                }
+
+                // 3) Registry / .winst lookup
                 if (!inst) {
-                    const std::string resolved = resolve_relative_path(tr.source, sc.base_dir);
-                    if (wauvio::music::winst::is_winst_path(resolved)) {
-                        wauvio::music::winst::WinstPreset wp;
-                        std::string werr;
-                        if (!wauvio::music::winst::load(resolved, wp, &werr))
-                            throw ScoreError("wscore: failed to load .winst '" + tr.source + "': " + werr);
-                        inst = wauvio::music::winst::instantiate(wp);
-                    } else {
-                        inst = reg.create_instrument(resolved);
+#ifndef WAUVIO_NO_BUILTIN_INSTRUMENTS
+                    auto& reg = wauvio::instruments::ensure_builtin_instruments_registered();
+#else
+                    auto& reg = wauvio::instruments::registry();
+#endif
+                    inst = reg.create_instrument(tr.source);
+                    if (!inst) {
+                        const std::string resolved = resolve_relative_path(tr.source, sc.base_dir);
+                        if (wauvio::music::winst::is_winst_path(resolved)) {
+                            wauvio::music::winst::WinstPreset wp;
+                            std::string werr;
+                            if (!wauvio::music::winst::load(resolved, wp, &werr))
+                                throw ScoreError("wscore: failed to load .winst '" + tr.source + "': " + werr);
+                            inst = wauvio::music::winst::instantiate(wp);
+                        } else {
+                            inst = reg.create_instrument(resolved);
+                        }
                     }
                 }
                 if (!inst) {
@@ -192,14 +324,15 @@ namespace wauvio {
                     }
                 }
 
-                const double bsec = sc.beat_seconds();
                 const double sw = (tr.swing >= 0.0) ? tr.swing : sc.swing;
                 wauvio::seq::MasterBus bus(sr);
 
                 for (const auto& ev : tr.events) {
                     if (ev.is_rest() || ev.duration_beats <= 0.0) continue;
-                    const double onset_sec = apply_swing_beat(ev.start_beat, sw) * bsec;
-                    const double dur_sec   = ev.duration_beats * bsec;
+                    const double b0        = apply_swing_beat(ev.start_beat, sw);
+                    const double onset_sec = sc.beat_to_seconds(b0);
+                    const double end_sec   = sc.beat_to_seconds(b0 + ev.duration_beats);
+                    const double dur_sec   = std::max(0.01, end_sec - onset_sec);
 
                     if (ev.is_chord()) {
                         wauvio::music::Chord ch(ev.midi_notes, dur_sec, ev.dynamics, ev.articulation);
@@ -220,6 +353,7 @@ namespace wauvio {
 
                 StereoBuffer out = bus.mix_stereo();
                 apply_pan_inplace(out, tr.pan);
+                apply_automation_lanes(out, tr.automation, sc, sr);
                 out.provenance = static_cast<uint8_t>(out.provenance | PROVENANCE_USER);
                 return out;
             }
@@ -235,14 +369,15 @@ namespace wauvio {
                     throw ScoreError("wscore: unknown drum kit '" + tr.source + "' on drums track '" + tr.name + "'");
                 }
 
-                const double bsec = sc.beat_seconds();
                 const double sw = (tr.swing >= 0.0) ? tr.swing : sc.swing;
                 wauvio::seq::MasterBus bus(sr);
 
                 for (const auto& ev : tr.events) {
                     if (ev.is_rest() || ev.duration_beats <= 0.0) continue;
-                    const double onset_sec = apply_swing_beat(ev.start_beat, sw) * bsec;
-                    const double hit_dur   = std::max(0.35, ev.duration_beats * bsec);
+                    const double b0        = apply_swing_beat(ev.start_beat, sw);
+                    const double onset_sec = sc.beat_to_seconds(b0);
+                    const double end_sec   = sc.beat_to_seconds(b0 + ev.duration_beats);
+                    const double hit_dur   = std::max(0.35, end_sec - onset_sec);
                     for (int m : ev.midi_notes) {
                         StereoBuffer nb = kit->play(m, ev.dynamics, hit_dur, sr).audio;
                         if (ev.expression != 1.0) apply_gain(nb, static_cast<float>(ev.expression));
@@ -252,6 +387,7 @@ namespace wauvio {
 
                 StereoBuffer out = bus.mix_stereo();
                 apply_pan_inplace(out, tr.pan);
+                apply_automation_lanes(out, tr.automation, sc, sr);
                 out.provenance = static_cast<uint8_t>(out.provenance | PROVENANCE_USER);
                 return out;
             }
@@ -278,13 +414,13 @@ namespace wauvio {
                     if (float Style::* fm = style_field(k)) singer.style().*fm = v;
                 }
 
-                const double bsec = sc.beat_seconds();
                 const double sw = (tr.swing >= 0.0) ? tr.swing : sc.swing;
 
                 for (const auto& ev : tr.events) {
                     if (ev.is_rest() || ev.duration_beats <= 0.0) continue;
-                    const double start_sec = apply_swing_beat(ev.start_beat, sw) * bsec;
-                    const double dur_sec   = ev.duration_beats * bsec;
+                    const double b0        = apply_swing_beat(ev.start_beat, sw);
+                    const double start_sec = sc.beat_to_seconds(b0);
+                    const double dur_sec   = std::max(0.02, sc.beat_to_seconds(b0 + ev.duration_beats) - start_sec);
                     const float vel = static_cast<float>(wauvio::music::dynamics_to_velocity(ev.dynamics) * ev.expression);
                     const std::string lyr = ev.lyric.empty() ? "あ" : ev.lyric;
                     NoteRef ref = singer.note_at(start_sec, ev.midi_notes[0], dur_sec, lyr, std::clamp(vel, 0.05f, 1.0f));
@@ -331,6 +467,7 @@ namespace wauvio {
                     st = process_vocal(std::move(st), tr.vocal_chain, sr, sc.tempo);
                 }
                 apply_pan_inplace(st, tr.pan);
+                apply_automation_lanes(st, tr.automation, sc, sr);
                 st.provenance = static_cast<uint8_t>(st.provenance | PROVENANCE_USER);
                 st.sub_flags  = static_cast<uint8_t>(st.sub_flags | SUB_VOCAL);
                 merge_singers(st.singers, { make_singer_tag(singer.profile().id, VOCAL_GEN_V3) });
@@ -379,77 +516,106 @@ namespace wauvio {
             }
 #endif
 
+            inline wauvio::fx::Mixer build_score_mixer(const Score& sc, int sr, bool& has_master_preset) {
+                wauvio::fx::Mixer mixer(sr);
+                bool any_solo = false;
+                for (const auto& tr : sc.tracks) if (tr.solo) { any_solo = true; break; }
+
+                std::unordered_map<std::string, size_t> name_to_src;
+                std::vector<std::pair<size_t, const TrackDef*>> pending_sc;
+
+                for (const auto& tr : sc.tracks) {
+                    const bool audible = any_solo ? tr.solo : !tr.mute;
+                    if (!audible) continue;
+
+                    StereoBuffer audio;
+                    if (tr.kind == TrackKind::Instrument) {
+                        audio = render_instrument_track(tr, sc, sr);
+                    } else if (tr.kind == TrackKind::Drums) {
+                        audio = render_drums_track(tr, sc, sr);
+                    } else if (tr.kind == TrackKind::Vocal) {
+#ifndef WAUVIO_SCORE_NO_VOCAL
+                        audio = render_vocal_track(tr, sc, sr);
+#else
+                        throw ScoreError("wscore: vocal track '" + tr.name + "' requires vocal support (compiled with WAUVIO_SCORE_NO_VOCAL)");
+#endif
+                    }
+                    if (audio.empty()) continue;
+
+                    wauvio::fx::Source src;
+                    src.name      = tr.name;
+                    src.audio     = std::move(audio);
+                    src.start_sec = 0.0;
+                    src.gain      = tr.gain;
+                    const size_t idx = mixer.add_source(std::move(src));
+                    append_fx_specs(mixer.insert(idx), tr.fx, sc.tempo);
+                    name_to_src[detail::lower_ascii(tr.name)] = idx;
+                    if (!tr.sidechain_source.empty()) {
+                        pending_sc.push_back({idx, &tr});
+                    }
+                }
+
+                // Wire track-to-track sidechain routing
+                for (const auto& [tgt_idx, tr] : pending_sc) {
+                    auto it = name_to_src.find(detail::lower_ascii(tr->sidechain_source));
+                    if (it != name_to_src.end() && it->second != tgt_idx) {
+                        wauvio::fx::SidechainSettings scs;
+                        scs.threshold_db = tr->sidechain_threshold_db;
+                        scs.ratio        = tr->sidechain_ratio;
+                        scs.attack_ms    = tr->sidechain_attack_ms;
+                        scs.release_ms   = tr->sidechain_release_ms;
+                        mixer.sidechain(tgt_idx, it->second, scs);
+                    }
+                }
+
+#ifndef WAUVIO_SCORE_NO_SFX
+                for (const auto& ev : sc.sfx_events) {
+                    StereoBuffer audio = render_sfx_event(ev, sc, sr);
+                    if (audio.empty()) continue;
+                    wauvio::fx::Source src;
+                    src.name      = ev.name;
+                    src.audio     = std::move(audio);
+                    src.start_sec = ev.start_in_seconds ? ev.start_sec : sc.beat_to_seconds(ev.start_beat);
+                    src.gain      = ev.gain;
+                    mixer.add_source(std::move(src));
+                }
+#endif
+
+                append_fx_specs(mixer.master(), sc.master_fx, sc.tempo);
+
+                has_master_preset = false;
+                if (!sc.master_preset.empty() && sc.master_preset != "none") {
+                    wauvio::fx::MasterPreset mp = wauvio::fx::MasterPreset::Clean;
+                    if (parse_master_preset(sc.master_preset, mp)) {
+                        wauvio::fx::MasterSettings ms = wauvio::fx::MasterSettings::for_preset(mp);
+                        if (sc.has_master_lufs) ms.target_lufs = sc.master_lufs;
+                        mixer.set_mastering(ms);
+                        has_master_preset = true;
+                    }
+                }
+                return mixer;
+            }
+
         } // namespace render_detail
+
+        /// Render a parsed Score into aligned per-track stems + master mix in one pass.
+        inline wauvio::stream::StemPack render_stems(const Score& sc, const ScoreRenderOptions& opts = ScoreRenderOptions()) {
+            const int sr = opts.sample_rate > 0 ? opts.sample_rate : global_config().sample_rate;
+            bool has_master = false;
+            auto mixer = render_detail::build_score_mixer(sc, sr, has_master);
+            auto pack  = wauvio::stream::export_mixer_stems(mixer, true);
+            render_detail::apply_automation_lanes(pack.master, sc.master_automation, sc, sr);
+            if (sc.master_gain != 1.0f) apply_gain(pack.master, sc.master_gain);
+            if (!has_master && opts.normalize && !pack.master.empty()) {
+                normalize(pack.master, opts.normalize_peak);
+            }
+            pack.master.provenance = static_cast<uint8_t>(pack.master.provenance | PROVENANCE_USER);
+            return pack;
+        }
 
         /// Render a parsed Score into a StereoBuffer using wauvio::fx::Mixer.
         inline StereoBuffer render(const Score& sc, const ScoreRenderOptions& opts = ScoreRenderOptions()) {
-            const int sr = opts.sample_rate > 0 ? opts.sample_rate : global_config().sample_rate;
-            wauvio::fx::Mixer mixer(sr);
-
-            bool any_solo = false;
-            for (const auto& tr : sc.tracks) if (tr.solo) { any_solo = true; break; }
-
-            for (const auto& tr : sc.tracks) {
-                const bool audible = any_solo ? tr.solo : !tr.mute;
-                if (!audible) continue;
-
-                StereoBuffer audio;
-                if (tr.kind == TrackKind::Instrument) {
-                    audio = render_detail::render_instrument_track(tr, sc, sr);
-                } else if (tr.kind == TrackKind::Drums) {
-                    audio = render_detail::render_drums_track(tr, sc, sr);
-                } else if (tr.kind == TrackKind::Vocal) {
-#ifndef WAUVIO_SCORE_NO_VOCAL
-                    audio = render_detail::render_vocal_track(tr, sc, sr);
-#else
-                    throw ScoreError("wscore: vocal track '" + tr.name + "' requires vocal support (compiled with WAUVIO_SCORE_NO_VOCAL)");
-#endif
-                }
-                if (audio.empty()) continue;
-
-                wauvio::fx::Source src;
-                src.name      = tr.name;
-                src.audio     = std::move(audio);
-                src.start_sec = 0.0;
-                src.gain      = tr.gain;
-                const size_t idx = mixer.add_source(std::move(src));
-                render_detail::append_fx_specs(mixer.insert(idx), tr.fx);
-            }
-
-#ifndef WAUVIO_SCORE_NO_SFX
-            const double bsec = sc.beat_seconds();
-            for (const auto& ev : sc.sfx_events) {
-                StereoBuffer audio = render_detail::render_sfx_event(ev, sc, sr);
-                if (audio.empty()) continue;
-                wauvio::fx::Source src;
-                src.name      = ev.name;
-                src.audio     = std::move(audio);
-                src.start_sec = ev.start_in_seconds ? ev.start_sec : (ev.start_beat * bsec);
-                src.gain      = ev.gain;
-                mixer.add_source(std::move(src));
-            }
-#endif
-
-            render_detail::append_fx_specs(mixer.master(), sc.master_fx);
-
-            bool has_master = false;
-            if (!sc.master_preset.empty() && sc.master_preset != "none") {
-                wauvio::fx::MasterPreset mp = wauvio::fx::MasterPreset::Clean;
-                if (render_detail::parse_master_preset(sc.master_preset, mp)) {
-                    wauvio::fx::MasterSettings ms = wauvio::fx::MasterSettings::for_preset(mp);
-                    if (sc.has_master_lufs) ms.target_lufs = sc.master_lufs;
-                    mixer.set_mastering(ms);
-                    has_master = true;
-                }
-            }
-
-            StereoBuffer out = mixer.render();
-            if (sc.master_gain != 1.0f) apply_gain(out, sc.master_gain);
-            if (!has_master && opts.normalize && !out.empty()) {
-                normalize(out, opts.normalize_peak);
-            }
-            out.provenance = static_cast<uint8_t>(out.provenance | PROVENANCE_USER);
-            return out;
+            return render_stems(sc, opts).master;
         }
 
         /// Load a `.wscore` file and render it directly to a StereoBuffer.
@@ -468,6 +634,16 @@ namespace wauvio {
             ro.sample_rate = sr;
             ro.normalize   = false;
             wauvio::render(buf, wav_path, ro);
+        }
+
+        /// Render a `.wscore` file into sample-aligned watermarked stem WAVs + `master.wav` inside `out_dir`.
+        inline std::vector<std::string> render_stems_to_dir(const std::string& wscore_path,
+                                                            const std::string& out_dir,
+                                                            const ScoreRenderOptions& opts = ScoreRenderOptions(),
+                                                            const std::string& prefix = "") {
+            const int sr = opts.sample_rate > 0 ? opts.sample_rate : global_config().sample_rate;
+            auto pack = render_stems(load(wscore_path), opts);
+            return wauvio::stream::save_stems_wav(pack, out_dir, sr, prefix, true);
         }
 
     } // namespace score

@@ -77,25 +77,41 @@ vocal lead : yune gain=0.95 natural=0.65 chain=pop {
 <pre><code>#include "wauvio/score.hpp"
 
 int main() {
-    // Render directly to a watermarked WAV file
-    wauvio::score::render_to_wav("wauvio/score/examples/demo.wscore", "out.wav");
+    // Render directly to a watermarked WAV file or sample-aligned stems
+    wauvio::score::render_to_wav("wauvio/score/examples/expressive_demo.wscore", "out.wav");
+    wauvio::score::render_stems_to_dir("wauvio/score/examples/expressive_demo.wscore", "out_stems/");
 
-    // Or parse, inspect, and render to a StereoBuffer
-    auto sc  = wauvio::score::load("wauvio/score/examples/vocal_demo.wscore");
-    auto buf = wauvio::score::render(sc);
+    // Bidirectional Melovio (.mvp) &amp; Standard MIDI (.mid) interoperability
+    wauvio::score::export_mvp_file("wauvio/score/examples/vocal_demo.wscore", "vocal.mvp");
+    wauvio::score::mvp_to_wscore_file("vocal.mvp", "roundtrip.wscore");
+    wauvio::score::to_midi_file(wauvio::score::load("wauvio/score/examples/demo.wscore"), "demo.mid");
+    auto imported = wauvio::score::from_midi_file("demo.mid", /*quantize_beats=*/0.25);
 }</code></pre>
 <pre><code># Build and run the CLI tool
 g++ -std=c++17 -O2 -I. wauvio/score/tools/wauvio_score.cpp -o wauvio_score -pthread
-./wauvio_score wauvio/score/examples/demo.wscore out.wav --info</code></pre>
+./wauvio_score wauvio/score/examples/expressive_demo.wscore out.wav --info --stems stems/ --export-mvp out.mvp --export-mid out.mid
+./wauvio_score wauvio/score/examples/demo.wscore out.wav --watch
+./wauvio_score --from-mvp out.mvp roundtrip.wscore
+./wauvio_score --from-mid out.mid from_midi.wscore --quantize 0.25</code></pre>
+
+<h2>Expressive features (v2.14.2)</h2>
+<ul>
+<li><strong>Tempo ramps &amp; mid-song changes</strong>: <code>tempo 96</code>, <code>rit 88 over 8b</code>, <code>accel 140 over 4b</code>, <code>meter 3/4</code>, and <code>key D minor</code> inside tracks or sections (integrated analytically via <code>Score::beat_to_seconds()</code>).</li>
+<li><strong>Automation lanes</strong>: <code>automate gain|pan|cutoff|highpass 0b:400 -&gt; 12b:5200 smooth</code> on tracks or master.</li>
+<li><strong>SoundFont, WAV Sampler &amp; Sidechain tracks</strong>: <code>sf2:"bank.sf2" bank=0 program=48</code>, <code>sampler:"loop.wav" slice=onsets</code> (or <code>slice=8</code>, <code>reverse</code>), track-to-track <code>sidechain=kit</code>, and beat-synced FX (<code>duck()</code>, <code>syncmod()</code>, <code>autofilt()</code>, <code>syncgate()</code>, <code>syncdelay()</code>).</li>
+<li><strong>Inline procedural <code>compose</code></strong>: <code>compose progression "i-VI-III-VII" bars=4 oct=3</code>, <code>compose bass ... pattern=eighth</code>, and <code>compose melody bars=4 seed=42</code>.</li>
+</ul>
 
 <h2>Optional compile-time switches</h2>
 <p>Define before including <code>"wauvio/score.hpp"</code> to trim compile time when you don’t need every subsystem:</p>
 <ul>
 <li><code>#define WAUVIO_SCORE_NO_VOCAL</code> — omit Yune V3 vocal headers.</li>
 <li><code>#define WAUVIO_SCORE_NO_SFX</code> — omit SFX headers.</li>
+<li><code>#define WAUVIO_SCORE_NO_SF2</code> — omit SoundFont (<code>.sf2</code>) headers.</li>
+<li><code>#define WAUVIO_SCORE_NO_MELOVIO</code> — omit Melovio (<code>.mvp</code>) interoperability header.</li>
 <li>Combines with the preset diet switches documented on <a href="presets.html">Preset formats &amp; compile-time diet</a>.</li>
 </ul>
 
-<div class="pager"><a href="melovio.html"><small>Previous</small>Melovio (.mvp &amp; .mvc)</a><a class="r" href="presets.html"><small>Next</small>Preset formats</a></div></div><aside class="toc" id="toc" aria-label="On this page"></aside></main>
+<div class="pager"><a href="sfx-examples.html"><small>Previous</small>SFX examples</a><a class="r" href="analyze.html"><small>Next</small>Audio Analysis &amp; MIR</a></div></div><aside class="toc" id="toc" aria-label="On this page"></aside></main>
 </div>
 <script src="nav.js"></script></body></html>

@@ -2,6 +2,8 @@
 
 #include "../ext/core/core.hpp"
 
+#include <algorithm>
+#include <cmath>
 #include <cstdint>
 #include <map>
 #include <stdexcept>
@@ -26,7 +28,7 @@ namespace wauvio {
         };
 
         /// Lightweight FX specification parsed from track or master `fx` directives.
-        /// Examples: `reverb(decay=1.8,mix=0.25)`, `delay(ms=250,fb=0.35,mix=0.2)`, `comp(th=-16,ratio=4)`
+        /// Examples: `reverb(decay=1.8,mix=0.25)`, `delay(ms=250,fb=0.35,mix=0.2)`, `duck(depth=14,div=1)`
         struct FxSpec {
             std::string name;
             std::vector<double> positional;
@@ -39,12 +41,73 @@ namespace wauvio {
                 if (pos_idx < positional.size()) return positional[pos_idx];
                 return def;
             }
+
+            std::string get_str(const std::string& key, const std::string& def = {}) const {
+                auto it = named_str.find(key);
+                return (it != named_str.end()) ? it->second : def;
+            }
         };
 
         struct HarmonySpec {
             int   semitones = 0;
             float pan       = 0.0f;
             float gain      = 0.65f;
+        };
+
+        // =====================================================================
+        //  Tempo Map, Meter/Key Changes & Automation Lanes
+        // =====================================================================
+
+        /// Tempo change or smooth tempo ramp (`rit.` / `accel.`) starting at `beat`.
+        struct TempoEvent {
+            double beat       = 0.0;
+            double bpm        = 120.0;
+            double ramp_beats = 0.0; ///< 0 = instant step; >0 = linear BPM ramp over [beat, beat + ramp_beats]
+        };
+
+        struct MeterEvent {
+            double beat = 0.0;
+            int    num  = 4;
+            int    den  = 4;
+        };
+
+        struct KeyEvent {
+            double      beat = 0.0;
+            std::string key_name;
+        };
+
+        enum class AutoCurve { Linear, Smooth, Step };
+
+        struct AutoPoint {
+            double    beat  = 0.0;
+            double    value = 0.0;
+            AutoCurve curve = AutoCurve::Linear;
+        };
+
+        /// Per-track or master automation lane (e.g. `gain`, `pan`, `cutoff`/`lowpass`, `highpass`).
+        struct AutomationLane {
+            std::string            target;
+            std::vector<AutoPoint> points;
+
+            double evaluate(double beat) const noexcept {
+                if (points.empty()) return 0.0;
+                if (beat <= points.front().beat) return points.front().value;
+                if (beat >= points.back().beat)  return points.back().value;
+                for (size_t i = 1; i < points.size(); ++i) {
+                    if (beat <= points[i].beat) {
+                        const auto& p0 = points[i - 1];
+                        const auto& p1 = points[i];
+                        if (p0.curve == AutoCurve::Step) return p0.value;
+                        const double span = p1.beat - p0.beat;
+                        double u = (span > 1e-9) ? std::clamp((beat - p0.beat) / span, 0.0, 1.0) : 1.0;
+                        if (p0.curve == AutoCurve::Smooth || p1.curve == AutoCurve::Smooth) {
+                            u = u * u * (3.0 - 2.0 * u); // smoothstep
+                        }
+                        return p0.value + (p1.value - p0.value) * u;
+                    }
+                }
+                return points.back().value;
+            }
         };
 
         /// Single musical event on a beat timeline (melodic note, chord, drum hit, or vocal note).
@@ -101,7 +164,7 @@ namespace wauvio {
         struct TrackDef {
             std::string name;
             TrackKind   kind = TrackKind::Instrument;
-            std::string source;                      ///< Instrument name/.winst, DrumKit name, or Vocal voice id/.wvc/.mvc
+            std::string source;                      ///< Instrument name/.winst, DrumKit name, sf2:..., sampler:..., or Vocal voice
             float  gain      = 1.0f;
             float  pan       = 0.0f;
             bool   mute      = false;
@@ -110,8 +173,29 @@ namespace wauvio {
             int    default_octave = 4;
             double swing     = -1.0;                 ///< <0 inherits score swing
 
-            std::vector<FxSpec>      fx;
-            std::vector<NoteEvent>   events;
+            // SoundFont (.sf2) source fields (used when source starts with `sf2:` or ends in `.sf2`)
+            std::string sf2_path;
+            int         sf2_bank    = 0;
+            int         sf2_program = 0;
+
+            // WAV Sampler / Loop Slicer source fields (used when source starts with `sampler:` or ends in `.wav`)
+            std::string sampler_path;
+            int         sampler_root_midi       = 60;
+            std::string sampler_slice_mode      = "none"; ///< "none", "equal", "onsets"
+            int         sampler_slices          = 0;
+            int         sampler_slice_base_midi = 36;
+            bool        sampler_reverse         = false;
+
+            // External sidechain routing (duck this track by another track's name)
+            std::string sidechain_source;
+            double      sidechain_threshold_db = -28.0;
+            double      sidechain_ratio        = 6.0;
+            double      sidechain_attack_ms    = 5.0;
+            double      sidechain_release_ms   = 140.0;
+
+            std::vector<FxSpec>         fx;
+            std::vector<AutomationLane> automation;
+            std::vector<NoteEvent>      events;
 
             // Vocal track settings (Yune V3)
             std::string vocal_persona;
@@ -159,11 +243,16 @@ namespace wauvio {
             std::string key_name  = "C major";
             double      swing     = 0.0;             ///< 0..1 eighth-note swing
             std::string genre;                       ///< optional genre preset name or .wgp path
-            std::string master_preset;               ///< gentle|streaming|loud|warm|bright|club
+            std::string master_preset;               ///< gentle|streaming|loud|warm|bright|club|lofi
             double      master_lufs   = -14.0;
             bool        has_master_lufs = false;
             float       master_gain   = 1.0f;
             std::string base_dir;                    ///< directory of source .wscore file for relative asset paths
+
+            std::vector<TempoEvent>     tempo_events;
+            std::vector<MeterEvent>     meter_events;
+            std::vector<KeyEvent>       key_events;
+            std::vector<AutomationLane> master_automation;
 
             std::vector<FxSpec>   master_fx;
             std::vector<TrackDef> tracks;
@@ -173,15 +262,93 @@ namespace wauvio {
 
             double beat_seconds() const noexcept { return tempo > 0.0 ? 60.0 / tempo : 0.5; }
 
+            /// Exact instantaneous BPM at `beat` accounting for mid-song tempo changes & smooth ramps.
+            double bpm_at(double beat) const noexcept {
+                double cur_bpm = (tempo > 0.0) ? tempo : 120.0;
+                if (tempo_events.empty()) return cur_bpm;
+                for (const auto& te : tempo_events) {
+                    if (beat < te.beat) break;
+                    if (te.ramp_beats > 1e-6 && beat < te.beat + te.ramp_beats) {
+                        const double u = (beat - te.beat) / te.ramp_beats;
+                        return cur_bpm + (te.bpm - cur_bpm) * u;
+                    }
+                    cur_bpm = te.bpm;
+                }
+                return cur_bpm;
+            }
+
+            /// Exact closed-form integral converting beat position to seconds across tempo steps & linear ramps.
+            double beat_to_seconds(double target_beat) const noexcept {
+                if (target_beat <= 0.0) return 0.0;
+                if (tempo_events.empty()) return target_beat * beat_seconds();
+
+                double t_sec   = 0.0;
+                double cur_b   = 0.0;
+                double cur_bpm = (tempo > 0.0) ? tempo : 120.0;
+
+                auto integrate_ramp = [](double db, double b0, double b1) noexcept -> double {
+                    if (db <= 0.0) return 0.0;
+                    b0 = std::max(10.0, b0);
+                    b1 = std::max(10.0, b1);
+                    if (std::fabs(b1 - b0) < 1e-6) return db * 60.0 / b0;
+                    return (60.0 * db / (b1 - b0)) * std::log(b1 / b0);
+                };
+
+                for (const auto& te : tempo_events) {
+                    if (te.beat >= target_beat) break;
+                    if (te.beat > cur_b) {
+                        t_sec += (te.beat - cur_b) * 60.0 / std::max(10.0, cur_bpm);
+                        cur_b = te.beat;
+                    }
+                    if (te.ramp_beats > 1e-6) {
+                        const double ramp_end = te.beat + te.ramp_beats;
+                        if (target_beat <= ramp_end) {
+                            const double u = (target_beat - cur_b) / te.ramp_beats;
+                            const double end_bpm = cur_bpm + (te.bpm - cur_bpm) * u;
+                            t_sec += integrate_ramp(target_beat - cur_b, cur_bpm, end_bpm);
+                            return t_sec;
+                        }
+                        t_sec += integrate_ramp(te.ramp_beats, cur_bpm, te.bpm);
+                        cur_b = ramp_end;
+                        cur_bpm = te.bpm;
+                    } else {
+                        cur_bpm = te.bpm;
+                    }
+                }
+                if (target_beat > cur_b) {
+                    t_sec += (target_beat - cur_b) * 60.0 / std::max(10.0, cur_bpm);
+                }
+                return t_sec;
+            }
+
+            /// Inverse of `beat_to_seconds()` via monotonic binary search.
+            double seconds_to_beat(double target_sec) const noexcept {
+                if (target_sec <= 0.0) return 0.0;
+                if (tempo_events.empty()) return target_sec / beat_seconds();
+                double lo = 0.0;
+                double hi = std::max(16.0, target_sec * 8.0);
+                while (beat_to_seconds(hi) < target_sec) hi *= 2.0;
+                for (int it = 0; it < 48; ++it) {
+                    const double mid = 0.5 * (lo + hi);
+                    if (beat_to_seconds(mid) < target_sec) lo = mid;
+                    else hi = mid;
+                }
+                return 0.5 * (lo + hi);
+            }
+
             double total_beats() const noexcept {
                 double mx = 0.0;
                 for (const auto& t : tracks) mx = std::max(mx, t.end_beat());
                 for (const auto& s : sfx_events) {
-                    const double sb = s.start_in_seconds ? (s.start_sec / beat_seconds()) : s.start_beat;
+                    const double sb = s.start_in_seconds ? seconds_to_beat(s.start_sec) : s.start_beat;
                     const double db = (s.duration > 0.0 ? s.duration : 1.0) / beat_seconds();
                     mx = std::max(mx, sb + db);
                 }
                 return mx;
+            }
+
+            double total_seconds() const noexcept {
+                return beat_to_seconds(total_beats());
             }
         };
 

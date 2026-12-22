@@ -1,0 +1,55 @@
+# expressive_demo.wscore — showcases Wauvio 2.14.2 .wscore upgrades:
+#   - procedural compose progression / bass / melody
+#   - smooth filter cutoff & gain automation lanes
+#   - beat-synced duck() & track-to-track sidechain routing
+#   - mid-song ritardando tempo ramp
+
+title "Midnight Pulse (2.14.2 Demo)"
+author "Wauvio"
+tempo 124
+meter 4/4
+key A minor
+master clean lufs=-14
+
+section main bars=4 {
+    drums kit : Kit808 gain=0.85 {
+        kick  E(4,16)
+        snare .... X... .... X...
+        hat   E(12,16) @p
+        ---
+        kick  E(4,16)
+        snare .... X... .... X...
+        hat   E(12,16) @p
+        ---
+        kick  E(4,16)
+        snare .... X... .... X...
+        hat   E(12,16) @p
+        ---
+        kick  E(4,16)
+        snare .... X... .... X...
+        hat   E(12,16) @p
+    }
+
+    track chords : WarmPad gain=0.68 fx=reverb(decay=2.0,mix=0.25) sidechain=kit {
+        automate cutoff 0b:600 -> 12b:5200 -> 16b:1400 smooth
+        compose progression "i-VI-III-VII" bars=4 oct=3
+    }
+
+    track bass : SynthBass gain=0.78 fx=duck(depth=10,div=1) {
+        compose bass "i-VI-III-VII" bars=4 oct=2 pattern=eighth
+    }
+
+    track lead : SynthLead gain=0.62 pan=0.15 fx=syncdelay(left=0.75,right=0.5,fb=0.35,mix=0.24) {
+        automate gain 0b:0.75 -> 12b:1.0 -> 16b:0.5 smooth
+        compose melody bars=4 seed=2142 oct=4 step=8
+    }
+}
+
+section outro bars=2 {
+    rit 96 over 8b
+    track chords : WarmPad {
+        Am7/1 | Am7/1
+    }
+}
+
+arrange main outro

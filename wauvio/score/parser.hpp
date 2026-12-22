@@ -753,27 +753,342 @@ namespace wauvio {
                 std::vector<std::pair<int, std::string>> lines;
             };
 
+            inline double parse_beat_token(const std::string& raw, int meter_num) {
+                std::string s = lower_ascii(trim(raw));
+                if (s.size() > 4 && s.substr(s.size() - 4) == "bars") {
+                    return std::stod(s.substr(0, s.size() - 4)) * static_cast<double>(std::max(1, meter_num));
+                }
+                if (s.size() > 3 && s.substr(s.size() - 3) == "bar") {
+                    return std::stod(s.substr(0, s.size() - 3)) * static_cast<double>(std::max(1, meter_num));
+                }
+                if (s.size() > 1 && s.back() == 'b') {
+                    return std::stod(s.substr(0, s.size() - 1));
+                }
+                return std::stod(s);
+            }
+
+            inline TempoEvent parse_tempo_directive(const std::string& lcmd, const std::string& rest,
+                                                    double cur_beat, int meter_num, int line_no) {
+                auto toks = tokenize_expr(rest);
+                if (toks.empty())
+                    throw ScoreError("wscore line " + std::to_string(line_no) + ": '" + lcmd + "' expects target BPM");
+                TempoEvent te;
+                te.beat = cur_beat;
+                // Accept `tempo 120 -> 96 over 4b` or `tempo 96 over 4b` or `rit 96 over 4b`
+                size_t idx = 0;
+                if (toks.size() >= 3 && toks[1] == "->") {
+                    te.bpm = std::stod(toks[2]);
+                    idx = 3;
+                } else {
+                    te.bpm = std::stod(toks[0]);
+                    idx = 1;
+                }
+                if (!std::isfinite(te.bpm) || te.bpm < 10.0 || te.bpm > 400.0)
+                    throw ScoreError("wscore line " + std::to_string(line_no) + ": tempo out of range (10..400)");
+                while (idx < toks.size()) {
+                    const std::string lk = lower_ascii(toks[idx]);
+                    if ((lk == "over" || lk == "in") && idx + 1 < toks.size()) {
+                        te.ramp_beats = std::max(0.0, parse_beat_token(toks[idx + 1], meter_num));
+                        idx += 2;
+                    } else if (lk.rfind("over=", 0) == 0) {
+                        te.ramp_beats = std::max(0.0, parse_beat_token(lk.substr(5), meter_num));
+                        ++idx;
+                    } else {
+                        ++idx;
+                    }
+                }
+                return te;
+            }
+
+            inline AutomationLane parse_automation_line(const std::string& rest, double base_beat, int meter_num, int line_no) {
+                auto toks = tokenize_expr(rest);
+                if (toks.size() < 2)
+                    throw ScoreError("wscore line " + std::to_string(line_no) + ": automate expects `<target> <beat:val> ...`");
+                AutomationLane lane;
+                lane.target = lower_ascii(unquote(toks[0]));
+                AutoCurve default_curve = AutoCurve::Linear;
+
+                for (size_t k = 1; k < toks.size(); ++k) {
+                    const std::string lt = lower_ascii(toks[k]);
+                    if (lt == "->") continue;
+                    if (lt == "linear") { default_curve = AutoCurve::Linear; continue; }
+                    if (lt == "smooth" || lt == "exp" || lt == "ease") { default_curve = AutoCurve::Smooth; continue; }
+                    if (lt == "step" || lt == "hold") { default_curve = AutoCurve::Step; continue; }
+                    const size_t colon = toks[k].find(':');
+                    if (colon == std::string::npos)
+                        throw ScoreError("wscore line " + std::to_string(line_no) + ": automate point must be beat:value, got '" + toks[k] + "'");
+                    AutoPoint pt;
+                    pt.beat  = base_beat + parse_beat_token(toks[k].substr(0, colon), meter_num);
+                    pt.value = std::stod(toks[k].substr(colon + 1));
+                    pt.curve = default_curve;
+                    lane.points.push_back(pt);
+                }
+                if (default_curve != AutoCurve::Linear) {
+                    for (auto& p : lane.points) p.curve = default_curve;
+                }
+                std::sort(lane.points.begin(), lane.points.end(),
+                          [](const AutoPoint& a, const AutoPoint& b) { return a.beat < b.beat; });
+                return lane;
+            }
+
+            inline void parse_key_root_and_mode(const std::string& key_name, int& root_pc, bool& is_minor) noexcept {
+                root_pc = 0; is_minor = false;
+                std::string s = trim(key_name);
+                if (s.empty()) return;
+                char letter = static_cast<char>(std::toupper(static_cast<unsigned char>(s[0])));
+                switch (letter) {
+                    case 'C': root_pc = 0; break;
+                    case 'D': root_pc = 2; break;
+                    case 'E': root_pc = 4; break;
+                    case 'F': root_pc = 5; break;
+                    case 'G': root_pc = 7; break;
+                    case 'A': root_pc = 9; break;
+                    case 'B': root_pc = 11; break;
+                    default:  root_pc = 0; break;
+                }
+                size_t p = 1;
+                if (p < s.size() && (s[p] == '#' || s[p] == 's')) { root_pc = (root_pc + 1) % 12; ++p; }
+                else if (p < s.size() && s[p] == 'b') { root_pc = (root_pc + 11) % 12; ++p; }
+                const std::string rem = lower_ascii(trim(s.substr(p)));
+                if (rem == "m" || rem == "min" || rem.rfind("minor", 0) == 0) is_minor = true;
+            }
+
+            /// Parse a Roman numeral chord symbol (e.g. "I", "V7", "vi", "ii7", "bVII", "IVmaj7") in the active key.
+            inline std::vector<int> roman_to_chord_midis(const std::string& sym_raw, int key_root, bool key_minor, int octave) {
+                std::string s = trim(sym_raw);
+                if (s.empty()) return {};
+                int acc = 0;
+                size_t p = 0;
+                while (p < s.size() && (s[p] == 'b' || s[p] == '#')) {
+                    acc += (s[p] == '#') ? 1 : -1;
+                    ++p;
+                }
+                size_t r_end = p;
+                while (r_end < s.size() && std::string("ivIV").find(s[r_end]) != std::string::npos) ++r_end;
+                const std::string rn = s.substr(p, r_end - p);
+                const std::string rlo = lower_ascii(rn);
+                const std::string suf = lower_ascii(s.substr(r_end));
+
+                int deg = 0;
+                if (rlo == "i") deg = 0;
+                else if (rlo == "ii") deg = 1;
+                else if (rlo == "iii") deg = 2;
+                else if (rlo == "iv") deg = 3;
+                else if (rlo == "v") deg = 4;
+                else if (rlo == "vi") deg = 5;
+                else if (rlo == "vii") deg = 6;
+                else return {};
+
+                static constexpr int kMajScale[7] = {0, 2, 4, 5, 7, 9, 11};
+                static constexpr int kMinScale[7] = {0, 2, 3, 5, 7, 8, 10};
+                const int scale_semi = key_minor ? kMinScale[deg] : kMajScale[deg];
+                const int root_pc = ((key_root + scale_semi + acc) % 12 + 12) % 12;
+                const int root_midi = (octave + 1) * 12 + root_pc;
+
+                const bool is_lower = !rn.empty() && std::islower(static_cast<unsigned char>(rn[0]));
+                const bool is_dim   = (suf.find("dim") != std::string::npos || suf.find('o') != std::string::npos);
+                const bool is_aug   = (suf.find("aug") != std::string::npos || suf.find('+') != std::string::npos);
+                const bool is_sus2  = (suf.find("sus2") != std::string::npos);
+                const bool is_sus4  = (suf.find("sus4") != std::string::npos);
+
+                int third = is_sus2 ? 2 : (is_sus4 ? 5 : ((is_lower || is_dim) ? 3 : 4));
+                int fifth = is_dim ? 6 : (is_aug ? 8 : 7);
+                std::vector<int> notes = { root_midi, root_midi + third, root_midi + fifth };
+                if (suf.find("maj7") != std::string::npos) notes.push_back(root_midi + 11);
+                else if (suf.find('7') != std::string::npos) notes.push_back(root_midi + (is_dim ? 9 : 10));
+                if (suf.find("add9") != std::string::npos || suf.find('9') != std::string::npos) notes.push_back(root_midi + 14);
+                return notes;
+            }
+
+            /// Procedural `compose` directive inside a `.wscore` track body:
+            ///   compose progression "I-V-vi-IV" [bars=4] [oct=3]
+            ///   compose bass "I-V-vi-IV" [bars=4] [oct=2] [pattern=pulse|eighth|root5]
+            ///   compose melody [bars=4] [seed=42] [oct=4] [step=8]
+            inline void apply_compose_directive(TrackDef& tr, const std::string& rest,
+                                                ParseCursor& cur, const std::string& key_name,
+                                                int meter_num, int line_no) {
+                auto toks = tokenize_expr(rest);
+                if (toks.empty())
+                    throw ScoreError("wscore line " + std::to_string(line_no) + ": compose expects progression|bass|melody");
+                const std::string mode = lower_ascii(toks[0]);
+
+                std::string prog_str = "I-V-vi-IV";
+                int bars = 4;
+                int oct  = (mode == "bass") ? 2 : (mode == "progression" ? 3 : cur.default_octave);
+                uint64_t seed = 42;
+                std::string pattern = "pulse";
+                double step_beats = 0.5;
+
+                for (size_t k = 1; k < toks.size(); ++k) {
+                    const size_t eq = toks[k].find('=');
+                    if (eq == std::string::npos) {
+                        if (k == 1) prog_str = unquote(toks[k]);
+                        continue;
+                    }
+                    const std::string kk = lower_ascii(toks[k].substr(0, eq));
+                    const std::string vv = unquote(toks[k].substr(eq + 1));
+                    if (kk == "bars")         bars = std::max(1, std::stoi(vv));
+                    else if (kk == "oct" || kk == "octave") oct = std::clamp(std::stoi(vv), 0, 7);
+                    else if (kk == "seed")    seed = std::stoull(vv);
+                    else if (kk == "pattern") pattern = lower_ascii(vv);
+                    else if (kk == "step")    parse_duration_spec(vv, step_beats);
+                    else if (kk == "chords" || kk == "prog") prog_str = vv;
+                }
+
+                int key_root = 0; bool key_minor = false;
+                parse_key_root_and_mode(key_name, key_root, key_minor);
+                const double bar_beats = static_cast<double>(std::max(1, meter_num));
+
+                auto split_prog = [](const std::string& s) {
+                    std::vector<std::string> out;
+                    std::string cur_s;
+                    for (char c : s) {
+                        if (c == '-' || c == '|' || c == ',' || c == ' ') {
+                            if (!cur_s.empty()) { out.push_back(cur_s); cur_s.clear(); }
+                        } else cur_s.push_back(c);
+                    }
+                    if (!cur_s.empty()) out.push_back(cur_s);
+                    return out;
+                };
+
+                if (mode == "progression" || mode == "chords") {
+                    auto syms = split_prog(prog_str);
+                    if (syms.empty()) syms = {"I", "V", "vi", "IV"};
+                    const double total_b = bars * bar_beats;
+                    const double chord_dur = total_b / static_cast<double>(syms.size());
+                    for (const auto& sym : syms) {
+                        auto midis = roman_to_chord_midis(sym, key_root, key_minor, oct);
+                        for (int& m : midis) m = std::clamp(m + cur.transpose, 0, 127);
+                        NoteEvent ev;
+                        ev.start_beat     = cur.beat;
+                        ev.duration_beats = chord_dur;
+                        ev.midi_notes     = std::move(midis);
+                        ev.dynamics       = cur.dyn;
+                        ev.articulation   = cur.art;
+                        tr.events.push_back(std::move(ev));
+                        cur.beat += chord_dur;
+                    }
+                } else if (mode == "bass") {
+                    auto syms = split_prog(prog_str);
+                    if (syms.empty()) syms = {"I", "V", "vi", "IV"};
+                    const double total_b = bars * bar_beats;
+                    const double chord_dur = total_b / static_cast<double>(syms.size());
+                    const double hit_dur = (pattern == "eighth") ? 0.5 : 1.0;
+                    for (const auto& sym : syms) {
+                        auto midis = roman_to_chord_midis(sym, key_root, key_minor, oct);
+                        const int root_m = midis.empty() ? ((oct + 1) * 12 + key_root) : midis[0];
+                        const int fifth_m = root_m + 7;
+                        double local = 0.0;
+                        int step_i = 0;
+                        while (local + 1e-6 < chord_dur) {
+                            const double d = std::min(hit_dur, chord_dur - local);
+                            int m = root_m;
+                            if (pattern == "root5" && (step_i % 2 == 1)) m = fifth_m;
+                            NoteEvent ev;
+                            ev.start_beat     = cur.beat + local;
+                            ev.duration_beats = d * 0.9;
+                            ev.midi_notes     = { std::clamp(m + cur.transpose, 0, 127) };
+                            ev.dynamics       = cur.dyn;
+                            ev.articulation   = cur.art;
+                            tr.events.push_back(std::move(ev));
+                            local += hit_dur;
+                            ++step_i;
+                        }
+                        cur.beat += chord_dur;
+                    }
+                } else if (mode == "melody") {
+                    static constexpr int kMajScale[7] = {0, 2, 4, 5, 7, 9, 11};
+                    static constexpr int kMinScale[7] = {0, 2, 3, 5, 7, 8, 10};
+                    uint64_t rng = seed ? seed : 0x9E3779B97F4A7C15ull;
+                    auto next_u64 = [&]() -> uint64_t {
+                        rng ^= rng >> 12; rng ^= rng << 25; rng ^= rng >> 27;
+                        return rng * 0x2545F4914F6CDD1Dull;
+                    };
+                    const double total_b = bars * bar_beats;
+                    double local = 0.0;
+                    int deg = 0; // 0..10 scale degree across ~1.5 octaves
+                    while (local + 1e-6 < total_b) {
+                        const uint64_t r = next_u64();
+                        double d = step_beats * ((r % 5 == 0) ? 2.0 : 1.0);
+                        d = std::min(d, total_b - local);
+                        const bool is_rest = ((r >> 8) % 9 == 0) && local > 0.0;
+                        if (!is_rest) {
+                            const int step_choice = static_cast<int>((r >> 16) % 5) - 2; // -2..+2
+                            deg = std::clamp(deg + step_choice, 0, 10);
+                            if (total_b - (local + d) < step_beats * 1.1) deg = 0; // resolve to tonic
+                            const int semi = (deg / 7) * 12 + (key_minor ? kMinScale[deg % 7] : kMajScale[deg % 7]);
+                            const int m = std::clamp((oct + 1) * 12 + key_root + semi + cur.transpose, 0, 127);
+                            NoteEvent ev;
+                            ev.start_beat     = cur.beat + local;
+                            ev.duration_beats = d;
+                            ev.midi_notes     = { m };
+                            ev.dynamics       = cur.dyn;
+                            ev.articulation   = cur.art;
+                            tr.events.push_back(std::move(ev));
+                        }
+                        local += d;
+                    }
+                    cur.beat += total_b;
+                } else {
+                    throw ScoreError("wscore line " + std::to_string(line_no) + ": unknown compose mode '" + mode + "'");
+                }
+            }
+
+            inline void resolve_track_source_prefixes(TrackDef& tr) {
+                const std::string lsrc = lower_ascii(tr.source);
+                if (lsrc.rfind("sf2:", 0) == 0) {
+                    tr.sf2_path = unquote(tr.source.substr(4));
+                } else if (lsrc.size() > 4 && lsrc.substr(lsrc.size() - 4) == ".sf2") {
+                    tr.sf2_path = tr.source;
+                } else if (lsrc.rfind("sampler:", 0) == 0) {
+                    tr.sampler_path = unquote(tr.source.substr(8));
+                } else if (lsrc.size() > 4 && lsrc.substr(lsrc.size() - 4) == ".wav") {
+                    tr.sampler_path = tr.source;
+                }
+            }
+
             inline void parse_track_options(TrackDef& tr, const std::vector<std::string>& opts, int line_no) {
                 for (const auto& o : opts) {
                     const std::string lo = lower_ascii(o);
-                    if (lo == "mute") { tr.mute = true; continue; }
-                    if (lo == "solo") { tr.solo = true; continue; }
+                    if (lo == "mute")     { tr.mute = true; continue; }
+                    if (lo == "solo")     { tr.solo = true; continue; }
                     if (lo == "humanize") { tr.vocal_humanize = true; continue; }
+                    if (lo == "reverse")  { tr.sampler_reverse = true; continue; }
                     const size_t eq = o.find('=');
                     if (eq == std::string::npos) continue;
                     const std::string k = lower_ascii(o.substr(0, eq));
                     const std::string v = unquote(o.substr(eq + 1));
                     try {
-                        if (k == "gain" || k == "vol")       tr.gain = std::stof(v);
-                        else if (k == "pan")                 tr.pan = std::clamp(std::stof(v), -1.0f, 1.0f);
-                        else if (k == "oct" || k == "octave")tr.default_octave = std::stoi(v);
+                        if (k == "gain" || k == "vol")          tr.gain = std::stof(v);
+                        else if (k == "pan")                    tr.pan = std::clamp(std::stof(v), -1.0f, 1.0f);
+                        else if (k == "oct" || k == "octave")   tr.default_octave = std::stoi(v);
                         else if (k == "transpose" || k == "tr") tr.transpose = std::stoi(v);
-                        else if (k == "swing")               tr.swing = std::clamp(std::stod(v), 0.0, 1.0);
-                        else if (k == "natural")             tr.vocal_natural = std::stof(v);
+                        else if (k == "swing")                  tr.swing = std::clamp(std::stod(v), 0.0, 1.0);
+                        else if (k == "bank")                   tr.sf2_bank = std::stoi(v);
+                        else if (k == "program" || k == "prog") tr.sf2_program = std::clamp(std::stoi(v), 0, 127);
+                        else if (k == "sf2")                    tr.sf2_path = v;
+                        else if (k == "sampler" || k == "wav")  tr.sampler_path = v;
+                        else if (k == "root" || k == "root_midi") tr.sampler_root_midi = std::clamp(std::stoi(v), 0, 127);
+                        else if (k == "slice_base")             tr.sampler_slice_base_midi = std::clamp(std::stoi(v), 0, 127);
+                        else if (k == "slice" || k == "slices") {
+                            const std::string lv = lower_ascii(v);
+                            if (lv == "onsets" || lv == "auto") {
+                                tr.sampler_slice_mode = "onsets";
+                            } else {
+                                tr.sampler_slice_mode = "equal";
+                                tr.sampler_slices = std::max(1, std::stoi(lv));
+                            }
+                        }
+                        else if (k == "sidechain" || k == "sc") tr.sidechain_source = v;
+                        else if (k == "sc_th")                  tr.sidechain_threshold_db = std::stod(v);
+                        else if (k == "sc_ratio")               tr.sidechain_ratio = std::max(1.0, std::stod(v));
+                        else if (k == "sc_attack")              tr.sidechain_attack_ms = std::max(0.5, std::stod(v));
+                        else if (k == "sc_release")             tr.sidechain_release_ms = std::max(10.0, std::stod(v));
+                        else if (k == "natural")                tr.vocal_natural = std::stof(v);
                         else if (k == "double" || k == "doubles") tr.vocal_doubles = std::stoi(v);
-                        else if (k == "chain")               tr.vocal_chain = v;
-                        else if (k == "seed")                tr.vocal_seed = static_cast<unsigned>(std::stoul(v));
-                        else if (k == "auto_expression")     tr.vocal_auto_expression = (lower_ascii(v) != "off" && v != "0" && lower_ascii(v) != "false");
+                        else if (k == "chain")                  tr.vocal_chain = v;
+                        else if (k == "seed")                   tr.vocal_seed = static_cast<unsigned>(std::stoul(v));
+                        else if (k == "auto_expression")        tr.vocal_auto_expression = (lower_ascii(v) != "off" && v != "0" && lower_ascii(v) != "false");
                         else if (k == "persona") {
                             const size_t c = v.find(',');
                             tr.vocal_persona = (c == std::string::npos) ? v : v.substr(0, c);
@@ -796,7 +1111,8 @@ namespace wauvio {
                 }
             }
 
-            inline void parse_track_body_lines(TrackDef& tr,
+            inline void parse_track_body_lines(Score& sc,
+                                               TrackDef& tr,
                                                const std::vector<std::pair<int, std::string>>& lines,
                                                const std::unordered_map<std::string, PatternBlock>& patterns,
                                                ParseCursor& cur,
@@ -856,7 +1172,7 @@ namespace wauvio {
                     }
                     if (lhead == "at") {
                         flush_drum_lanes();
-                        cur.beat = base_beat_offset + std::stod(rest);
+                        cur.beat = base_beat_offset + parse_beat_token(rest, meter_num);
                         drum_lane_base = cur.beat;
                         continue;
                     }
@@ -872,6 +1188,49 @@ namespace wauvio {
                             FxSpec fx;
                             if (parse_fx_spec(t, fx)) tr.fx.push_back(std::move(fx));
                         }
+                        continue;
+                    }
+                    if (lhead == "sidechain") {
+                        auto st = tokenize_expr(rest);
+                        if (!st.empty()) tr.sidechain_source = unquote(st[0]);
+                        for (size_t k = 1; k < st.size(); ++k) {
+                            const size_t eq = st[k].find('=');
+                            if (eq == std::string::npos) continue;
+                            const std::string kk = lower_ascii(st[k].substr(0, eq));
+                            const double vv = std::stod(st[k].substr(eq + 1));
+                            if (kk == "th" || kk == "threshold") tr.sidechain_threshold_db = vv;
+                            else if (kk == "ratio") tr.sidechain_ratio = std::max(1.0, vv);
+                            else if (kk == "attack") tr.sidechain_attack_ms = std::max(0.5, vv);
+                            else if (kk == "rel" || kk == "release") tr.sidechain_release_ms = std::max(10.0, vv);
+                        }
+                        continue;
+                    }
+                    if (lhead == "automate" || lhead == "auto") {
+                        tr.automation.push_back(parse_automation_line(rest, base_beat_offset, meter_num, ln));
+                        continue;
+                    }
+                    if (lhead == "tempo" || lhead == "bpm" || lhead == "rit" || lhead == "rit." || lhead == "accel" || lhead == "accel.") {
+                        sc.tempo_events.push_back(parse_tempo_directive(lhead, rest, cur.beat, meter_num, ln));
+                        continue;
+                    }
+                    if (lhead == "meter") {
+                        int n = 4, d = 4;
+                        if (std::sscanf(rest.c_str(), "%d/%d", &n, &d) != 2 || n <= 0 || d <= 0)
+                            throw ScoreError("wscore line " + std::to_string(ln) + ": meter must be N/D");
+                        sc.meter_events.push_back({cur.beat, n, d});
+                        meter_num = n;
+                        continue;
+                    }
+                    if (lhead == "key") {
+                        sc.key_events.push_back({cur.beat, unquote(rest)});
+                        continue;
+                    }
+                    if (lhead == "compose") {
+                        flush_drum_lanes();
+                        std::string active_key = sc.key_name;
+                        for (const auto& ke : sc.key_events) if (ke.beat <= cur.beat) active_key = ke.key_name;
+                        apply_compose_directive(tr, rest, cur, active_key, meter_num, ln);
+                        drum_lane_base = cur.beat;
                         continue;
                     }
                     if (lhead == "use") {
@@ -897,7 +1256,7 @@ namespace wauvio {
                         const int saved_tr = cur.transpose;
                         cur.transpose += tr_delta;
                         for (int r = 0; r < rep; ++r) {
-                            parse_track_body_lines(tr, pit->second.lines, patterns, cur, cur.beat, meter_num, depth + 1);
+                            parse_track_body_lines(sc, tr, pit->second.lines, patterns, cur, cur.beat, meter_num, depth + 1);
                         }
                         cur.transpose = saved_tr;
                         drum_lane_base = cur.beat;
@@ -1078,6 +1437,25 @@ namespace wauvio {
                         sc.sfx_events.push_back(parse_sfx_line(rest, base_beat_offset, ln));
                         continue;
                     }
+                    if (lcmd == "tempo" || lcmd == "bpm" || lcmd == "rit" || lcmd == "rit." || lcmd == "accel" || lcmd == "accel.") {
+                        sc.tempo_events.push_back(parse_tempo_directive(lcmd, rest, base_beat_offset, sc.meter_num, ln));
+                        continue;
+                    }
+                    if (lcmd == "meter" || lcmd == "time") {
+                        int n = 4, d = 4;
+                        if (std::sscanf(rest.c_str(), "%d/%d", &n, &d) != 2 || n <= 0 || d <= 0)
+                            throw ScoreError("wscore line " + std::to_string(ln) + ": meter must be N/D");
+                        sc.meter_events.push_back({base_beat_offset, n, d});
+                        continue;
+                    }
+                    if (lcmd == "key") {
+                        sc.key_events.push_back({base_beat_offset, unquote(rest)});
+                        continue;
+                    }
+                    if (lcmd == "automate" || lcmd == "auto") {
+                        sc.master_automation.push_back(parse_automation_line(rest, base_beat_offset, sc.meter_num, ln));
+                        continue;
+                    }
 
                     if (lcmd == "track" || lcmd == "drums" || lcmd == "vocal") {
                         TrackKind kind = TrackKind::Instrument;
@@ -1109,6 +1487,7 @@ namespace wauvio {
                         }
 
                         TrackDef* tr = find_or_create_track(sc, tname, kind, tsrc);
+                        resolve_track_source_prefixes(*tr);
                         std::vector<std::string> opts(toks.begin() + static_cast<std::ptrdiff_t>(opt_start), toks.end());
                         parse_track_options(*tr, opts, ln);
 
@@ -1135,11 +1514,14 @@ namespace wauvio {
                         if (brace_depth != 0)
                             throw ScoreError("wscore line " + std::to_string(ln) + ": unclosed '{' in track '" + tname + "'");
 
+                        int cur_meter = sc.meter_num;
+                        for (const auto& me : sc.meter_events) if (me.beat <= base_beat_offset) cur_meter = me.num;
+
                         ParseCursor cur;
                         cur.beat           = base_beat_offset;
                         cur.default_octave = tr->default_octave;
                         cur.transpose      = tr->transpose;
-                        parse_track_body_lines(*tr, body, patterns, cur, base_beat_offset, sc.meter_num);
+                        parse_track_body_lines(sc, *tr, body, patterns, cur, base_beat_offset, cur_meter);
                         max_end = std::max(max_end, std::max(cur.beat, tr->end_beat()));
                         continue;
                     }
@@ -1301,7 +1683,7 @@ namespace wauvio {
                     continue;
                 }
 
-                // Otherwise it belongs to the top-level scope (track / drums / vocal / sfx)
+                // Otherwise it belongs to the top-level scope (track / drums / vocal / sfx / automate)
                 top_scope_lines.push_back({ln, all_lines[i - 1].second});
                 if (lcmd == "track" || lcmd == "drums" || lcmd == "vocal") {
                     bool opened = (!rest.empty() && rest.back() == '{');
@@ -1331,12 +1713,21 @@ namespace wauvio {
                 if (it == sections.end())
                     throw ScoreError("wscore: 'arrange' references unknown section '" + sname + "'");
                 const double dur = parse_scope_blocks(sc, it->second.lines, patterns, cursor_beat);
+                int cur_meter = sc.meter_num;
+                for (const auto& me : sc.meter_events) if (me.beat <= cursor_beat) cur_meter = me.num;
                 if (it->second.explicit_bars > 0.0) {
-                    cursor_beat += it->second.explicit_bars * static_cast<double>(sc.meter_num);
+                    cursor_beat += it->second.explicit_bars * static_cast<double>(cur_meter);
                 } else {
                     cursor_beat += dur;
                 }
             }
+
+            std::stable_sort(sc.tempo_events.begin(), sc.tempo_events.end(),
+                             [](const TempoEvent& a, const TempoEvent& b) { return a.beat < b.beat; });
+            std::stable_sort(sc.meter_events.begin(), sc.meter_events.end(),
+                             [](const MeterEvent& a, const MeterEvent& b) { return a.beat < b.beat; });
+            std::stable_sort(sc.key_events.begin(), sc.key_events.end(),
+                             [](const KeyEvent& a, const KeyEvent& b) { return a.beat < b.beat; });
 
             return sc;
         }
