@@ -1,5 +1,6 @@
 #pragma once
 #include "sources.hpp"
+#include "../../core/fft.hpp"
 #include <complex>
 
 namespace wauvio {
@@ -186,19 +187,6 @@ namespace wauvio {
                 for (size_t i = 0; i < b.size(); ++i) { const double y = line[w]; lp = y * (1.0 - damp) + lp * damp; line[w] = static_cast<float>(b[i] + fb * lp); w = (w + 1) % d; b[i] = static_cast<float>(b[i] + mix * y); }
             }
 
-            inline void fft_inplace(std::vector<std::complex<double>>& a, bool inv) {
-                const size_t n = a.size();
-                for (size_t i = 1, j = 0; i < n; ++i) { size_t bit = n >> 1; for (; j & bit; bit >>= 1) j ^= bit; j ^= bit; if (i < j) std::swap(a[i], a[j]); }
-                for (size_t len = 2; len <= n; len <<= 1) {
-                    const double ang = TWO_PI / static_cast<double>(len) * (inv ? 1.0 : -1.0); const std::complex<double> wl(std::cos(ang), std::sin(ang));
-                    // Written out, because std::complex checks every product for NaN.
-                    const auto mul = [](const std::complex<double>& x, const std::complex<double>& y) {
-                        return std::complex<double>(x.real() * y.real() - x.imag() * y.imag(), x.real() * y.imag() + x.imag() * y.real());
-                    };
-                    for (size_t i = 0; i < n; i += len) { std::complex<double> w(1, 0); for (size_t k = 0; k < len / 2; ++k) { const auto u = a[i + k], v = mul(a[i + k + len / 2], w); a[i + k] = u + v; a[i + k + len / 2] = u - v; w = mul(w, wl); } }
-                }
-                if (inv) for (auto& x : a) x /= static_cast<double>(n);
-            }
             inline void proc_spectral(Buffer& b, const SpectralP& p, const ProcCtx& c) {
                 const size_t N = 2048, H = 512; if (b.size() < N) return;
                 const size_t total = b.size() + 2 * N; std::vector<double> in(total, 0.0), out(total, 0.0), win(N);
@@ -208,7 +196,7 @@ namespace wauvio {
                 std::vector<double> frozen(N / 2 + 1, 0.0); std::vector<std::complex<double>> sp(N);
                 for (size_t f = 0; f < frames; ++f) {
                     const size_t o = f * H; for (size_t i = 0; i < N; ++i) sp[i] = in[o + i] * win[i];
-                    fft_inplace(sp, false);
+                    wauvio::detail::fft(sp, false);
                     const double u = unit_pos(o > N ? o - N : 0, c.Nlen > 0 ? c.Nlen : b.size()), amt = clampd(p.amount.at(u), 0.0, 1.0);
                     for (size_t k = 0; k <= N / 2; ++k) {
                         // These two leave the phase alone, so they are plain gains.
@@ -230,7 +218,7 @@ namespace wauvio {
                         sp[k] = std::polar(mag, ph); if (k > 0 && k < N / 2) sp[N - k] = std::conj(sp[k]);
                     }
                     sp[N / 2] = std::complex<double>(sp[N / 2].real(), 0.0); sp[0] = std::complex<double>(sp[0].real(), 0.0);
-                    fft_inplace(sp, true);
+                    wauvio::detail::fft(sp, true);
                     for (size_t i = 0; i < N; ++i) out[o + i] += sp[i].real() * win[i];
                 }
                 for (size_t i = 0; i < b.size(); ++i) b[i] = static_cast<float>(out[N + i] / 1.5);     // Hann^2 overlap at hop N/4 sums to 1.5
