@@ -39,6 +39,10 @@ docs/getting-started.html|<strong>Wauvio @ note:</strong>
 docs/changelog.html|<title>What’s new (v@)
 docs/changelog.html|<h1>What’s new in Wauvio @</h1>
 END
+    # the version in this link makes browsers fetch the new sidebar after a release
+    for file in docs/*.html; do
+        grep -qF "nav.js?v=$v\"" "$file" || { echo "FAILED $file: expected \"nav.js?v=$v\""; bad=1; }
+    done
     return $bad
 }
 
