@@ -4,7 +4,7 @@
 <script>try{var t=localStorage.getItem("wauvio-docs:theme");if(t)document.documentElement.setAttribute("data-theme",t)}catch(e){}</script>
 <link rel="stylesheet" href="style.css"></head><body>
 <div class="layout">
-<nav class="side" id="sidebar" aria-label="Documentation"><noscript><a href="index.html">Documentation index</a></noscript></nav>
+<nav class="side" id="sidebar" aria-label="Documentation"><noscript><a href="./">Documentation index</a></noscript></nav>
 <main><div class="content wide">
 
 <section class="hero-card">
@@ -25,12 +25,12 @@
     <h1>Wauvio documentation</h1>
     <p class="hero-lead">A header-only C++17 audio engine: oscillators and DSP, 442 modeled instruments, an effects &amp; mastering suite, post-render file conversion, MIDI and SoundFont playback, a procedural composer, a 369-preset SFX engine, the Yune Japanese singing-voice synthesizer, and native Melovio Studio (<code>.mvp</code> / <code>.mvc</code>) interoperability.</p>
     <div class="hero-actions">
-      <a class="btn primary" href="getting-started.html">Get started</a>
-      <a class="btn" href="changelog.html">What’s new in 2.16.2</a>
-      <a class="btn" href="showcases.html">Listen to showcases</a>
+      <a class="btn primary" href="getting-started">Get started</a>
+      <a class="btn" href="changelog">What’s new in 2.16.2</a>
+      <a class="btn" href="showcases">Listen to showcases</a>
     </div>
     <div class="hero-stats">
-      <div><strong>10</strong><span>Modules</span></div>
+      <div><strong>12</strong><span>Modules</span></div>
       <div><strong>442</strong><span>Instruments</span></div>
       <div><strong>96</strong><span>Genre presets</span></div>
       <div><strong>369</strong><span>SFX presets</span></div>
@@ -41,51 +41,51 @@
 
 <h2>Explore modules</h2>
 <div class="mod-grid">
-  <a class="mod-card" data-tag="core" href="core.html">
+  <a class="mod-card" data-tag="core" href="core">
     <div class="mod-head"><strong>Core engine</strong><code>wauvio.hpp</code></div>
     <p>Buffers, band-limited oscillators, DAHDSR/ADSR envelopes, LFOs, filters, FM &amp; polyphony, unified <code>fx::Effect</code>/<code>Chain</code> &amp; basic FX, sequencing, WAV export, playback, and SSE FTZ/DAZ guards.</p>
   </a>
-  <a class="mod-card" data-tag="music-layer" href="ext.html">
+  <a class="mod-card" data-tag="music-layer" href="ext">
     <div class="mod-head"><strong>Music layer &amp; Files</strong><code>wauvio/ext.hpp</code></div>
     <p>Notes, dynamics, articulations, 442 modeled instruments, <code>SamplerInstrument</code>/loop slicer, unified <code>InstrumentRegistry</code>, <code>.winst</code> &amp; <code>.wgp</code> presets, arrangements, 96 genre presets, WAV rendering, and FFmpeg conversion.</p>
   </a>
-  <a class="mod-card" data-tag="fx" href="fx.html">
+  <a class="mod-card" data-tag="fx" href="fx">
     <div class="mod-head"><strong>FX &amp; Mastering</strong><code>wauvio/fx.hpp</code></div>
     <p>Parametric EQ, dynamics, sidechain &amp; tempo-synced modulation/delay, half-band oversampled saturation, FDN &amp; convolution reverb, LUFS/true-peak mastering, bus sidechaining, and one-pass stem mixer bridges.</p>
   </a>
-  <a class="mod-card" data-tag="midi" href="midi.html">
+  <a class="mod-card" data-tag="midi" href="midi">
     <div class="mod-head"><strong>MIDI layer</strong><code>wauvio/midi.hpp</code></div>
     <p>Track-bounded Standard MIDI File parser, SMPTE/tempo maps, General MIDI program resolution, O(1) genre restyling + <code>.wmgp</code> presets, multi-threaded rendering, stems, and MIDI export.</p>
   </a>
-  <a class="mod-card" data-tag="sf2" href="sf2.html">
+  <a class="mod-card" data-tag="sf2" href="sf2">
     <div class="mod-head"><strong>SoundFont (SF2)</strong><code>wauvio/sf2.hpp</code></div>
     <p>Hardened RIFF/SF2 parser and <code>IBankProvider</code> integration for loading <code>.sf2</code> sound banks directly into the MIDI resolver, music layer, and <code>.wscore</code>.</p>
   </a>
-  <a class="mod-card" data-tag="compose" href="compose.html">
+  <a class="mod-card" data-tag="compose" href="compose">
     <div class="mod-head"><strong>Compose engine</strong><code>wauvio/compose.hpp</code></div>
     <p>Procedural composer: keys, chords, voice-leading, progressions, motifs, melodies, multi-section songs, <code>.wcp</code> packs (10 bundled), MIDI export, and mastered output.</p>
   </a>
-  <a class="mod-card" data-tag="sfx" href="sfx.html">
+  <a class="mod-card" data-tag="sfx" href="sfx">
     <div class="mod-head"><strong>SFX engine</strong><code>wauvio/sfx.hpp</code></div>
     <p>Recipe-based sound-effect synthesizer, trajectories, multi-layer composites, 369 presets across 22 categories, external <code>.wsfx</code> presets/recipes, and CLI tool.</p>
   </a>
-  <a class="mod-card" data-tag="score" href="score.html">
+  <a class="mod-card" data-tag="score" href="score">
     <div class="mod-head"><strong>Score DSL</strong><code>wauvio/score.hpp</code></div>
     <p>Compact <code>.wscore</code> DSL: tempo ramps, automation, <code>compose</code> hooks, Euclidean drums, SF2/sampler/sidechain tracks, Yune V3 vocals, watermarked stems, and bidirectional <code>.mvp</code> &amp; <code>.mid</code> interop.</p>
   </a>
-  <a class="mod-card" data-tag="analyze" href="analyze.html">
+  <a class="mod-card" data-tag="analyze" href="analyze">
     <div class="mod-head"><strong>Analysis &amp; MIR</strong><code>wauvio/analyze.hpp</code></div>
     <p>Zero-dependency FFT/STFT, real-time BS.1770 LUFS &amp; true-peak metering, FFT-accelerated YIN/pYIN pitch &amp; note segmentation, SuperFlux onset/BPM/beat tracking, and HPCP chord &amp; key detection.</p>
   </a>
-  <a class="mod-card" data-tag="stream" href="stream.html">
+  <a class="mod-card" data-tag="stream" href="stream">
     <div class="mod-head"><strong>Real-Time Streaming</strong><code>wauvio/stream.hpp</code></div>
     <p>Lock-free DAW-style block-streaming engine (<code>StreamEngine</code>, <code>StreamingVoicePool</code>) with live MIDI auditioning, transport/looping, live <code>RealTimeMeter</code> taps, and one-pass watermarked stem export.</p>
   </a>
-  <a class="mod-card" data-tag="vocal" href="vocal.html">
+  <a class="mod-card" data-tag="vocal" href="vocal">
     <div class="mod-head"><strong>Vocal engine (Yune)</strong><code>wauvio/vocal.hpp</code></div>
     <p>Japanese singing-voice engine led by <strong><code>v3</code> (Yune 3.10, recommended)</strong> with native-style vocal elision, kanji/ruby lyrics, personas, ensembles, and vocal FX — plus legacy <code>v1</code>–<code>v2</code> and optional <code>v4</code> hybrid spectral voicebanks.</p>
   </a>
-  <a class="mod-card" data-tag="melovio" href="melovio.html">
+  <a class="mod-card" data-tag="melovio" href="melovio">
     <div class="mod-head"><strong>Melovio Studio</strong><code>wauvio/melovio.hpp</code></div>
     <p>Load, headlessly render, and export Melovio Studio <code>.mvp</code> projects (including bidirectional <code>.wscore</code> ↔ <code>.mvp</code>) and <code>.mvc</code> derived voicebanks powered by header-only <code>Cask.hpp</code>.</p>
   </a>
@@ -93,21 +93,22 @@
 
 <h2>Start here</h2>
 <ul>
-<li><a href="getting-started.html">Getting started</a> — requirements, including headers, compiling, first sounds.</li>
-<li><a href="guide-concepts.html">Concepts for beginners</a> — the handful of ideas behind everything, plus troubleshooting.</li>
-<li>Guides with runnable examples: <a href="guide-core.html">Core</a>, <a href="guide-music.html">Music layer</a>, <a href="guide-fx.html">FX</a>, <a href="guide-midi.html">MIDI &amp; SoundFont</a>, <a href="guide-compose.html">Compose</a>, <a href="guide-sfx.html">SFX</a>, <a href="guide-vocal.html">Vocal</a>.</li>
-<li><a href="score.html">Score DSL (<code>.wscore</code>)</a> — sketch multi-track songs, Euclidean drums, FX, SFX, and Yune vocals in compact text scores.</li>
-<li><a href="presets.html">Preset formats &amp; compile-time diet</a> — external <code>.winst</code>, <code>.wsfx</code>, <code>.wgp</code>, and <code>.wmgp</code> presets, unified <code>InstrumentRegistry</code>, and opt-in build switches.</li>
-<li><a href="ext-files.html">File conversion (<code>wauvio/ext/files</code>)</a> — convert rendered WAV files to MP3, FLAC, AAC/M4A, Ogg, Opus, AIFF, ALAC, and WebM.</li>
-<li><a href="melovio.html">Melovio Studio (<code>wauvio/melovio.hpp</code>)</a> — load, render, and export <code>.mvp</code> projects and <code>.mvc</code> derived voicebanks.</li>
-<li><a href="changelog.html">What’s new in 2.16.2</a> — new modules, behavioral fixes, and engine hardening.</li>
-<li><a href="tools.html">Tools</a> — audition and code-generation programs shipped with the library.</li>
-<li><a href="architecture.html">Architecture</a> — modules, namespaces, and how they depend on each other.</li>
+<li><a href="getting-started">Getting started</a> — requirements, including headers, compiling, first sounds.</li>
+<li><a href="guide-concepts">Concepts for beginners</a> — the handful of ideas behind everything, plus troubleshooting.</li>
+<li>Guides with runnable examples: <a href="guide-core">Core</a>, <a href="guide-music">Music layer</a>, <a href="guide-fx">FX</a>, <a href="guide-midi">MIDI &amp; SoundFont</a>, <a href="guide-compose">Compose</a>, <a href="guide-sfx">SFX</a>, <a href="guide-vocal">Vocal</a>.</li>
+<li><a href="score">Score DSL (<code>.wscore</code>)</a> — sketch multi-track songs, Euclidean drums, FX, SFX, and Yune vocals in compact text scores.</li>
+<li><a href="presets">Preset formats &amp; compile-time diet</a> — external <code>.winst</code>, <code>.wsfx</code>, <code>.wgp</code>, and <code>.wmgp</code> presets, unified <code>InstrumentRegistry</code>, and opt-in build switches.</li>
+<li><a href="ext-files">File conversion (<code>wauvio/ext/files</code>)</a> — convert rendered WAV files to MP3, FLAC, AAC/M4A, Ogg, Opus, AIFF, ALAC, and WebM.</li>
+<li><a href="melovio">Melovio Studio (<code>wauvio/melovio.hpp</code>)</a> — load, render, and export <code>.mvp</code> projects and <code>.mvc</code> derived voicebanks.</li>
+<li><a href="verify">Verify audio</a> — check a song or clip for Wauvio’s watermark, right in the browser.</li>
+<li><a href="changelog">What’s new in 2.16.2</a> — every change, newest release first.</li>
+<li><a href="tools">Tools</a> — audition and code-generation programs shipped with the library.</li>
+<li><a href="architecture">Architecture</a> — modules, namespaces, and how they depend on each other.</li>
 </ul>
 
 <h2>About this documentation</h2>
 <p>The <strong>guides</strong> contain 48 complete example programs (downloadable from the <code>examples/</code> folder), compiled against <strong>Wauvio 2.16.2</strong>. The reference pages document the exact C++17 public APIs, behavior notes, and performance characteristics. The Wauvio engine source code is licensed under GPL-3.0; all official voicebanks are licensed separately under the proprietary <code>VOICEBANK_EULA.md</code> (the repository’s GPL-3.0 license does not apply to voicebanks).</p>
 
-<div class="pager"><span></span><a class="r" href="getting-started.html"><small>Next</small>Getting started</a></div></div><aside class="toc" id="toc" aria-label="On this page"></aside></main>
+<div class="pager"><span></span><a class="r" href="getting-started"><small>Next</small>Getting started</a></div></div><aside class="toc" id="toc" aria-label="On this page"></aside></main>
 </div>
 <script src="nav.js?v=2.16.2"></script></body></html>

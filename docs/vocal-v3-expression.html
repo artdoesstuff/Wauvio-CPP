@@ -4,9 +4,9 @@
 <script>try{var t=localStorage.getItem("wauvio-docs:theme");if(t)document.documentElement.setAttribute("data-theme",t)}catch(e){}</script>
 <link rel="stylesheet" href="style.css"></head><body>
 <div class="layout">
-<nav class="side" id="sidebar" aria-label="Documentation"><noscript><a href="index.html">Documentation index</a></noscript></nav>
+<nav class="side" id="sidebar" aria-label="Documentation"><noscript><a href="./">Documentation index</a></noscript></nav>
 <main><div class="content"><div class="crumbs">Vocal engine (wauvio/vocal)</div><h1>v3 — Expression, ornaments and events</h1>
-<div class="tryit"><strong>See it in action:</strong> <a href="guide-vocal.html#vocal_03_speech_events">Speech and non-lexical sounds</a> &middot; <a href="guide-vocal.html#vocal_02_expressive">Make it expressive</a></div>
+<div class="tryit"><strong>See it in action:</strong> <a href="guide-vocal#vocal_03_speech_events">Speech and non-lexical sounds</a> &middot; <a href="guide-vocal#vocal_02_expressive">Make it expressive</a></div>
 <h2>Ornaments</h2>
 <p><code>make_ornament(name, dur, depth)</code> returns a bend curve (semitones vs seconds from note start). Names: <code>fall, doit, shakuri, scoop_in, kobushi, turn, trill, mordent</code>. <code>depth</code> scales size; unknown names return an empty curve. Apply with <code>NoteRef::ornament()</code>.</p>
 <h2>Humanisation and auto-expression</h2>
@@ -98,8 +98,9 @@ inline std::vector&lt;std::string&gt; event_kinds()
 /// hum/hmm accept only "", "hmm", "hm?" and "mhm"; laugh/giggle also accept "kusu".
 inline std::vector&lt;std::string&gt; diagnose_event(const EventSpec&amp; sp)
 // Expands one event note into ordinary notes. Returns an empty list for an unknown kind.
-inline std::vector&lt;SynthNote&gt; expand_event(const SynthNote&amp; par, const EventSpec&amp; sp, uint32_t seed)</code></pre>
+inline std::vector&lt;SynthNote&gt; expand_event(const SynthNote&amp; par, const EventSpec&amp; sp, uint32_t seed,
+                                           const VoiceModel* vm = nullptr)</code></pre>
 </section>
-<div class="pager"><a href="vocal-lyrics.html"><small>Previous</small>Lyric input (kana, romaji, phonemes)</a><a class="r" href="vocal-v3-voices.html"><small>Next</small>v3 — Voices, personas and voicebanks</a></div></div><aside class="toc" id="toc" aria-label="On this page"></aside></main>
+<div class="pager"><a href="vocal-lyrics"><small>Previous</small>Lyric input (kana, romaji, phonemes)</a><a class="r" href="vocal-v3-voices"><small>Next</small>v3 — Voices, personas and voicebanks</a></div></div><aside class="toc" id="toc" aria-label="On this page"></aside></main>
 </div>
 <script src="nav.js?v=2.16.2"></script></body></html>

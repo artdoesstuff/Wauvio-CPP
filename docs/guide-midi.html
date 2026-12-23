@@ -4,7 +4,7 @@
 <script>try{var t=localStorage.getItem("wauvio-docs:theme");if(t)document.documentElement.setAttribute("data-theme",t)}catch(e){}</script>
 <link rel="stylesheet" href="style.css"></head><body>
 <div class="layout">
-<nav class="side" id="sidebar" aria-label="Documentation"><noscript><a href="index.html">Documentation index</a></noscript></nav>
+<nav class="side" id="sidebar" aria-label="Documentation"><noscript><a href="./">Documentation index</a></noscript></nav>
 <main><div class="content"><div class="crumbs">Guides &amp; examples</div><h1>MIDI &amp; SoundFont guide</h1>
 <p>Wauvio reads Standard MIDI Files and plays each part with an instrument chosen from the General MIDI program number. You can override any choice, restyle the whole piece with a genre preset, export stems, or use a SoundFont. Include <code>wauvio/midi.hpp</code>.</p><p>The examples first write a tiny MIDI file so they run on their own; replace that with your own <code>.mid</code>.</p><pre><code>g++ -std=c++17 -O2 -I/path/to/wauvio-repo NAME.cpp -o NAME &amp;&amp; ./NAME</code></pre><h2 id="midi_01_load_and_render">1. Load and render a MIDI file</h2><p><code>load_midi</code> returns a <code>MidiMusic</code> containing one part per track or channel. Each part already has an instrument; <code>render</code> mixes them to a WAV.</p><pre><code>// Load a MIDI file, render it with Wauvio&#x27;s built-in General MIDI instruments, and save a WAV.
 #include &quot;wauvio/midi.hpp&quot;
@@ -79,7 +79,7 @@ int main() {
 
     song.clearGenre();                                  // back to the file as loaded
     render(song, &quot;midi_03_genre_original.wav&quot;);
-}</code></pre><p class="muted"><a href="examples/midi_03_genre.cpp" download>Download midi_03_genre.cpp</a></p><p><strong>Try this:</strong> set <code>allow_instrumentation = false</code> to keep your instruments and change only the performance.</p><h2 id="midi_04_stems_and_export">4. Stems and writing MIDI</h2><p><code>render_stems</code> writes one WAV per part for mixing elsewhere (or feed parts to the <a href="fx-mixer.html"><code>Mixer</code></a> with <code>mixer_from_midi</code>). <code>save_midi</code> writes the score back out.</p><pre><code>// Export one WAV per part (stems) for use in a DAW, and write the (possibly edited) score back out as MIDI.
+}</code></pre><p class="muted"><a href="examples/midi_03_genre.cpp" download>Download midi_03_genre.cpp</a></p><p><strong>Try this:</strong> set <code>allow_instrumentation = false</code> to keep your instruments and change only the performance.</p><h2 id="midi_04_stems_and_export">4. Stems and writing MIDI</h2><p><code>render_stems</code> writes one WAV per part for mixing elsewhere (or feed parts to the <a href="fx-mixer"><code>Mixer</code></a> with <code>mixer_from_midi</code>). <code>save_midi</code> writes the score back out.</p><pre><code>// Export one WAV per part (stems) for use in a DAW, and write the (possibly edited) score back out as MIDI.
 #include &quot;wauvio/midi.hpp&quot;
 using namespace wauvio;
 
@@ -117,7 +117,7 @@ int main(int argc, char** argv) {
     opts.resolver.set_bank_provider(sf);                         // SF2 presets now win over the built-in instruments
     auto song = midi::track::load_midi(argv[2], opts);
     render(song, &quot;midi_05_soundfont.wav&quot;);
-}</code></pre><p class="muted"><a href="examples/midi_05_soundfont.cpp" download>Download midi_05_soundfont.cpp</a></p><p><strong>Try this:</strong> combine with <code>override_channel</code> to keep one part on a built-in instrument. More on the format: <a href="sf2.html">SoundFont reference</a>.</p><h2>Next</h2><p>Process the result in the <a href="guide-fx.html">FX guide</a>, or add a sung vocal line from the <a href="guide-vocal.html">Vocal guide</a>.</p>
-<div class="pager"><a href="guide-fx.html"><small>Previous</small>FX guide</a><a class="r" href="guide-compose.html"><small>Next</small>Compose guide</a></div></div><aside class="toc" id="toc" aria-label="On this page"></aside></main>
+}</code></pre><p class="muted"><a href="examples/midi_05_soundfont.cpp" download>Download midi_05_soundfont.cpp</a></p><p><strong>Try this:</strong> combine with <code>override_channel</code> to keep one part on a built-in instrument. More on the format: <a href="sf2">SoundFont reference</a>.</p><h2>Next</h2><p>Process the result in the <a href="guide-fx">FX guide</a>, or add a sung vocal line from the <a href="guide-vocal">Vocal guide</a>.</p>
+<div class="pager"><a href="guide-fx"><small>Previous</small>FX guide</a><a class="r" href="guide-compose"><small>Next</small>Compose guide</a></div></div><aside class="toc" id="toc" aria-label="On this page"></aside></main>
 </div>
 <script src="nav.js?v=2.16.2"></script></body></html>

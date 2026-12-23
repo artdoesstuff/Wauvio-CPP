@@ -4,22 +4,22 @@
 <script>try{var t=localStorage.getItem("wauvio-docs:theme");if(t)document.documentElement.setAttribute("data-theme",t)}catch(e){}</script>
 <link rel="stylesheet" href="style.css"></head><body>
 <div class="layout">
-<nav class="side" id="sidebar" aria-label="Documentation"><noscript><a href="index.html">Documentation index</a></noscript></nav>
+<nav class="side" id="sidebar" aria-label="Documentation"><noscript><a href="./">Documentation index</a></noscript></nav>
 <main><div class="content"><div class="crumbs">Vocal engine (wauvio/vocal)</div><h1>v2 — differences from v1</h1>
 
-<p>Namespace <code>wauvio::vocal::v2</code>, header <code>vocal/v2.hpp</code>, sources in <code>vocal/yune-v2/</code>. v2 is a direct upgrade of <a href="vocal-v1.html">v1</a>: the same synthesiser and the same <code>Singer</code>/<code>NoteRef</code> shape, extended with voice profiles and a layer of expression controls. It is <strong>not</strong> the current engine: <a href="vocal.html">v3</a> reworks the articulation and adds streaming and ensembles, and is the one to use for new work. This page lists only what v2 changes relative to v1.</p>
+<p>Namespace <code>wauvio::vocal::v2</code>, header <code>vocal/v2.hpp</code>, sources in <code>vocal/yune-v2/</code>. v2 is a direct upgrade of <a href="vocal-v1">v1</a>: the same synthesiser and the same <code>Singer</code>/<code>NoteRef</code> shape, extended with voice profiles and a layer of expression controls. It is <strong>not</strong> the current engine: <a href="vocal">v3</a> reworks the articulation and adds streaming and ensembles, and is the one to use for new work. This page lists only what v2 changes relative to v1.</p>
 <div class="note"><strong>Reading guide.</strong> The concepts v2 introduced (Style expression fields, personas, lanes, events, <code>.wvc</code> voicebanks) are documented in full on the v3 pages, since v3 keeps them. Links below point there; each item is marked as introduced in v2.</div>
 <h2>Compatible with v1</h2>
 <ul>
 <li>Same <code>Singer</code> score-building API (<code>note</code>, <code>note_sec</code>, <code>note_at</code>, <code>rest</code>, <code>style()</code>, <code>parse_options()</code>, <code>seed</code>, <code>phrase_pitch_curve</code>, MIDI loading, <code>render</code>/<code>render_stereo</code>/<code>save</code>) and the same <code>NoteRef</code> setters.</li>
 <li>All new <code>Style</code> fields default to “off”, so a default <code>Style</code> renders as v1 does.</li>
-<li>Kanji lyrics (ruby, dictionary, diagnostics) were later added to v1, v2 and v3 alike; see <a href="vocal-lyrics.html#kanji">Kanji</a>.</li>
+<li>Kanji lyrics (ruby, dictionary, diagnostics) were later added to v1, v2 and v3 alike; see <a href="vocal-lyrics#kanji">Kanji</a>.</li>
 <li>Same limits as v1: a <code>NoteRef</code> is valid only until the next note is added (notes are in a <code>std::vector</code>), and there is no streaming render.</li>
 </ul>
 <h2>Added in v2</h2>
 <h3>Voices</h3>
 <ul>
-<li><strong>Voice profiles.</strong> v1 has one hard-wired voice; v2 adds <code>VoiceProfile</code> (model, default look, lyric defaults, personas, recommended <code>natural</code> strength), <code>Singer::set_profile()</code> and a <code>Singer(VoiceProfile)</code> constructor. <code>Singer()</code> defaults to Yune. <code>SingerInstrument</code> gains a <code>profile</code> member (replacing v1’s <code>voice_model</code>). See <a href="vocal-v3-voices.html">Voices, personas and voicebanks</a>.</li>
+<li><strong>Voice profiles.</strong> v1 has one hard-wired voice; v2 adds <code>VoiceProfile</code> (model, default look, lyric defaults, personas, recommended <code>natural</code> strength), <code>Singer::set_profile()</code> and a <code>Singer(VoiceProfile)</code> constructor. <code>Singer()</code> defaults to Yune. <code>SingerInstrument</code> gains a <code>profile</code> member (replacing v1’s <code>voice_model</code>). See <a href="vocal-v3-voices">Voices, personas and voicebanks</a>.</li>
 <li><strong>Five bundled <code>.wvc</code> voicebanks:</strong> <code>yune</code>, <code>yune-old</code>, <code>reiha</code>, <code>koharu</code>, <code>itsuki</code> (v3 later adds <code>mio</code> and <code>akari</code>), loaded from disk via <code>make_voice()</code>.</li>
 <li><strong><code>.wvc</code> voicebanks</strong> — export/load voices as text (<code>save_profile</code>, <code>load_profile</code>, <code>make_voice</code>); shipped in <code>yune-v2/voicebanks/</code>.</li>
 <li><strong>Personas</strong> — named, bounded variations of a voice’s look (<code>PersonaLibrary</code>, <code>Singer::persona</code>, <code>persona_blend</code>, <code>persona_lane</code>, per-note <code>persona</code>/<code>persona_morph</code>).</li>
@@ -27,10 +27,10 @@
 </ul>
 <h3>Expression</h3>
 <ul>
-<li><strong>New <code>Style</code> fields</strong> (<a href="vocal-v3-style.html">Style</a>): <code>formant_shift</code>, <code>mouth_open</code>, <code>growl</code>, <code>tremor</code>/<code>tremor_rate</code>, <code>fry</code>, <code>air</code>, <code>reg</code>/<code>reg_auto</code>, <code>glottal_onset</code>, <code>pitch_loud</code>, <code>pitch_snap</code>, <code>undershoot</code>, <code>porta_interval</code>, <code>exit_fall_min</code>, <code>bidakuon</code>, <code>n_nasalize</code>, <code>mumble</code>, <code>transition_speed</code>, <code>vv_glide</code>, <code>devoice_max</code>, <code>mora_weighting</code>, <code>glottal_final</code>, <code>grit</code>, <code>natural</code>. In v2, <code>n_nasalize</code> and <code>mora_weighting</code> default to 0 (off).</li>
+<li><strong>New <code>Style</code> fields</strong> (<a href="vocal-v3-style">Style</a>): <code>formant_shift</code>, <code>mouth_open</code>, <code>growl</code>, <code>tremor</code>/<code>tremor_rate</code>, <code>fry</code>, <code>air</code>, <code>reg</code>/<code>reg_auto</code>, <code>glottal_onset</code>, <code>pitch_loud</code>, <code>pitch_snap</code>, <code>undershoot</code>, <code>porta_interval</code>, <code>exit_fall_min</code>, <code>bidakuon</code>, <code>n_nasalize</code>, <code>mumble</code>, <code>transition_speed</code>, <code>vv_glide</code>, <code>devoice_max</code>, <code>mora_weighting</code>, <code>glottal_final</code>, <code>grit</code>, <code>natural</code>. In v2, <code>n_nasalize</code> and <code>mora_weighting</code> default to 0 (off).</li>
 <li><strong>Automation lanes</strong> (<code>lane</code>, per note and Singer-wide) over named channels, plus <code>phrase_arc</code>.</li>
 <li><strong>NoteRef additions:</strong> <code>growl</code>, <code>tremor</code>, <code>fry</code>, <code>breathy</code>, <code>falsetto</code>, <code>formant_shift</code>, <code>mouth_open</code>, <code>hard_onset</code>, <code>ornament</code>, <code>lane</code>, <code>persona</code>, <code>persona_morph</code>.</li>
-<li><strong>Humanisation:</strong> <code>humanize()</code>, <code>natural()</code>, <code>auto_expression()</code> (<a href="vocal-v3-expression.html">Expression</a>).</li>
+<li><strong>Humanisation:</strong> <code>humanize()</code>, <code>natural()</code>, <code>auto_expression()</code> (<a href="vocal-v3-expression">Expression</a>).</li>
 <li><strong>Ornaments:</strong> fall, doit, shakuri, scoop_in, kobushi, turn, trill, mordent.</li>
 <li><strong>Mic model</strong> (<code>mic.hpp</code>): proximity, air, de-esser, mouth noise.</li>
 </ul>
@@ -41,17 +41,17 @@
 </ul>
 <h3>Lyrics</h3>
 <ul>
-<li><strong>Phoneme input</strong> <code>{k a n a}</code> with <code>*strength</code> and <code>@weight</code> overrides, time weights <code>さ[0.7]ん[0.3]</code>, the <code>cute</code> parse option, and the [ŋ] sound (<code>ng</code>) (<a href="vocal-lyrics.html">Lyric input</a>).</li>
+<li><strong>Phoneme input</strong> <code>{k a n a}</code> with <code>*strength</code> and <code>@weight</code> overrides, time weights <code>さ[0.7]ん[0.3]</code>, the <code>cute</code> parse option, and the [ŋ] sound (<code>ng</code>) (<a href="vocal-lyrics">Lyric input</a>).</li>
 </ul>
 <h3>Diagnostics and tools</h3>
 <ul>
 <li><code>Singer::diagnostics()</code>.</li>
-<li>New <code>tools/voice_tool.cpp</code> and <code>tools/listen.cpp</code>; <code>sing_score</code> gains the score commands for the new features (<a href="vocal-tools.html">Tools</a>).</li>
+<li>New <code>tools/voice_tool.cpp</code> and <code>tools/listen.cpp</code>; <code>sing_score</code> gains the score commands for the new features (<a href="vocal-tools">Tools</a>).</li>
 </ul>
 <h2>Still not in v2 (added by v3)</h2>
-<p>Streaming render (<code>VoiceStream</code>), <code>Ensemble</code>, <code>transposed()</code>/<code>doubled()</code>, consonant locus equations and coarticulation, Tokyo pitch accent in <code>say()</code>, the <code>particles</code> option, the [v] consonant, the new vibrato controls (<code>vib_am</code>, <code>vib_shape</code>, <code>vib_accel</code>), the FX chain, extra voices, and a stable <code>NoteRef</code> (<code>std::deque</code> storage). See <a href="vocal.html">the overview</a> for the full comparison.</p>
+<p>Streaming render (<code>VoiceStream</code>), <code>Ensemble</code>, <code>transposed()</code>/<code>doubled()</code>, consonant locus equations and coarticulation, Tokyo pitch accent in <code>say()</code>, the <code>particles</code> option, the [v] consonant, the new vibrato controls (<code>vib_am</code>, <code>vib_shape</code>, <code>vib_accel</code>), the FX chain, extra voices, and a stable <code>NoteRef</code> (<code>std::deque</code> storage). See <a href="vocal">the overview</a> for the full comparison.</p>
 <h2>API listing (files new or changed in v2)</h2>
-<p class="muted">Declarations for the v2 headers that did not exist in v1, plus the changed <code>singer.hpp</code>. Unchanged-in-spirit files (<code>japanese</code>, <code>pitch</code>, <code>synth</code>) are in the <a href="vocal-v1.html">v1 listing</a> and the v3 pages.</p>
+<p class="muted">Declarations for the v2 headers that did not exist in v1, plus the changed <code>singer.hpp</code>. Unchanged-in-spirit files (<code>japanese</code>, <code>pitch</code>, <code>synth</code>) are in the <a href="vocal-v1">v1 listing</a> and the v3 pages.</p>
 <section class="file" id="wauvio-vocal-yune-v2-singer-hpp"><h3><code>wauvio/vocal/yune-v2/singer.hpp</code></h3>
 <h4 id="wauvio-vocal-yune-v2-singer-hpp-wauvio-vocal-v2-free-functions-constants-and-aliases"><span class="ns">wauvio::vocal::v2::</span>Free functions, constants and aliases</h4>
 <pre><code>class Singer;</code></pre>
@@ -151,7 +151,7 @@ public:
     const std::vector&lt;SynthNote&gt;&amp; notes() const { return notes_; }
     double cursor() const { return cursor_; }
     double ticks_to_sec(int ticks) const { return static_cast&lt;double&gt;(ticks) / ppq_ * 60.0 / bpm_; }
-    // Debug/listening hook: when set (tests/wavtap.hpp), every finished render is passed to it.
+    // Debug/listening hook: when set, every finished render is passed to it.
     using TapFn = std::function&lt;void(const Buffer&amp;, int)&gt;;
     static TapFn&amp; render_tap() { static TapFn f; return f; }
     Buffer render(int sample_rate = 0) const
@@ -375,6 +375,6 @@ inline std::vector&lt;SynthNote&gt; expand_event(const SynthNote&amp; par, const
             // "yune" -&gt; loads voicebanks/voice-yune.wvc (or yune.wvc); anything else is read as a .wvc file path.
             inline bool make_voice(const std::string&amp; id_or_path, VoiceProfile&amp; out, std::string* err = nullptr);</code></pre>
 </section><p class="muted">External voicebanks under <code>wauvio/vocal/yune-v2/voicebanks/</code>: <code>voice-itsuki.wvc</code>, <code>voice-koharu.wvc</code>, <code>voice-reiha.wvc</code>, <code>voice-yune-old.wvc</code>, <code>voice-yune.wvc</code> (licensed separately under <code>VOICEBANK_EULA.md</code>).</p>
-<div class="pager"><a href="vocal-v4.html"><small>Previous</small>v4 — Hybrid spectral engine (optional)</a><a class="r" href="vocal-v1.html"><small>Next</small>v1 — the original singer</a></div></div><aside class="toc" id="toc" aria-label="On this page"></aside></main>
+<div class="pager"><a href="vocal-v4"><small>Previous</small>v4 — Hybrid spectral engine (optional)</a><a class="r" href="vocal-v1"><small>Next</small>v1 — the original singer</a></div></div><aside class="toc" id="toc" aria-label="On this page"></aside></main>
 </div>
 <script src="nav.js?v=2.16.2"></script></body></html>

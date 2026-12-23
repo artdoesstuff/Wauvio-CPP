@@ -4,10 +4,10 @@
 <script>try{var t=localStorage.getItem("wauvio-docs:theme");if(t)document.documentElement.setAttribute("data-theme",t)}catch(e){}</script>
 <link rel="stylesheet" href="style.css"></head><body>
 <div class="layout">
-<nav class="side" id="sidebar" aria-label="Documentation"><noscript><a href="index.html">Documentation index</a></noscript></nav>
+<nav class="side" id="sidebar" aria-label="Documentation"><noscript><a href="./">Documentation index</a></noscript></nav>
 <main><div class="content"><div class="crumbs">Core engine (wauvio/core)</div><h1>mod.hpp — LFO and automation</h1>
 
-<p>Namespace <code>wauvio::mod</code>.</p><div class="tryit"><strong>See it in action:</strong> <a href="guide-core.html#core_02_filter_sweep">A filter sweep with automation</a> &middot; <a href="guide-core.html#core_08_sample_by_sample">Under the hood: sample by sample</a></div>
+<p>Namespace <code>wauvio::mod</code>.</p><div class="tryit"><strong>See it in action:</strong> <a href="guide-core#core_02_filter_sweep">A filter sweep with automation</a> &middot; <a href="guide-core#core_08_sample_by_sample">Under the hood: sample by sample</a></div>
 <h2>LFO</h2>
 <p>Enums: <code>LFOShape { Sine, Triangle, Square, SampleHold }</code> and <code>LFOTarget { Pitch, Amplitude, FilterCutoff, Pan }</code>. Fields: <code>shape</code>, <code>target</code>, <code>rate_hz</code> (4), <code>depth</code> (0.5), <code>phase_off</code>. <code>tick(sample_rate)</code> returns a value in [-1, 1]; <code>modulate(sample_rate)</code> returns it scaled by <code>depth</code>. <code>SampleHold</code> picks a new random value each phase wrap using a fixed internal seed, so it is deterministic. The <code>target</code> field is a label for the caller: the LFO does not itself modify any other object.</p>
 <h2>Automation</h2>
@@ -61,6 +61,6 @@ inline Buffer apply_filter_automation(const Buffer&amp; src,
 </code></pre>
 </section>
 <div class="note"><strong>v2.10.0 updates:</strong> <code>apply_volume_automation()</code> and <code>apply_filter_automation()</code> evaluate breakpoints in linear <em>O(N + M)</em> time and skip redundant filter coefficient rebuilds on flat segments.</div>
-<div class="pager"><a href="core-env.html"><small>Previous</small>env.hpp — envelopes</a><a class="r" href="core-filter.html"><small>Next</small>filter.hpp — filters and EQ</a></div></div><aside class="toc" id="toc" aria-label="On this page"></aside></main>
+<div class="pager"><a href="core-env"><small>Previous</small>env.hpp — envelopes</a><a class="r" href="core-filter"><small>Next</small>filter.hpp — filters and EQ</a></div></div><aside class="toc" id="toc" aria-label="On this page"></aside></main>
 </div>
 <script src="nav.js?v=2.16.2"></script></body></html>

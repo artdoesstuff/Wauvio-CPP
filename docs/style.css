@@ -131,6 +131,15 @@ aside.toc{width:var(--toc);flex:none;position:sticky;top:92px;align-self:flex-st
   background:var(--accent-soft);color:var(--accent);font-weight:600;
   box-shadow:inset 3px 0 0 var(--accent);
 }
+/* the one link above the groups */
+.navtop{
+  display:flex;align-items:center;gap:10px;margin-bottom:8px;padding:9px 12px;border-radius:10px;
+  border:1px solid color-mix(in srgb,var(--accent) 32%,var(--line));background:var(--accent-soft);
+  color:var(--accent);font-weight:600;text-decoration:none;transition:.15s;
+}
+.navtop svg{width:18px;height:18px;flex:none;stroke:currentColor;fill:none;stroke-width:2.1;stroke-linecap:round;stroke-linejoin:round}
+.navtop:hover{border-color:var(--accent)}
+.navtop.cur{box-shadow:inset 3px 0 0 var(--accent)}
 .nores{display:none;padding:10px;color:var(--muted)}
 
 /* hero & home module cards */

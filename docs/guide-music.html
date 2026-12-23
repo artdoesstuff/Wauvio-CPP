@@ -4,9 +4,9 @@
 <script>try{var t=localStorage.getItem("wauvio-docs:theme");if(t)document.documentElement.setAttribute("data-theme",t)}catch(e){}</script>
 <link rel="stylesheet" href="style.css"></head><body>
 <div class="layout">
-<nav class="side" id="sidebar" aria-label="Documentation"><noscript><a href="index.html">Documentation index</a></noscript></nav>
+<nav class="side" id="sidebar" aria-label="Documentation"><noscript><a href="./">Documentation index</a></noscript></nav>
 <main><div class="content"><div class="crumbs">Guides &amp; examples</div><h1>Music layer guide</h1>
-<p>The music layer adds instruments you can write for like a composer: MIDI note numbers, dynamics (<code>p</code>, <code>mf</code>, <code>f</code>…), articulations and 440+ ready-made instruments in <code>wauvio::instruments</code>. Include <code>wauvio/ext.hpp</code>. Browse the <a href="ext-instruments.html">instrument catalog</a> for names.</p><pre><code>g++ -std=c++17 -O2 -I/path/to/wauvio-repo NAME.cpp -o NAME &amp;&amp; ./NAME</code></pre><h2 id="music_01_melody">1. A melody</h2><p>A <code>Melody</code> is a list of notes <code>{midi, seconds, dynamics, articulation}</code>. Add it to an <code>Arrangement</code> with an instrument, and <code>render</code> writes the WAV. Effects like reverb attach to the instrument.</p><pre><code>// A melody with MIDI note numbers, dynamics and articulations.
+<p>The music layer adds instruments you can write for like a composer: MIDI note numbers, dynamics (<code>p</code>, <code>mf</code>, <code>f</code>…), articulations and 440+ ready-made instruments in <code>wauvio::instruments</code>. Include <code>wauvio/ext.hpp</code>. Browse the <a href="ext-instruments">instrument catalog</a> for names.</p><pre><code>g++ -std=c++17 -O2 -I/path/to/wauvio-repo NAME.cpp -o NAME &amp;&amp; ./NAME</code></pre><h2 id="music_01_melody">1. A melody</h2><p>A <code>Melody</code> is a list of notes <code>{midi, seconds, dynamics, articulation}</code>. Add it to an <code>Arrangement</code> with an instrument, and <code>render</code> writes the WAV. Effects like reverb attach to the instrument.</p><pre><code>// A melody with MIDI note numbers, dynamics and articulations.
 #include &quot;wauvio/ext.hpp&quot;
 using namespace wauvio;
 using music::Dynamics;
@@ -109,7 +109,7 @@ int main() {
     StereoBuffer loop = kit.render_pattern(hits, 4.5, music::Dynamics::f);
     normalize(loop);
     save_wav_stereo(loop, &quot;music_04_drum_kit.wav&quot;);
-}</code></pre><p class="muted"><a href="examples/music_04_drum_kit.cpp" download>Download music_04_drum_kit.cpp</a></p><p><strong>Try this:</strong> swap the kit for another one from the catalog’s “Drum kits” section.</p><h2 id="music_05_custom_instrument">5. Design your own instrument</h2><p>Modeled instruments are defined by a <code>TimbreRecipe</code>: oscillator shapes, envelope, filter, vibrato and more. Subclass a family (<code>SynthInstrument</code>, <code>KeyboardInstrument</code>…) and set fields in the constructor. See the <a href="ext-modeling.html">full field list</a>.</p><pre><code>// Design your own modeled instrument by changing its TimbreRecipe.
+}</code></pre><p class="muted"><a href="examples/music_04_drum_kit.cpp" download>Download music_04_drum_kit.cpp</a></p><p><strong>Try this:</strong> swap the kit for another one from the catalog’s “Drum kits” section.</p><h2 id="music_05_custom_instrument">5. Design your own instrument</h2><p>Modeled instruments are defined by a <code>TimbreRecipe</code>: oscillator shapes, envelope, filter, vibrato and more. Subclass a family (<code>SynthInstrument</code>, <code>KeyboardInstrument</code>…) and set fields in the constructor. See the <a href="ext-modeling">full field list</a>.</p><pre><code>// Design your own modeled instrument by changing its TimbreRecipe.
 #include &quot;wauvio/ext.hpp&quot;
 using namespace wauvio;
 
@@ -137,7 +137,7 @@ int main() {
     t.add_chord({{58, 62, 65, 69}, 4.0, music::Dynamics::mp});
     music::Arrangement a; a.add_track(t);
     render(a, &quot;music_05_custom_instrument.wav&quot;);
-}</code></pre><p class="muted"><a href="examples/music_05_custom_instrument.cpp" download>Download music_05_custom_instrument.cpp</a></p><p><strong>Try this:</strong> change <code>osc2_ratio</code> to 2.0 and lower <code>filter_cutoff</code> to 1500 for a warmer pad.</p><h2 id="music_06_sampled">6. Your own samples</h2><p>A <code>SampledInstrument</code> plays audio files, pitch-shifting them across a key range. Add several files with different root notes for realism; velocity layers and round-robin are supported on <a href="ext-sampling.html"><code>SampleZone</code></a>.</p><pre><code>// Use your own audio files as an instrument. (This example first makes a sample so it is self-contained.)
+}</code></pre><p class="muted"><a href="examples/music_05_custom_instrument.cpp" download>Download music_05_custom_instrument.cpp</a></p><p><strong>Try this:</strong> change <code>osc2_ratio</code> to 2.0 and lower <code>filter_cutoff</code> to 1500 for a warmer pad.</p><h2 id="music_06_sampled">6. Your own samples</h2><p>A <code>SampledInstrument</code> plays audio files, pitch-shifting them across a key range. Add several files with different root notes for realism; velocity layers and round-robin are supported on <a href="ext-sampling"><code>SampleZone</code></a>.</p><pre><code>// Use your own audio files as an instrument. (This example first makes a sample so it is self-contained.)
 #include &quot;wauvio/ext.hpp&quot;
 using namespace wauvio;
 
@@ -157,7 +157,7 @@ int main() {
     music::Melody m = {{60, 0.5}, {64, 0.5}, {67, 0.5}, {72, 1.0}, {55, 1.0}};
     music::Arrangement a; a.add(inst, m);
     render(a, &quot;music_06_sampled.wav&quot;);
-}</code></pre><p class="muted"><a href="examples/music_06_sampled.cpp" download>Download music_06_sampled.cpp</a></p><p><strong>Try this:</strong> record a real instrument note, point <code>load_sample_file</code> at it and set its root note.</p><h2 id="music_07_genre">7. Genre styling</h2><p>A genre preset rewrites dynamics, register and articulation, then restyles the instrument. The same melody comes out differently for jazz, metal or ambient. The seed makes the variation repeatable. All presets are listed in the <a href="ext-genre.html">genre reference</a>.</p><pre><code>// Genre presets restyle a melody (dynamics, register, articulation) and its instrument (timbre, effects).
+}</code></pre><p class="muted"><a href="examples/music_06_sampled.cpp" download>Download music_06_sampled.cpp</a></p><p><strong>Try this:</strong> record a real instrument note, point <code>load_sample_file</code> at it and set its root note.</p><h2 id="music_07_genre">7. Genre styling</h2><p>A genre preset rewrites dynamics, register and articulation, then restyles the instrument. The same melody comes out differently for jazz, metal or ambient. The seed makes the variation repeatable. All presets are listed in the <a href="ext-genre">genre reference</a>.</p><pre><code>// Genre presets restyle a melody (dynamics, register, articulation) and its instrument (timbre, effects).
 #include &quot;wauvio/ext.hpp&quot;
 using namespace wauvio;
 namespace gn = wauvio::music::genre;
@@ -226,9 +226,9 @@ int main() {
         music::Arrangement a; a.add(gtr, styled);
         render(a, &quot;music_09_genre_registry_&quot; + std::to_string(i++) + &quot;.wav&quot;);
     }
-}</code></pre><p class="muted"><a href="examples/music_09_genre_registry.cpp" download>Download music_09_genre_registry.cpp</a></p><p><strong>Try this:</strong> blend <code>"hip hop"</code> and <code>"jazz"</code> at 0.5; browse the <a href="ext-genre.html#built-in-genres">full list</a>.</p><h2>Next</h2><p>Polish and mix these results in the <a href="guide-fx.html">FX guide</a>, or play a MIDI file in the <a href="guide-midi.html">MIDI guide</a>.</p>
+}</code></pre><p class="muted"><a href="examples/music_09_genre_registry.cpp" download>Download music_09_genre_registry.cpp</a></p><p><strong>Try this:</strong> blend <code>"hip hop"</code> and <code>"jazz"</code> at 0.5; browse the <a href="ext-genre#built-in-genres">full list</a>.</p><h2>Next</h2><p>Polish and mix these results in the <a href="guide-fx">FX guide</a>, or play a MIDI file in the <a href="guide-midi">MIDI guide</a>.</p>
 <h2 id="music_10_file_conversion">10. Converting rendered WAV to MP3, FLAC &amp; Ogg</h2>
-<p>After rendering a WAV with <code>render(arr, "fanfare.wav")</code>, use <a href="ext-files.html"><code>wauvio::files</code></a> to compress or convert it into MP3, FLAC, AAC/M4A, Ogg, Opus, AIFF, or ALAC via FFmpeg. Download the full runnable example: <a href="examples/music_10_file_conversion.cpp"><code>examples/music_10_file_conversion.cpp</code></a>.</p>
-<div class="pager"><a href="guide-core.html"><small>Previous</small>Core guide</a><a class="r" href="guide-fx.html"><small>Next</small>FX guide</a></div></div><aside class="toc" id="toc" aria-label="On this page"></aside></main>
+<p>After rendering a WAV with <code>render(arr, "fanfare.wav")</code>, use <a href="ext-files"><code>wauvio::files</code></a> to compress or convert it into MP3, FLAC, AAC/M4A, Ogg, Opus, AIFF, or ALAC via FFmpeg. Download the full runnable example: <a href="examples/music_10_file_conversion.cpp"><code>examples/music_10_file_conversion.cpp</code></a>.</p>
+<div class="pager"><a href="guide-core"><small>Previous</small>Core guide</a><a class="r" href="guide-fx"><small>Next</small>FX guide</a></div></div><aside class="toc" id="toc" aria-label="On this page"></aside></main>
 </div>
 <script src="nav.js?v=2.16.2"></script></body></html>

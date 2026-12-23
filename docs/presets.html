@@ -4,10 +4,10 @@
 <script>try{var t=localStorage.getItem("wauvio-docs:theme");if(t)document.documentElement.setAttribute("data-theme",t)}catch(e){}</script>
 <link rel="stylesheet" href="style.css"></head><body>
 <div class="layout">
-<nav class="side" id="sidebar" aria-label="Documentation"><noscript><a href="index.html">Documentation index</a></noscript></nav>
+<nav class="side" id="sidebar" aria-label="Documentation"><noscript><a href="./">Documentation index</a></noscript></nav>
 <main><div class="content"><div class="crumbs">Music layer (wauvio/ext)</div><h1>Preset formats &amp; compile-time diet</h1>
 
-<p>Wauvio provides four human-readable text preset formats that load into the same runtime registries as the built-in catalogs—making user presets shareable across C++, <a href="score.html"><code>.wscore</code></a>, and Melovio Studio:</p>
+<p>Wauvio provides four human-readable text preset formats that load into the same runtime registries as the built-in catalogs—making user presets shareable across C++, <a href="score"><code>.wscore</code></a>, and Melovio Studio:</p>
 
 <table><thead><tr><th>Extension</th><th>Header &amp; Namespace</th><th>Purpose</th><th>Example</th></tr></thead><tbody>
 <tr><td><code>.winst</code></td><td><code>wauvio/ext/presets/winst_format.hpp</code><br><code>wauvio::music::winst</code></td><td>Custom modeled instruments (from scratch or <code>extends &lt;Instrument&gt;</code>)</td><td><code>wauvio/ext/presets/examples/midnight_synth.winst</code></td></tr>
@@ -77,7 +77,7 @@ layer wash {
 <tr><td><code>gate steps=1,0,1 beats=0.25</code>, <code>gate_sec steps=1,0 sec=0.1</code>, <code>pulses rate=8 decay=40</code>, <code>pulses times=0,0.3 decay=90 attack=5</code>, <code>stutter</code>, <code>freeze</code>, <code>dropout</code></td><td>Rhythm and damage.</td></tr>
 <tr><td><code>lfo smooth RATE OCTAVES</code></td><td>Moves the filter written just before it (<code>sine</code>, <code>tri</code>, <code>square</code>, <code>saw</code>, <code>smooth</code>, <code>steps</code>; <code>beats=1</code> follows the tempo).</td></tr>
 <tr><td><code>layer second : first { at 0.2 }</code></td><td>Starts as a copy of an earlier layer.</td></tr>
-<tr><td><code>emoji 🥑</code> (outside the layers)</td><td>Plays for that emoji in <a href="score.html#emoji">scores</a> once the file is registered.</td></tr>
+<tr><td><code>emoji 🥑</code> (outside the layers)</td><td>Plays for that emoji in <a href="score#emoji">scores</a> once the file is registered.</td></tr>
 </tbody></table>
 <h3 id="natural">Sounds that seem real</h3>
 <p>What makes a recording sound alive is that no two moments in it are the same, and that it happens somewhere. These lines give a recipe both; without them nothing changes.</p>
@@ -120,6 +120,6 @@ program 80-81 SynthLead</code></pre>
 <tr><td><code>WAUVIO_SCORE_NO_VOCAL</code> / <code>WAUVIO_SCORE_NO_SFX</code></td><td>Omits Yune V3 vocal and/or SFX headers from <code>wauvio/score.hpp</code>.</td></tr>
 </tbody></table>
 
-<div class="pager"><a href="score.html"><small>Previous</small>Score DSL (.wscore)</a><a class="r" href="ext-instruments.html"><small>Next</small>Instrument catalog</a></div></div><aside class="toc" id="toc" aria-label="On this page"></aside></main>
+<div class="pager"><a href="score"><small>Previous</small>Score DSL (.wscore)</a><a class="r" href="ext-instruments"><small>Next</small>Instrument catalog</a></div></div><aside class="toc" id="toc" aria-label="On this page"></aside></main>
 </div>
 <script src="nav.js?v=2.16.2"></script></body></html>

@@ -4,12 +4,32 @@
 <script>try{var t=localStorage.getItem("wauvio-docs:theme");if(t)document.documentElement.setAttribute("data-theme",t)}catch(e){}</script>
 <link rel="stylesheet" href="style.css"></head><body>
 <div class="layout">
-<nav class="side" id="sidebar" aria-label="Documentation"><noscript><a href="index.html">Documentation index</a></noscript></nav>
+<nav class="side" id="sidebar" aria-label="Documentation"><noscript><a href="./">Documentation index</a></noscript></nav>
 <main><div class="content"><div class="crumbs">Core engine (wauvio/core)</div><h1>io.hpp — WAV export and playback</h1>
 
-<p>Namespace <code>wauvio</code>.</p><div class="tryit"><strong>See it in action:</strong> <a href="guide-core.html#core_01_first_tone">Your first tone</a></div>
+<p>Namespace <code>wauvio</code>.</p><div class="tryit"><strong>See it in action:</strong> <a href="guide-core#core_01_first_tone">Your first tone</a></div>
 <h2>WAV export</h2>
 <p><code>save_wav(buf, path, sr)</code> writes 16-bit PCM mono; <code>save_wav_stereo(buf, path, sr)</code> writes interleaved stereo. Both throw <code>std::runtime_error</code> if the file cannot be opened. Samples are clamped to [-1, 1] on conversion.</p>
+<h2 id="watermark">Watermark</h2>
+<p>Exported audio carries a hidden mark with the Wauvio version, a creator ID and the kinds of sound in it. It stays readable after MP3 or streaming compression, and it is on by default; audio with vocals is always marked. <a href="verify">Verify audio</a> reads it in the browser.</p>
+<pre><code>global_config().watermark_creator_id = 1024;       // give each track its own number, 1 to 65535
+global_config().watermark_use_custom_key = true;   // optional: a private key only you can check with
+global_config().watermark_key64 = my_secret_key;   // keep it out of your source code
+save_wav_stereo(mix, "song.wav");</code></pre>
+<p>To read it in a program, include <code>wauvio/core/watermark.hpp</code>:</p>
+<pre><code>namespace wm = wauvio::watermark;
+wm::VerifyConfig cfg;
+cfg.key            = wm::Key::from_uint64(my_secret_key);   // only for marks made with a private key
+cfg.always_run_dsp = true;                         // listen to the sound, not only the file's label
+cfg.speed_search   = wm::SpeedSearch::Standard;    // also try changed speed and pitch (slower)
+const wm::VerifyResult r = wm::verify_wav_file("song.wav", cfg);
+if (!r.marks.empty())
+    std::cout &lt;&lt; "marked, ID " &lt;&lt; r.creator_track_id &lt;&lt; "\n";</code></pre>
+<ul>
+<li><strong>Damaged clips:</strong> keep <code>r.marks.front()</code> from each original export and pass the collection as <code>cfg.known</code>. A clip can then be matched to a track even if its ID can no longer be read.</li>
+<li><strong>Older files:</strong> marks from 2.16.1 and earlier are still read, but those versions cannot read marks from 2.16.2 onwards.</li>
+<li><strong>Not proof by itself:</strong> anyone can write marks with the default public key. A mark made with your private key is much stronger evidence.</li>
+</ul>
 <h2>Playback</h2>
 <ul>
 <li><code>play(buf, sr)</code> — blocking; mono or stereo.</li>
@@ -27,8 +47,13 @@
     /// Write a standard 16-bit PCM WAV header and samples to an open file.
     /// `channels` must be 1 (mono) or 2 (stereo).
     inline void write_wav_impl(FILE* f, const std::vector&lt;int16_t&gt;&amp; pcm,
-                                int sample_rate, int channels)
+                                int sample_rate, int channels,
+                                const std::vector&lt;uint8_t&gt;* meta_chunks = nullptr)
 
+/// Save a mono buffer as a 16-bit PCM WAV file with explicit subsystem &amp; singer provenance tags.
+inline void save_wav_tagged(const Buffer&amp; buf, const std::string&amp; path,
+                             uint8_t sub_flags, const std::vector&lt;SingerTag&gt;&amp; singers = {},
+                             int sample_rate = 0)
 /// Save a mono buffer as a 16-bit PCM WAV file.
 inline void save_wav(const Buffer&amp; buf, const std::string&amp; path, int sample_rate = 0)
 /// Save a stereo buffer as an interleaved L/R 16-bit PCM WAV file.
@@ -129,6 +154,6 @@ inline void play(const StereoBuffer&amp; buf, int sample_rate = 0)
 inline void stop_all_playback()</code></pre>
 </section>
 <div class="note"><strong>v2.9.0 updates:</strong> <code>PlaybackInstance::seek()</code> aligns positions to whole frames so stereo channels never swap; <code>PlaybackRuntime</code> tracks and joins worker threads cleanly on shutdown; Windows playback calls <code>waveOutReset()</code> immediately on <code>stop()</code>.</div>
-<div class="pager"><a href="core-seq.html"><small>Previous</small>seq.hpp — notes, tracks, sequencing</a><a class="r" href="ext.html"><small>Next</small>Music layer overview</a></div></div><aside class="toc" id="toc" aria-label="On this page"></aside></main>
+<div class="pager"><a href="core-seq"><small>Previous</small>seq.hpp — notes, tracks, sequencing</a><a class="r" href="ext"><small>Next</small>Music layer overview</a></div></div><aside class="toc" id="toc" aria-label="On this page"></aside></main>
 </div>
 <script src="nav.js?v=2.16.2"></script></body></html>

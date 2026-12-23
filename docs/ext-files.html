@@ -4,7 +4,7 @@
 <script>try{var t=localStorage.getItem("wauvio-docs:theme");if(t)document.documentElement.setAttribute("data-theme",t)}catch(e){}</script>
 <link rel="stylesheet" href="style.css"></head><body>
 <div class="layout">
-<nav class="side" id="sidebar" aria-label="Documentation"><noscript><a href="index.html">Documentation index</a></noscript></nav>
+<nav class="side" id="sidebar" aria-label="Documentation"><noscript><a href="./">Documentation index</a></noscript></nav>
 <main><div class="content"><div class="crumbs">Music layer (wauvio/ext)</div><h1>File conversion (wauvio/ext/files)</h1>
 
 <p>Headers <code>wauvio/ext/files.hpp</code> (included automatically by <code>wauvio/ext.hpp</code>), <code>wauvio/ext/files/file_types.hpp</code>, and <code>wauvio/ext/files/converter.hpp</code>. Namespace <code>wauvio::files</code>. Converts rendered <code>.wav</code> files on disk into compressed or lossless formats (MP3, FLAC, AAC/M4A, Ogg Vorbis, Opus, AIFF, ALAC, WebM, or re-encoded WAV) using FFmpeg.</p>
@@ -78,7 +78,8 @@ auto results = files::convert_many(
     int         channels         = 0;        // 0 = keep source channels
     int         bit_depth        = 0;        // 16, 24, or 32 (WAV/FLAC/AIFF)
     bool        overwrite        = true;
-    bool        delete_source    = false;
+    bool        delete_source    = false;    // remove the WAV after a successful conversion
+    bool        inject_wauvio_metadata = true;  // carry the encoder and WAUVIO_SIG tags over
     std::string ffmpeg_path      = "ffmpeg";
     Metadata    metadata;
     std::vector&lt;std::string&gt; extra_args;
@@ -125,6 +126,6 @@ inline std::vector&lt;ConvertResult&gt; convert_many(const std::string&amp; inpu
                                                const ConvertOptions&amp; opts = ConvertOptions());</code></pre>
 </section>
 
-<div class="pager"><a href="ext-render.html"><small>Previous</small>Rendering and WAV output</a><a class="r" href="ext-genre.html"><small>Next</small>Genre system</a></div></div><aside class="toc" id="toc" aria-label="On this page"></aside></main>
+<div class="pager"><a href="ext-render"><small>Previous</small>Rendering and WAV output</a><a class="r" href="ext-genre"><small>Next</small>Genre system</a></div></div><aside class="toc" id="toc" aria-label="On this page"></aside></main>
 </div>
 <script src="nav.js?v=2.16.2"></script></body></html>

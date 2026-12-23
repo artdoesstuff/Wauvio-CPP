@@ -4,10 +4,10 @@
 <script>try{var t=localStorage.getItem("wauvio-docs:theme");if(t)document.documentElement.setAttribute("data-theme",t)}catch(e){}</script>
 <link rel="stylesheet" href="style.css"></head><body>
 <div class="layout">
-<nav class="side" id="sidebar" aria-label="Documentation"><noscript><a href="index.html">Documentation index</a></noscript></nav>
+<nav class="side" id="sidebar" aria-label="Documentation"><noscript><a href="./">Documentation index</a></noscript></nav>
 <main><div class="content"><div class="crumbs">Vocal engine (wauvio/vocal)</div><h1>v3 — Synthesis pipeline</h1>
 
-<p>Header <code>yune-v3/synth.hpp</code> (the engine core). You normally never call it directly — <code>Singer</code> does — but it is public and usable for tooling.</p><div class="tryit"><strong>See it in action:</strong> <a href="guide-vocal.html#vocal_01_hello">Hello, singer</a></div>
+<p>Header <code>yune-v3/synth.hpp</code> (the engine core). You normally never call it directly — <code>Singer</code> does — but it is public and usable for tooling.</p><div class="tryit"><strong>See it in action:</strong> <a href="guide-vocal#vocal_01_hello">Hello, singer</a></div>
 <h2>Pipeline</h2>
 <ol>
 <li><strong>Notes → events.</strong> <code>Singer::prepare_notes()</code> sorts notes, expands event tags into ordinary notes (per-event deterministic seeds) and applies humanisation, auto-expression and pressure. <code>SynthNote</code> holds <code>start</code>, <code>dur</code>, <code>midi</code>, <code>vel</code>, <code>style</code>, <code>morae</code>, <code>art</code>, <code>bend</code>, <code>glide_from</code>, <code>lanes</code>, <code>event</code>.</li>
@@ -142,10 +142,11 @@ struct TractChain
     // not only F1..F3, so a formant shift changes the whole tract instead of just its lower half.
     void set(const VoiceModel&amp; vm, const PV&amp; p, float f1, float f2, float f3, int sr, float fsc = 1.f)
     // src: excitation entering the tract; hsrc: voiced-only excitation for the parallel parts
-    float tick(float src, float hsrc, float hi, float sing, int sr, const Tune&amp; tn)
+    float tick(float src, float hsrc, float hi, float sing, int sr, const Tune&amp; tn,
+               float otract = 0.f)
 // Applies the expression channels to a parameter frame. Written so every channel is a
 // strict no-op at 0.
-inline void apply_expr(PV&amp; p, const Expr&amp; e, double f0)</code></pre>
+inline void apply_expr(PV&amp; p, const Expr&amp; e, double f0, const VoiceModel&amp; vm)</code></pre>
 <h4 id="wauvio-vocal-yune-v3-synth-hpp-wauvio-vocal-v3-voicestream"><span class="ns">wauvio::vocal::v3::</span>class VoiceStream</h4>
 <pre><code>/// Block-based voice synthesiser (V3). The score (key-frames, pitch, expression) is fixed when the stream is
 /// created; samples are then produced on demand in any chunk size. The output does not depend on how it is
@@ -180,6 +181,6 @@ public:
 <div class="note"><strong>v2.12.3 (Yune V3.9) updates:</strong> Added five independent, streaming-invariant realism toggles (each <code>0.0f</code> in <code>classic_v38</code> = V3.8 bit-identical): <code>open_tract</code> (full-magnitude parallel upper-branch clarity lift + adaptive nasal/close-vowel relief), <code>source_realism</code> (subtle tract-scaled ~550 Hz tracheal anti-resonance, slow sustain <code>Rd</code>/tilt drift, and non-stacking glottal micro-jitter), <code>coart_bursts</code> (F2-coarticulated plosive/affricate bursts + 8–15 ms breathy adduction ramp), <code>head_bloom</code> (range-scaled high-register F1/F2 opening and reediness ease), and <code>micro_prosody</code> (upward-leap pitch overshoot/settle + vowel-body dynamic arc).</div>
 <div class="note"><strong>v2.11.1 (Yune V3.6) updates:</strong> Added Japanese vocal elision (<code>Style::elision</code>, default <code>0.55f</code>) across six connected-singing mechanisms: vowel-to-vowel hiatus &amp; diphthong gliding, intervocalic voiced <code>[ɦ]</code> for <code>は</code>/<code>ひ</code>, liquid intervocalic tap for <code>ら行</code>, intervocalic voiced stop lenition (<code>[β/ð/ɣ]</code>) plus fast medial voiceless stop softening (&lt; 280 ms), graded high-vowel (<code>i</code>/<code>u</code>) elision, and active coarticulation/<code>ん</code> nasalization boost with elision-gated voiced formant/timbre slew in <code>VoiceStream::render_block()</code>. Setting <code>elision = 0.0f</code> preserves V3.5 per-mora behavior.</div>
 <div class="note"><strong>v2.9.0 updates:</strong> <code>VoiceStream</code> is up to 9.9× faster at steady state via short-circuited <code>interp_pv()</code>, hoisted <code>npole_</code> setup, block-rate <code>norm</code>, gated fricative/nasal filter updates &amp; resets (eliminating stale-state clicks), and <code>ScopedFlushDenormals</code>. <code>mora_cum()</code> guards zero/non-finite weights and <code>ASPIR</code> preserves <code>pre</code> on connected notes.</div>
-<div class="pager"><a href="vocal-v3-voices.html"><small>Previous</small>v3 — Voices, personas and voicebanks</a><a class="r" href="vocal-v3-ensemble-fx.html"><small>Next</small>v3 — Ensemble, FX chain and mic</a></div></div><aside class="toc" id="toc" aria-label="On this page"></aside></main>
+<div class="pager"><a href="vocal-v3-voices"><small>Previous</small>v3 — Voices, personas and voicebanks</a><a class="r" href="vocal-v3-ensemble-fx"><small>Next</small>v3 — Ensemble, FX chain and mic</a></div></div><aside class="toc" id="toc" aria-label="On this page"></aside></main>
 </div>
 <script src="nav.js?v=2.16.2"></script></body></html>

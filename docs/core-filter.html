@@ -4,10 +4,10 @@
 <script>try{var t=localStorage.getItem("wauvio-docs:theme");if(t)document.documentElement.setAttribute("data-theme",t)}catch(e){}</script>
 <link rel="stylesheet" href="style.css"></head><body>
 <div class="layout">
-<nav class="side" id="sidebar" aria-label="Documentation"><noscript><a href="index.html">Documentation index</a></noscript></nav>
+<nav class="side" id="sidebar" aria-label="Documentation"><noscript><a href="./">Documentation index</a></noscript></nav>
 <main><div class="content"><div class="crumbs">Core engine (wauvio/core)</div><h1>filter.hpp — filters and EQ</h1>
 
-<p>Namespace <code>wauvio::filter</code>.</p><div class="tryit"><strong>See it in action:</strong> <a href="guide-core.html#core_02_filter_sweep">A filter sweep with automation</a> &middot; <a href="guide-core.html#core_08_sample_by_sample">Under the hood: sample by sample</a></div>
+<p>Namespace <code>wauvio::filter</code>.</p><div class="tryit"><strong>See it in action:</strong> <a href="guide-core#core_02_filter_sweep">A filter sweep with automation</a> &middot; <a href="guide-core#core_08_sample_by_sample">Under the hood: sample by sample</a></div>
 <h2>SVFilter</h2>
 <p>Topology-preserving-transform state-variable filter. <code>Mode { LowPass, HighPass, BandPass }</code>, fields <code>mode</code>, <code>cutoff</code> (Hz), <code>Q</code> (0.707 default; higher resonates). After changing <code>cutoff</code> or <code>Q</code> call <code>update_coeffs(sample_rate)</code> (or use <code>set_params(fc, q, sr)</code>). <code>tick(x, sample_rate)</code> processes one sample; <code>process(buf)</code> a buffer; <code>reset()</code> clears state.</p>
 <h2>One-pole filters</h2>
@@ -86,6 +86,6 @@ public:
 </section>
 <div class="note"><strong>v2.9.0 updates:</strong> <code>SVFilter::update_coeffs()</code> clamps cutoff to <code>[1.0, 0.45 * sr]</code> and <code>Q &gt;= 0.05</code>; <code>BiquadEQ</code> uses the standard RBJ shelf coefficient <code>2 * sqrt(A) * alpha</code> (preventing NaN at high boost/Q); <code>ParametricEQ::process(StereoBuffer&amp;)</code> runs independent L/R filter states; 1-pole <code>LowPassFilter</code>/<code>HighPassFilter::set_cutoff()</code> no longer resets filter state on cutoff modulation.</div>
 <div class="note"><strong>v2.10.0 updates:</strong> <code>ParametricEQ::process()</code> refreshes biquad coefficients after edits and keeps persistent right-channel filter state across calls; <code>SVFilter::tick()</code> and <code>BiquadEQ::tick()</code> resolve <code>sr &lt;= 0</code> before checking <code>cached_sr_</code>.</div>
-<div class="pager"><a href="core-mod.html"><small>Previous</small>mod.hpp — LFO and automation</a><a class="r" href="core-synth.html"><small>Next</small>synth.hpp — FM and polyphony</a></div></div><aside class="toc" id="toc" aria-label="On this page"></aside></main>
+<div class="pager"><a href="core-mod"><small>Previous</small>mod.hpp — LFO and automation</a><a class="r" href="core-synth"><small>Next</small>synth.hpp — FM and polyphony</a></div></div><aside class="toc" id="toc" aria-label="On this page"></aside></main>
 </div>
 <script src="nav.js?v=2.16.2"></script></body></html>
