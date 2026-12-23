@@ -3,21 +3,49 @@ id sea_wave
 emoji 🌊 🏖 🏄
 category nature
 behavior evolving
-description "One wave rolling in and drawing back."
+description "A wave breaking on the beach and drawing back over the pebbles."
 tags emoji, nature
-duration 4
+duration 4.2
+
+layer swell {
+    source noise color=brown
+    lp keys(0:180, 0.35:650:exp, 0.6:420, 1:160:exp)
+    flutter 2.5 4
+    env keys(0:0.05, 0.36:1:smooth, 0.55:0.5, 1:0.02:exp)
+    gain 0.55
+    place 0 0.7
+}
 
 layer body {
     source noise color=pink
-    lp keys(0:350, 0.45:3200:exp, 1:500:exp)
-    env keys(0:0.03, 0.42:1:smooth, 0.6:0.6, 1:0.02:exp)
+    lp keys(0:300, 0.33:4200:exp, 0.55:2200, 1:600:exp)
+    flutter 6 4
+    env keys(0:0.02, 0.3:0.6:smooth, 0.38:1:smooth, 0.6:0.4, 1:0.01:exp)
+    gain 0.8
     place 0 0.9
 }
 
-layer foam {
-    source noise color=white
-    hp 3500
-    env keys(0:0.001, 0.38:0.05:exp, 0.5:1:smooth, 1:0.01:exp)
+layer crash {
+    source crackle density=keys(0:0, 0.28:300, 0.4:4500, 0.7:2200, 1:300) lo=900 hi=7500
+    events 1 6 1.8 0.2
+    env keys(0:0.001, 0.3:0.3:exp, 0.4:1:smooth, 0.65:0.4, 1:0.02:exp)
+    gain 0.55
     place 0 1
-    gain 0.22
+}
+
+layer foam {
+    source crackle density=keys(0:0, 0.42:600, 0.6:6000, 1:1200) lo=4000 hi=12000
+    events 0.4 1.6 2 0
+    env keys(0:0.001, 0.4:0.1:exp, 0.58:1:smooth, 1:0.02:exp)
+    gain 0.28
+    place 0 1
+}
+
+layer pebbles {
+    source crackle density=keys(0:0, 0.6:30, 0.8:300, 1:60) lo=1400 hi=5200
+    events 2 8 1.6 0.3
+    event_q 4
+    env keys(0:0.001, 0.6:0.05, 0.82:1:smooth, 1:0.05:exp)
+    gain 0.16
+    place 0 0.9
 }

@@ -7,3 +7,4 @@ description "Womp womp."
 tags emoji, cartoon
 extends sad_trombone
 param duration 2.2
+room size=16 t60=0.9 mix=0.24 damp=0.45

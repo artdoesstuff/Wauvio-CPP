@@ -3,32 +3,48 @@ id lightning
 emoji ⚡
 category magic
 behavior one-shot
-description "A zap of electricity."
+description "An electric arc, and a crack that rings across the street."
 tags emoji, magic
-duration 0.65
-tail 0.2
+duration 1.1
+room size=45 t60=1.4 mix=0.26 damp=0.6
 
-layer zap {
-    source chaos chaos=logistic rate=exp(1800,350) pitch=lin(82,58)
-    chaos_depth 19 0.6
-    hp 700
-    drive 3 hard
-    env keys(0:1, 0.15:0.7, 0.3:0.25, 0.36:0.8, 1:0.001:exp)
-    gain 0.6
+layer arc {
+    source crackle density=keys(0:3000, 0.3:900, 0.45:2600, 1:60:exp) lo=1500 hi=11000
+    events 0.6 3.5 2 0.5
+    env keys(0:1, 0.3:0.35, 0.42:0.8, 1:0.02:exp)
+    len 0.6
+    gain 0.8
+    place 0 0.7
+}
+
+layer hum {
+    source osc wave=saw pitch=43
+    wander 0.5 20
+    hp 500
+    drive 5 hard
+    bp 2600 q=0.4
+    flutter 55 14
+    env keys(0:0.6, 0.12:1, 0.35:0.25, 0.45:0.6, 1:0.002:exp)
+    len 0.5
+    gain 0.35
 }
 
 layer crack {
     source noise color=white
-    hp 1500
-    env ar(0.005,1,0.001)
-    len 0.12
-    gain 0.9
+    lp exp(14000,900)
+    env ar(0.004,1,0.001)
+    len 0.16
+    gain 1
+    place 0 0.3
 }
 
-layer sparks {
-    source noise color=dust density=exp(700,30)
-    hp 3000
-    env decay(0.02)
-    gain 0.4
-    place 0 0.7
+layer boom {
+    source noise color=brown
+    lp exp(500,90)
+    flutter 9 7
+    env ar(0.03,1,0.001)
+    at 0.02
+    len 1
+    gain 0.7
+    place 0 0.5
 }

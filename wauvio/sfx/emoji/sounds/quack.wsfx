@@ -3,6 +3,39 @@ id quack
 emoji 🦆 🪿
 category cartoon
 behavior one-shot
-description "A duck."
+description "Three quacks, each a little lower."
 tags emoji, cartoon
-extends duck_quack
+duration 1.15
+room size=30 t60=0.6 mix=0.18 damp=0.7
+
+layer q1 {
+    source voice pitch=keys(0:58, 0.15:61.5:smooth, 0.6:60.5, 1:56:smooth) tract="940:220:0.7, 1340:100:1, 1750:160:0.9, 2250:380:0.65, 3000:360:0.4, 3600:280:0.16, 4180:240:0.09"
+    mouth closed="700:200:1, 1200:200:0.4, 1700:250:0.15, 2300:400:0.05" open=keys(0:0.1, 0.2:1:smooth, 0.65:0.9, 1:0.1)
+    folds rough=0.25 growl=0.3 breath=0.12 bright=9000
+    drive 1.6
+    env keys(0:0.02, 0.1:1:smooth, 0.6:0.75, 1:0.001:exp)
+    len 0.27
+}
+
+layer q2 : q1 {
+    source voice pitch=keys(0:57, 0.15:60.4:smooth, 0.6:59.4, 1:55:smooth) tract="930:220:0.7, 1320:100:1, 1720:160:0.9, 2200:380:0.42, 2950:360:0.22, 3560:280:0.14"
+    folds rough=0.28 growl=0.32 breath=0.12 bright=8000
+    at 0.37
+    len 0.24
+    gain 0.8
+}
+
+layer q3 : q1 {
+    source voice pitch=keys(0:56, 0.15:59:smooth, 0.6:58, 1:53:smooth) tract="920:220:0.7, 1300:100:1, 1690:160:0.85, 2170:380:0.4, 2900:360:0.2, 3500:280:0.12"
+    folds rough=0.3 growl=0.35 breath=0.14 bright=7000
+    at 0.7
+    len 0.21
+    gain 0.6
+}
+
+layer water {
+    source bubbles density=14 lo=350 hi=1800
+    events 25 90 2.5 0.4
+    place 0 0.8
+    gain 0.05
+}

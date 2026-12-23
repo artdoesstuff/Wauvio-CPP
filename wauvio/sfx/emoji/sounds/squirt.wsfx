@@ -3,21 +3,62 @@ id squirt
 emoji 🔫
 category cartoon
 behavior one-shot
-description "A squirt of water."
+description "A water pistol: the trigger, the jet, and drops landing."
 tags emoji, cartoon
-duration 0.4
+duration 0.75
+room size=12 t60=0.35 mix=0.14 damp=0.6
+
+layer trigger {
+    source modal modes="1:0.02:1, 1.9:0.014:0.8, 3.4:0.01:0.5" pitch=80
+    strike 1.2
+    len 0.05
+    gain 0.4
+}
+
+layer pump {
+    source noise color=pink
+    bp exp(500,1500) q=2.2
+    env ar(0.3,1,0.01)
+    at 0.01
+    len 0.07
+    gain 0.35
+}
 
 layer jet {
     source noise color=white
-    bp exp(5200,2100) q=1.6
-    trem 44 0.35
-    env keys(0:0.05, 0.08:1:smooth, 0.6:0.6, 1:0.001:exp)
+    bp keys(0:6500, 0.2:4600:exp, 1:2300:exp) q=1
+    flutter 40 7
+    env keys(0:0.05, 0.1:1:smooth, 0.6:0.5, 1:0.002:exp)
+    at 0.05
+    len 0.36
+    gain 0.75
 }
 
-layer trigger {
-    source noise color=white
-    bp 1800 q=2
-    env ar(0.05,1,0.001)
-    len 0.02
-    gain 0.6
+layer spray {
+    source crackle density=1500 lo=2500 hi=9000
+    events 0.6 2.5 1.8 0.1
+    env keys(0:0.05, 0.15:1:smooth, 0.6:0.5, 1:0.002:exp)
+    at 0.05
+    len 0.38
+    gain 0.5
+    place 0 0.3
+}
+
+layer land {
+    source crackle density=keys(0:20, 0.3:240, 1:15) lo=800 hi=4200
+    events 3 11 1.6 0
+    event_q 2
+    at 0.26
+    len 0.48
+    gain 0.45
+    place 0.2 0.6
+}
+
+layer drips {
+    source bubbles density=24 lo=1000 hi=4000
+    events 8 26 1.4 0
+    at 0.32
+    len 0.42
+    gain 0.25
+    place 0.2 0.7
 }

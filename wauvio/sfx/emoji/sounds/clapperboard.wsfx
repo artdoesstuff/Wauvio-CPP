@@ -3,24 +3,42 @@ id clapperboard
 emoji 🎬 🎥
 category foley
 behavior one-shot
-description "A film slate snapping shut in a small studio."
+description "Take one: the clapper, in a big studio."
 tags emoji, foley
-duration 0.5
+duration 0.7
+punch 2.4
+room size=22 t60=0.8 mix=0.24 damp=0.45
 
-layer crack {
-    source noise color=white
-    bp 1700 q=0.8
-    env ar(0.01,1,0.001)
-    len 0.05
+layer hinge {
+    source crackle density=200 lo=1200 hi=4500
+    events 1.5 6 1.5 0.5
+    event_q 4
+    len 0.08
+    gain 0.06
+}
+
+layer clap {
+    source modal modes="1:0.055:1, 1.62:0.045:0.9, 2.44:0.033:0.8, 3.7:0.022:0.6, 5.6:0.013:0.5" pitch=70
+    vary 0.5
+    strike 3
+    at 0.08
     gain 0.9
 }
 
-layer wood {
-    source modal modes=wood pitch=74
-    strike 1
-    decay_scale 0.5
-    len 0.3
-    reverb t60=0.5 damp=0.5 mix=0.25
-    ring 0.4
+layer crack {
+    source noise color=white
+    bp 2600 q=0.35
+    env ar(0.006,1,0.001)
+    at 0.08
+    len 0.03
     gain 0.8
+}
+
+layer bounce {
+    source modal modes="1:0.03:1, 1.7:0.022:0.8, 2.8:0.014:0.5" pitch=74 hits=0,0.45
+    vary 0.8
+    strike 1.5
+    at 0.115
+    len 0.06
+    gain 0.25
 }

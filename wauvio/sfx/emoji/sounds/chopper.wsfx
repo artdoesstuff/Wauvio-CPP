@@ -3,7 +3,64 @@ id chopper
 emoji 🚁
 category machines
 behavior sustained
-description "A helicopter."
+description "A helicopter flying over."
 tags emoji, machines
-extends helicopter
-param duration 2.5
+duration 3
+room size=60 t60=0.7 mix=0.12 damp=0.7
+pass speed=28 distance=28 at=1.5 width=0.8 air=0.5 fall=0.8
+
+layer slap {
+    source noise color=brown
+    bp 150 q=0.5
+    pulses rate=12.4 decay=95 attack=14 jitter=0.01
+    flutter 3 3
+    drive 2.5
+    fade 300 400
+    gain 1
+}
+
+layer blade {
+    source noise color=pink
+    bp 620 q=0.5
+    pulses rate=12.4 decay=70 attack=11 jitter=0.01
+    flutter 5 5
+    fade 300 400
+    gain 0.55
+    place 0 0.3
+}
+
+layer wash {
+    source noise color=pink
+    bp 1500 q=0.4
+    trem 12.4 0.6
+    flutter 9 4
+    fade 300 400
+    gain 0.16
+    place 0 0.7
+}
+
+layer turbine {
+    source osc wave=saw pitch=88.3
+    wander 0.08 6
+    unison 3 7
+    bp 2200 q=2
+    fade 400 500
+    gain 0.09
+}
+
+layer tail {
+    source motor rate=66 cylinders=2 uneven=0.35 air=0.3
+    wander 0.1 5
+    bp 420 q=0.7
+    fade 300 400
+    gain 0.22
+}
+
+layer gearbox {
+    source osc wave=saw pitch=71.4
+    wander 0.05 7
+    bp 900 q=1.5
+    flutter 12 5
+    fade 400 500
+    gain 0.1
+}

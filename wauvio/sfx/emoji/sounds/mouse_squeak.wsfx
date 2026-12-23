@@ -3,6 +3,38 @@ id mouse_squeak
 emoji 🐭 🐁 🐹 🐀
 category cartoon
 behavior one-shot
-description "A mouse."
+description "A mouse behind the skirting board."
 tags emoji, cartoon
-extends squeak
+duration 0.75
+room size=3 t60=0.25 mix=0.2 damp=0.4
+
+layer s1 {
+    source voice pitch=keys(0:99, 0.3:106:smooth, 1:101:smooth) tract="3600:700:1, 6200:900:0.6, 9500:1500:0.25"
+    folds rough=0.1 growl=0.1 breath=0.12 bright=14000
+    env keys(0:0.02, 0.2:1:smooth, 1:0.002:exp)
+    len 0.075
+    gain 0.8
+}
+
+layer s2 : s1 {
+    source voice pitch=keys(0:100, 0.4:108:smooth, 1:103:smooth) tract="3800:700:1, 6500:900:0.6, 9500:1500:0.25"
+    at 0.13
+    len 0.06
+    gain 0.6
+}
+
+layer s3 : s1 {
+    source voice pitch=keys(0:98, 0.3:107:smooth, 0.7:105, 1:99:smooth) tract="3600:700:1, 6200:900:0.6, 9500:1500:0.25"
+    at 0.37
+    len 0.12
+    gain 1
+}
+
+layer feet {
+    source crackle density=45 lo=900 hi=5000
+    events 2 8 1.5 0.5
+    at 0.15
+    len 0.55
+    gain 0.08
+    place 0.3 0.4
+}

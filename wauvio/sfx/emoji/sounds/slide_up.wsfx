@@ -6,3 +6,4 @@ behavior one-shot
 description "Up it goes."
 tags emoji, cartoon
 extends slide_whistle_up
+room size=9 t60=0.6 mix=0.2 damp=0.4

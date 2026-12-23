@@ -3,31 +3,70 @@ id rocket_launch
 emoji 🚀
 category machines
 behavior one-shot
-description "Ignition and lift-off."
+description "A rocket leaving the pad."
 tags emoji, machines
-duration 2.6
-tail 0.4
+duration 3.6
+room size=140 t60=1.1 mix=0.2 damp=0.75
 
 layer ignition {
+    source crackle density=keys(0:200, 0.3:2500, 1:300) lo=500 hi=6000
+    events 1.5 10 1.6 0.6
+    env keys(0:0.2, 0.3:1, 1:0.02:exp)
+    len 0.6
+    gain 0.3
+    place 0 0.5
+}
+
+layer blast {
     source noise color=white
-    lp exp(9000,1500)
-    env ar(0.02,1,0.01)
-    len 0.35
-    gain 0.5
+    lp exp(7000,900)
+    env ar(0.12,1,0.01)
+    at 0.22
+    len 0.7
+    gain 0.4
+    place 0 0.6
 }
 
 layer roar {
     source noise color=brown
-    lp keys(0:300, 0.35:2600:exp, 1:700:exp)
-    trem 19 0.3
-    drive 2.5
-    env keys(0:0.05, 0.3:1:smooth, 0.55:0.8, 1:0.004:exp)
+    lp keys(0:250, 0.25:1500:exp, 0.6:900:exp, 1:260:exp)
+    flutter 11 7
+    drive 2.4
+    env keys(0:0.03, 0.22:1:smooth, 0.55:0.8, 1:0.006:exp)
+    at 0.15
+    len 3.4
     place 0 0.7
 }
 
-layer whine {
-    source noise color=white
-    bp keys(0:900, 1:5200:exp) q=2.5
-    env keys(0:0.02, 0.45:1:smooth, 1:0.003:exp)
-    gain 0.3
+layer crackle {
+    source crackle density=keys(0:300, 0.3:900, 1:160) lo=120 hi=1500
+    events 3 15 1.4 0.5
+    event_q 0.7
+    drive 2
+    env keys(0:0.03, 0.3:1:smooth, 0.7:0.6, 1:0.02:exp)
+    at 0.2
+    len 3.5
+    gain 0.7
+    place 0 0.8
+}
+
+layer tear {
+    source noise color=pink
+    bp keys(0:900, 0.4:1900:exp, 1:500:exp) q=0.4
+    flutter 17 8
+    env keys(0:0.03, 0.28:1:smooth, 0.6:0.5, 1:0.003:exp)
+    at 0.2
+    len 3.4
+    gain 0.4
+    place 0 0.8
+}
+
+layer sub {
+    source noise color=brown
+    lp 60
+    flutter 7 6
+    env keys(0:0.03, 0.2:1:smooth, 1:0.02:exp)
+    at 0.15
+    len 3.4
+    gain 0.5
 }

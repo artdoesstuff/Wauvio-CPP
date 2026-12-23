@@ -3,53 +3,88 @@ id fireworks
 emoji 🎆 🎇
 category action
 behavior one-shot
-description "A rocket whistles up, bursts and crackles."
+description "A rocket climbs, bursts, and crackles down over the crowd."
 tags emoji, action
-duration 2.6
-tail 0.6
-
-layer whistle {
-    source osc wave=sine pitch=keys(0:84, 0.8:99:smooth, 1:97)
-    env keys(0:0.02, 0.3:0.6:smooth, 0.9:0.9, 1:0.01:exp)
-    trem 17 0.3
-    len 0.75
-    gain 0.22
-}
+duration 3.4
+punch 1.3
+room size=110 t60=1.3 mix=0.14 damp=0.75
 
 layer launch {
-    source noise color=pink
-    bp exp(900,3000) q=1
-    env keys(0:0.6, 1:0.05:exp)
-    len 0.7
-    gain 0.18
+    source hit body="50:-3:90, 110:0:90, 250:-5:60, 600:-12:40, 2000:-20:25" dense=5 noise=0.9
+    strike 2
+    len 0.3
+    gain 0.3
+}
+
+layer climb {
+    source noise color=white
+    bp keys(0:800, 0.3:1900:smooth, 1:2900) q=0.7
+    flutter 42 9
+    env keys(0:0.05, 0.1:1:smooth, 0.6:0.45, 1:0.06:exp)
+    at 0.02
+    len 0.9
+    gain 0.2
+    place 0 0.15
+}
+
+layer whistle {
+    source voice pitch=keys(0:86, 0.5:92:smooth, 1:90:smooth) tract="1600:700:1, 3200:1200:0.5"
+    pulse 0.8
+    folds rough=0.15 breath=0.35 bright=4000
+    harsh 0.3
+    flutter 30 8
+    env keys(0:0.02, 0.3:0.8:smooth, 0.8:0.6, 1:0.02:exp)
+    at 0.05
+    len 0.8
+    gain 0.06
 }
 
 layer boom {
-    source osc wave=sine pitch=pitch_hz(130,38,exp)
-    env ar(0.01,1,0.001)
-    at 0.85
-    len 0.7
-    gain 0.9
+    source hit body="32:-6:380, 60:0:430, 115:-1:340, 230:-4:250, 480:-8:180, 1000:-13:125, 2500:-19:75, 6000:-27:45, 12000:-36:25" dense=6 noise=0.9 hits=0,0.012,0.05
+    hit_levels 1 0.6 0.35
+    at 1
+    len 1.5
+    drive 2.2
+    gain 1
+    place 0 0.2
 }
 
-layer burst {
-    source noise color=white
-    lp exp(7000,350)
-    env ar(0.006,1,0.001)
-    reverb t60=1.4 mix=0.25
-    at 0.85
-    len 0.6
-    ring 0.8
-    gain 0.7
-    place 0 0.6
+layer break {
+    source hit body="250:-10:22, 600:-2:20, 1400:0:16, 3000:-2:12, 6000:-6:9, 12000:-14:6" dense=8 noise=0.9
+    at 1
+    len 0.2
+    gain 0.45
+}
+
+layer echo {
+    source hit body="60:-2:260, 130:0:240, 300:-4:160, 700:-12:100, 1800:-22:60" dense=6 noise=0.95 hits=0,0.13,0.3
+    hit_levels 1 0.6 0.4
+    strike 8
+    at 1.24
+    len 1
+    gain 0.2
+    place 0.2 0.8
 }
 
 layer crackle {
-    source noise color=dust density=keys(0:20, 0.2:260, 1:12:exp)
-    bp 5000 q=0.8
-    env keys(0:0.1, 0.2:1, 1:0.05:exp)
-    at 1
-    len 1.5
-    gain 0.7
+    source crackle density=keys(0:5, 0.12:150, 0.3:230, 0.55:110, 1:4:exp) lo=900 hi=8000
+    events 0.4 3 2.2 0.35
+    event_q 0.7
+    body "250:-10:22, 600:-2:20, 1400:0:16, 3000:-2:12, 6000:-6:9, 12000:-14:6" 1 dense=8 noise=1
+    env keys(0:0.3, 0.25:1, 0.6:0.55, 1:0.12:exp)
+    drive 1.6
+    at 1.12
+    len 2.1
+    gain 0.5
+    place 0 0.9
+}
+
+layer glitter {
+    source crackle density=keys(0:200, 0.25:1600, 1:40:exp) lo=4000 hi=13000
+    events 0.3 1.5 2.6 0.3
+    env keys(0:0.1, 0.3:1:smooth, 1:0.03:exp)
+    at 1.1
+    len 2.1
+    gain 0.1
     place 0 1
 }

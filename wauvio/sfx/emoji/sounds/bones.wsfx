@@ -3,13 +3,46 @@ id bones
 emoji 💀 ☠ 🦴 🩻
 category cartoon
 behavior one-shot
-description "A skeleton falling downstairs."
+description "A skeleton shaking itself awake."
 tags emoji, cartoon
-duration 0.95
+duration 1.3
+punch 1.6
+room size=16 t60=1.1 mix=0.26 damp=0.4
 
 layer bones {
-    source modal modes="1:0.09:1, 2.76:0.05:0.5, 5.4:0.03:0.3" pitch=84 hits=0,0.09,0.19,0.27,0.39,0.46,0.6,0.68,0.84
-    hit_notes 7 4 5 2 3 0 1 -3 -7
-    strike 1
-    jitter 0.006 0.35
+    source modal modes="1:0.07:1, 1.72:0.055:0.7, 2.76:0.04:0.6, 4.1:0.026:0.45, 5.9:0.015:0.3" pitch=80 hits=0,0.05,0.085,0.17,0.24,0.27,0.36,0.41,0.45,0.55,0.62,0.66,0.74,0.86
+    hit_notes 7 4 9 2 5 -1 3 0 6 1 -3 2 -5 -8
+    vary 1
+    strike 1.2
+    jitter 0.008 0.5
+    drive 1.5
+    ring 0.1
+    gain 0.8
+    place 0 0.35
+}
+
+layer hollow {
+    source modal modes="1:0.06:1, 1.5:0.045:0.7, 2.3:0.03:0.5" pitch=66 hits=0,0.17,0.36,0.55,0.74,0.86
+    hit_notes 2 0 4 -2 1 -4
+    vary 0.9
+    strike 0.5
+    jitter 0.008 0.4
+    gain 0.4
+    place 0 0.3
+}
+
+layer teeth {
+    source modal modes="1:0.012:1, 1.6:0.009:0.8, 2.7:0.006:0.5" pitch=92 hits=0.88,0.905,0.93,0.955,0.98
+    vary 0.8
+    strike 0.8
+    jitter 0.004 0.4
+    ring 0.1
+    gain 0.3
+}
+
+layer dust {
+    source crackle density=70 lo=1500 hi=6000
+    events 1.5 7 1.8 0.6
+    gain 0.12
+    place 0 0.7
 }

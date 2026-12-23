@@ -3,7 +3,51 @@ id cricket
 emoji 🦗 🌃
 category nature
 behavior sustained
-description "Crickets at night; also good after a bad joke."
+description "Crickets on a warm night, near and far."
 tags emoji, nature
-extends crickets
-param duration 2.5
+duration 2.8
+room size=40 t60=0.6 mix=0.2 damp=0.5
+
+layer near {
+    source osc wave=sine pitch=109.2
+    fm 0.25 2
+    wander 0.12 20
+    pulses rate=31 decay=30 attack=7 jitter=0.04
+    gate_sec steps=1,1,1,0,0,0,0,1,1,1,0,0,0,0,0 sec=0.04 smooth=2
+    flutter 5 2
+    fade 5 30
+    gain 0.6
+    place -0.25 0
+}
+
+layer mid {
+    source osc wave=sine pitch=107.4
+    fm 0.3 2
+    wander 0.1 20
+    pulses rate=28 decay=32 attack=8 jitter=0.05
+    gate_sec steps=0,0,0,1,1,1,1,0,0,0,0,0,0,0 sec=0.043 smooth=3
+    fade 10 60
+    gain 0.28
+    place 0.6 0
+    send 1.5
+}
+
+layer far {
+    source osc wave=sine pitch=104.8
+    wander 0.1 15
+    pulses rate=35 decay=28 attack=9 jitter=0.08
+    flutter 3 9
+    fade 200 300
+    gain 0.07
+    place 0 1
+    send 2
+}
+
+layer night {
+    source noise color=pink
+    bp 5200 q=0.7
+    flutter 2 4
+    fade 250 400
+    gain 0.03
+    place 0 1
+}

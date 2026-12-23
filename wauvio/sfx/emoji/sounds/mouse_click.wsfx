@@ -3,19 +3,35 @@ id mouse_click
 emoji 🖱 👆 👇
 category foley
 behavior one-shot
-description "A mouse button going down and up."
+description "A mouse button, down and up."
 tags emoji, foley
-duration 0.14
+duration 0.2
+punch 4
+room size=3 t60=0.2 mix=0.12 damp=0.5
 
 layer down {
-    source noise color=white
-    bp 3400 q=2
-    env ar(0.03,1,0.001)
-    len 0.014
+    source modal modes="1:0.008:1, 1.62:0.006:0.9, 2.7:0.005:0.7, 4.1:0.003:0.5" pitch=94
+    strike 1
+    len 0.03
 }
 
-layer up : down {
-    bp 4600 q=1.5
-    at 0.085
+layer shell {
+    source modal modes="1:0.022:1, 1.9:0.014:0.6" pitch=68
+    strike 0.8
+    len 0.05
+    gain 0.4
+}
+
+layer up {
+    source modal modes="1:0.007:1, 1.5:0.005:0.9, 2.5:0.004:0.6" pitch=98
+    strike 0.8
+    at 0.098
+    len 0.03
     gain 0.55
+}
+
+layer shell_up : shell {
+    source modal modes="1:0.018:1, 1.7:0.012:0.6" pitch=72
+    at 0.098
+    gain 0.2
 }

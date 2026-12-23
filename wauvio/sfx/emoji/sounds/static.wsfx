@@ -3,7 +3,53 @@ id static
 emoji 📺 📻 📡
 category glitch
 behavior sustained
-description "A set looking for a signal."
+description "An old radio between stations."
 tags emoji, glitch
-extends transmission_static
-param duration 1.2
+duration 1.8
+
+layer hiss {
+    source noise color=white
+    bp keys(0:1800, 0.3:2600:smooth, 0.55:1500:smooth, 1:2300) q=0.35
+    flutter 14 6
+    dropout 5 6 45 0.75
+    hp 250
+    fade 8 160
+    gain 0.6
+    place 0 0.25
+}
+
+layer crackle {
+    source crackle density=150 lo=900 hi=6000
+    events 0.4 5 2.4 0.7
+    hp 300
+    drive 2
+    fade 5 200
+    gain 0.55
+    place 0 0.2
+}
+
+layer tune {
+    source osc wave=sine pitch=keys(0:96, 0.18:71:smooth, 0.3:58, 0.34:58, 0.5:88:smooth, 0.62:79:smooth, 0.8:101:smooth, 1:84:smooth)
+    fm 0.4 1
+    flutter 9 10
+    bp 1600 q=0.4
+    gain 0.16
+}
+
+layer station {
+    source voice pitch=keys(0:48, 0.1:53:smooth, 0.25:47:smooth, 0.4:51:smooth, 0.6:45:smooth, 0.8:50:smooth, 1:44) tract="620:120:1, 1250:150:0.8, 2500:220:0.5, 3300:300:0.2"
+    mouth closed="320:100:1, 1900:180:0.5, 2600:250:0.3, 3400:300:0.1" open=keys(0:0, 0.12:1, 0.22:0.1, 0.33:0.7, 0.45:0, 0.6:1, 0.72:0.2, 0.85:0.9, 1:0)
+    folds rough=0.1 breath=0.08
+    flutter 8 9
+    bp 1500 q=0.7
+    crush 5 5
+    at 0.45
+    len 0.65
+    gain 0.2
+}
+
+layer hum {
+    source osc wave=saw pitch=35
+    bp 240 q=0.6
+    gain 0.05
+}

@@ -3,7 +3,36 @@ id sparkles
 emoji ✨ 💫 🌸
 category ear_candy
 behavior one-shot
-description "A handful of tiny bells."
+description "A handful of glitter."
 tags emoji, ear_candy
-extends sparkle
-param duration 1
+duration 1.1
+tail 0.3
+room size=12 t60=1.6 mix=0.32 damp=0.15
+
+layer glitter {
+    source pings density=keys(0:30, 0.2:85, 1:6) lo=2600 hi=9500
+    events 60 420 1.6 0.25
+    ring 0.3
+    gain 0.7
+    place 0 1
+}
+
+layer tune {
+    source modal modes="1:0.8:1, 2.004:0.5:0.35, 3.02:0.3:0.2, 5.4:0.15:0.12" pitch=93 hits=0.02,0.12,0.2,0.31,0.4,0.52
+    hit_notes 0 7 4 12 16 19
+    vary 0.4 5
+    jitter 0.01 0.5
+    strike 0.2
+    ring 0.3
+    gain 0.5
+    place 0 0.4
+}
+
+layer dust {
+    source crackle density=keys(0:200, 0.3:900, 1:60) lo=6000 hi=14000
+    events 0.6 3 1.8 0
+    event_q 8
+    env keys(0:0.1, 0.3:1:smooth, 1:0.01:exp)
+    gain 0.1
+    place 0 1
+}

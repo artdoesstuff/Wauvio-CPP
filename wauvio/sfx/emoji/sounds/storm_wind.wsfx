@@ -3,7 +3,64 @@ id storm_wind
 emoji 🌪
 category nature
 behavior sustained
-description "Howling wind."
+description "A storm howling around the house."
 tags emoji, nature
-extends howling_wind
-param duration 3
+duration 3.4
+room size=14 t60=0.8 mix=0.18 damp=0.6
+
+layer rumble {
+    source noise color=brown
+    bp 130 q=0.5
+    flutter 3 8
+    fade 300 600
+    gain 0.6
+    place 0 0.9
+}
+
+layer body {
+    source noise color=pink
+    bp keys(0:350, 0.35:900:smooth, 0.55:520:smooth, 0.8:1100:smooth, 1:400:smooth) q=0.9
+    lfo smooth 2 0.4
+    flutter 6 7
+    fade 300 600
+    gain 0.7
+    place 0 0.9
+}
+
+layer howl {
+    source noise color=pink
+    bp keys(0:380, 0.3:720:smooth, 0.5:470:smooth, 0.8:860:smooth, 1:420:smooth) q=16 poles=4
+    lfo smooth 1.7 0.2
+    flutter 4 6
+    fade 400 600
+    gain 0.5
+    place -0.4 0.3
+}
+
+layer howl_2 {
+    source noise color=pink
+    bp keys(0:620, 0.25:840:smooth, 0.5:1180:smooth, 0.75:760:smooth, 1:600:smooth) q=22 poles=4
+    lfo smooth 2.6 0.2
+    flutter 5 9
+    fade 500 700
+    gain 0.28
+    place 0.5 0.3
+}
+
+layer rain {
+    source crackle density=keys(0:800, 0.35:2800, 0.55:1200, 0.8:3200, 1:900) lo=1800 hi=8000
+    events 0.8 4 2 0.1
+    flutter 4 6
+    fade 300 600
+    gain 0.3
+    place 0 1
+}
+
+layer rattle {
+    source modal modes="1:0.04:1, 1.6:0.03:0.7, 2.9:0.02:0.5" pitch=55 hits=0.3,0.325,0.36,0.38,0.42,0.76,0.785,0.8,0.84,0.86,0.9
+    vary 0.8
+    jitter 0.006 0.8
+    strike 3
+    gain 0.16
+    place 0.4 0
+}

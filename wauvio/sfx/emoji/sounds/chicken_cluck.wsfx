@@ -3,31 +3,50 @@ id chicken_cluck
 emoji 🐔 🐓
 category nature
 behavior one-shot
-description "Buk, buk, buk-baaw."
+description "A hen talking to itself, then making a point."
 tags emoji, nature
-duration 1.05
+duration 1.25
+room size=9 t60=0.35 mix=0.18 damp=0.6
 
 layer buk {
-    source formant vowel=lin(4,1) pitch=lin(66,71) breath=0.12
-    shift 5
-    env ar(0.15,1,0.001)
-    len 0.075
-    gain 0.6
+    source voice pitch=keys(0:61, 0.4:66:smooth, 1:60:smooth) tract="1020:170:1, 1340:150:0.8, 1890:350:0.4, 2570:450:0.16, 3500:500:0.08, 4600:600:0.04"
+    folds rough=0.3 growl=0.2 breath=0.15 bright=5000
+    env ar(0.12,1,0.001)
+    len 0.085
+    gain 0.5
 }
 
 layer buk_2 : buk {
-    at 0.18
+    source voice pitch=keys(0:60, 0.4:65:smooth, 1:58:smooth) tract="960:170:1, 1300:150:0.8, 1840:350:0.4, 2500:450:0.16, 3450:500:0.08"
+    folds rough=0.35 growl=0.2 breath=0.15 bright=4600
+    at 0.2
+    len 0.075
+    gain 0.42
 }
 
 layer buk_3 : buk {
-    at 0.36
+    source voice pitch=keys(0:62, 0.4:67:smooth, 1:60:smooth) tract="1050:170:1, 1360:150:0.8, 1920:350:0.4, 2600:450:0.16, 3550:500:0.08"
+    folds rough=0.3 growl=0.25 breath=0.15 bright=5000
+    at 0.41
+    len 0.09
+    gain 0.55
 }
 
 layer bawk {
-    source formant vowel=keys(0:4, 0.2:0:smooth, 1:1) pitch=keys(0:67, 0.25:79:smooth, 1:71:smooth) breath=0.15
-    shift 5
-    drive 1.6
-    env keys(0:0.02, 0.2:1:smooth, 1:0.002:exp)
-    at 0.52
-    len 0.45
+    source voice pitch=keys(0:63, 0.15:70:smooth, 0.4:77:smooth, 0.7:75, 1:66:smooth) tract="1190:160:1, 1500:170:0.8, 2380:300:0.5, 3300:450:0.25, 4600:600:0.12"
+    mouth closed="800:200:1, 1300:200:0.5, 1900:300:0.2, 2600:400:0.08, 3500:500:0.04" open=keys(0:0.1, 0.3:1:smooth, 0.8:0.9, 1:0.3)
+    folds rough=keys(0:0.3, 0.4:0.12, 1:0.35) growl=keys(0:0.3, 0.3:0.05, 1:0.4) breath=0.12 bright=7000
+    wander 0.5 12
+    env keys(0:0.02, 0.18:0.7:smooth, 0.4:1, 0.7:0.6, 1:0.002:exp)
+    at 0.68
+    len 0.5
+}
+
+layer flap {
+    source noise color=pink
+    bp 900 q=0.7
+    pulses times=0.1,0.32,0.5,0.7 decay=90 attack=15
+    at 0.55
+    len 0.6
+    gain 0.05
 }

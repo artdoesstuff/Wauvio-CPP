@@ -6,3 +6,4 @@ behavior one-shot
 description "Achievement unlocked."
 tags emoji, game
 extends achievement
+room size=24 t60=1.4 mix=0.24 damp=0.35

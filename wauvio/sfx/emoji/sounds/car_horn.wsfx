@@ -3,18 +3,43 @@ id car_horn
 emoji 🚗 🚙 🚕 🚌 🚚
 category machines
 behavior one-shot
-description "Beep beep."
+description "Two honks in traffic."
 tags emoji, machines
-duration 0.62
+duration 0.85
+room size=20 t60=0.6 mix=0.22 damp=0.6
 
 layer low {
-    source osc wave=saw pitch=68
-    gate_sec steps=1,1,1,0,1,1,1,1,1,1 sec=0.056 smooth=3
-    drive 2
-    bp 1500 q=0.5
+    source additive pitch=68.2 notes=0 harmonics=22 rolloff=0.55
+    wander 0.06 11
+    gate_sec steps=1,1,0,1,1,1,1,1 sec=0.095 smooth=5
+    drive 2.2
+    bp 2100 q=0.45
     gain 0.6
 }
 
-layer high : low {
-    source osc wave=saw pitch=72
+layer high {
+    source additive pitch=72.1 notes=0 harmonics=20 rolloff=0.5
+    wander 0.06 13
+    gate_sec steps=1,1,0,1,1,1,1,1 sec=0.095 smooth=5
+    drive 2.2
+    bp 2700 q=0.5
+    gain 0.55
+    place 0.12 0
+}
+
+layer plate {
+    source noise color=pink
+    bp 1500 q=0.8
+    gate_sec steps=1,1,0,1,1,1,1,1 sec=0.095 smooth=4
+    trem 98 0.7
+    gain 0.06
+}
+
+layer traffic {
+    source noise color=brown
+    bp 190 q=0.4
+    flutter 3 6
+    fade 60 200
+    gain 0.1
+    place 0 0.9
 }

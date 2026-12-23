@@ -3,7 +3,53 @@ id engine_roar
 emoji 🏎 🏍 🏁
 category machines
 behavior one-shot
-description "An engine being revved."
+description "A race car coming past flat out."
 tags emoji, machines
-extends engine_rev
-param duration 2
+duration 2.8
+room size=60 t60=0.8 mix=0.14 damp=0.7
+pass speed=48 distance=9 at=1.25 width=0.95 air=0.7 fall=0.85
+
+layer exhaust {
+    source motor rate=keys(0:225, 0.4:285, 0.42:215:exp, 0.75:275, 1:300) cylinders=6 uneven=0.28 air=0.15
+    wander 0.25 9
+    comb 118 0.55 0.35
+    drive 3
+    lp 2600
+    fade 150 300
+}
+
+layer rasp {
+    source motor rate=keys(0:225, 0.4:285, 0.42:215:exp, 0.75:275, 1:300) cylinders=6 uneven=0.45 air=0.55
+    wander 0.25 9
+    bp 2300 q=0.5
+    drive 2.5
+    flutter 30 4
+    fade 150 300
+    gain 0.42
+}
+
+layer intake {
+    source osc wave=saw pitch=keys(0:57.4, 0.4:61.5, 0.42:56.6:exp, 0.75:60.8, 1:62.4)
+    wander 0.2 9
+    unison 3 12
+    bp 760 q=1.2
+    fade 150 300
+    gain 0.3
+}
+
+layer gears {
+    source osc wave=sine pitch=keys(0:93.4, 0.4:97.5, 0.42:92.6:exp, 0.75:96.8, 1:98.4)
+    fm 0.8 0.5
+    wander 0.15 12
+    fade 200 300
+    gain 0.05
+}
+
+layer tyres {
+    source noise color=pink
+    bp 1100 q=0.4
+    flutter 9 4
+    fade 150 300
+    gain 0.16
+    place 0 0.5
+}

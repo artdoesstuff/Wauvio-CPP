@@ -3,8 +3,54 @@ id footsteps
 emoji 🚶 👣 👞 👟 🥾
 category foley
 behavior evolving
-description "Walking."
+description "Walking on a pavement."
 tags emoji, foley
-extends footsteps_walking
-param duration 1.8
-param steps 4
+duration 2.1
+punch 1.4
+room size=14 t60=0.45 mix=0.09 damp=0.6
+
+layer thud {
+    source hit body="70:-10:26, 130:-3:28, 260:0:22, 520:-3:15, 1100:-9:9, 2500:-16:6" noise=1 hits=0.0029,0.2505,0.4933,0.7457
+    hit_levels 0.8724 0.9782 0.9961 0.9314
+    jitter 0 0.1
+    vary 0.5
+    strike 1.2
+    gain 1
+}
+
+layer press {
+    source noise color=pink
+    bp 500 q=0.5
+    pulses times=0,0.2476,0.4905,0.7429 decay=90 attack=13
+    flutter 45 6
+    gain 0.18
+    place 0 0.2
+}
+
+layer grit {
+    source crackle density=7000 lo=500 hi=3500
+    events 0.5 3 1.1 0.1
+    event_q 0.5
+    pulses times=0.0019,0.2495,0.4924,0.7448 decay=85 attack=16
+    flutter 26 5
+    gain 0.22
+    place 0 0.3
+}
+
+layer push {
+    source crackle density=6000 lo=500 hi=3500
+    events 0.5 3 1.1 0.1
+    event_q 0.5
+    pulses times=0.0357,0.2833,0.5262,0.7786 decay=110 attack=33
+    flutter 26 6
+    gain 0.13
+    place 0 0.35
+}
+
+layer toe {
+    source hit body="110:-5:20, 240:0:18, 500:-4:12, 1200:-12:8" noise=1 hits=0.0476,0.2952,0.5381,0.7905
+    jitter 0 0.3
+    vary 0.6
+    strike 2
+    gain 0.3
+}

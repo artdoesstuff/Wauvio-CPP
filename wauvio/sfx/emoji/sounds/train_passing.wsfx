@@ -3,7 +3,62 @@ id train_passing
 emoji 🚃 🚄 🚅 🚆 🚇 🚊
 category machines
 behavior one-shot
-description "A train going by."
+description "A train rushing past the platform."
 tags emoji, machines
-extends train_pass
-param duration 4
+duration 4
+room size=40 t60=0.9 mix=0.16 damp=0.6
+pass speed=27 distance=6 at=1.9 width=0.9 air=0.6 fall=0.55
+
+layer roar {
+    source noise color=brown
+    bp 210 q=0.4
+    flutter 7 6
+    fade 400 500
+    gain 0.9
+    place 0 0.6
+}
+
+layer rush {
+    source noise color=pink
+    bp 1200 q=0.35
+    flutter 11 5
+    fade 400 500
+    gain 0.5
+    place 0 0.7
+}
+
+layer wheels {
+    source modal modes="1:0.09:1, 1.57:0.075:0.8, 2.6:0.05:0.7, 4.2:0.035:0.5, 6.8:0.02:0.3" pitch=53 hits=0.03,0.055,0.13,0.155,0.225,0.25,0.32,0.345,0.415,0.44,0.51,0.535,0.605,0.63,0.7,0.725,0.795,0.82,0.89,0.915
+    hit_notes 0 -1
+    vary 0.7
+    jitter 0.0015 0.3
+    strike 5
+    drive 1.8
+    gain 0.75
+}
+
+layer rail {
+    source modal modes="1:0.35:1, 1.83:0.25:0.6, 2.9:0.16:0.5" pitch=91 hits=0.03,0.13,0.225,0.32,0.415,0.51,0.605,0.7,0.795,0.89
+    vary 0.9 10
+    jitter 0.002 0.5
+    strike 0.4
+    gain 0.1
+}
+
+layer squeal {
+    source osc wave=saw pitch=95.5
+    wander 0.5 6
+    bp 4200 q=3
+    flutter 8 16
+    fade 500 600
+    gain 0.05
+}
+
+layer motor {
+    source osc wave=saw pitch=lin(50,50.6)
+    wander 0.1 4
+    unison 4 14
+    bp 700 q=0.8
+    fade 400 500
+    gain 0.2
+}

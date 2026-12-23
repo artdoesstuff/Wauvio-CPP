@@ -3,30 +3,70 @@ id bow
 emoji 🏹
 category action
 behavior one-shot
-description "An arrow let loose, and landing."
+description "An arrow loosed, and hitting the target."
 tags emoji, action
-duration 0.75
+duration 1.15
+punch 1.4
+room size=25 t60=0.4 mix=0.08 damp=0.65
+
+layer draw {
+    source crackle density=keys(0:30, 1:90) lo=350 hi=2200
+    events 2 9 2.4 0.3
+    event_q 1.5
+    body "200:-6:30, 450:0:35, 1000:-3:25, 2500:-12:14" 1 dense=8 noise=0.3
+    env keys(0:0.2, 0.8:1, 1:0.1)
+    len 0.22
+    gain 0.1
+}
 
 layer string {
-    source pluck pitch=48 damping=0.75
+    source hit body="75:-8:80, 140:0:85, 280:-2:62, 560:-5:44, 1100:-8:30, 2300:-11:20, 5000:-18:12, 11000:-28:7" dense=5 noise=0.35 hits=0,0.012
+    hit_levels 1 0.5
+    strike 0.4
+    at 0.24
     len 0.3
-    gain 0.7
+    gain 0.8
 }
 
 layer flight {
-    source noise color=white
-    bp exp(4200,1800) q=2
-    env keys(0:0.05, 0.3:1:smooth, 1:0.05:exp)
-    at 0.03
-    len 0.35
-    gain 0.3
+    source noise color=pink
+    bp keys(0:3200, 0.5:2300, 1:1300:exp) q=0.8
+    flutter 48 7
+    env keys(0:0.1, 0.12:1:smooth, 0.6:0.5, 1:0.15:exp)
+    at 0.245
+    len 0.36
+    gain 0.2
+    place 0.15 0.2
 }
 
-layer hit {
-    source modal modes=wood pitch=57
-    strike 4
-    decay_scale 0.6
-    at 0.4
-    len 0.3
-    gain 0.85
+layer target {
+    source hit body="90:-10:60, 170:-1:72, 330:0:60, 650:-4:42, 1300:-8:28, 2800:-13:18, 6000:-20:11, 11000:-30:7" dense=8 noise=0.4 hits=0,0.02
+    hit_levels 1 0.4
+    strike 0.3
+    at 0.605
+    len 0.4
+    gain 1
+    place 0.25 0
+}
+
+layer straw {
+    source crackle density=keys(0:2500, 1:60:exp) lo=700 hi=6000
+    events 0.4 3 2.2 0.4
+    event_q 0.8
+    env keys(0:1, 0.3:0.3, 1:0.01:exp)
+    at 0.606
+    len 0.13
+    gain 0.22
+    place 0.25 0.1
+}
+
+layer quiver {
+    source hit body="150:-3:30, 320:0:30, 700:-6:20, 1500:-15:12" dense=5 noise=0.3 hits=0,0.0862,0.1724,0.2586,0.3448,0.431,0.5172,0.6034,0.6897,0.7759,0.8621
+    hit_levels 1 0.8 0.64 0.512 0.4096 0.3277 0.2621 0.2097 0.1678 0.1342 0.1074
+    jitter 0.003 0.1
+    strike 2
+    at 0.625
+    len 0.4
+    gain 0.16
+    place 0.25 0
 }

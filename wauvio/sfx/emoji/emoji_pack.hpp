@@ -13,17 +13,47 @@ id air_horn
 emoji 📢 📣 📯
 category cartoon
 behavior one-shot
-description "Bwa, bwa, bwaaaa."
+description "A long blast of a hand-held air horn."
 tags emoji, cartoon
-duration 1.35
+duration 1.3
+room size=40 t60=0.8 mix=0.12 damp=0.6
 
-layer horn {
-    source osc wave=saw pitch=keys(0:68, 0.03:70.2:smooth, 0.93:70, 1:68.5)
-    stack 1 1.007 1.255 1.496
-    gate_sec steps=1,1,0,1,1,0,1,1,1,1,1,1,1,1,1,1,1,1,1,1 sec=0.075 smooth=5
-    drive 2.4 tanh
-    bp 1500 q=0.5
+layer horn_0 {
+    source osc wave=pulse pitch=keys(0:63.2, 0.025:67.5:smooth, 0.9583:67.2, 1:62.2:smooth)
+    stack 1 1.003
+    wander 0.06 18
+    drive 6 tanh
+    hp 500
+    lp 9000
+    bp 1900 q=0.35
+    env keys(0:0.02, 0.015:1:smooth, 0.9667:0.95, 1:0.01:exp)
+    at 0
+    len 1.2
     gain 0.8
+    variation 0
+}
+
+layer edge_0 {
+    source osc wave=pulse pitch=keys(0:63.2, 0.025:67.5:smooth, 0.9583:67.2, 1:62.2:smooth) pw=0.12
+    stack 1 1.003
+    wander 0.06 18
+    drive 3 tanh
+    bp 3300 q=0.6
+    env keys(0:0.02, 0.015:1:smooth, 0.9667:0.95, 1:0.01:exp)
+    at 0
+    len 1.2
+    gain 0.32
+    variation 9
+}
+
+layer air_0 {
+    source noise color=white
+    bp 4500 q=0.4
+    env keys(0:1, 0.05:0.35:exp, 0.95:0.3, 1:0.02:exp)
+    at 0
+    len 1.25
+    gain 0.072
+    variation 0
 }
 )wsfx" },
                 { "alarm_ring", "⏰", R"wsfx(name "Alarm Clock Ring"
@@ -31,30 +61,166 @@ id alarm_ring
 emoji ⏰
 category machines
 behavior sustained
-description "An alarm clock going off."
+description "A wind-up alarm clock going off."
 tags emoji, machines
-extends alarm_clock
-param duration 1.5
+duration 1.9
+room size=5 t60=0.5 mix=0.18 damp=0.45
+
+layer bell {
+    source modal modes="1:0.45:1, 1.52:0.32:0.6, 2.69:0.22:0.6, 4.2:0.14:0.45, 5.9:0.08:0.3" pitch=97.2 hits=0,0.03396,0.06791,0.1019,0.1358,0.1698,0.2037,0.2377,0.2716,0.3056,0.3396,0.3735,0.4075,0.4414,0.4754,0.5093,0.5433,0.5772,0.6112,0.6452,0.6791,0.7131,0.747,0.781,0.8149,0.8489,0.8829
+    vary 0.5 9
+    jitter 0.0012 0.35
+    strike 0.6
+    gain 0.6
+    ring 0.25
+    place -0.2 0
+}
+
+layer bell_2 {
+    source modal modes="1:0.45:1, 1.49:0.32:0.6, 2.75:0.22:0.6, 4.3:0.14:0.45, 5.8:0.08:0.3" pitch=99.6 hits=0.01698,0.05093,0.08489,0.1188,0.1528,0.1868,0.2207,0.2547,0.2886,0.3226,0.3565,0.3905,0.4244,0.4584,0.4924,0.5263,0.5603,0.5942,0.6282,0.6621,0.6961,0.7301,0.764,0.798,0.8319,0.8659
+    vary 0.5 9
+    jitter 0.0012 0.35
+    strike 0.6
+    gain 0.55
+    ring 0.25
+    place 0.2 0
+}
+
+layer hammer {
+    source modal modes="1:0.01:1, 1.8:0.008:0.7, 3.1:0.005:0.5" pitch=84 hits=0,0.03396,0.06791,0.1019,0.1358,0.1698,0.2037,0.2377,0.2716,0.3056,0.3396,0.3735,0.4075,0.4414,0.4754,0.5093,0.5433,0.5772,0.6112,0.6452,0.6791,0.7131,0.747,0.781,0.8149,0.8489,0.8829,0.01698,0.05093,0.08489,0.1188,0.1528,0.1868,0.2207,0.2547,0.2886,0.3226,0.3565,0.3905,0.4244,0.4584,0.4924,0.5263,0.5603,0.5942,0.6282,0.6621,0.6961,0.7301,0.764,0.798,0.8319,0.8659
+    vary 0.8
+    strike 0.8
+    gain 0.3
+}
+
+layer case {
+    source crackle density=500 lo=700 hi=4500
+    events 2 7 1.4 0.3
+    event_q 3
+    pulses rate=31 decay=22 jitter=0.1
+    env keys(0:0.6, 0.05:1, 0.93:1, 1:0.02:exp)
+    gain 0.18
+}
+
+layer spring {
+    source noise color=pink
+    bp 380 q=3
+    pulses rate=31 decay=24
+    env keys(0:0.6, 0.05:1, 0.93:1, 1:0.02:exp)
+    gain 0.14
+}
 )wsfx" },
                 { "ambulance", "🚑 🚒", R"wsfx(name "Ambulance"
 id ambulance
 emoji 🚑 🚒
 category machines
 behavior sustained
-description "An ambulance."
+description "An ambulance going past with the two-tone horn."
 tags emoji, machines
-extends ambulance_siren
-param duration 2.4
+duration 3
+room size=26 t60=0.9 mix=0.22 damp=0.6
+pass speed=17 distance=10 at=1.4 width=0.95 air=0.8 fall=0.8
+
+layer tone {
+    source osc wave=saw pitch=keys(0:69.2, 0.2:69.2:step, 0.201:74.1:step, 0.4:74.1:step, 0.401:69.2:step, 0.6:69.2:step, 0.601:74.1:step, 0.8:74.1:step, 0.801:69.2:step, 1:69.2:step)
+    wander 0.04 14
+    drive 2.5
+    bp 1500 q=0.6
+    fade 100 300
+}
+
+layer reed {
+    source osc wave=pulse pitch=keys(0:69.25, 0.2:69.25:step, 0.201:74.15:step, 0.4:74.15:step, 0.401:69.25:step, 0.6:69.25:step, 0.601:74.15:step, 0.8:74.15:step, 0.801:69.25:step, 1:69.25:step) pw=0.15
+    bp 2800 q=0.8
+    fade 100 300
+    gain 0.4
+}
+
+layer motor {
+    source motor rate=keys(0:70, 0.5:84, 1:90) cylinders=4 uneven=0.35 air=0.4
+    wander 0.3 6
+    lp 850
+    fade 150 300
+    gain 0.28
+}
+
+layer tyres {
+    source noise color=pink
+    bp 850 q=0.4
+    flutter 7 4
+    fade 150 300
+    gain 0.12
+    place 0 0.4
+}
 )wsfx" },
                 { "applause_burst", "👏 🙌", R"wsfx(name "Applause"
 id applause_burst
 emoji 👏 🙌
 category foley
 behavior sustained
-description "A round of applause."
+description "A theatre breaking into applause."
 tags emoji, foley
-extends applause
-param duration 2.2
+duration 2.8
+room size=22 t60=1.3 mix=0.45 damp=0.45
+
+layer crowd {
+    source crackle density=keys(0:80, 0.12:520, 0.55:560, 0.85:240, 1:30) lo=850 hi=3400
+    events 6 17 1.2 0
+    event_q 1.3
+    env keys(0:0.3, 0.12:1, 0.7:0.9, 1:0.1:exp)
+    place 0 1
+    gain 0.8
+}
+
+layer near {
+    source crackle density=keys(0:14, 0.15:44, 0.7:40, 1:7) lo=900 hi=2800
+    events 7 18 0.8 0
+    event_q 1.6
+    place 0 0.9
+    gain 0.75
+    send 0.6
+}
+
+layer cupped {
+    source crackle density=keys(0:6, 0.2:26, 0.8:18, 1:3) lo=420 hi=1100
+    events 9 22 1 0
+    event_q 1.8
+    place 0 0.8
+    gain 0.4
+}
+
+layer wash {
+    source noise color=pink
+    bp 1900 q=0.5
+    flutter 5 4
+    env keys(0:0.02, 0.18:1:smooth, 0.7:0.8, 1:0.01:exp)
+    gain 0.12
+    place 0 1
+}
+
+layer whoop {
+    source voice pitch=keys(0:65, 0.3:77:smooth, 0.7:78, 1:70:smooth) tract="520:120:1, 1050:150:0.6, 2700:300:0.3, 3500:350:0.15"
+    folds rough=0.12 growl=0.05 breath=0.15 bright=4000
+    wander 0.5 6
+    env keys(0:0.02, 0.2:1:smooth, 0.7:0.7, 1:0.002:exp)
+    at 0.75
+    len 0.6
+    gain 0.07
+    place -0.6 0
+    send 3
+}
+
+layer whistle {
+    source osc wave=sine pitch=keys(0:93, 0.25:99:smooth, 0.4:93:smooth, 0.75:101:smooth, 1:96:smooth)
+    wander 0.3 9
+    flutter 20 4
+    env keys(0:0.02, 0.15:1:smooth, 0.8:0.8, 1:0.002:exp)
+    at 1.35
+    len 0.7
+    gain 0.045
+    place 0.55 0
+    send 3
+}
 )wsfx" },
                 { "arcade", "🎮 🕹 👾", R"wsfx(name "Arcade"
 id arcade
@@ -95,20 +261,42 @@ category cartoon
 behavior one-shot
 description "A balloon bursting."
 tags emoji, cartoon
-duration 0.22
+duration 0.4
+punch 2.5
+room size=7 t60=0.6 mix=0.26 damp=0.35
 
 layer snap {
     source noise color=white
-    lp exp(15000,1200)
+    lp exp(16000,1800)
     env ar(0.003,1,0.0008)
-    len 0.09
+    len 0.035
+    drive 2.5
+    gain 0.95
 }
 
 layer air {
-    source osc wave=sine pitch=pitch_hz(520,130,exp)
-    env ar(0.01,1,0.001)
-    len 0.06
-    gain 0.7
+    source osc wave=sine pitch=pitch_hz(420,150,exp)
+    env ar(0.02,1,0.001)
+    len 0.05
+    gain 0.55
+}
+
+layer rubber {
+    source modal modes="1:0.02:1, 1.8:0.014:0.8, 3.1:0.01:0.6" pitch=83
+    vary 0.6
+    strike 1
+    at 0.002
+    len 0.04
+    gain 0.35
+}
+
+layer shreds {
+    source crackle density=keys(0:900, 1:30:exp) lo=1800 hi=7500
+    events 1 5 1.6 0.5
+    at 0.03
+    len 0.22
+    gain 0.13
+    place 0 0.7
 }
 )wsfx" },
                 { "bang", "💥 🤯", R"wsfx(name "Explosion"
@@ -116,32 +304,113 @@ id bang
 emoji 💥 🤯
 category action
 behavior one-shot
-description "A short, close explosion."
+description "An explosion with debris coming down."
 tags emoji, action
-extends explosion
-param duration 1.3
-param tail 0.8
+duration 2.2
+punch 1.6
+room size=70 t60=1.4 mix=0.28 damp=0.7
+
+layer crack {
+    source noise color=white
+    lp exp(12000,700)
+    env ar(0.003,1,0.001)
+    len 0.2
+    drive 3
+    gain 0.8
+    place 0 0.4
+}
+
+layer boom {
+    source osc wave=sine pitch=pitch_hz(95,28,exp)
+    env ar(0.02,1,0.001)
+    drive 2.5
+    len 1
+    gain 0.55
+}
+
+layer blast {
+    source noise color=pink
+    lp exp(3500,160)
+    flutter 14 7
+    env keys(0:0.05, 0.03:1, 0.3:0.45:exp, 1:0.002:exp)
+    drive 2
+    len 1.7
+    gain 0.85
+    place 0 0.7
+}
+
+layer fire {
+    source crackle density=keys(0:1400, 0.4:500, 1:20:exp) lo=200 hi=2400
+    events 4 26 1.5 0.5
+    event_q 0.8
+    env keys(0:0.4, 0.1:1, 1:0.02:exp)
+    at 0.03
+    len 1.3
+    gain 0.5
+    place 0 0.9
+}
+
+layer debris {
+    source crackle density=keys(0:0, 0.25:60, 0.6:90, 1:5) lo=700 hi=5500
+    events 4 24 1.8 0.6
+    event_q 3
+    at 0.3
+    len 1.9
+    gain 0.4
+    place 0 1
+}
+
+layer dust {
+    source noise color=pink
+    bp 2200 q=0.4
+    flutter 6 6
+    env keys(0:0.01, 0.2:1:smooth, 1:0.003:exp)
+    at 0.2
+    len 1.9
+    gain 0.05
+    place 0 1
+}
 )wsfx" },
                 { "bat_crack", "⚾ 🏏 🏑 🎾", R"wsfx(name "Bat"
 id bat_crack
 emoji ⚾ 🏏 🏑 🎾
 category game
 behavior one-shot
-description "A clean hit."
+description "A bat meeting the ball."
 tags emoji, game
-duration 0.4
+duration 0.75
+punch 3
+room size=60 t60=0.6 mix=0.1 damp=0.7
 
-layer wood {
-    source modal modes="1:0.12:1, 2.57:0.07:0.6, 4.2:0.04:0.4" pitch=76
-    strike 2
+layer crack {
+    source hit body="110:-16:30, 230:-7:36, 480:-1:34, 950:0:26, 1900:-2:18, 3800:-6:12, 8000:-12:8, 15000:-22:5" dense=9 noise=0.35 hits=0,0.004
+    hit_levels 1 0.4
+    gain 1
 }
 
-layer smack {
-    source noise color=white
-    bp 2200 q=0.8
-    env ar(0.01,1,0.001)
-    len 0.05
-    gain 0.7
+layer handle {
+    source hit body="90:-3:70, 180:0:65, 380:-6:40, 800:-16:22" dense=4 noise=0.1
+    gain 0.25
+}
+
+layer stands {
+    source hit body="200:-3:50, 500:0:45, 1200:-4:30, 3000:-14:18" dense=12 noise=0.9
+    at 0.21
+    len 0.3
+    strike 3
+    gain 0.07
+    place 0 0.7
+}
+
+layer ball {
+    source noise color=pink
+    bp keys(0:2200, 1:700:exp) q=0.9
+    flutter 45 7
+    env keys(0:0.1, 0.1:1, 1:0.01:exp)
+    at 0.02
+    len 0.35
+    gain 0.04
+    place 0.4 0
 }
 )wsfx" },
                 { "bee_buzz", "🐝 🪰 🦟", R"wsfx(name "Buzz"
@@ -151,14 +420,34 @@ category nature
 behavior sustained
 description "A bee flying past your ear."
 tags emoji, nature
-duration 1.4
+duration 1.7
+pass speed=2.6 distance=0.55 at=0.8 width=1 air=0 fall=0.8
 
 layer wings {
-    source osc wave=saw pitch=keys(0:56, 0.25:58.5:smooth, 0.5:56.8:smooth, 0.75:59:smooth, 1:55:smooth)
-    unison 2 16
-    bp 1500 q=0.6
-    trem 27 0.25
-    env keys(0:0.03, 0.4:1:smooth, 0.7:0.7, 1:0.005:exp)
+    source osc wave=saw pitch=keys(0:56.5, 0.3:58:smooth, 0.55:57.2:smooth, 0.8:59:smooth, 1:57:smooth)
+    wander 0.9 9
+    unison 2 9
+    bp 900 q=0.5
+    flutter 22 4
+    fade 120 250
+}
+
+layer body {
+    source osc wave=pulse pitch=keys(0:56.5, 0.3:58:smooth, 0.55:57.2:smooth, 0.8:59:smooth, 1:57:smooth) pw=0.12
+    wander 0.9 9
+    bp 3200 q=0.8
+    flutter 30 7
+    fade 120 250
+    gain 0.4
+}
+
+layer air {
+    source noise color=pink
+    bp 1200 q=0.8
+    trem 60 0.5
+    flutter 14 6
+    fade 120 250
+    gain 0.12
 }
 )wsfx" },
                 { "bicycle_bell", "🚲 🚴 🛴", R"wsfx(name "Bicycle Bell"
@@ -166,16 +455,33 @@ id bicycle_bell
 emoji 🚲 🚴 🛴
 category machines
 behavior one-shot
-description "Ring ring."
+description "A bicycle bell, rung twice."
 tags emoji, machines
-duration 0.85
-tail 0.6
+duration 1.3
+room size=22 t60=0.5 mix=0.12 damp=0.5
 
 layer bell {
-    source modal modes="1:0.5:1, 1.52:0.35:0.5, 2.71:0.25:0.5, 4.6:0.12:0.25" pitch=97 hits=0,0.05,0.1,0.15,0.2,0.25,0.5,0.55,0.6,0.65,0.7,0.75
-    jitter 0.003 0.35
+    source modal modes="1:0.65:1, 1.52:0.45:0.45, 2.71:0.35:0.6, 4.35:0.2:0.4, 6.1:0.12:0.3" pitch=96.8 hits=0,0.03,0.058,0.084,0.109,0.134,0.16,0.19,0.4,0.43,0.458,0.484,0.509,0.534,0.56,0.592
+    vary 0.8 11
+    jitter 0.004 0.45
+    strike 0.5
+    ring 0.4
+    gain 0.8
+}
+
+layer gear {
+    source modal modes="1:0.008:1, 1.6:0.006:0.8, 2.9:0.004:0.5" pitch=92 hits=0,0.015,0.03,0.045,0.058,0.071,0.084,0.097,0.109,0.122,0.4,0.415,0.43,0.445,0.458,0.471,0.484,0.497,0.509,0.522
+    vary 1
     strike 0.6
-    ring 0.6
+    jitter 0.002 0.5
+    gain 0.2
+}
+
+layer lever {
+    source modal modes="1:0.03:1, 1.7:0.02:0.6" pitch=76 hits=0.21,0.61
+    vary 0.6
+    strike 1.2
+    gain 0.14
 }
 )wsfx" },
                 { "birdsong", "🐦 🐤 🐥 🐣 🕊 🦜", R"wsfx(name "Birdsong"
@@ -214,43 +520,77 @@ category action
 behavior one-shot
 description "A fuse burning down, then the bang."
 tags emoji, action
-duration 2.2
-tail 0.5
+duration 2.8
+punch 1.6
+room size=60 t60=1.3 mix=0.24 damp=0.7
+
+layer strike {
+    source crackle density=2500 lo=2500 hi=9000
+    events 0.6 3 1.5 0.3
+    env ar(0.3,1,0.05)
+    len 0.12
+    gain 0.18
+}
 
 layer fuse {
     source noise color=white
-    hp 3800
-    trem 23 0.4
-    env keys(0:0.2, 0.1:0.6, 1:1)
-    len 0.75
-    gain 0.16
+    bp keys(0:5200, 0.5:6200:smooth, 1:7000) q=0.6
+    flutter 28 8
+    env keys(0:0.1, 0.1:0.6, 1:1)
+    len 0.95
+    gain 0.1
+    send 0.3
 }
 
 layer sparks {
-    source noise color=dust density=90
-    bp 4500 q=1
-    len 0.75
+    source crackle density=keys(0:300, 1:900) lo=2500 hi=11000
+    events 0.5 3 2.2 0.6
+    len 0.95
     gain 0.2
+    place 0 0.5
+    send 0.3
 }
 
 layer crack {
     source noise color=white
-    lp exp(11000,300) q=0.8 poles=4
-    env ar(0.004,1,0.001)
-    at 0.75
-    len 1
-    drive 2.5
-    gain 0.85
-    place 0 0.5
+    lp exp(12000,600)
+    env ar(0.003,1,0.001)
+    at 0.96
+    len 0.22
+    drive 3
+    gain 0.8
+    place 0 0.4
 }
 
 layer boom {
-    source osc wave=sine pitch=pitch_hz(110,30,exp)
-    env ar(0.01,1,0.001)
+    source osc wave=sine pitch=pitch_hz(100,29,exp)
+    env ar(0.02,1,0.001)
+    drive 2.5
+    at 0.96
+    len 1
+    gain 0.6
+}
+
+layer blast {
+    source noise color=pink
+    lp exp(3300,160)
+    flutter 14 7
+    env keys(0:0.05, 0.03:1, 0.3:0.45:exp, 1:0.002:exp)
     drive 2
-    at 0.75
-    len 1.1
-    gain 0.9
+    at 0.96
+    len 1.6
+    gain 0.85
+    place 0 0.7
+}
+
+layer debris {
+    source crackle density=keys(0:300, 0.3:80, 0.7:60, 1:4) lo=600 hi=5000
+    events 4 24 1.8 0.6
+    event_q 2.5
+    at 1.05
+    len 1.7
+    gain 0.4
+    place 0 1
 }
 )wsfx" },
                 { "bones", "💀 ☠ 🦴 🩻", R"wsfx(name "Rattling Bones"
@@ -258,15 +598,48 @@ id bones
 emoji 💀 ☠ 🦴 🩻
 category cartoon
 behavior one-shot
-description "A skeleton falling downstairs."
+description "A skeleton shaking itself awake."
 tags emoji, cartoon
-duration 0.95
+duration 1.3
+punch 1.6
+room size=16 t60=1.1 mix=0.26 damp=0.4
 
 layer bones {
-    source modal modes="1:0.09:1, 2.76:0.05:0.5, 5.4:0.03:0.3" pitch=84 hits=0,0.09,0.19,0.27,0.39,0.46,0.6,0.68,0.84
-    hit_notes 7 4 5 2 3 0 1 -3 -7
-    strike 1
-    jitter 0.006 0.35
+    source modal modes="1:0.07:1, 1.72:0.055:0.7, 2.76:0.04:0.6, 4.1:0.026:0.45, 5.9:0.015:0.3" pitch=80 hits=0,0.05,0.085,0.17,0.24,0.27,0.36,0.41,0.45,0.55,0.62,0.66,0.74,0.86
+    hit_notes 7 4 9 2 5 -1 3 0 6 1 -3 2 -5 -8
+    vary 1
+    strike 1.2
+    jitter 0.008 0.5
+    drive 1.5
+    ring 0.1
+    gain 0.8
+    place 0 0.35
+}
+
+layer hollow {
+    source modal modes="1:0.06:1, 1.5:0.045:0.7, 2.3:0.03:0.5" pitch=66 hits=0,0.17,0.36,0.55,0.74,0.86
+    hit_notes 2 0 4 -2 1 -4
+    vary 0.9
+    strike 0.5
+    jitter 0.008 0.4
+    gain 0.4
+    place 0 0.3
+}
+
+layer teeth {
+    source modal modes="1:0.012:1, 1.6:0.009:0.8, 2.7:0.006:0.5" pitch=92 hits=0.88,0.905,0.93,0.955,0.98
+    vary 0.8
+    strike 0.8
+    jitter 0.004 0.4
+    ring 0.1
+    gain 0.3
+}
+
+layer dust {
+    source crackle density=70 lo=1500 hi=6000
+    events 1.5 7 1.8 0.6
+    gain 0.12
+    place 0 0.7
 }
 )wsfx" },
                 { "bow", "🏹", R"wsfx(name "Bow and Arrow"
@@ -274,32 +647,72 @@ id bow
 emoji 🏹
 category action
 behavior one-shot
-description "An arrow let loose, and landing."
+description "An arrow loosed, and hitting the target."
 tags emoji, action
-duration 0.75
+duration 1.15
+punch 1.4
+room size=25 t60=0.4 mix=0.08 damp=0.65
+
+layer draw {
+    source crackle density=keys(0:30, 1:90) lo=350 hi=2200
+    events 2 9 2.4 0.3
+    event_q 1.5
+    body "200:-6:30, 450:0:35, 1000:-3:25, 2500:-12:14" 1 dense=8 noise=0.3
+    env keys(0:0.2, 0.8:1, 1:0.1)
+    len 0.22
+    gain 0.1
+}
 
 layer string {
-    source pluck pitch=48 damping=0.75
+    source hit body="75:-8:80, 140:0:85, 280:-2:62, 560:-5:44, 1100:-8:30, 2300:-11:20, 5000:-18:12, 11000:-28:7" dense=5 noise=0.35 hits=0,0.012
+    hit_levels 1 0.5
+    strike 0.4
+    at 0.24
     len 0.3
-    gain 0.7
+    gain 0.8
 }
 
 layer flight {
-    source noise color=white
-    bp exp(4200,1800) q=2
-    env keys(0:0.05, 0.3:1:smooth, 1:0.05:exp)
-    at 0.03
-    len 0.35
-    gain 0.3
+    source noise color=pink
+    bp keys(0:3200, 0.5:2300, 1:1300:exp) q=0.8
+    flutter 48 7
+    env keys(0:0.1, 0.12:1:smooth, 0.6:0.5, 1:0.15:exp)
+    at 0.245
+    len 0.36
+    gain 0.2
+    place 0.15 0.2
 }
 
-layer hit {
-    source modal modes=wood pitch=57
-    strike 4
-    decay_scale 0.6
-    at 0.4
-    len 0.3
-    gain 0.85
+layer target {
+    source hit body="90:-10:60, 170:-1:72, 330:0:60, 650:-4:42, 1300:-8:28, 2800:-13:18, 6000:-20:11, 11000:-30:7" dense=8 noise=0.4 hits=0,0.02
+    hit_levels 1 0.4
+    strike 0.3
+    at 0.605
+    len 0.4
+    gain 1
+    place 0.25 0
+}
+
+layer straw {
+    source crackle density=keys(0:2500, 1:60:exp) lo=700 hi=6000
+    events 0.4 3 2.2 0.4
+    event_q 0.8
+    env keys(0:1, 0.3:0.3, 1:0.01:exp)
+    at 0.606
+    len 0.13
+    gain 0.22
+    place 0.25 0.1
+}
+
+layer quiver {
+    source hit body="150:-3:30, 320:0:30, 700:-6:20, 1500:-15:12" dense=5 noise=0.3 hits=0,0.0862,0.1724,0.2586,0.3448,0.431,0.5172,0.6034,0.6897,0.7759,0.8621
+    hit_levels 1 0.8 0.64 0.512 0.4096 0.3277 0.2621 0.2097 0.1678 0.1342 0.1074
+    jitter 0.003 0.1
+    strike 2
+    at 0.625
+    len 0.4
+    gain 0.16
+    place 0.25 0
 }
 )wsfx" },
                 { "bowling", "🎳", R"wsfx(name "Strike"
@@ -307,37 +720,123 @@ id bowling
 emoji 🎳
 category game
 behavior one-shot
-description "The ball rolls, the pins fly."
+description "A ball rolls down the lane and takes all ten."
 tags emoji, game
-duration 1.7
-tail 0.2
+duration 2.6
+punch 2
+room size=26 t60=0.8 mix=0.11 damp=0.5
+
+layer drop {
+    source hit body="90:-10:60, 170:-1:72, 330:0:60, 650:-4:42, 1300:-8:28, 2800:-13:18, 6000:-20:11, 11000:-30:7" dense=8 noise=0.4 hits=0,0.12
+    hit_levels 1 0.4
+    strike 2.5
+    len 0.5
+    gain 0.4
+}
 
 layer roll {
-    source noise color=brown
-    lp lin(260,480)
-    trem lin(9,14) 0.4
-    env keys(0:0.1, 1:1:exp)
-    len 0.8
-    gain 0.55
+    source crackle density=keys(0:500, 1:900) lo=100 hi=900
+    events 3 14 1.6 0.2
+    event_q 0.6
+    body "50:-4:90, 95:0:95, 180:-1:80, 380:-5:55, 800:-11:35, 1800:-20:20" 1 dense=9 noise=0.5
+    flutter 11 4
+    env keys(0:0.25, 0.5:0.45, 1:1:exp)
+    at 0.05
+    len 1.1
+    ring 0.05
+    gain 0.42
+    place 0 0.15
+}
+
+layer boards {
+    source hit body="120:-6:50, 260:0:50, 600:-4:32, 1400:-12:20" dense=8 noise=0.5 hits=0.12,0.27,0.41,0.55,0.67,0.79,0.9
+    hit_levels 0.3 0.4 0.45 0.55 0.7 0.85 1
+    vary 1
+    strike 2
+    at 0.05
+    len 1.1
+    gain 0.12
 }
 
 layer crash {
-    source noise color=white
-    bp 1500 q=0.6
-    env ar(0.01,1,0.001)
-    at 0.8
-    len 0.13
-    gain 0.6
+    source hit body="120:-8:60, 300:-2:60, 700:0:50, 1500:0:40, 3000:-3:28, 6000:-9:18, 12000:-18:10" noise=1 hits=0,0.05,0.12
+    hit_levels 1 0.7 0.4
+    vary 1
+    at 1.12
+    len 0.5
+    gain 1
+    place 0 0.3
 }
 
-layer pins {
-    source modal modes="1:0.14:1, 2.57:0.09:0.6, 4.2:0.05:0.35" pitch=77 hits=0,0.02,0.05,0.09,0.13,0.2,0.26,0.35,0.46,0.6,0.78
-    hit_notes 0 5 -3 2 7 -5 4 -1 6 1 -4
-    jitter 0.012 0.5
-    at 0.8
-    len 0.95
-    post exp(1,0.25)
-    place 0 0.5
+layer pins_1 {
+    source hit body="200:-10:22, 500:-2:26, 1000:0:24, 2000:-2:17, 4000:-7:12, 8000:-14:8, 14000:-24:5" dense=12 noise=0.55 hits=0,0.0027,0.0132,0.0318,0.0331,0.0342,0.051,0.0512,0.0613,0.0814,0.1052,0.1421,0.1494,0.1533,0.223,0.2902,0.3789,0.4674,0.8075
+    hit_levels 1 0.4352 0.3068 0.5892 0.8753 0.6012 0.5762 0.773 0.6118 0.5149 0.2697 0.5175 0.4927 0.2171 0.2458 0.1691 0.1132 0.1319 0.0436
+    hit_notes -1.0074 0.8502 -2.7728 1.026 -2.1315 2.756 0.6006 -0.1805 -0.5315 0.7428 1.1359
+    vary 0.9
+    at 1.12
+    len 1.2
+    ring 0.1
+    gain 1.00
+    place -0.4 0.1
+}
+
+layer pins_2 {
+    source hit body="200:-10:22, 500:-2:26, 1000:0:24, 2000:-2:17, 4000:-7:12, 8000:-14:8, 14000:-24:5" dense=12 noise=0.55 hits=0.0063,0.0094,0.0118,0.0121,0.0456,0.0606,0.0839,0.0842,0.0948,0.0987,0.1241,0.1517,0.1979,0.2322,0.3219,0.384,0.3911,0.3927,0.8707
+    hit_levels 1 0.78 0.8973 0.37 0.4336 0.57 0.3396 0.2453 0.4878 0.4502 0.3784 0.4679 0.3183 0.268 0.1754 0.1925 0.121 0.1532 0.0443
+    hit_notes 2.7988 0.9942 2.1989 -0.4716 1.8315 -1.6693 1.4797 0.4008 2.4205 -2.4086 1.7541
+    vary 0.9
+    at 1.12
+    len 1.2
+    ring 0.1
+    gain 0.90
+    place 0.35 0.1
+}
+
+layer pins_3 {
+    source hit body="200:-10:22, 500:-2:26, 1000:0:24, 2000:-2:17, 4000:-7:12, 8000:-14:8, 14000:-24:5" dense=12 noise=0.55 hits=0.0001,0.0021,0.0078,0.0108,0.0314,0.0363,0.0386,0.0593,0.0729,0.0735,0.115,0.1286,0.1668,0.2816,0.3536,0.3813,0.4266,0.6307,0.8971
+    hit_levels 0.4706 1 0.3125 0.8899 0.814 0.7739 0.4385 0.4222 0.4799 0.5389 0.6197 0.5963 0.2322 0.2011 0.089 0.1234 0.1874 0.0593 0.0221
+    hit_notes -2.3634 1.3547 -1.1221 2.4018 2.2175 1.2789 -2.1907 1.1757 2.6268 -0.3291 -2.5261
+    vary 0.9
+    at 1.12
+    len 1.2
+    ring 0.1
+    gain 0.85
+    place 0 0.1
+}
+
+layer pins_4 {
+    source hit body="200:-10:22, 500:-2:26, 1000:0:24, 2000:-2:17, 4000:-7:12, 8000:-14:8, 14000:-24:5" dense=12 noise=0.55 hits=0.0056,0.0077,0.0365,0.0447,0.047,0.0558,0.0559,0.0597,0.0612,0.1252,0.1324,0.1486,0.1702,0.1808,0.1833,0.2605,0.2709,0.3789,0.6794
+    hit_levels 1 0.6992 0.3722 0.647 0.4153 0.3858 0.6721 0.7585 0.634 0.4199 0.262 0.2637 0.1917 0.4666 0.2484 0.2111 0.1307 0.2395 0.0476
+    hit_notes -2.7983 -0.2302 1.5035 -0.6917 2.5756 -0.0006 -1.9206 0.336 0.8698 -0.8423 0.9496
+    vary 0.9
+    at 1.12
+    len 1.2
+    ring 0.1
+    gain 0.75
+    place 0.6 0.1
+}
+
+layer pins_5 {
+    source hit body="200:-10:22, 500:-2:26, 1000:0:24, 2000:-2:17, 4000:-7:12, 8000:-14:8, 14000:-24:5" dense=12 noise=0.55 hits=0.006,0.0261,0.0274,0.0301,0.0318,0.0447,0.0971,0.1119,0.1142,0.1212,0.1225,0.1446,0.209,0.2472,0.261,0.267,0.3111,0.3438,0.3964
+    hit_levels 0.7018 1 0.2819 0.6482 0.7506 0.5144 0.3363 0.299 0.3937 0.4151 0.6103 0.3775 0.32 0.3367 0.1748 0.1289 0.2426 0.1174 0.1579
+    hit_notes 0.2594 1.7496 -1.5721 -2.1226 -1.1339 -2.7461 -1.1139 0.7272 0.1527 -1.4117 0.5322
+    vary 0.9
+    at 1.12
+    len 1.2
+    ring 0.1
+    gain 0.70
+    place -0.15 0.1
+}
+
+layer deck {
+    source hit body="70:-4:70, 140:0:75, 280:-4:50, 600:-12:30" noise=0.8 hits=0,0.1,0.22,0.4,0.62
+    hit_levels 1 0.6 0.7 0.4 0.3
+    vary 0.8
+    strike 3
+    at 1.13
+    len 0.9
+    gain 0.45
+    place 0 0.3
 }
 )wsfx" },
                 { "breeze", "🌬 🎏 🪁", R"wsfx(name "Breeze"
@@ -347,41 +846,95 @@ category nature
 behavior one-shot
 description "A gust of wind."
 tags emoji, nature
-extends wind_gust
-param duration 1.8
-param tail 0.6
+duration 2.4
+
+layer low {
+    source noise color=pink
+    bp keys(0:220, 0.42:620:smooth, 0.7:420, 1:200:smooth) q=0.7 poles=4
+    flutter 3 6
+    env keys(0:0.02, 0.4:1:smooth, 0.65:0.6, 1:0.005:exp)
+    place 0 0.9
+}
+
+layer gust {
+    source noise color=pink
+    bp keys(0:500, 0.4:1500:smooth, 0.65:900:smooth, 1:450:smooth) q=1.1
+    lfo smooth 2.3 0.4
+    flutter 7 7
+    env keys(0:0.01, 0.38:1:smooth, 0.6:0.5, 1:0.003:exp)
+    gain 0.45
+    place 0 0.8
+}
+
+layer edge {
+    source noise color=white
+    bp keys(0:900, 0.4:2100:smooth, 0.7:1300:smooth, 1:800) q=9
+    lfo smooth 3 0.25
+    flutter 5 9
+    env keys(0:0.005, 0.42:1:smooth, 0.75:0.3, 1:0.002:exp)
+    gain 0.12
+    place -0.3 0.4
+}
+
+layer leaves {
+    source crackle density=keys(0:20, 0.4:700, 0.7:250, 1:20) lo=2800 hi=9000
+    events 1 5 2 0.4
+    env keys(0:0.02, 0.42:1:smooth, 0.7:0.4, 1:0.02:exp)
+    gain 0.16
+    place 0 1
+}
 )wsfx" },
                 { "bright_idea", "💡", R"wsfx(name "Bright Idea"
 id bright_idea
 emoji 💡
 category cartoon
 behavior one-shot
-description "A light switch, then the ding of an idea."
+description "A light switch, and the idea."
 tags emoji, cartoon
-duration 0.9
-tail 0.6
+duration 1.1
+tail 0.5
+room size=8 t60=1 mix=0.24 damp=0.25
 
 layer switch {
-    source noise color=white
-    bp 2800 q=1.4
-    env ar(0.02,1,0.001)
-    len 0.02
-    gain 0.45
+    source modal modes="1:0.014:1, 1.7:0.011:0.9, 2.9:0.007:0.6, 4.6:0.005:0.4" pitch=83 hits=0,0.35
+    hit_notes 0 4
+    vary 0.5
+    strike 1.3
+    len 0.05
+    gain 0.4
+}
+
+layer plate {
+    source modal modes="1:0.04:1, 1.9:0.025:0.5" pitch=57
+    strike 0
+    len 0.07
+    gain 0.2
 }
 
 layer ding {
-    source modal modes="1:1:1, 2:0.7:0.35, 3.01:0.4:0.2" pitch=88 hits=0
+    source modal modes="1:1.3:1, 2.002:0.9:0.35, 3.01:0.5:0.22, 5.4:0.2:0.15" pitch=88
+    vary 0.3 4
     strike 0.3
     at 0.1
-    ring 0.6
+    ring 0.5
     gain 0.7
 }
 
 layer ding_top : ding {
-    source modal modes="1:0.9:1, 2:0.5:0.3" pitch=93
+    source modal modes="1:1.2:1, 2.003:0.7:0.3, 3.02:0.4:0.15, 5.4:0.18:0.12" pitch=93
+    vary 0.3 4
     strike 0.3
-    at 0.2
+    at 0.21
     gain 0.6
+}
+
+layer glow {
+    source pings density=keys(0:30, 0.3:24, 1:3) lo=3500 hi=9500
+    events 50 260 2 0.3
+    at 0.2
+    len 0.9
+    gain 0.08
+    place 0 0.9
 }
 )wsfx" },
                 { "bubbles", "🐟 🐠 🐡 🐙 🤿", R"wsfx(name "Bubbles"
@@ -389,23 +942,42 @@ id bubbles
 emoji 🐟 🐠 🐡 🐙 🤿
 category nature
 behavior evolving
-description "Bubbles under water."
+description "Bubbles rising in an aquarium."
 tags emoji, nature
-duration 1.3
+duration 1.7
+punch 1.8
+room size=3 t60=0.4 mix=0.2 damp=0.6
 
-layer bubbles {
-    source grain grain=tone density=20 size=45 pitch=74
-    grain_pitch lin(-3,5)
-    scatter 8 1
-    env keys(0:0.1, 0.2:1, 0.7:0.8, 1:0.02:exp)
-    place 0 0.6
+layer stream {
+    source bubbles density=keys(0:15, 0.25:60, 0.7:42, 1:8) lo=350 hi=2200
+    events 18 75 1.8 0.45
+    rise 0.5
+    place 0 0.7
+}
+
+layer big {
+    source bubbles density=keys(0:3, 0.3:12, 1:3) lo=150 hi=520
+    events 50 130 1.2 0.3
+    rise 0.6
+    gain 0.7
+    place 0 0.5
 }
 
 layer water {
     source noise color=brown
-    lp 500
-    env keys(0:0.1, 0.2:1, 0.7:0.8, 1:0.02:exp)
-    gain 0.2
+    lp 420
+    flutter 5 6
+    env keys(0:0.05, 0.25:1:smooth, 0.75:0.7, 1:0.02:exp)
+    gain 0.14
+    place 0 0.8
+}
+
+layer fizz {
+    source bubbles density=130 lo=2500 hi=6500
+    events 4 14 2.4 0.2
+    env keys(0:0.05, 0.3:1:smooth, 1:0.05:exp)
+    gain 0.1
+    place 0 0.9
 }
 )wsfx" },
                 { "camera_click", "📸 📷 🤳", R"wsfx(name "Camera Click"
@@ -413,46 +985,91 @@ id camera_click
 emoji 📸 📷 🤳
 category foley
 behavior one-shot
-description "An SLR taking a photo: mirror up, a breath of shutter, mirror down."
+description "An SLR taking a photo: mirror up, shutter, mirror down, film advance."
 tags emoji, foley
-duration 0.3
+duration 0.5
+punch 2.5
+room size=5 t60=0.25 mix=0.14 damp=0.4
 
 layer mirror_up {
+    source modal modes="1:0.022:1, 1.63:0.018:0.9, 2.52:0.014:0.8, 3.9:0.01:0.6, 5.8:0.007:0.4" pitch=78
+    vary 0.5
+    strike 4
+    len 0.06
+    gain 0.8
+}
+
+layer slap_up {
     source noise color=white
-    bp 2600 q=1.2
+    bp 3600 q=0.5
     env ar(0.03,1,0.001)
-    len 0.028
-    gain 0.85
+    len 0.03
+    gain 0.6
 }
 
-layer up_body {
-    source modal modes="1:0.03:1, 2.7:0.02:0.7, 5.1:0.012:0.5" pitch=69
-    strike 0.4
-    len 0.06
-    gain 0.5
+layer blades {
+    source crackle density=2600 lo=4000 hi=13000
+    events 0.4 1.8 1.4 0
+    env keys(0:0.2, 0.3:1:smooth, 1:0.05:exp)
+    at 0.028
+    len 0.045
+    gain 0.45
 }
 
-layer shutter {
-    source noise color=pink
-    bp exp(3800,2400) q=2
-    env ar(0.3,1,0.05)
-    at 0.03
-    len 0.06
-    gain 0.13
+layer curtain {
+    source modal modes="1:0.012:1, 1.8:0.009:0.8, 3.1:0.006:0.5" pitch=93 hits=0,0.42
+    vary 0.8
+    strike 0.8
+    at 0.05
+    len 0.05
+    gain 0.45
 }
 
 layer mirror_down : mirror_up {
-    bp 1900 q=0.9
-    at 0.092
-    len 0.045
+    source modal modes="1:0.03:1, 1.55:0.024:0.9, 2.4:0.018:0.8, 3.7:0.012:0.6, 5.5:0.008:0.4" pitch=74
+    at 0.112
+    len 0.09
     gain 1
 }
 
-layer down_body : up_body {
-    source modal modes="1:0.05:1, 2.3:0.03:0.7, 4.4:0.015:0.4" pitch=62
-    at 0.092
-    len 0.1
-    gain 0.6
+layer slap_down : slap_up {
+    bp 2800 q=0.5
+    at 0.112
+    len 0.045
+    gain 0.75
+}
+
+layer body {
+    source modal modes="1:0.05:1, 1.9:0.03:0.5" pitch=54 hits=0,0.8
+    strike 0
+    len 0.14
+    gain 0.4
+}
+
+layer spring {
+    source modal modes="1:0.1:1, 1.27:0.09:0.8, 1.71:0.07:0.6" pitch=100
+    vary 0.6
+    strike 0
+    at 0.114
+    len 0.12
+    gain 0.08
+}
+
+layer winder {
+    source motor rate=keys(0:120, 0.2:210, 0.85:220, 1:120) cylinders=9 uneven=0.6 air=0.5
+    bp 3300 q=0.7
+    env keys(0:0.05, 0.15:1:smooth, 0.85:0.8, 1:0.01:exp)
+    at 0.19
+    len 0.27
+    gain 0.16
+}
+
+layer stop {
+    source modal modes="1:0.015:1, 1.9:0.01:0.6" pitch=84
+    strike 1
+    at 0.455
+    len 0.04
+    gain 0.2
 }
 )wsfx" },
                 { "campfire", "🔥 🏕 🪵", R"wsfx(name "Fire"
@@ -460,41 +1077,150 @@ id campfire
 emoji 🔥 🏕 🪵
 category nature
 behavior sustained
-description "Crackling fire."
+description "A wood fire crackling."
 tags emoji, nature
-extends fire_crackle
-param duration 2.5
+duration 3
+punch 2
+room size=30 t60=0.35 mix=0.08 damp=0.7
+
+layer flames {
+    source noise color=brown
+    bp 240 q=0.5
+    flutter 6 8
+    fade 250 500
+    gain 0.5
+    place 0 0.7
+}
+
+layer draft {
+    source noise color=pink
+    bp 900 q=0.5
+    flutter 9 10
+    fade 250 500
+    gain 0.14
+    place 0 0.8
+}
+
+layer crackle {
+    source crackle density=48 lo=1000 hi=7500
+    events 1 7 3 0.72
+    event_q 1.3
+    drive 2.5
+    fade 20 300
+    gain 0.7
+    place 0 0.8
+}
+
+layer snaps {
+    source crackle density=6 lo=450 hi=2600
+    events 6 22 1.6 0.45
+    event_q 1.8
+    drive 2
+    fade 10 300
+    gain 0.85
+    place 0 0.6
+}
+
+layer pops {
+    source bubbles density=3.5 lo=160 hi=420
+    events 14 35 1.2 0.2
+    rise -0.8
+    fade 10 300
+    gain 0.5
+    place 0 0.5
+}
+
+layer sparks {
+    source crackle density=keys(0:120, 0.5:300, 0.6:80, 1:160) lo=4500 hi=12000
+    events 0.4 1.5 2.6 0.5
+    fade 100 400
+    gain 0.22
+    place 0 1
+}
+
+layer hiss {
+    source noise color=white
+    bp 5200 q=1.2
+    flutter 3 12
+    fade 250 500
+    gain 0.035
+    place 0.3 0.3
+}
 )wsfx" },
                 { "can_open", "🍺 🥤 🥫 🧃", R"wsfx(name "Opening a Can"
 id can_open
 emoji 🍺 🥤 🥫 🧃
 category foley
 behavior one-shot
-description "A ring pull, the crack of the lid and the gas escaping."
+description "A cold can: tab, crack, hiss, fizz."
 tags emoji, foley
-duration 0.9
+duration 1.3
+punch 1.6
+room size=5 t60=0.35 mix=0.14 damp=0.45
 
 layer tab {
-    source modal modes="1:0.03:1, 1.9:0.02:0.7, 3.2:0.015:0.5" pitch=92
+    source modal modes="1:0.03:1, 1.43:0.026:0.9, 2.2:0.018:0.7, 3.4:0.012:0.5" pitch=89 hits=0,0.35
+    hit_notes 0 -3
+    vary 0.8
     strike 0.8
-    len 0.06
-    gain 0.5
+    len 0.1
+    gain 0.4
 }
 
 layer crack {
     source noise color=white
-    bp 2400 q=0.8
-    env ar(0.03,1,0.002)
-    at 0.13
-    len 0.06
+    bp 3000 q=0.4
+    env ar(0.02,1,0.001)
+    at 0.15
+    len 0.035
+    gain 0.9
+}
+
+layer metal {
+    source modal modes="1:0.045:1, 1.57:0.036:0.9, 2.31:0.027:0.8, 3.6:0.018:0.5, 5.2:0.012:0.4" pitch=81
+    vary 0.6
+    strike 2
+    at 0.15
+    len 0.1
+    gain 0.6
 }
 
 layer gas {
     source noise color=white
-    hp exp(3000,6500)
-    env keys(0:0.05, 0.06:1:smooth, 0.25:0.4:exp, 1:0.002:exp)
-    at 0.14
-    gain 0.5
+    hp keys(0:2500, 0.1:5000:exp, 1:7500:exp)
+    flutter 26 4
+    env keys(0:0.05, 0.05:1:smooth, 0.2:0.35:exp, 1:0.002:exp)
+    at 0.155
+    len 0.5
+    gain 0.45
+}
+
+layer peel {
+    source crackle density=1400 lo=1800 hi=7000
+    events 1 5 1.4 0.4
+    event_q 4
+    env ar(0.3,1,0.02)
+    at 0.2
+    len 0.1
+    gain 0.25
+}
+
+layer fizz {
+    source crackle density=keys(0:3500, 1:700) lo=4000 hi=13000
+    events 0.4 1.6 1.9 0
+    env keys(0:0.05, 0.15:1:smooth, 0.5:0.5, 1:0.02:exp)
+    at 0.25
+    gain 0.17
+    place 0 0.5
+}
+
+layer bubbles {
+    source bubbles density=keys(0:90, 1:20) lo=1400 hi=5000
+    events 3 13 1.8 0.3
+    env keys(0:0.05, 0.15:1, 1:0.05:exp)
+    at 0.27
+    gain 0.12
+    place 0 0.4
 }
 )wsfx" },
                 { "car_horn", "🚗 🚙 🚕 🚌 🚚", R"wsfx(name "Car Horn"
@@ -502,20 +1228,45 @@ id car_horn
 emoji 🚗 🚙 🚕 🚌 🚚
 category machines
 behavior one-shot
-description "Beep beep."
+description "Two honks in traffic."
 tags emoji, machines
-duration 0.62
+duration 0.85
+room size=20 t60=0.6 mix=0.22 damp=0.6
 
 layer low {
-    source osc wave=saw pitch=68
-    gate_sec steps=1,1,1,0,1,1,1,1,1,1 sec=0.056 smooth=3
-    drive 2
-    bp 1500 q=0.5
+    source additive pitch=68.2 notes=0 harmonics=22 rolloff=0.55
+    wander 0.06 11
+    gate_sec steps=1,1,0,1,1,1,1,1 sec=0.095 smooth=5
+    drive 2.2
+    bp 2100 q=0.45
     gain 0.6
 }
 
-layer high : low {
-    source osc wave=saw pitch=72
+layer high {
+    source additive pitch=72.1 notes=0 harmonics=20 rolloff=0.5
+    wander 0.06 13
+    gate_sec steps=1,1,0,1,1,1,1,1 sec=0.095 smooth=5
+    drive 2.2
+    bp 2700 q=0.5
+    gain 0.55
+    place 0.12 0
+}
+
+layer plate {
+    source noise color=pink
+    bp 1500 q=0.8
+    gate_sec steps=1,1,0,1,1,1,1,1 sec=0.095 smooth=4
+    trem 98 0.7
+    gain 0.06
+}
+
+layer traffic {
+    source noise color=brown
+    bp 190 q=0.4
+    flutter 3 6
+    fade 60 200
+    gain 0.1
+    place 0 0.9
 }
 )wsfx" },
                 { "cash_register", "💸 🤑 🛒 🧾 💳", R"wsfx(name "Cash Register"
@@ -523,43 +1274,75 @@ id cash_register
 emoji 💸 🤑 🛒 🧾 💳
 category machines
 behavior one-shot
-description "Ka-ching!"
+description "An old till: the lever, the bell, the drawer full of coins."
 tags emoji, machines
-duration 1.1
-tail 0.5
+duration 1.5
+room size=7 t60=0.45 mix=0.18 damp=0.45
 
-layer lever {
-    source modal modes="1:0.05:1, 1.6:0.04:0.8, 2.7:0.03:0.6" pitch=74
-    strike 3
-    len 0.12
-    gain 0.6
+layer key {
+    source modal modes="1:0.035:1, 1.6:0.028:0.8, 2.7:0.02:0.7, 4.4:0.012:0.4" pitch=74 hits=0,0.5
+    hit_notes 0 -4
+    vary 0.6
+    strike 2.5
+    len 0.13
+    gain 0.55
 }
 
-layer drawer {
-    source noise color=pink
-    bp exp(700,1500) q=1
-    env ar(0.5,1,0.01)
-    at 0.05
-    len 0.13
+layer gears {
+    source modal modes="1:0.014:1, 1.7:0.011:0.8, 2.9:0.008:0.5" pitch=87 hits=0.05,0.14,0.22,0.31,0.4,0.48,0.57
+    vary 0.9
+    strike 1
+    len 0.16
     gain 0.35
 }
 
 layer bell {
-    source modal modes="1:1.1:1, 2.74:0.6:0.5, 5.2:0.3:0.3" pitch=98 hits=0,0.09
+    source modal modes="1:1:1, 1.51:0.7:0.4, 2.74:0.5:0.6, 4.2:0.3:0.3, 5.4:0.2:0.3" pitch=95.6
+    vary 0.3 7
     strike 0.7
-    at 0.17
-    ring 0.5
-    gain 0.8
+    at 0.18
+    len 1.1
+    ring 0.2
+    gain 0.65
+}
+
+layer drawer {
+    source noise color=pink
+    bp keys(0:380, 1:900) q=0.8
+    flutter 30 6
+    env keys(0:0.1, 0.4:0.7, 0.9:1, 1:0.05:exp)
+    at 0.23
+    len 0.26
+    gain 0.35
+}
+
+layer stop {
+    source modal modes="1:0.1:1, 1.6:0.08:0.8, 2.5:0.06:0.6, 4:0.035:0.4" pitch=48
+    vary 0.4
+    strike 5
+    at 0.48
+    len 0.22
+    gain 0.7
 }
 
 layer coins {
-    source modal modes="1:0.12:1, 1.58:0.09:0.7, 2.4:0.06:0.4" pitch=102 hits=0,0.12,0.2,0.33,0.4,0.55,0.75
-    hit_notes 0 3 -2 5 1 -4 2
-    jitter 0.02 0.6
-    at 0.24
-    len 0.5
-    gain 0.22
-    place 0 0.4
+    source pings density=keys(0:90, 0.25:120, 1:4:exp) lo=2600 hi=9000
+    events 20 130 1.4 0.5
+    at 0.48
+    len 0.85
+    ring 0.1
+    gain 0.5
+    place 0 0.7
+}
+
+layer rattle {
+    source crackle density=keys(0:420, 0.3:300, 1:10:exp) lo=1500 hi=7000
+    events 1.5 7 1.6 0.6
+    event_q 5
+    at 0.48
+    len 0.6
+    gain 0.3
+    place 0 0.6
 }
 )wsfx" },
                 { "cat_meow", "🐱 🐈 😺 😸 😻 😿 🐈‍⬛", R"wsfx(name "Meow"
@@ -567,15 +1350,33 @@ id cat_meow
 emoji 🐱 🐈 😺 😸 😻 😿 🐈‍⬛
 category nature
 behavior one-shot
-description "A cat's meow."
+description "A cat asking for food."
 tags emoji, nature
-duration 0.75
+duration 1
+room size=5 t60=0.35 mix=0.12 damp=0.5
 
 layer voice {
-    source formant vowel=keys(0:2, 0.22:1:smooth, 0.5:0:smooth, 0.8:3, 1:4) pitch=keys(0:70, 0.3:77:smooth, 0.55:76, 1:67:smooth) breath=0.06
-    shift 5
-    env keys(0:0.02, 0.15:0.7:smooth, 0.45:1, 1:0.003:exp)
-    lp keys(0:1600, 0.4:6000:smooth, 1:1500:smooth)
+    source voice pitch=keys(0:68.5, 0.14:72.4:smooth, 0.3:74.2:smooth, 0.62:74.4:smooth, 0.82:72:smooth, 1:66.5:smooth)
+    pulse 0.5
+    say 0 "340:90:1, 1050:200:0.06, 2500:260:0.05, 3400:300:0.02"
+    say 0.13 "400:100:1, 1700:220:0.25, 2700:240:0.3, 3500:300:0.12"
+    say 0.24 "640:130:0.45, 2550:200:1, 3350:260:0.8, 4300:350:0.3"
+    say 0.42 "980:170:0.4, 2150:190:1.5, 3300:280:0.6, 4400:380:0.25"
+    say 0.62 "1000:150:0.6, 1580:170:1.3, 3050:300:0.3, 4200:380:0.06"
+    say 0.8 "680:120:1, 1050:160:0.75, 2800:300:0.05, 3900:380:0.02"
+    say 1 "360:90:1, 820:160:0.2, 2500:300:0.02, 3600:380:0.01"
+    folds rough=keys(0:0.2, 0.2:0.05, 0.75:0.06, 1:0.3) growl=keys(0:0.1, 0.2:0.02, 0.4:0.25, 0.6:0.06, 1:0.15) breath=keys(0:0.12, 0.25:0.06, 0.8:0.1, 1:0.35) bright=keys(0:3000, 0.25:12000:smooth, 0.6:9000, 1:2500:smooth)
+    harsh keys(0:0.05, 0.3:0.14, 0.6:0.07, 1:0.2)
+    wander 0.4 6
+    env keys(0:0.02, 0.1:0.16:smooth, 0.25:0.8:smooth, 0.45:1, 0.65:0.85, 0.8:0.35:smooth, 1:0.003:exp)
+}
+
+layer breath {
+    source noise color=pink
+    bp keys(0:1400, 0.35:3000:smooth, 0.7:1700:smooth, 1:900) q=1.5
+    flutter 25 6
+    env keys(0:0.05, 0.35:1:smooth, 0.8:0.5, 1:0.02:exp)
+    gain 0.03
 }
 )wsfx" },
                 { "cheers", "🥂 🍻 🍷 🍸 🍹", R"wsfx(name "Cheers"
@@ -583,42 +1384,99 @@ id cheers
 emoji 🥂 🍻 🍷 🍸 🍹
 category foley
 behavior one-shot
-description "Glasses touching."
+description "Two wine glasses, and the wine settling."
 tags emoji, foley
-extends glass_clink
+duration 1.3
+tail 0.2
+room size=7 t60=0.6 mix=0.18 damp=0.4
+
+layer glass_1 {
+    source modal modes="1:1.2:1, 2.32:0.7:0.55, 4.25:0.35:0.4, 6.63:0.18:0.25, 9.38:0.1:0.12" pitch=93.2 hits=0,0.02
+    vary 0.6 9
+    jitter 0 0.6
+    strike 0.4
+    ring 0.2
+    gain 0.65
+    place -0.3 0
+}
+
+layer glass_2 {
+    source modal modes="1:1:1, 2.29:0.6:0.6, 4.18:0.32:0.4, 6.5:0.16:0.25, 9.2:0.1:0.12" pitch=96.7 hits=0.001,0.021
+    vary 0.6 11
+    jitter 0 0.6
+    strike 0.4
+    ring 0.2
+    gain 0.55
+    place 0.3 0
+}
+
+layer rims {
+    source modal modes="1:0.03:1, 1.6:0.022:0.8, 2.7:0.014:0.6" pitch=99 hits=0,0.021,0.036
+    vary 0.9
+    strike 0.7
+    len 0.2
+    gain 0.3
+}
+
+layer wine {
+    source bubbles density=keys(0:0, 0.15:30, 0.5:14, 1:3) lo=500 hi=2000
+    events 15 50 1.8 0.4
+    rise 0.4
+    gain 0.07
+    place 0 0.7
+}
 )wsfx" },
                 { "chicken_cluck", "🐔 🐓", R"wsfx(name "Cluck"
 id chicken_cluck
 emoji 🐔 🐓
 category nature
 behavior one-shot
-description "Buk, buk, buk-baaw."
+description "A hen talking to itself, then making a point."
 tags emoji, nature
-duration 1.05
+duration 1.25
+room size=9 t60=0.35 mix=0.18 damp=0.6
 
 layer buk {
-    source formant vowel=lin(4,1) pitch=lin(66,71) breath=0.12
-    shift 5
-    env ar(0.15,1,0.001)
-    len 0.075
-    gain 0.6
+    source voice pitch=keys(0:61, 0.4:66:smooth, 1:60:smooth) tract="1020:170:1, 1340:150:0.8, 1890:350:0.4, 2570:450:0.16, 3500:500:0.08, 4600:600:0.04"
+    folds rough=0.3 growl=0.2 breath=0.15 bright=5000
+    env ar(0.12,1,0.001)
+    len 0.085
+    gain 0.5
 }
 
 layer buk_2 : buk {
-    at 0.18
+    source voice pitch=keys(0:60, 0.4:65:smooth, 1:58:smooth) tract="960:170:1, 1300:150:0.8, 1840:350:0.4, 2500:450:0.16, 3450:500:0.08"
+    folds rough=0.35 growl=0.2 breath=0.15 bright=4600
+    at 0.2
+    len 0.075
+    gain 0.42
 }
 
 layer buk_3 : buk {
-    at 0.36
+    source voice pitch=keys(0:62, 0.4:67:smooth, 1:60:smooth) tract="1050:170:1, 1360:150:0.8, 1920:350:0.4, 2600:450:0.16, 3550:500:0.08"
+    folds rough=0.3 growl=0.25 breath=0.15 bright=5000
+    at 0.41
+    len 0.09
+    gain 0.55
 }
 
 layer bawk {
-    source formant vowel=keys(0:4, 0.2:0:smooth, 1:1) pitch=keys(0:67, 0.25:79:smooth, 1:71:smooth) breath=0.15
-    shift 5
-    drive 1.6
-    env keys(0:0.02, 0.2:1:smooth, 1:0.002:exp)
-    at 0.52
-    len 0.45
+    source voice pitch=keys(0:63, 0.15:70:smooth, 0.4:77:smooth, 0.7:75, 1:66:smooth) tract="1190:160:1, 1500:170:0.8, 2380:300:0.5, 3300:450:0.25, 4600:600:0.12"
+    mouth closed="800:200:1, 1300:200:0.5, 1900:300:0.2, 2600:400:0.08, 3500:500:0.04" open=keys(0:0.1, 0.3:1:smooth, 0.8:0.9, 1:0.3)
+    folds rough=keys(0:0.3, 0.4:0.12, 1:0.35) growl=keys(0:0.3, 0.3:0.05, 1:0.4) breath=0.12 bright=7000
+    wander 0.5 12
+    env keys(0:0.02, 0.18:0.7:smooth, 0.4:1, 0.7:0.6, 1:0.002:exp)
+    at 0.68
+    len 0.5
+}
+
+layer flap {
+    source noise color=pink
+    bp 900 q=0.7
+    pulses times=0.1,0.32,0.5,0.7 decay=90 attack=15
+    at 0.55
+    len 0.6
+    gain 0.05
 }
 )wsfx" },
                 { "chop", "🪓", R"wsfx(name "Axe"
@@ -626,22 +1484,70 @@ id chop
 emoji 🪓
 category foley
 behavior one-shot
-description "An axe biting into a log."
+description "An axe going into a log."
 tags emoji, foley
-duration 0.5
+duration 1
+punch 2.5
+room size=30 t60=0.6 mix=0.2 damp=0.65
+
+layer swing {
+    source noise color=pink
+    bp keys(0:400, 0.8:1500:exp, 1:900) q=1.1
+    env keys(0:0.02, 0.85:1:exp, 1:0.05:exp)
+    len 0.16
+    gain 0.13
+}
 
 layer bite {
-    source noise color=pink
-    bp 1300 q=0.8
-    env ar(0.01,1,0.001)
-    len 0.08
+    source crackle density=2600 lo=700 hi=6000
+    events 1.5 9 1.4 0.4
+    env ar(0.02,1,0.002)
+    at 0.15
+    len 0.12
+    drive 1.6
     gain 0.7
+    place 0 0.2
 }
 
 layer log {
-    source modal modes=wood pitch=53
-    strike 5
-    decay_scale 0.7
+    source modal modes="1:0.11:1, 1.58:0.09:0.9, 2.44:0.07:0.7, 3.7:0.045:0.5, 5.9:0.025:0.35" pitch=46
+    vary 0.5
+    strike 6
+    at 0.15
+    len 0.35
+    drive 1.8
+}
+
+layer steel {
+    source modal modes="1:0.2:1, 1.83:0.13:0.6, 2.9:0.08:0.4" pitch=86
+    vary 0.5 7
+    strike 0
+    at 0.152
+    len 0.3
+    gain 0.1
+}
+
+layer split {
+    source crackle density=keys(0:500, 0.4:160, 1:15) lo=900 hi=5500
+    events 2 12 1.6 0.7
+    event_q 2.5
+    env decay(0.02)
+    at 0.22
+    len 0.35
+    gain 0.3
+    place 0 0.5
+}
+
+layer fall {
+    source modal modes="1:0.06:1, 1.7:0.045:0.8, 2.9:0.03:0.5" pitch=57 hits=0,0.38,0.6
+    hit_notes 0 4 2
+    vary 0.9
+    strike 4
+    jitter 0.02 0.5
+    at 0.52
+    len 0.36
+    gain 0.35
+    place 0.4 0
 }
 )wsfx" },
                 { "chopper", "🚁", R"wsfx(name "Helicopter"
@@ -649,27 +1555,100 @@ id chopper
 emoji 🚁
 category machines
 behavior sustained
-description "A helicopter."
+description "A helicopter flying over."
 tags emoji, machines
-extends helicopter
-param duration 2.5
+duration 3
+room size=60 t60=0.7 mix=0.12 damp=0.7
+pass speed=28 distance=28 at=1.5 width=0.8 air=0.5 fall=0.8
+
+layer slap {
+    source noise color=brown
+    bp 150 q=0.5
+    pulses rate=12.4 decay=95 attack=14 jitter=0.01
+    flutter 3 3
+    drive 2.5
+    fade 300 400
+    gain 1
+}
+
+layer blade {
+    source noise color=pink
+    bp 620 q=0.5
+    pulses rate=12.4 decay=70 attack=11 jitter=0.01
+    flutter 5 5
+    fade 300 400
+    gain 0.55
+    place 0 0.3
+}
+
+layer wash {
+    source noise color=pink
+    bp 1500 q=0.4
+    trem 12.4 0.6
+    flutter 9 4
+    fade 300 400
+    gain 0.16
+    place 0 0.7
+}
+
+layer turbine {
+    source osc wave=saw pitch=88.3
+    wander 0.08 6
+    unison 3 7
+    bp 2200 q=2
+    fade 400 500
+    gain 0.09
+}
+
+layer tail {
+    source motor rate=66 cylinders=2 uneven=0.35 air=0.3
+    wander 0.1 5
+    bp 420 q=0.7
+    fade 300 400
+    gain 0.22
+}
+
+layer gearbox {
+    source osc wave=saw pitch=71.4
+    wander 0.05 7
+    bp 900 q=1.5
+    flutter 12 5
+    fade 400 500
+    gain 0.1
+}
 )wsfx" },
                 { "church_bell", "⛪ 💒", R"wsfx(name "Church Bell"
 id church_bell
 emoji ⛪ 💒
 category ambience
 behavior one-shot
-description "A church bell from across the square."
+description "A church bell across the square."
 tags emoji, ambience
-duration 2.5
-tail 1.5
+duration 3
+room size=70 t60=1.7 mix=0.3 damp=0.65
 
 layer bell {
-    source modal modes="0.5:3.6:0.6, 1:2.8:1, 1.19:2.2:0.7, 1.5:1.8:0.5, 2:1.5:0.7, 2.51:0.9:0.35, 3:0.7:0.3, 4.1:0.4:0.2" pitch=64
-    strike 2
-    lp 4200
-    reverb t60=2 damp=0.5 mix=0.2
-    ring 1.5
+    source modal modes="0.5:4:0.55, 1:3.2:0.9, 1.183:2.6:0.8, 1.506:1.8:0.4, 2:2:1, 2.514:1.1:0.45, 2.662:0.9:0.35, 3.011:0.8:0.4, 4.166:0.5:0.35, 5.433:0.32:0.25, 6.796:0.22:0.18, 8.215:0.15:0.12" pitch=62.5
+    vary 0.3 4
+    strike 3
+    drive 1.2
+    fade 0.5 250
+}
+
+layer clapper {
+    source modal modes="1:0.06:1, 1.7:0.05:0.8, 2.7:0.035:0.6, 4.4:0.02:0.4" pitch=79
+    strike 3
+    len 0.12
+    gain 0.2
+}
+
+layer air {
+    source noise color=pink
+    bp 500 q=0.5
+    flutter 2 6
+    fade 300 600
+    gain 0.012
+    place 0 1
 }
 )wsfx" },
                 { "clapperboard", "🎬 🎥", R"wsfx(name "Clapperboard"
@@ -677,26 +1656,44 @@ id clapperboard
 emoji 🎬 🎥
 category foley
 behavior one-shot
-description "A film slate snapping shut in a small studio."
+description "Take one: the clapper, in a big studio."
 tags emoji, foley
-duration 0.5
+duration 0.7
+punch 2.4
+room size=22 t60=0.8 mix=0.24 damp=0.45
 
-layer crack {
-    source noise color=white
-    bp 1700 q=0.8
-    env ar(0.01,1,0.001)
-    len 0.05
+layer hinge {
+    source crackle density=200 lo=1200 hi=4500
+    events 1.5 6 1.5 0.5
+    event_q 4
+    len 0.08
+    gain 0.06
+}
+
+layer clap {
+    source modal modes="1:0.055:1, 1.62:0.045:0.9, 2.44:0.033:0.8, 3.7:0.022:0.6, 5.6:0.013:0.5" pitch=70
+    vary 0.5
+    strike 3
+    at 0.08
     gain 0.9
 }
 
-layer wood {
-    source modal modes=wood pitch=74
-    strike 1
-    decay_scale 0.5
-    len 0.3
-    reverb t60=0.5 damp=0.5 mix=0.25
-    ring 0.4
+layer crack {
+    source noise color=white
+    bp 2600 q=0.35
+    env ar(0.006,1,0.001)
+    at 0.08
+    len 0.03
     gain 0.8
+}
+
+layer bounce {
+    source modal modes="1:0.03:1, 1.7:0.022:0.8, 2.8:0.014:0.5" pitch=74 hits=0,0.45
+    vary 0.8
+    strike 1.5
+    at 0.115
+    len 0.06
+    gain 0.25
 }
 )wsfx" },
                 { "clock_ticking", "🕰 ⏱ ⏲ ⌚ ⏳ ⌛", R"wsfx(name "Clock Ticking"
@@ -704,10 +1701,59 @@ id clock_ticking
 emoji 🕰 ⏱ ⏲ ⌚ ⏳ ⌛
 category foley
 behavior sustained
-description "Seconds ticking by."
+description "An old clock in a quiet room."
 tags emoji, foley
-extends clock_tick
-param duration 2
+duration 2.4
+punch 4
+room size=5 t60=0.55 mix=0.26 damp=0.45
+
+layer tick {
+    source modal modes="1:0.03:1, 1.47:0.025:0.8, 2.31:0.018:0.7, 3.6:0.012:0.5" pitch=92 hits=0,0.417,0.834
+    vary 0.3
+    strike 0.7
+    jitter 0 0.1
+    gain 0.8
+}
+
+layer tock {
+    source modal modes="1:0.035:1, 1.52:0.028:0.8, 2.4:0.02:0.6, 3.5:0.012:0.4" pitch=87.5 hits=0.2085,0.6255
+    vary 0.3
+    strike 0.7
+    jitter 0 0.1
+    gain 0.75
+}
+
+layer drop {
+    source modal modes="1:0.015:1, 1.8:0.01:0.7" pitch=99 hits=0.0055,0.213,0.422,0.6315,0.839
+    vary 0.8
+    strike 0.5
+    jitter 0.0004 0.4
+    gain 0.4
+}
+
+layer lock {
+    source modal modes="1:0.012:1, 2.1:0.008:0.6" pitch=94 hits=0.0105,0.2185,0.4275,0.6365,0.845
+    vary 0.8
+    strike 0.5
+    jitter 0.0005 0.4
+    gain 0.28
+}
+
+layer case {
+    source modal modes="1:0.09:1, 1.8:0.06:0.6, 3.1:0.04:0.35" pitch=59 hits=0,0.2085,0.417,0.6255,0.834
+    hit_notes 0 -1.5 0 -1.5 0
+    vary 0.4
+    strike 1
+    jitter 0 0.15
+    gain 0.38
+}
+
+layer gears {
+    source crackle density=30 lo=3500 hi=9000
+    events 0.5 2 1.5 0.4
+    fade 30 200
+    gain 0.03
+}
 )wsfx" },
                 { "coin_ping", "🪙 💰 💵 💴", R"wsfx(name "Coin"
 id coin_ping
@@ -717,37 +1763,92 @@ behavior one-shot
 description "A coin collected."
 tags emoji, game
 extends coin
+room size=8 t60=0.6 mix=0.12 damp=0.3
 )wsfx" },
                 { "cork", "🍾", R"wsfx(name "Cork"
 id cork
 emoji 🍾
 category foley
 behavior one-shot
-description "A cork leaving the bottle, then the fizz."
+description "A champagne cork, then the fizz."
 tags emoji, foley
-duration 1.2
+duration 1.7
+punch 2.2
+room size=8 t60=0.55 mix=0.2 damp=0.45
+
+layer twist {
+    source noise color=pink
+    bp exp(900,1700) q=2
+    flutter 45 9
+    env keys(0:0.05, 0.85:1:exp, 1:0.1)
+    len 0.09
+    gain 0.12
+}
 
 layer pop {
-    source osc wave=sine pitch=pitch_hz(330,820,exp)
-    env ar(0.05,1,0.001)
-    len 0.05
+    source osc wave=sine pitch=keys(0:55, 0.35:63:smooth, 1:67:smooth)
+    env ar(0.06,1,0.001)
+    at 0.088
+    len 0.085
+    gain 0.9
+}
+
+layer neck {
+    source modal modes="1:0.05:1, 2.1:0.03:0.6, 3.4:0.02:0.4" pitch=70
+    strike 1.5
+    at 0.088
+    len 0.08
+    gain 0.4
 }
 
 layer snap {
-    source noise color=pink
-    bp 1300 q=0.9
+    source noise color=white
+    bp 2100 q=0.5
     env ar(0.01,1,0.001)
-    len 0.05
-    gain 0.7
+    at 0.088
+    len 0.03
+    gain 0.6
+}
+
+layer gush {
+    source noise color=white
+    bp keys(0:3200, 1:5500) q=0.5
+    flutter 20 6
+    env keys(0:0.02, 0.1:1:smooth, 0.4:0.35:exp, 1:0.003:exp)
+    at 0.12
+    len 1.1
+    gain 0.2
+    place 0 0.4
 }
 
 layer fizz {
-    source noise color=dust density=exp(1800,250)
-    hp 4200
-    env keys(0:0.1, 0.1:1:smooth, 1:0.01:exp)
-    at 0.07
-    gain 0.5
+    source crackle density=keys(0:600, 0.15:5500, 1:900) lo=3500 hi=13000
+    events 0.4 1.8 1.8 0
+    env keys(0:0.05, 0.12:1:smooth, 0.5:0.45, 1:0.02:exp)
+    at 0.12
+    gain 0.3
+    place 0 0.7
+}
+
+layer foam {
+    source bubbles density=keys(0:20, 0.2:160, 1:40) lo=900 hi=4500
+    events 4 16 1.8 0.3
+    rise 0.5
+    env keys(0:0.05, 0.2:1:smooth, 1:0.05:exp)
+    at 0.14
+    gain 0.22
     place 0 0.6
+}
+
+layer cap {
+    source modal modes="1:0.035:1, 1.8:0.025:0.7, 3:0.016:0.4" pitch=74 hits=0,0.4,0.62,0.74
+    vary 0.9
+    strike 1.5
+    at 0.72
+    len 0.42
+    gain 0.1
+    place 0.6 0
+    send 2
 }
 )wsfx" },
                 { "correct", "✅ ✔ 🆗 ⭕", R"wsfx(name "Correct"
@@ -764,15 +1865,26 @@ id cow_moo
 emoji 🐮 🐄 🐂 🐃
 category nature
 behavior one-shot
-description "Moooo."
+description "A cow in the field."
 tags emoji, nature
-duration 1.5
+duration 2
+room size=35 t60=0.9 mix=0.2 damp=0.7
 
 layer voice {
-    source formant vowel=keys(0:4, 0.3:3.3:smooth, 1:3.9) pitch=keys(0:43, 0.25:47:smooth, 0.75:46, 1:41:smooth) breath=0.08
-    shift -3
-    drive 1.6
-    env keys(0:0.02, 0.2:1:smooth, 0.75:0.85, 1:0.002:exp)
+    source voice pitch=keys(0:41, 0.18:44:smooth, 0.4:47.5:smooth, 0.75:46.6, 1:40.5:smooth) tract="280:100:0.5, 820:80:1.4, 1620:360:0.7, 2380:260:0.6, 3040:480:0.35, 3640:320:0.2, 4430:260:0.1"
+    mouth closed="230:70:1, 620:200:0.18, 1300:300:0.04, 2300:300:0.02" open=keys(0:0, 0.2:0.15:smooth, 0.45:1:smooth, 0.8:0.85, 1:0.3:smooth)
+    folds rough=keys(0:0.35, 0.3:0.14, 0.8:0.16, 1:0.5) growl=keys(0:0.35, 0.3:0.12, 0.75:0.15, 1:0.5) breath=0.09 bright=keys(0:1200, 0.45:4200:smooth, 1:1500:smooth)
+    wander 0.4 3.5
+    flutter 9 3
+    env keys(0:0.02, 0.12:0.45:smooth, 0.42:1:smooth, 0.8:0.8, 1:0.002:exp)
+}
+
+layer breath {
+    source noise color=pink
+    bp 700 q=0.8
+    flutter 14 6
+    env keys(0:0.1, 0.4:1:smooth, 0.85:0.8, 1:0.02:exp)
+    gain 0.05
 }
 )wsfx" },
                 { "cricket", "🦗 🌃", R"wsfx(name "Crickets"
@@ -780,40 +1892,139 @@ id cricket
 emoji 🦗 🌃
 category nature
 behavior sustained
-description "Crickets at night; also good after a bad joke."
+description "Crickets on a warm night, near and far."
 tags emoji, nature
-extends crickets
-param duration 2.5
+duration 2.8
+room size=40 t60=0.6 mix=0.2 damp=0.5
+
+layer near {
+    source osc wave=sine pitch=109.2
+    fm 0.25 2
+    wander 0.12 20
+    pulses rate=31 decay=30 attack=7 jitter=0.04
+    gate_sec steps=1,1,1,0,0,0,0,1,1,1,0,0,0,0,0 sec=0.04 smooth=2
+    flutter 5 2
+    fade 5 30
+    gain 0.6
+    place -0.25 0
+}
+
+layer mid {
+    source osc wave=sine pitch=107.4
+    fm 0.3 2
+    wander 0.1 20
+    pulses rate=28 decay=32 attack=8 jitter=0.05
+    gate_sec steps=0,0,0,1,1,1,1,0,0,0,0,0,0,0 sec=0.043 smooth=3
+    fade 10 60
+    gain 0.28
+    place 0.6 0
+    send 1.5
+}
+
+layer far {
+    source osc wave=sine pitch=104.8
+    wander 0.1 15
+    pulses rate=35 decay=28 attack=9 jitter=0.08
+    flutter 3 9
+    fade 200 300
+    gain 0.07
+    place 0 1
+    send 2
+}
+
+layer night {
+    source noise color=pink
+    bp 5200 q=0.7
+    flutter 2 4
+    fade 250 400
+    gain 0.03
+    place 0 1
+}
 )wsfx" },
                 { "crunch", "🍎 🍏 🍪 🥕 🍟 🥨 🍘 🥒", R"wsfx(name "Crunchy Bite"
 id crunch
 emoji 🍎 🍏 🍪 🥕 🍟 🥨 🍘 🥒
 category foley
 behavior one-shot
-description "One crisp bite, and a second crunch."
+description "A big bite of an apple, then chewing."
 tags emoji, foley
-duration 0.6
+duration 1.4
+punch 1.5
+room size=3 t60=0.15 mix=0.03 damp=0.6
 
-layer bite {
-    source noise color=dust density=keys(0:2600, 0.4:1400, 1:200:exp)
-    bp 2100 q=0.7
-    env keys(0:0.4, 0.12:1, 1:0.01:exp)
-    len 0.2
+layer crack_1 {
+    source hit body="150:-14:8, 350:-8:9, 800:-2:9, 1600:0:8, 3200:-1:7, 6500:-3:6, 12000:-9:5" noise=1 hits=0,0.076,0.0902,0.0989,0.1951,0.2204,0.2334,0.2658,0.2936,0.5096,0.5254,0.5599,0.6713,0.7409,0.8558
+    hit_levels 0.8 0.1485 0.1981 0.5797 0.2585 0.3403 0.6227 0.0865 0.0751 0.7997 0.6731 0.1323 0.0827 0.4256 0.4845
+    jitter 0 0.2
+    vary 0.9
+    at 0
+    len 0.37
+    gain 1
+    place 0 0.12
+    variation 5
 }
 
-layer jaw {
-    source noise color=brown
-    lp 600
-    env ar(0.1,1,0.01)
-    len 0.12
-    gain 0.5
-}
-
-layer chew : bite {
-    bp 1500 q=0.8
-    at 0.33
-    len 0.24
+layer crumble_1 {
+    source crackle density=keys(0:400, 0.2:2600, 0.7:1400, 1:100) lo=900 hi=8000
+    events 0.6 4 2.2 0.35
+    event_q 0.5
+    flutter 28 8
+    env keys(0:0.3, 0.25:1:smooth, 0.7:0.6, 1:0.01:exp)
+    at 0
+    len 0.36
     gain 0.55
+    place 0 0.2
+    variation 5
+}
+
+layer crack_2 {
+    source hit body="120:-6:12, 300:-2:12, 700:0:11, 1500:-4:9, 3000:-10:7, 6000:-18:6" noise=1 hits=0,0.0502,0.101,0.1733,0.3487,0.4908,0.7081,0.7611
+    hit_levels 0.8 0.5269 0.09 0.4267 0.1467 0.6785 0.3013 0.1058
+    jitter 0 0.2
+    vary 0.9
+    at 0.58
+    len 0.25
+    gain 0.5
+    place 0 0.12
+    variation 6
+}
+
+layer crumble_2 {
+    source crackle density=keys(0:400, 0.2:2600, 0.7:1400, 1:100) lo=500 hi=3500
+    events 0.6 4 2.2 0.35
+    event_q 0.5
+    flutter 28 8
+    env keys(0:0.3, 0.25:1:smooth, 0.7:0.6, 1:0.01:exp)
+    at 0.58
+    len 0.24
+    gain 0.28
+    place 0 0.2
+    variation 6
+}
+
+layer crack_3 {
+    source hit body="120:-6:12, 300:-2:12, 700:0:11, 1500:-4:9, 3000:-10:7, 6000:-18:6" noise=1 hits=0,0.0736,0.1568,0.1981,0.4563,0.4992,0.5819,0.6849
+    hit_levels 0.8 0.1032 0.6066 0.0897 0.0219 0.1493 0.2519 0.0271
+    jitter 0 0.2
+    vary 0.9
+    at 0.98
+    len 0.25
+    gain 0.42
+    place 0 0.12
+    variation 7
+}
+
+layer crumble_3 {
+    source crackle density=keys(0:400, 0.2:2600, 0.7:1400, 1:100) lo=500 hi=3000
+    events 0.6 4 2.2 0.35
+    event_q 0.5
+    flutter 28 8
+    env keys(0:0.3, 0.25:1:smooth, 0.7:0.6, 1:0.01:exp)
+    at 0.98
+    len 0.24
+    gain 0.23
+    place 0 0.2
+    variation 7
 }
 )wsfx" },
                 { "dash", "💨 🏃‍➡ 🛹 🛼", R"wsfx(name "Dash"
@@ -821,22 +2032,43 @@ id dash
 emoji 💨 🏃‍➡ 🛹 🛼
 category cartoon
 behavior one-shot
-description "A quick rush of air."
+description "Something rushing past."
 tags emoji, cartoon
-duration 0.5
+duration 0.75
+room size=16 t60=0.4 mix=0.12 damp=0.6
 
 layer air {
     source noise color=pink
-    bp keys(0:500, 0.4:2600:exp, 1:700:exp) q=1.3
-    env keys(0:0.01, 0.38:1:smooth, 1:0.001:exp)
-    place 0 0.3
+    bp keys(0:350, 0.45:2100:exp, 1:420:exp) q=0.8
+    flutter 26 5
+    env keys(0:0.005, 0.42:1:smooth, 1:0.001:exp)
+    gain 0.8
+    place 0 0.4
+}
+
+layer low {
+    source noise color=brown
+    bp keys(0:110, 0.45:320:exp, 1:120:exp) q=0.8
+    flutter 18 5
+    env keys(0:0.01, 0.42:1:smooth, 1:0.001:exp)
+    gain 0.45
 }
 
 layer edge {
     source noise color=white
-    bp keys(0:2000, 0.4:6500:exp, 1:2500:exp) q=1
-    env keys(0:0.001, 0.4:1:smooth, 1:0.001:exp)
-    gain 0.3
+    bp keys(0:1800, 0.45:6000:exp, 1:2200:exp) q=0.8
+    flutter 40 7
+    env keys(0:0.001, 0.45:1:smooth, 1:0.001:exp)
+    gain 0.24
+    place 0 0.4
+}
+
+layer grit {
+    source crackle density=keys(0:0, 0.35:200, 0.6:900, 1:40) lo=1500 hi=7000
+    events 1 5 1.8 0.4
+    env keys(0:0.01, 0.5:1, 1:0.04:exp)
+    gain 0.14
+    place 0.4 0.6
 }
 )wsfx" },
                 { "dice_roll", "🎲", R"wsfx(name "Dice"
@@ -844,23 +2076,62 @@ id dice_roll
 emoji 🎲
 category game
 behavior one-shot
-description "Dice tumbling on a table."
+description "Two dice shaken and thrown on a table."
 tags emoji, game
-duration 0.8
+duration 1.35
+punch 1.5
+room size=5 t60=0.35 mix=0.08 damp=0.45
 
-layer dice {
-    source modal modes="1:0.03:1, 1.83:0.022:0.7, 3.1:0.015:0.5" pitch=86 hits=0,0.07,0.17,0.24,0.36,0.44,0.55,0.62,0.68,0.73,0.77
-    hit_notes 0 3 -2 4 1 -3 2 5 0 3 1
-    strike 1
-    jitter 0.012 0.4
-    post exp(1,0.2)
+layer shake {
+    source hit body="600:-10:9, 1400:0:12, 2600:-1:12, 4500:-6:9, 9000:-17:6" dense=7 noise=0.4 hits=0.05,0.125,0.2125,0.325,0.375,0.475,0.5875,0.625,0.725,0.825,0.8875
+    hit_levels 0.4105 0.6754 0.8919 0.9809 0.6697 0.5612 0.5259 0.9674 0.5264 0.7489 0.485
+    hit_notes 0.1444 2.7164 -2.2044 1.9213 0.0525 2.3212 1.22 -1.6117 2.3862 -0.0832 -2.851
+    vary 1
+    strike 0.12
+    len 0.4
+    gain 0.4
+}
+
+layer hand {
+    source noise color=pink
+    bp 700 q=0.8
+    flutter 28 9
+    env keys(0:0.2, 0.5:1, 1:0.05)
+    len 0.4
+    gain 0.06
+}
+
+layer die_1 {
+    source hit body="900:-22:10, 1900:-6:15, 3300:0:18, 5500:-2:16, 9000:-8:11, 15000:-18:7" dense=6 noise=0.25 hits=0.025,0.0616,0.184,0.3453,0.3658,0.4657,0.553,0.5761,0.6123,0.6359,0.6534,0.6797,0.7006,0.727,0.7275,0.7485,0.7592,0.7825,0.7832,0.7971,0.798,0.8104,0.8173,0.8373
+    hit_levels 0.7572 0.3786 0.7159 0.4933 0.2466 0.4832 0.3412 0.1706 0.2278 0.1139 0.1883 0.0941 0.1722 0.0861 0.1271 0.0636 0.1556 0.0957 0.0778 0.0787 0.0478 0.0596 0.0394 0.0298
+    hit_notes 0.7516 0.4726 0.648 1.1373 -0.3315 -0.5216 1.4542 -1.0516 0.6725 0.4297 -1.3686 1.0059 1.1758 0.382 0.7016 0.9367 -1.0821 0.0713 0.0131 1.0048 0.914 0.9792 0.2522 1.1785
+    vary 1
+    at 0.48
+    len 0.8
+    gain 1
+    place -0.1 0
+}
+
+layer die_2 {
+    source hit body="900:-22:10, 1900:-6:15, 3300:0:18, 5500:-2:16, 9000:-8:11, 15000:-18:7" dense=7 noise=0.25 hits=0.06,0.081,0.2627,0.3703,0.402,0.4781,0.5895,0.6131,0.6697,0.7001,0.7357,0.7702,0.8139,0.8452,0.8635,0.8638,0.8955
+    hit_levels 0.8732 0.4366 0.5661 0.4372 0.2186 0.3514 0.3688 0.1844 0.3116 0.1558 0.2385 0.2253 0.1607 0.1417 0.0709 0.1201 0.06
+    hit_notes -0.5867 0.2033 -1.4626 -1.318 -0.6937 0.516 0.5766 0.5271 -0.6274 0.0496 -0.106 -0.101 -1.1445 1.181 -0.9022 1.4344 1.3088
+    vary 1
+    at 0.48
+    len 0.8
+    gain 0.85
+    place 0.25 0
 }
 
 layer table {
-    source modal modes=wood pitch=52 hits=0,0.17,0.36,0.55,0.68
-    decay_scale 0.3
-    post exp(1,0.2)
-    gain 0.4
+    source hit body="110:-12:45, 220:-1:55, 420:0:48, 850:-5:32, 1800:-10:20, 4000:-19:11, 9000:-30:7" dense=8 noise=0.35 hits=0.025,0.06,0.184,0.2627,0.3453,0.3703,0.4657,0.4781,0.553,0.5895,0.6123,0.6534,0.6697,0.7006,0.7275,0.7357,0.7592,0.7702,0.7825,0.7971,0.8104,0.8139,0.8452,0.8638
+    hit_levels 0.7572 0.8732 0.7159 0.5661 0.4933 0.4372 0.4832 0.3514 0.3412 0.3688 0.2278 0.1883 0.3116 0.1722 0.1271 0.2385 0.1556 0.2253 0.0957 0.0787 0.0596 0.1607 0.1417 0.1201
+    vary 0.8
+    strike 0.4
+    at 0.48
+    len 0.8
+    gain 0.6
+    place 0.05 0.1
 }
 )wsfx" },
                 { "dog_bark", "🐶 🐕 🦮 🐩 🐕‍🦺", R"wsfx(name "Bark"
@@ -868,33 +2139,50 @@ id dog_bark
 emoji 🐶 🐕 🦮 🐩 🐕‍🦺
 category nature
 behavior one-shot
-description "Woof, woof."
+description "A dog barking at the door."
 tags emoji, nature
-duration 0.62
+duration 0.95
+room size=12 t60=0.45 mix=0.16 damp=0.55
 
-layer woof {
-    source formant vowel=keys(0:4, 0.25:0:smooth, 1:3) pitch=keys(0:50, 0.25:58:smooth, 1:46:smooth) breath=0.35
-    shift 1
-    drive 2.2
-    env keys(0:0.02, 0.18:1:smooth, 0.5:0.6, 1:0.001:exp)
-    len 0.17
+layer wuff {
+    source voice pitch=keys(0:59.5, 0.2:64.5:smooth, 0.45:66.9:smooth, 0.7:64.5:smooth, 1:57.5:smooth)
+    pulse 0.45
+    say 0 "360:140:1, 800:220:0.2, 1700:300:0.05, 2600:350:0.03"
+    say 0.28 "820:190:1, 1450:220:0.7, 2350:280:0.8, 3500:420:0.4, 4600:600:0.2"
+    say 0.62 "720:180:1, 1180:200:0.65, 2250:280:0.25, 3300:420:0.1, 4500:600:0.04"
+    say 1 "400:140:1, 850:220:0.15, 1900:300:0.03, 2700:400:0.02"
+    folds rough=0.35 growl=keys(0:0.6, 0.25:0.2, 0.5:0.35, 1:0.7) breath=keys(0:0.35, 0.3:0.14, 1:0.5) bright=keys(0:3000, 0.3:9000:smooth, 1:2500)
+    harsh keys(0:0.7, 0.3:0.3, 0.6:0.45, 1:0.9)
+    drive 1.5
+    env keys(0:0.02, 0.14:0.3:smooth, 0.32:1:smooth, 0.55:0.9, 0.72:0.35:smooth, 0.86:0.08, 1:0.002:exp)
+    at 0
+    len 0.23
+    gain 0.85
+    variation 1
 }
 
-layer chuff {
+layer wuff_2 {
+    source voice pitch=keys(0:60.3, 0.2:65.3:smooth, 0.45:67.7:smooth, 0.7:65.3:smooth, 1:58.3:smooth)
+    pulse 0.45
+    say 0 "360:140:1, 800:220:0.2, 1700:300:0.05, 2600:350:0.03"
+    say 0.28 "820:190:1, 1450:220:0.7, 2350:280:0.8, 3500:420:0.4, 4600:600:0.2"
+    say 0.62 "720:180:1, 1180:200:0.65, 2250:280:0.25, 3300:420:0.1, 4500:600:0.04"
+    say 1 "400:140:1, 850:220:0.15, 1900:300:0.03, 2700:400:0.02"
+    folds rough=0.35 growl=keys(0:0.6, 0.25:0.2, 0.5:0.35, 1:0.7) breath=keys(0:0.35, 0.3:0.14, 1:0.5) bright=keys(0:3000, 0.3:9000:smooth, 1:2500)
+    harsh keys(0:0.7, 0.3:0.3, 0.6:0.45, 1:0.9)
+    drive 1.5
+    env keys(0:0.02, 0.14:0.3:smooth, 0.32:1:smooth, 0.55:0.9, 0.72:0.35:smooth, 0.86:0.08, 1:0.002:exp)
+    at 0.44
+    len 0.26
+    gain 1
+    variation 4
+}
+
+layer huff {
     source noise color=pink
-    bp 1300 q=0.8
-    env ar(0.15,1,0.001)
-    len 0.14
-    gain 0.35
-}
-
-layer woof_2 : woof {
-    at 0.33
-    len 0.19
-}
-
-layer chuff_2 : chuff {
-    at 0.33
+    bp 1300 q=0.6
+    pulses times=0.17,0.66 decay=70 attack=25
+    gain 0.05
 }
 )wsfx" },
                 { "door_knocking", "🚪", R"wsfx(name "Door Knock"
@@ -902,35 +2190,146 @@ id door_knocking
 emoji 🚪
 category foley
 behavior one-shot
-description "Someone at the door."
+description "Four knocks on a wooden door."
 tags emoji, foley
-extends door_knock
+duration 1.1
+punch 1.4
+room size=6 t60=0.45 mix=0.15 damp=0.5
+
+layer door {
+    source hit body="90:-15:70, 160:-4:80, 280:0:66, 520:-1:48, 1000:-4:32, 2000:-9:20, 4000:-17:12, 9000:-28:7" dense=9 noise=0.25 hits=0,0.175,0.345,0.62
+    hit_levels 0.8 0.75 0.85 1
+    jitter 0.004 0.1
+    vary 0.6
+    strike 0.5
+    gain 0.9
+}
+
+layer knuckles {
+    source hit body="400:-8:16, 900:0:15, 1800:-1:11, 3500:-6:8, 7000:-14:6, 12000:-24:4" dense=9 noise=0.6 hits=0,0.175,0.345,0.62
+    hit_levels 0.8 0.75 0.85 1
+    jitter 0.004 0.15
+    vary 1
+    gain 0.5
+}
+
+layer latch {
+    source hit body="500:-6:30, 1200:0:35, 2600:-2:28, 5000:-8:18, 10000:-20:10" dense=12 noise=0.3 hits=0.008,0.184,0.353,0.629,0.645
+    hit_levels 0.7 0.5 0.6 1 0.5
+    vary 1
+    gain 0.06
+    place 0.25 0
+}
 )wsfx" },
                 { "droplet", "💧 🩸", R"wsfx(name "Water Drop"
 id droplet
 emoji 💧 🩸
 category nature
 behavior one-shot
-description "A single drop."
+description "Drops falling into a pool in a cave."
 tags emoji, nature
-extends water_drop
+duration 1
+room size=11 t60=1.5 mix=0.4 damp=0.35
+
+layer tick {
+    source crackle density=300 lo=2500 hi=9000
+    events 0.6 2 1 0
+    len 0.012
+    gain 0.22
+}
+
+layer drop {
+    source osc wave=sine pitch=keys(0:73, 0.25:77:smooth, 1:97:exp)
+    env keys(0:0.05, 0.05:1, 0.5:0.35:exp, 1:0.001:exp)
+    at 0.012
+    len 0.11
+}
+
+layer body {
+    source osc wave=sine pitch=pitch_hz(420,560,exp)
+    env ar(0.08,1,0.001)
+    at 0.01
+    len 0.06
+    gain 0.35
+}
+
+layer splash {
+    source bubbles density=60 lo=1400 hi=6000
+    events 5 22 2 0.2
+    rise 0.8
+    env decay(0.02)
+    at 0.03
+    len 0.16
+    gain 0.25
+    place 0 0.5
+}
+
+layer drop_2 : drop {
+    source osc wave=sine pitch=keys(0:81, 0.25:84:smooth, 1:101:exp)
+    at 0.43
+    len 0.075
+    gain 0.3
+    place 0.4 0
+    send 1.8
+}
+
+layer tick_2 : tick {
+    at 0.42
+    gain 0.06
+}
+
+layer drop_3 : drop {
+    source osc wave=sine pitch=keys(0:77, 0.3:80:smooth, 1:95:exp)
+    at 0.8
+    len 0.09
+    gain 0.17
+    place -0.5 0
+    send 2.2
+}
 )wsfx" },
                 { "elephant", "🐘", R"wsfx(name "Elephant"
 id elephant
 emoji 🐘
 category nature
 behavior one-shot
-description "A trumpet from the trunk."
+description "An elephant trumpeting."
 tags emoji, nature
-duration 1.1
+duration 2
+room size=45 t60=0.9 mix=0.13 damp=0.65
 
 layer trumpet {
-    source osc wave=saw pitch=keys(0:60, 0.18:72:smooth, 0.5:74:smooth, 1:66:smooth)
-    unison 3 30
-    trem 29 0.5
-    drive 3
-    bp keys(0:900, 0.3:2200:smooth, 1:1100) q=0.8
-    env keys(0:0.02, 0.15:1:smooth, 0.7:0.8, 1:0.003:exp)
+    source voice pitch=keys(0:57, 0.09:59.5:smooth, 0.12:74:smooth, 0.17:78:smooth, 0.3:76.4:smooth, 0.42:77.6:smooth, 0.6:76:smooth, 0.8:73:smooth, 0.92:68:smooth, 1:58:smooth)
+    pulse 0.4
+    say 0 "420:200:1, 980:300:0.5, 1900:450:0.15, 3000:700:0.05"
+    say 0.15 "620:260:0.7, 1400:330:1.1, 2050:400:1.3, 3100:650:1.2, 4700:1000:0.8"
+    say 0.55 "680:260:0.9, 1250:330:1.1, 1950:400:1, 3000:650:0.9, 4600:1000:0.5"
+    say 0.85 "560:240:1, 1450:350:0.7, 2400:450:0.25, 3300:700:0.1"
+    say 1 "420:200:1, 1000:300:0.3, 2200:500:0.05, 3000:700:0.02"
+    folds rough=keys(0:0.6, 0.15:0.2, 0.6:0.25, 1:0.7) growl=keys(0:0.6, 0.13:0.3, 0.25:0.08, 0.6:0.2, 0.85:0.4, 1:0.7) breath=keys(0:0.4, 0.15:0.16, 0.7:0.2, 1:0.55) bright=keys(0:3500, 0.15:12000:smooth, 0.7:8000, 1:2500)
+    harsh keys(0:0.8, 0.14:0.45, 0.3:0.22, 0.55:0.4, 0.8:0.6, 1:0.9)
+    wander 0.8 7
+    comb 96 0.45 0.3
+    drive 1.6
+    flutter 16 4
+    env keys(0:0.03, 0.08:0.2:smooth, 0.16:0.7:smooth, 0.38:1:smooth, 0.65:0.85, 0.85:0.3:smooth, 1:0.003:exp)
+}
+
+layer spit {
+    source noise color=white
+    bp keys(0:900, 0.15:2100:smooth, 0.6:1700, 1:800) q=0.7
+    flutter 55 11
+    env keys(0:0.05, 0.15:0.9:smooth, 0.4:1, 0.7:0.7, 1:0.003:exp)
+    gain 0.13
+    place 0 0.25
+}
+
+layer chest {
+    source voice pitch=keys(0:31, 0.3:34, 1:29) tract="110:70:1, 240:110:0.7, 480:200:0.25"
+    pulse 0.5
+    folds rough=0.6 growl=0.4 breath=0.2 bright=1500
+    harsh 0.4
+    env keys(0:0.1, 0.12:0.7:smooth, 0.3:0.4, 0.8:0.6:smooth, 1:0.003:exp)
+    gain 0.16
 }
 )wsfx" },
                 { "engine_roar", "🏎 🏍 🏁", R"wsfx(name "Race Car"
@@ -938,31 +2337,90 @@ id engine_roar
 emoji 🏎 🏍 🏁
 category machines
 behavior one-shot
-description "An engine being revved."
+description "A race car coming past flat out."
 tags emoji, machines
-extends engine_rev
-param duration 2
+duration 2.8
+room size=60 t60=0.8 mix=0.14 damp=0.7
+pass speed=48 distance=9 at=1.25 width=0.95 air=0.7 fall=0.85
+
+layer exhaust {
+    source motor rate=keys(0:225, 0.4:285, 0.42:215:exp, 0.75:275, 1:300) cylinders=6 uneven=0.28 air=0.15
+    wander 0.25 9
+    comb 118 0.55 0.35
+    drive 3
+    lp 2600
+    fade 150 300
+}
+
+layer rasp {
+    source motor rate=keys(0:225, 0.4:285, 0.42:215:exp, 0.75:275, 1:300) cylinders=6 uneven=0.45 air=0.55
+    wander 0.25 9
+    bp 2300 q=0.5
+    drive 2.5
+    flutter 30 4
+    fade 150 300
+    gain 0.42
+}
+
+layer intake {
+    source osc wave=saw pitch=keys(0:57.4, 0.4:61.5, 0.42:56.6:exp, 0.75:60.8, 1:62.4)
+    wander 0.2 9
+    unison 3 12
+    bp 760 q=1.2
+    fade 150 300
+    gain 0.3
+}
+
+layer gears {
+    source osc wave=sine pitch=keys(0:93.4, 0.4:97.5, 0.42:92.6:exp, 0.75:96.8, 1:98.4)
+    fm 0.8 0.5
+    wander 0.15 12
+    fade 200 300
+    gain 0.05
+}
+
+layer tyres {
+    source noise color=pink
+    bp 1100 q=0.4
+    flutter 9 4
+    fade 150 300
+    gain 0.16
+    place 0 0.5
+}
 )wsfx" },
                 { "fanfare", "🎺 👑 🎖", R"wsfx(name "Fanfare"
 id fanfare
 emoji 🎺 👑 🎖
 category game
 behavior one-shot
-description "Ta-ta-ta-taaa, in C."
+description "Two trumpets in a throne room."
 tags emoji, game
-duration 1.35
-tail 0.4
+duration 1.5
+room size=28 t60=1.5 mix=0.3 damp=0.4
 
 layer ta {
-    source osc wave=saw pitch=67
-    unison 3 7
-    lp keys(0:900, 0.2:4200:exp, 1:1600:exp) q=0.9
-    env keys(0:0.02, 0.1:1:smooth, 0.75:0.8, 1:0.001:exp)
-    len 0.13
-    gain 0.6
+    source additive pitch=keys(0:66.4, 0.15:67.05:smooth, 1:67) notes=0 harmonics=18 rolloff=0.45
+    wander 0.08 9
+    lp keys(0:700, 0.18:5200:exp, 0.7:3200, 1:1200:exp) q=0.8
+    env keys(0:0.02, 0.09:1:smooth, 0.3:0.8, 0.8:0.75, 1:0.001:exp)
+    len 0.135
+    gain 0.5
+    place -0.15 0
+}
+
+layer lip {
+    source noise color=pink
+    bp 1500 q=0.7
+    env ar(0.15,1,0.002)
+    len 0.04
+    gain 0.06
 }
 
 layer ta_2 : ta {
+    at 0.16
+}
+
+layer lip_2 : lip {
     at 0.16
 }
 
@@ -970,28 +2428,44 @@ layer ta_3 : ta {
     at 0.32
 }
 
+layer lip_3 : lip {
+    at 0.32
+}
+
 layer taa {
-    source osc wave=saw pitch=72
-    unison 3 8
-    lp keys(0:900, 0.08:4800:exp, 1:1500:exp) q=0.9
-    env keys(0:0.02, 0.04:1:smooth, 0.7:0.8, 1:0.001:exp)
-    reverb t60=0.9 mix=0.15
+    source additive pitch=keys(0:71.3, 0.05:72.05:smooth, 0.4:72, 0.5:72.1:smooth, 0.58:71.9:smooth, 0.66:72.12:smooth, 0.74:71.88:smooth, 0.82:72.1:smooth, 1:71.9) notes=0 harmonics=18 rolloff=0.42
+    wander 0.07 7
+    lp keys(0:800, 0.07:5800:exp, 0.3:4200, 0.7:4800, 1:1200:exp) q=0.8
+    flutter 9 1
+    env keys(0:0.02, 0.035:1:smooth, 0.15:0.8, 0.75:0.85, 1:0.001:exp)
     at 0.48
-    len 0.85
-    ring 0.4
-    gain 0.6
+    len 0.95
+    gain 0.55
+    place -0.15 0
 }
 
 layer taa_low : taa {
-    source osc wave=saw pitch=64
-    unison 3 8
-    gain 0.4
+    source additive pitch=keys(0:63.4, 0.05:64.04:smooth, 1:64) notes=0 harmonics=20 rolloff=0.45
+    wander 0.09 6
+    gain 0.36
+    place 0.25 0
 }
 
 layer taa_mid : taa {
-    source osc wave=saw pitch=67
-    unison 3 8
-    gain 0.4
+    source additive pitch=keys(0:66.4, 0.05:67.04:smooth, 1:67) notes=0 harmonics=20 rolloff=0.45
+    wander 0.09 8
+    gain 0.36
+    place 0.4 0
+}
+
+layer breath {
+    source noise color=pink
+    bp 2200 q=0.5
+    flutter 12 4
+    env keys(0:0.02, 0.05:1:smooth, 0.8:0.6, 1:0.002:exp)
+    at 0.48
+    len 0.95
+    gain 0.025
 }
 )wsfx" },
                 { "fireworks", "🎆 🎇", R"wsfx(name "Fireworks"
@@ -999,54 +2473,89 @@ id fireworks
 emoji 🎆 🎇
 category action
 behavior one-shot
-description "A rocket whistles up, bursts and crackles."
+description "A rocket climbs, bursts, and crackles down over the crowd."
 tags emoji, action
-duration 2.6
-tail 0.6
-
-layer whistle {
-    source osc wave=sine pitch=keys(0:84, 0.8:99:smooth, 1:97)
-    env keys(0:0.02, 0.3:0.6:smooth, 0.9:0.9, 1:0.01:exp)
-    trem 17 0.3
-    len 0.75
-    gain 0.22
-}
+duration 3.4
+punch 1.3
+room size=110 t60=1.3 mix=0.14 damp=0.75
 
 layer launch {
-    source noise color=pink
-    bp exp(900,3000) q=1
-    env keys(0:0.6, 1:0.05:exp)
-    len 0.7
-    gain 0.18
+    source hit body="50:-3:90, 110:0:90, 250:-5:60, 600:-12:40, 2000:-20:25" dense=5 noise=0.9
+    strike 2
+    len 0.3
+    gain 0.3
+}
+
+layer climb {
+    source noise color=white
+    bp keys(0:800, 0.3:1900:smooth, 1:2900) q=0.7
+    flutter 42 9
+    env keys(0:0.05, 0.1:1:smooth, 0.6:0.45, 1:0.06:exp)
+    at 0.02
+    len 0.9
+    gain 0.2
+    place 0 0.15
+}
+
+layer whistle {
+    source voice pitch=keys(0:86, 0.5:92:smooth, 1:90:smooth) tract="1600:700:1, 3200:1200:0.5"
+    pulse 0.8
+    folds rough=0.15 breath=0.35 bright=4000
+    harsh 0.3
+    flutter 30 8
+    env keys(0:0.02, 0.3:0.8:smooth, 0.8:0.6, 1:0.02:exp)
+    at 0.05
+    len 0.8
+    gain 0.06
 }
 
 layer boom {
-    source osc wave=sine pitch=pitch_hz(130,38,exp)
-    env ar(0.01,1,0.001)
-    at 0.85
-    len 0.7
-    gain 0.9
+    source hit body="32:-6:380, 60:0:430, 115:-1:340, 230:-4:250, 480:-8:180, 1000:-13:125, 2500:-19:75, 6000:-27:45, 12000:-36:25" dense=6 noise=0.9 hits=0,0.012,0.05
+    hit_levels 1 0.6 0.35
+    at 1
+    len 1.5
+    drive 2.2
+    gain 1
+    place 0 0.2
 }
 
-layer burst {
-    source noise color=white
-    lp exp(7000,350)
-    env ar(0.006,1,0.001)
-    reverb t60=1.4 mix=0.25
-    at 0.85
-    len 0.6
-    ring 0.8
-    gain 0.7
-    place 0 0.6
+layer break {
+    source hit body="250:-10:22, 600:-2:20, 1400:0:16, 3000:-2:12, 6000:-6:9, 12000:-14:6" dense=8 noise=0.9
+    at 1
+    len 0.2
+    gain 0.45
+}
+
+layer echo {
+    source hit body="60:-2:260, 130:0:240, 300:-4:160, 700:-12:100, 1800:-22:60" dense=6 noise=0.95 hits=0,0.13,0.3
+    hit_levels 1 0.6 0.4
+    strike 8
+    at 1.24
+    len 1
+    gain 0.2
+    place 0.2 0.8
 }
 
 layer crackle {
-    source noise color=dust density=keys(0:20, 0.2:260, 1:12:exp)
-    bp 5000 q=0.8
-    env keys(0:0.1, 0.2:1, 1:0.05:exp)
-    at 1
-    len 1.5
-    gain 0.7
+    source crackle density=keys(0:5, 0.12:150, 0.3:230, 0.55:110, 1:4:exp) lo=900 hi=8000
+    events 0.4 3 2.2 0.35
+    event_q 0.7
+    body "250:-10:22, 600:-2:20, 1400:0:16, 3000:-2:12, 6000:-6:9, 12000:-14:6" 1 dense=8 noise=1
+    env keys(0:0.3, 0.25:1, 0.6:0.55, 1:0.12:exp)
+    drive 1.6
+    at 1.12
+    len 2.1
+    gain 0.5
+    place 0 0.9
+}
+
+layer glitter {
+    source crackle density=keys(0:200, 0.25:1600, 1:40:exp) lo=4000 hi=13000
+    events 0.3 1.5 2.6 0.3
+    env keys(0:0.1, 0.3:1:smooth, 1:0.03:exp)
+    at 1.1
+    len 2.1
+    gain 0.1
     place 0 1
 }
 )wsfx" },
@@ -1055,24 +2564,69 @@ id flush
 emoji 🚽 🧻
 category foley
 behavior one-shot
-description "You know this one."
+description "A toilet flushing, down to the last gurgle."
 tags emoji, foley
-duration 2.4
+duration 3.2
+room size=3 t60=0.6 mix=0.26 damp=0.3
+
+layer handle {
+    source modal modes="1:0.04:1, 1.7:0.03:0.7, 3.1:0.02:0.5" pitch=72 hits=0,0.45
+    vary 0.6
+    strike 2
+    len 0.14
+    gain 0.3
+}
 
 layer rush {
     source noise color=pink
-    bp keys(0:500, 0.12:1700:exp, 0.6:1100, 1:320:exp) q=0.8
-    lfo smooth 8 0.35
-    env keys(0:0.02, 0.1:1:smooth, 0.55:0.7, 1:0.005:exp)
-    place 0 0.6
+    bp keys(0:400, 0.12:1500:exp, 0.5:1100, 0.8:450:exp, 1:260) q=0.5
+    flutter 7 5
+    env keys(0:0.01, 0.12:1:smooth, 0.45:0.75, 0.75:0.2:exp, 1:0.003:exp)
+    at 0.08
+    gain 0.7
+    place 0 0.7
 }
 
-layer gurgle {
-    source grain grain=tone density=keys(0:2, 0.5:14, 1:30) size=65 pitch=58
-    grain_pitch lin(3,-7)
-    scatter 5 1
-    env keys(0:0.001, 0.5:0.3:exp, 0.85:1, 1:0.01:exp)
+layer spray {
+    source crackle density=keys(0:300, 0.12:4000, 0.5:2600, 0.8:300, 1:40) lo=1200 hi=7500
+    events 0.8 5 1.7 0.1
+    env keys(0:0.02, 0.12:1:smooth, 0.5:0.6, 0.8:0.1:exp, 1:0.01:exp)
+    at 0.08
     gain 0.45
+    place 0 0.8
+}
+
+layer swirl {
+    source bubbles density=keys(0:10, 0.3:110, 0.7:80, 1:20) lo=140 hi=900
+    events 25 95 1.8 0.5
+    rise 0.3
+    env keys(0:0.05, 0.3:0.6:smooth, 0.65:1, 0.85:0.4, 1:0.05:exp)
+    at 0.1
+    gain 0.75
+    place 0 0.4
+}
+
+layer gulp {
+    source bubbles density=16 lo=75 hi=260
+    events 80 190 0.8 0.5
+    rise 0.7
+    env keys(0:0.1, 0.3:1, 1:0.1:exp)
+    at 2.05
+    len 0.75
+    ring 0.15
+    gain 0.8
+}
+
+layer refill {
+    source noise color=pink
+    bp 2800 q=0.9
+    flutter 6 3
+    env keys(0:0.01, 0.3:1:smooth, 1:0.6)
+    at 1.9
+    len 1.3
+    fade 20 400
+    gain 0.05
+    place 0.3 0.2
 }
 )wsfx" },
                 { "footsteps", "🚶 👣 👞 👟 🥾", R"wsfx(name "Footsteps"
@@ -1080,53 +2634,227 @@ id footsteps
 emoji 🚶 👣 👞 👟 🥾
 category foley
 behavior evolving
-description "Walking."
+description "Walking on a pavement."
 tags emoji, foley
-extends footsteps_walking
-param duration 1.8
-param steps 4
+duration 2.1
+punch 1.4
+room size=14 t60=0.45 mix=0.09 damp=0.6
+
+layer thud {
+    source hit body="70:-10:26, 130:-3:28, 260:0:22, 520:-3:15, 1100:-9:9, 2500:-16:6" noise=1 hits=0.0029,0.2505,0.4933,0.7457
+    hit_levels 0.8724 0.9782 0.9961 0.9314
+    jitter 0 0.1
+    vary 0.5
+    strike 1.2
+    gain 1
+}
+
+layer press {
+    source noise color=pink
+    bp 500 q=0.5
+    pulses times=0,0.2476,0.4905,0.7429 decay=90 attack=13
+    flutter 45 6
+    gain 0.18
+    place 0 0.2
+}
+
+layer grit {
+    source crackle density=7000 lo=500 hi=3500
+    events 0.5 3 1.1 0.1
+    event_q 0.5
+    pulses times=0.0019,0.2495,0.4924,0.7448 decay=85 attack=16
+    flutter 26 5
+    gain 0.22
+    place 0 0.3
+}
+
+layer push {
+    source crackle density=6000 lo=500 hi=3500
+    events 0.5 3 1.1 0.1
+    event_q 0.5
+    pulses times=0.0357,0.2833,0.5262,0.7786 decay=110 attack=33
+    flutter 26 6
+    gain 0.13
+    place 0 0.35
+}
+
+layer toe {
+    source hit body="110:-5:20, 240:0:18, 500:-4:12, 1200:-12:8" noise=1 hits=0.0476,0.2952,0.5381,0.7905
+    jitter 0 0.3
+    vary 0.6
+    strike 2
+    gain 0.3
+}
 )wsfx" },
                 { "frog", "🐸", R"wsfx(name "Frogs"
 id frog
 emoji 🐸
 category nature
 behavior sustained
-description "Frogs by a pond."
+description "A frog by the pond, and one answering."
 tags emoji, nature
-extends frogs
-param duration 2
+duration 1.7
+room size=30 t60=0.7 mix=0.18 damp=0.6
+
+layer rib {
+    source voice pitch=keys(0:30, 1:39:smooth) tract="620:140:0.5, 1180:130:1, 2150:260:0.85, 3100:400:0.2"
+    folds rough=0.12 growl=0.1 breath=0.1 bright=7000
+    drive 4
+    env keys(0:0.05, 0.6:0.7:smooth, 0.9:1, 1:0.01:exp)
+    len 0.2
+    gain 0.75
+}
+
+layer bit : rib {
+    source voice pitch=keys(0:40, 0.5:44:smooth, 1:41) tract="700:140:0.5, 1420:130:1, 2350:260:0.9, 3300:400:0.25"
+    env keys(0:0.1, 0.25:1:smooth, 0.6:0.7, 1:0.002:exp)
+    at 0.23
+    len 0.2
+    gain 1
+}
+
+layer far_rib : rib {
+    source voice pitch=keys(0:33, 1:42:smooth) tract="760:140:0.5, 1420:130:1, 2500:260:0.7"
+    at 0.75
+    len 0.18
+    gain 0.14
+    place 0.65 0
+    send 3
+}
+
+layer far_bit : bit {
+    source voice pitch=keys(0:43, 0.5:47:smooth, 1:44) tract="800:140:0.5, 1650:130:1, 2700:260:0.7"
+    at 0.95
+    len 0.17
+    gain 0.2
+    place 0.65 0
+    send 3
+}
+
+layer rib_2 : rib {
+    at 1.2
+    gain 0.55
+}
+
+layer bit_2 : bit {
+    at 1.42
+    gain 0.75
+}
+
+layer pond {
+    source bubbles density=9 lo=300 hi=1500
+    events 30 120 3 0.3
+    place 0 1
+    gain 0.05
+}
 )wsfx" },
                 { "frost", "❄ 🧊 ⛄ ☃ 🥶", R"wsfx(name "Frost"
 id frost
 emoji ❄ 🧊 ⛄ ☃ 🥶
 category magic
 behavior one-shot
-description "Ice forming."
+description "Ice creaking and splitting."
 tags emoji, magic
-extends ice_crystal
-param duration 1
-param tail 0.8
-)wsfx" },
-                { "gallop", "🐴 🐎 🏇 🦄", R"wsfx(name "Gallop"
-id gallop
-emoji 🐴 🐎 🏇 🦄
-category nature
-behavior evolving
-description "Hooves on hard ground."
-tags emoji, nature
-duration 1.35
+duration 1.2
+tail 0.4
+room size=20 t60=1.6 mix=0.3 damp=0.3
 
-layer hooves {
-    source modal modes="1:0.06:1, 2.2:0.04:0.6, 3.9:0.025:0.35" pitch=67 hits=0,0.09,0.18,0.333,0.423,0.513,0.667,0.757,0.847
-    hit_notes 0 4 -2
-    strike 3
-    jitter 0.004 0.25
+layer split {
+    source crackle density=keys(0:700, 0.12:120, 0.4:260, 1:15:exp) lo=1200 hi=8000
+    events 1.5 9 2.2 0.6
+    event_q 3
+    drive 2.5
+    env keys(0:1, 0.15:0.5, 0.4:0.7, 1:0.03:exp)
+    gain 0.6
+    place 0 0.7
 }
 
-layer ground {
-    source modal modes="1:0.07:1, 1.6:0.04:0.5" pitch=40 hits=0,0.09,0.18,0.333,0.423,0.513,0.667,0.757,0.847
-    jitter 0.004 0.25
-    gain 0.45
+layer ring {
+    source modal modes="1:0.5:1, 1.71:0.4:0.6, 2.63:0.3:0.5, 3.89:0.2:0.4, 5.4:0.12:0.3" pitch=88 hits=0,0.13,0.34,0.42,0.66
+    hit_notes 0 5 -2 8 3
+    vary 0.9 9
+    jitter 0.01 0.6
+    strike 0.4
+    ring 0.4
+    gain 0.6
+    place 0 0.5
+}
+
+layer crystals {
+    source pings density=keys(0:50, 0.4:32, 1:8) lo=3000 hi=9500
+    events 40 260 2 0.4
+    ring 0.3
+    gain 0.3
+    place 0 1
+}
+
+layer creak {
+    source osc wave=saw pitch=keys(0:40, 0.4:47:smooth, 1:35:smooth)
+    wander 3 14
+    bp keys(0:900, 0.4:1700:smooth, 1:700) q=3
+    flutter 25 12
+    env keys(0:0.02, 0.3:1:smooth, 1:0.003:exp)
+    at 0.1
+    len 0.7
+    gain 0.16
+}
+)wsfx" },
+                { "gallop", "🐎 🏇", R"wsfx(name "Gallop"
+id gallop
+emoji 🐎 🏇
+category nature
+behavior evolving
+description "A horse at full gallop on packed earth."
+tags emoji, nature
+duration 1.95
+punch 1.3
+room size=40 t60=0.4 mix=0.06 damp=0.7
+
+layer hoof {
+    source hit body="55:-12:60, 110:-2:62, 210:0:52, 420:-3:38, 850:-9:26, 2000:-17:17, 5000:-26:12" dense=8 noise=0.5 hits=0.0026,0.0513,0.0897,0.1385,0.2333,0.2821,0.3205,0.3692,0.4641,0.5128,0.5513,0.6,0.6949,0.7436,0.7821,0.8308
+    hit_levels 0.7 0.8 0.9 1 0.7 0.8 0.9 1 0.7 0.8 0.9 1 0.7 0.8 0.9 1
+    hit_notes 0 2 -1.5 1
+    jitter 0.004 0.2
+    vary 0.8
+    strike 2
+    gain 0.95
+}
+
+layer shoe {
+    source hit body="500:-6:22, 1000:0:26, 2200:-3:24, 4500:-7:18, 9000:-16:10" dense=8 noise=0.4 hits=0.0031,0.0518,0.0903,0.139,0.2338,0.2826,0.321,0.3697,0.4646,0.5133,0.5518,0.6005,0.6954,0.7441,0.7826,0.8313
+    hit_levels 0.7 0.8 0.9 1 0.7 0.8 0.9 1 0.7 0.8 0.9 1 0.7 0.8 0.9 1
+    hit_notes 0 3 -2 1.5
+    jitter 0.004 0.4
+    vary 1
+    gain 0.13
+}
+
+layer earth {
+    source crackle density=1800 lo=400 hi=4500
+    events 0.8 6 1.9 0.3
+    event_q 0.8
+    body "200:-6:18, 500:0:17, 1200:-2:14, 3000:-7:9, 8000:-17:6" 1 dense=9 noise=0.7
+    pulses times=0.0154,0.0641,0.1026,0.1513,0.2462,0.2949,0.3333,0.3821,0.4769,0.5256,0.5641,0.6128,0.7077,0.7564,0.7949,0.8436 decay=110 attack=14
+    gain 0.3
+    place 0 0.5
+}
+
+layer tack {
+    source hit body="1800:-10:40, 3200:0:70, 6000:-3:55, 11000:-12:30" dense=5 noise=0.2 hits=0.06,0.075,0.29,0.31,0.52,0.535,0.75,0.77
+    jitter 0.01 0.6
+    vary 1
+    gain 0.05
+    place 0.1 0.3
+}
+
+layer snort {
+    source voice pitch=40
+    say 0 "450:180:1, 1100:250:0.6, 2400:450:0.3"
+    say 1 "380:180:1, 900:250:0.4, 2200:450:0.15"
+    folds breath=1 bright=8000
+    flutter 30 7
+    pulses times=0.09,0.32,0.55,0.78 decay=190 attack=45
+    gain 0.09
 }
 )wsfx" },
                 { "gasp", "😮 😲 😯 🫢", R"wsfx(name "Gasp"
@@ -1136,28 +2864,126 @@ category vocal
 behavior one-shot
 description "A sharp breath in."
 tags emoji, vocal
-extends synthetic_gasp
+duration 0.7
+room size=4 t60=0.3 mix=0.1 damp=0.5
+
+layer air {
+    source voice pitch=60 tract="560:200:0.7, 1350:200:1, 2500:300:1, 3500:400:0.7, 5200:900:0.45"
+    mouth closed="400:200:0.7, 1700:250:1, 2500:300:0.8, 3400:400:0.5, 5000:900:0.3" open=keys(0:0, 0.6:1:smooth)
+    folds rough=0.3 growl=0 breath=1 bright=8000
+    hp 350
+    flutter 26 5
+    env keys(0:0.01, 0.3:0.6:smooth, 0.62:1, 0.8:0.3:exp, 1:0.002:exp)
+    len 0.5
+}
+
+layer voiced {
+    source voice pitch=keys(0:66, 0.6:75:smooth, 1:72) tract="600:150:1, 1400:180:0.6, 2600:280:0.35, 3600:400:0.15"
+    folds rough=0.5 growl=0.3 breath=0.5 bright=4000
+    env keys(0:0.01, 0.4:0.6:smooth, 0.65:1, 1:0.002:exp)
+    at 0.05
+    len 0.38
+    gain 0.2
+}
+
+layer catch {
+    source noise color=pink
+    bp 1200 q=1
+    env ar(0.05,1,0.001)
+    at 0.45
+    len 0.04
+    gain 0.12
+}
 )wsfx" },
                 { "ghost", "👻 🎃", R"wsfx(name "Ghost"
 id ghost
 emoji 👻 🎃
 category cinematic
 behavior evolving
-description "A ghostly wail."
+description "A ghost in a stone corridor."
 tags emoji, cinematic
-extends ghost_wail
-param duration 1.8
-param tail 1
+duration 2.4
+room size=26 t60=2.1 mix=0.42 damp=0.4
+
+layer wail {
+    source voice pitch=keys(0:62, 0.3:69:smooth, 0.55:67.4:smooth, 0.75:71:smooth, 1:58:smooth) tract="380:90:1, 820:110:0.6, 2350:250:0.18, 3200:350:0.1"
+    mouth closed="300:80:1, 700:120:0.25, 2200:250:0.06" open=keys(0:0, 0.35:0.8:smooth, 0.75:1, 1:0)
+    folds rough=0.05 breath=0.4 bright=2800
+    wander 0.9 5.2
+    flutter 6 5
+    env keys(0:0.01, 0.3:0.8:smooth, 0.7:1, 1:0.002:exp)
+    gain 0.75
+}
+
+layer second : wail {
+    source voice pitch=keys(0:57, 0.4:63:smooth, 0.8:64.5:smooth, 1:53:smooth) tract="350:90:1, 760:110:0.5, 2200:250:0.15"
+    wander 1.1 4.3
+    at 0.35
+    len 1.9
+    gain 0.3
+    place -0.6 0.2
+}
+
+layer whisper {
+    source voice pitch=50 tract="420:120:0.7, 1500:200:1, 2600:260:0.9, 3700:400:0.5"
+    mouth closed="350:120:0.7, 900:180:1, 2300:260:0.4" open=keys(0:0, 0.2:1:smooth, 0.35:0.2:smooth, 0.55:1:smooth, 0.7:0.1:smooth, 0.9:0.9:smooth, 1:0)
+    folds breath=1 bright=6000
+    flutter 9 12
+    env keys(0:0.01, 0.4:1:smooth, 1:0.003:exp)
+    gain 0.22
+    place 0.5 0.5
+}
+
+layer draught {
+    source noise color=pink
+    bp keys(0:300, 0.5:650:smooth, 1:280) q=5
+    flutter 3 7
+    fade 400 700
+    gain 0.12
+    place 0 0.9
+}
 )wsfx" },
                 { "gift_wrap", "🎁 📦", R"wsfx(name "Unwrapping"
 id gift_wrap
 emoji 🎁 📦
 category foley
 behavior one-shot
-description "Wrapping paper being torn off."
+description "Tearing into the wrapping paper."
 tags emoji, foley
-extends paper_rustle
-param duration 0.9
+duration 1.3
+room size=5 t60=0.3 mix=0.12 damp=0.5
+
+layer crinkle {
+    source crackle density=keys(0:200, 0.12:1200, 0.3:500, 0.45:1500, 1:60:exp) lo=1300 hi=8500
+    events 1 8 1.7 0.6
+    event_q 2
+    flutter 9 7
+    drive 1.8
+    env keys(0:0.1, 0.12:1:smooth, 0.3:0.5, 0.45:0.9, 1:0.02:exp)
+    gain 0.8
+    place 0 0.7
+}
+
+layer tear {
+    source noise color=white
+    bp exp(1800,4600) q=0.8
+    pulses rate=lin(85,160) decay=14 jitter=0.3
+    flutter 14 6
+    env keys(0:0.03, 0.2:0.8:smooth, 0.85:1, 1:0.01:exp)
+    at 0.4
+    len 0.4
+    gain 0.65
+    place 0.2 0.3
+}
+
+layer fold {
+    source noise color=pink
+    bp 700 q=0.7
+    pulses times=0.06,0.2,0.32,0.68,0.85 decay=130 attack=18
+    flutter 25 6
+    gain 0.25
+    place 0 0.4
+}
 )wsfx" },
                 { "glint", "💎 💍 🔪", R"wsfx(name "Glint"
 id glint
@@ -1166,23 +2992,36 @@ category ear_candy
 behavior one-shot
 description "Light catching an edge."
 tags emoji, ear_candy
-duration 0.5
-tail 0.8
+duration 0.7
+tail 0.5
+room size=12 t60=1.4 mix=0.28 damp=0.15
+
+layer shing {
+    source noise color=white
+    bp exp(4200,10500) q=4
+    env keys(0:0.02, 0.4:1:exp, 1:0.002:exp)
+    len 0.36
+    gain 0.26
+    place 0 0.3
+}
 
 layer ping {
-    source modal modes="1:0.9:1, 1.51:0.7:0.6, 2.63:0.4:0.4" pitch=103
+    source modal modes="1:1:1, 1.51:0.8:0.6, 2.13:0.6:0.45, 2.63:0.45:0.4, 3.4:0.28:0.3, 4.6:0.18:0.2" pitch=100
+    vary 0.5 9
     strike 0.2
-    ring 0.8
+    at 0.06
+    ring 0.5
     env keys(0:0.05, 0.08:1:smooth, 1:0.9)
     gain 0.7
 }
 
-layer shing {
-    source noise color=white
-    bp exp(5000,10500) q=5
-    env keys(0:0.02, 0.35:1:exp, 1:0.002:exp)
-    len 0.35
-    gain 0.35
+layer dust {
+    source pings density=keys(0:40, 0.4:22, 1:2) lo=5000 hi=12000
+    events 40 200 1.6 0.2
+    at 0.06
+    len 0.8
+    gain 0.14
+    place 0 1
 }
 )wsfx" },
                 { "hammer", "🔨 ⚒ 🛠 ⛏", R"wsfx(name "Hammer"
@@ -1190,23 +3029,45 @@ id hammer
 emoji 🔨 ⚒ 🛠 ⛏
 category foley
 behavior one-shot
-description "Three hammer blows on a nail."
+description "Three blows on a nail, going deeper each time."
 tags emoji, foley
-duration 0.95
+duration 1.25
+punch 3
+room size=12 t60=0.5 mix=0.2 damp=0.5
 
 layer nail {
-    source modal modes="1:0.16:1, 1.47:0.12:0.7, 2.6:0.08:0.5, 3.9:0.05:0.3" pitch=88 hits=0,0.32,0.64
-    hit_notes 0 0.6 1.3
-    jitter 0 0.15
-    gain 0.6
+    source modal modes="1:0.09:1, 1.47:0.075:0.8, 2.13:0.06:0.7, 2.9:0.045:0.5, 4.3:0.025:0.35" pitch=87 hits=0,0.32,0.64
+    hit_notes 0 0.7 1.6
+    vary 0.7 8
+    strike 1
+    jitter 0.003 0.2
+    gain 0.45
+}
+
+layer head {
+    source modal modes="1:0.16:1, 1.62:0.11:0.6, 2.71:0.07:0.4" pitch=79 hits=0,0.32,0.64
+    vary 0.5 6
+    strike 0
+    jitter 0.003 0.2
+    gain 0.3
 }
 
 layer wood {
-    source modal modes=wood pitch=50 hits=0,0.32,0.64
-    decay_scale 0.35
+    source modal modes="1:0.09:1, 1.71:0.07:0.8, 2.6:0.05:0.6, 4.1:0.03:0.4, 6.3:0.018:0.25" pitch=48 hits=0,0.32,0.64
+    hit_notes 0 -0.4 0.5
+    vary 0.5
     strike 4
-    jitter 0 0.15
-    gain 0.85
+    jitter 0.003 0.15
+    drive 1.6
+    gain 0.9
+}
+
+layer bench {
+    source crackle density=300 lo=900 hi=4500
+    events 2 8 1.8 0.5
+    pulses times=0.02,0.34,0.66 decay=110 attack=3
+    gain 0.12
+    place 0 0.5
 }
 )wsfx" },
                 { "hand_bell", "🔔", R"wsfx(name "Hand Bell"
@@ -1214,17 +3075,33 @@ id hand_bell
 emoji 🔔
 category foley
 behavior one-shot
-description "A bright hand bell swung twice."
+description "A brass hand bell, rung twice."
 tags emoji, foley
-duration 1.2
-tail 0.8
+duration 1.8
+room size=9 t60=0.8 mix=0.22 damp=0.35
 
 layer bell {
-    source modal modes="1:1.1:1, 2:0.9:0.7, 2.76:0.6:0.45, 5.4:0.3:0.3, 8.1:0.15:0.15" pitch=91 hits=0,0.24
-    jitter 0 0.25
-    strike 0.8
-    ring 0.8
+    source modal modes="1:1.5:1, 2.003:1.2:0.7, 2.76:0.8:0.5, 4.02:0.55:0.35, 5.4:0.4:0.35, 6.8:0.25:0.25, 8.93:0.16:0.2, 11.3:0.1:0.12" pitch=88 hits=0,0.17,0.36
+    hit_notes 0 0.02 -0.01
+    vary 0.6 5
+    jitter 0 0.35
+    strike 0.5
+    ring 0.7
     gain 0.9
+}
+
+layer clapper {
+    source modal modes="1:0.02:1, 1.8:0.014:0.8, 3.1:0.009:0.6" pitch=91 hits=0,0.17,0.36
+    vary 0.8
+    strike 1
+    gain 0.22
+}
+
+layer handle {
+    source modal modes="1:0.04:1, 2.4:0.02:0.4" pitch=60 hits=0,0.17,0.36
+    vary 0.7
+    strike 0
+    gain 0.12
 }
 )wsfx" },
                 { "heart_beat", "❤ 💓 💗 💖 💕 💞 💘 🧡 💛 💚 💙 💜 🩷 🩵 🖤 🤍 🤎 🥰 😍 🫀", R"wsfx(name "Heartbeat"
@@ -1232,40 +3109,74 @@ id heart_beat
 emoji ❤ 💓 💗 💖 💕 💞 💘 🧡 💛 💚 💙 💜 🩷 🩵 🖤 🤍 🤎 🥰 😍 🫀
 category cinematic
 behavior one-shot
-description "Two heartbeats, lub-dub, lub-dub."
+description "A heart, heard through the chest."
 tags emoji, cinematic
-duration 1.25
+duration 1.7
 
 layer lub {
-    source osc wave=sine pitch=pitch_hz(105,48,exp)
-    env ar(0.08,1,0.001)
-    drive 1.6
-    len 0.16
-    gain 1
+    source osc wave=sine pitch=keys(0:46, 0.3:41:smooth, 1:32:smooth)
+    env keys(0:0.02, 0.16:1:smooth, 0.4:0.5, 1:0.001:exp)
+    drive 1.8
+    len 0.19
+    gain 0.9
+}
+
+layer lub_valve {
+    source noise color=brown
+    bp 170 q=0.9
+    env keys(0:0.02, 0.2:1:smooth, 0.4:0.5, 0.5:0.7, 1:0.001:exp)
+    len 0.15
+    gain 0.5
 }
 
 layer dub {
-    source osc wave=sine pitch=pitch_hz(125,62,exp)
-    env ar(0.08,1,0.001)
+    source osc wave=sine pitch=keys(0:51, 0.3:46:smooth, 1:38:smooth)
+    env keys(0:0.02, 0.14:1:smooth, 1:0.001:exp)
     drive 1.6
-    at 0.2
+    at 0.3
     len 0.13
-    gain 0.7
+    gain 0.6
+}
+
+layer dub_valve {
+    source noise color=pink
+    bp 260 q=1
+    env keys(0:0.02, 0.18:1:smooth, 1:0.001:exp)
+    at 0.3
+    len 0.1
+    gain 0.35
 }
 
 layer lub_2 : lub {
-    at 0.75
+    at 0.86
+}
+
+layer lub_valve_2 : lub_valve {
+    at 0.86
 }
 
 layer dub_2 : dub {
-    at 0.95
+    at 1.16
 }
 
-layer skin {
-    source noise color=brown
-    bp 240 q=1
-    pulses times=0,0.16,0.6,0.76 decay=55 attack=6
+layer dub_valve_2 : dub_valve {
+    at 1.16
+}
+
+layer chest {
+    source modal modes="1:0.09:1, 1.7:0.06:0.6, 2.6:0.04:0.3" pitch=50 hits=0.012,0.189,0.517,0.694
+    hit_notes 0 4 0 4
+    vary 0.3
+    strike 0
     gain 0.35
+}
+
+layer blood {
+    source noise color=brown
+    bp 130 q=0.6
+    pulses times=0.02,0.52 decay=420 attack=90
+    flutter 12 4
+    gain 0.16
 }
 )wsfx" },
                 { "heartbreak", "💔", R"wsfx(name "Heartbreak"
@@ -1273,26 +3184,57 @@ id heartbreak
 emoji 💔
 category cartoon
 behavior one-shot
-description "A crack, and pieces falling."
+description "Something made of glass, breaking."
 tags emoji, cartoon
-duration 1
-tail 0.3
+duration 1.5
+tail 0.2
+room size=10 t60=0.9 mix=0.24 damp=0.35
 
 layer crack {
-    source noise color=dust density=keys(0:3500, 0.3:900, 1:60:exp)
-    bp 2600 q=0.7
-    env ar(0.03,1,0.004)
-    len 0.25
+    source crackle density=keys(0:5000, 0.2:1200, 1:60:exp) lo=1800 hi=11000
+    events 0.8 6 1.4 0.4
+    event_q 4
+    env ar(0.01,1,0.004)
+    len 0.24
+    gain 0.75
+    place 0 0.4
+}
+
+layer snap {
+    source modal modes="1:0.05:1, 1.71:0.04:0.9, 2.6:0.03:0.7, 4.1:0.018:0.5" pitch=83
+    vary 0.7
+    strike 1.5
+    len 0.1
+    gain 0.5
+}
+
+layer shards {
+    source pings density=keys(0:160, 0.2:70, 0.5:30, 1:3) lo=2200 hi=9500
+    events 35 320 1.4 0.45
+    at 0.01
+    ring 0.2
     gain 0.8
+    place 0 1
 }
 
 layer pieces {
-    source modal modes="1:0.35:1, 2.32:0.25:0.5, 4.25:0.15:0.35" pitch=93 hits=0.14,0.26,0.4,0.56,0.74
+    source modal modes="1:0.45:1, 2.32:0.3:0.5, 4.25:0.18:0.35, 6.6:0.1:0.2" pitch=91 hits=0.09,0.2,0.33,0.47,0.66
     hit_notes 0 -2 -5 -7 -12
-    jitter 0.01 0.4
-    ring 0.3
-    gain 0.6
+    vary 0.7 10
+    jitter 0.01 0.5
+    strike 0.4
+    ring 0.2
+    gain 0.42
     place 0 0.4
+}
+
+layer crumbs {
+    source crackle density=keys(0:300, 0.4:90, 1:8) lo=3500 hi=11000
+    events 1.5 8 1.6 0.7
+    event_q 9
+    at 0.1
+    gain 0.2
+    place 0 1
 }
 )wsfx" },
                 { "heels", "👠", R"wsfx(name "High Heels"
@@ -1300,17 +3242,40 @@ id heels
 emoji 👠
 category foley
 behavior one-shot
-description "Four steps in heels."
+description "High heels in a stone hallway."
 tags emoji, foley
-duration 1.7
+duration 1.9
+punch 2.5
+room size=13 t60=1.1 mix=0.32 damp=0.3
 
 layer heel {
-    source modal modes="1:0.035:1, 2.4:0.025:0.6, 4.3:0.015:0.4" pitch=81 hits=0,0.27,0.54,0.81
-    hit_notes 0 -1.2 0.2 -1
-    strike 1.5
+    source modal modes="1:0.035:1, 1.83:0.028:0.7, 2.9:0.02:0.6, 4.6:0.013:0.4" pitch=83 hits=0,0.265,0.53,0.795
+    hit_notes 0 -1.6 0.5 -1.1
+    vary 0.8
+    strike 1.4
     jitter 0.004 0.2
-    reverb t60=0.5 mix=0.15
-    ring 0.3
+    drive 1.5
+}
+
+layer floor {
+    source modal modes="1:0.05:1, 2.3:0.03:0.5" pitch=50 hits=0,0.265,0.53,0.795
+    vary 0.6
+    strike 3
+    gain 0.4
+}
+
+layer toe {
+    source crackle density=1600 lo=1800 hi=7000
+    events 1 4 1.5 0.2
+    pulses times=0.052,0.32,0.583,0.85 decay=32 attack=2
+    gain 0.28
+}
+
+layer tap {
+    source modal modes="1:0.025:1, 2.2:0.015:0.5" pitch=70 hits=0.052,0.32,0.583,0.85
+    vary 0.7
+    strike 1.5
+    gain 0.22
 }
 )wsfx" },
                 { "honk", "🤡", R"wsfx(name "Clown Horn"
@@ -1318,20 +3283,90 @@ id honk
 emoji 🤡
 category cartoon
 behavior one-shot
-description "Honk honk."
+description "Two squeezes of a rubber horn."
 tags emoji, cartoon
-duration 0.62
+duration 0.85
+room size=8 t60=0.35 mix=0.1 damp=0.5
 
-layer honk {
-    source osc wave=pulse pitch=keys(0:55, 0.15:58:smooth, 0.8:57.5, 1:53) pw=0.22
-    bp 950 q=1.6
-    env keys(0:0.02, 0.1:1:smooth, 0.75:0.8, 1:0.001:exp)
-    len 0.2
+layer squeeze {
+    source noise color=pink
+    bp keys(0:600, 1:1400:exp) q=1
+    flutter 45 9
+    pulses times=0,0.4 decay=60 attack=15
+    len 0.6
+    gain 0.05
 }
 
-layer honk_2 : honk {
-    at 0.29
-    len 0.3
+layer honk {
+    source voice pitch=keys(0:54, 0.08:60:smooth, 0.2:61.6:smooth, 0.7:61, 0.88:59.5:smooth, 1:52:smooth)
+    pulse 0.32
+    say 0 "520:120:1, 1150:180:0.5, 2100:300:0.15"
+    say 0.2 "720:110:1, 1380:150:0.95, 2150:240:0.6, 3150:350:0.4, 4500:550:0.16"
+    say 0.8 "680:110:1, 1300:150:0.85, 2100:240:0.45, 3050:350:0.25, 4400:550:0.08"
+    say 1 "480:120:1, 1050:180:0.3, 2000:300:0.05"
+    folds rough=0.05 growl=keys(0:0.4, 0.12:0.04, 0.85:0.06, 1:0.5) breath=0.07 bright=11000
+    harsh keys(0:0.6, 0.12:0.06, 0.85:0.08, 1:0.6)
+    drive 1.4
+    env keys(0:0.02, 0.1:0.9:smooth, 0.3:1, 0.75:0.75, 0.9:0.25:smooth, 1:0.002:exp)
+    at 0.02
+    len 0.24
+    gain 0.85
+    variation 1
+}
+
+layer honk_2 {
+    source voice pitch=keys(0:53.6, 0.08:59.6:smooth, 0.2:61.2:smooth, 0.7:60.6, 0.88:59.1:smooth, 1:51.6:smooth)
+    pulse 0.32
+    say 0 "520:120:1, 1150:180:0.5, 2100:300:0.15"
+    say 0.2 "720:110:1, 1380:150:0.95, 2150:240:0.6, 3150:350:0.4, 4500:550:0.16"
+    say 0.8 "680:110:1, 1300:150:0.85, 2100:240:0.45, 3050:350:0.25, 4400:550:0.08"
+    say 1 "480:120:1, 1050:180:0.3, 2000:300:0.05"
+    folds rough=0.05 growl=keys(0:0.4, 0.12:0.04, 0.85:0.06, 1:0.5) breath=0.07 bright=11000
+    harsh keys(0:0.6, 0.12:0.06, 0.85:0.08, 1:0.6)
+    drive 1.4
+    env keys(0:0.02, 0.1:0.9:smooth, 0.3:1, 0.75:0.75, 0.9:0.25:smooth, 1:0.002:exp)
+    at 0.38
+    len 0.34
+    gain 1
+    variation 3
+}
+
+layer refill {
+    source noise color=pink
+    bp 1500 q=1.8
+    flutter 40 9
+    pulses times=0.28,0.76 decay=110 attack=35
+    gain 0.05
+}
+)wsfx" },
+                { "horse_neigh", "🐴 🦄", R"wsfx(name "Horse"
+id horse_neigh
+emoji 🐴 🦄
+category nature
+behavior one-shot
+description "A horse whinnying, with a snort at the end."
+tags emoji, nature
+duration 1.9
+room size=25 t60=0.7 mix=0.2 damp=0.6
+
+layer neigh {
+    source voice pitch=keys(0:72, 0.08:81:smooth, 0.25:82, 0.6:76:smooth, 1:65:smooth) tract="650:280:0.6, 1430:220:1, 1950:110:1.6, 3000:360:0.9, 3850:340:0.5, 4450:350:0.12"
+    mouth closed="450:150:1, 1200:250:0.4, 1900:250:0.2, 2900:400:0.06" open=keys(0:0.2, 0.1:1:smooth, 0.7:0.8, 1:0.2)
+    folds rough=keys(0:0.15, 0.5:0.2, 1:0.5) growl=keys(0:0.1, 0.4:0.2, 1:0.6) breath=0.12 bright=7000
+    wander 1.1 8
+    trem keys(0:9, 0.5:11, 1:8) 0.65
+    env keys(0:0.02, 0.07:1:smooth, 0.4:0.9, 0.75:0.45, 1:0.002:exp)
+    len 1.3
+}
+
+layer snort {
+    source noise color=pink
+    bp keys(0:900, 0.3:1500, 1:500) q=0.7
+    trem lin(34,24) 0.85
+    env keys(0:0.05, 0.15:1:smooth, 1:0.003:exp)
+    at 1.35
+    len 0.45
+    gain 0.3
 }
 )wsfx" },
                 { "jet", "✈ 🛫 🛬 🛩", R"wsfx(name "Plane"
@@ -1339,64 +3374,221 @@ id jet
 emoji ✈ 🛫 🛬 🛩
 category machines
 behavior one-shot
-description "A jet overhead."
+description "A jet passing overhead."
 tags emoji, machines
-extends jet_flyby
-param duration 3
-param tail 1
+duration 3.8
+room size=100 t60=1 mix=0.12 damp=0.8
+pass speed=75 distance=75 at=1.7 width=0.8 air=0.35 fall=0.9
+
+layer roar {
+    source noise color=brown
+    bp 170 q=0.35
+    flutter 7 7
+    fade 400 600
+    gain 0.9
+    place 0 0.7
+}
+
+layer tear {
+    source noise color=pink
+    bp 750 q=0.35
+    flutter 13 7
+    fade 400 600
+    gain 0.6
+    place 0 0.7
+}
+
+layer crackle {
+    source crackle density=600 lo=250 hi=2200
+    events 2 9 1.6 0.4
+    event_q 0.8
+    flutter 9 6
+    fade 400 600
+    gain 0.3
+    place 0 0.6
+}
+
+layer fan {
+    source osc wave=saw pitch=93.5
+    wander 0.12 5
+    unison 3 9
+    bp 2700 q=1.6
+    flutter 6 4
+    fade 500 600
+    gain 0.16
+}
+
+layer fan_2 {
+    source osc wave=sine pitch=99.8
+    wander 0.12 5
+    fade 500 600
+    gain 0.05
+}
 )wsfx" },
                 { "key_ring", "🔑 🗝", R"wsfx(name "Keys"
 id key_ring
 emoji 🔑 🗝
 category foley
 behavior one-shot
-description "A bunch of keys."
+description "A bunch of keys, shaken."
 tags emoji, foley
-extends keys_jingle
-param duration 0.8
+duration 1.05
+tail 0.2
+punch 1.5
+room size=5 t60=0.35 mix=0.1 damp=0.4
+
+layer key_1 {
+    source hit body="1100:-26:25, 2200:-9:60, 3500:-1:95, 5500:0:95, 8500:-3:65, 12000:-9:40, 17000:-18:22" dense=7 noise=0.12 hits=0.016,0.0187,0.0192,0.0384,0.0698,0.0778,0.125,0.3034,0.3229,0.3232,0.3296,0.3417,0.3641,0.4269,0.4308,0.628,0.6458,0.6536,0.6806,0.6918,0.7098
+    hit_levels 0.4514 0.1049 0.5982 0.0933 0.0844 0.0917 0.1269 0.2532 0.8301 0.269 0.7811 0.5855 0.1997 0.5212 0.3465 0.1305 0.0598 0.1917 0.5293 0.3709 0.2272
+    hit_notes 0.1592 -0.2047 0.0595 0.0202 0.3001 0.1836 -0.1696 0.3841 -0.3055 -0.0655 0.2057 -0.2784 -0.0088 -0.3686 0.1346 0.2117 0.0584 0.3004 -0.149 0.1562 0.0755
+    vary 1
+    len 1
+    ring 0.25
+    fade 0.3 250
+    gain 1
+    place -0.3 0
+}
+
+layer key_2 {
+    source hit body="1100:-26:25, 2200:-9:60, 3500:-1:95, 5500:0:95, 8500:-3:65, 12000:-9:40, 17000:-18:22" dense=9 noise=0.12 hits=0.018,0.0256,0.0304,0.0348,0.051,0.1502,0.1512,0.3131,0.3198,0.326,0.3295,0.3314,0.3417,0.3867,0.4019,0.6382,0.6718,0.6777,0.6863,0.7575,0.7729
+    hit_levels 0.3367 0.6527 0.5241 0.5942 0.419 0.9325 0.249 0.8453 0.4071 0.1582 0.1307 0.7266 0.7847 0.0984 0.8593 0.3006 0.2545 0.2188 0.3735 0.1149 0.1021
+    hit_notes -0.1898 -0.3967 -0.0648 -0.1046 0.0531 0.3625 0.1524 0.0124 0.0941 0.141 -0.3568 0.3196 0.224 0.2996 0.2383 -0.0861 -0.0808 -0.3172 0.1074 -0.3502 -0.3461
+    vary 1
+    len 1
+    ring 0.25
+    fade 0.3 250
+    gain 0.9
+    place 0.2 0
+}
+
+layer key_3 {
+    source hit body="1100:-26:25, 2200:-9:60, 3500:-1:95, 5500:0:95, 8500:-3:65, 12000:-9:40, 17000:-18:22" dense=8 noise=0.12 hits=0.0241,0.025,0.0354,0.0484,0.067,0.0671,0.1748,0.3419,0.3452,0.3539,0.3632,0.3656,0.3933,0.4618,0.5164,0.649,0.6515,0.6805,0.7155,0.7716,0.8486
+    hit_levels 0.3168 0.3173 0.2961 0.1442 0.112 0.0811 0.5594 0.2327 0.064 0.2984 0.9401 0.4868 0.1263 0.4112 0.4284 0.1102 0.0463 0.4529 0.5116 0.201 0.585
+    hit_notes -0.2216 0.2492 0.3879 0.2821 0.2449 0.2547 0.1919 -0.2186 0.0141 -0.1155 -0.3768 -0.3777 -0.1765 -0.1927 0.154 0.3652 -0.0422 0.3496 0.3904 0.364 -0.1083
+    vary 1
+    len 1
+    ring 0.25
+    fade 0.3 250
+    gain 0.8
+    place 0.4 0
+}
+
+layer key_4 {
+    source hit body="1100:-26:25, 2200:-9:60, 3500:-1:95, 5500:0:95, 8500:-3:65, 12000:-9:40, 17000:-18:22" dense=6 noise=0.12 hits=0.0432,0.0457,0.0625,0.066,0.0851,0.1202,0.1524,0.3524,0.3548,0.3612,0.3703,0.3823,0.3963,0.4014,0.4583,0.6707,0.6738,0.6943,0.6955,0.7142,0.8547
+    hit_levels 0.1852 0.6085 0.1976 0.8906 0.5698 0.6004 0.4242 0.7635 0.146 0.4228 0.8848 0.6783 0.9351 0.9653 0.1658 0.5551 0.3292 0.3446 0.6831 0.0923 0.4178
+    hit_notes 0.3469 -0.053 0.2974 0.2609 -0.2312 -0.1985 -0.1656 -0.2076 0.0691 -0.1925 -0.0648 -0.2951 0.328 -0.117 -0.0335 0.0667 0.3234 -0.0635 0.3342 0.0013 0.0255
+    vary 1
+    len 1
+    ring 0.25
+    fade 0.3 250
+    gain 0.6
+    place -0.1 0
+}
+
+layer ring {
+    source hit body="1500:-12:40, 2800:0:120, 5200:-4:90, 9000:-10:50" dense=2.5 noise=0.1 hits=0.02,0.31,0.45,0.63
+    vary 1
+    ring 0.2
+    gain 0.25
+}
+
+layer hand {
+    source noise color=pink
+    bp 900 q=0.7
+    flutter 35 9
+    pulses times=0,0.3,0.6 decay=130 attack=25
+    gain 0.07
+}
 )wsfx" },
                 { "keyboard_typing", "⌨ 💻 🧑‍💻 👩‍💻 👨‍💻", R"wsfx(name "Typing"
 id keyboard_typing
 emoji ⌨ 💻 🧑‍💻 👩‍💻 👨‍💻
 category foley
 behavior evolving
-description "Fast typing on a keyboard."
+description "Quick typing, ending on the big key."
 tags emoji, foley
-extends typing_keys
-param duration 1.4
+duration 1.6
+punch 1.8
+room size=4 t60=0.3 mix=0.14 damp=0.5
+
+layer bottom {
+    source modal modes="1:0.03:1, 1.9:0.022:0.8, 3.3:0.016:0.6, 5.7:0.01:0.4" pitch=62 hits=0,0.075,0.13,0.215,0.27,0.35,0.43,0.475,0.55,0.61,0.66,0.86
+    hit_notes 0 4 -2 3 6 1 -1 5 2 -3 4 -9
+    vary 1
+    strike 2.2
+    jitter 0.006 0.4
+    drive 1.8
+}
+
+layer click {
+    source modal modes="1:0.012:1, 1.45:0.01:0.8, 2.2:0.007:0.6" pitch=95 hits=0,0.075,0.13,0.215,0.27,0.35,0.43,0.475,0.55,0.61,0.66,0.86
+    hit_notes 0 2 -3 4 1 -2 3 0 -1 2 4 -6
+    vary 1
+    strike 1
+    jitter 0.006 0.5
+    gain 0.85
+    place 0.15 0
+}
+
+layer release {
+    source modal modes="1:0.012:1, 1.7:0.009:0.7" pitch=90 hits=0.05,0.122,0.18,0.262,0.318,0.4,0.476,0.522,0.6,0.655,0.71,0.94
+    hit_notes 1 -2 3 0 4 -1 2 -3 1 3 0 -5
+    vary 1
+    strike 0.8
+    jitter 0.006 0.6
+    gain 0.25
+    place 0.15 0
+}
+
+layer desk {
+    source modal modes="1:0.09:1, 1.7:0.07:0.6" pitch=38 hits=0,0.075,0.13,0.215,0.27,0.35,0.43,0.475,0.55,0.61,0.66,0.86
+    vary 0.6
+    strike 0
+    jitter 0.006 0.5
+    gain 0.2
+}
+
+layer bar {
+    source modal modes="1:0.05:1, 1.35:0.04:0.8, 2.6:0.03:0.5" pitch=72 hits=0.864,0.945
+    vary 0.5
+    strike 1
+    gain 0.2
+}
 )wsfx" },
                 { "kiss", "💋 😘 😚 😽", R"wsfx(name "Kiss"
 id kiss
 emoji 💋 😘 😚 😽
 category cartoon
 behavior one-shot
-description "Chu!"
+description "A quick kiss."
 tags emoji, cartoon
-duration 0.24
+duration 0.3
+punch 1.6
+room size=3 t60=0.15 mix=0.04 damp=0.5
 
-layer squeeze {
-    source noise color=white
-    bp exp(1500,4200) q=3
-    env keys(0:0.02, 0.85:1:exp, 1:0.05:exp)
-    len 0.13
-    gain 0.45
+layer suck {
+    source noise color=pink
+    bp keys(0:900, 1:2300:exp) q=1.6
+    flutter 70 10
+    env keys(0:0.02, 0.9:1:exp, 1:0.05)
+    len 0.09
+    gain 0.14
 }
 
-layer smack {
-    source osc wave=sine pitch=pitch_hz(700,1900,exp)
-    env ar(0.1,1,0.001)
-    at 0.125
-    len 0.045
+layer pop {
+    source osc wave=sine pitch=keys(0:67, 0.35:82:smooth, 1:88)
+    env ar(0.15,1,0.001)
+    at 0.085
+    len 0.032
     gain 0.8
 }
 
-layer air {
-    source noise color=white
-    bp 3000 q=1
-    env ar(0.03,1,0.001)
-    at 0.13
-    len 0.05
-    gain 0.6
+layer lips {
+    source hit body="500:-8:9, 1100:0:10, 2200:-1:8, 4500:-7:7, 9000:-15:5" noise=1 hits=0,0.25
+    hit_levels 1 0.35
+    at 0.087
+    len 0.08
+    gain 0.75
 }
 )wsfx" },
                 { "leaves", "🍃 🍂 🍁 🌿", R"wsfx(name "Leaves"
@@ -1404,44 +3596,96 @@ id leaves
 emoji 🍃 🍂 🍁 🌿
 category nature
 behavior sustained
-description "Leaves in the wind."
+description "Wind moving through dry leaves."
 tags emoji, nature
-extends rustling_leaves
-param duration 2
+duration 2.6
+punch 2
+
+layer rustle {
+    source crackle density=keys(0:150, 0.35:1300, 0.55:600, 0.75:1100, 1:100) lo=2200 hi=9500
+    events 1 6 1 0.3
+    flutter 5 5
+    drive 1.8
+    env keys(0:0.05, 0.33:1:smooth, 0.55:0.45:smooth, 0.75:0.8:smooth, 1:0.02:exp)
+    place 0 1
+}
+
+layer dry {
+    source crackle density=keys(0:15, 0.35:130, 0.55:50, 0.75:110, 1:8) lo=900 hi=4000
+    events 3 14 1.2 0.4
+    event_q 1.1
+    drive 1.5
+    env keys(0:0.1, 0.33:1:smooth, 0.6:0.5, 0.78:0.8, 1:0.05:exp)
+    gain 0.45
+    place 0 0.9
+}
+
+layer air {
+    source noise color=pink
+    bp keys(0:350, 0.35:900:smooth, 0.55:500:smooth, 0.75:800:smooth, 1:300) q=0.6
+    flutter 4 5
+    env keys(0:0.03, 0.33:1:smooth, 0.55:0.4:smooth, 0.75:0.8:smooth, 1:0.01:exp)
+    gain 0.2
+    place 0 0.9
+}
+
+layer scrape {
+    source crackle density=keys(0:0, 0.7:0, 0.78:90, 1:30) lo=1500 hi=5500
+    events 2 7 1 0.8
+    env keys(0:0.01, 0.75:0.8, 1:0.05:exp)
+    gain 0.3
+    place 0.5 0.3
+}
 )wsfx" },
                 { "lightning", "⚡", R"wsfx(name "Lightning"
 id lightning
 emoji ⚡
 category magic
 behavior one-shot
-description "A zap of electricity."
+description "An electric arc, and a crack that rings across the street."
 tags emoji, magic
-duration 0.65
-tail 0.2
+duration 1.1
+room size=45 t60=1.4 mix=0.26 damp=0.6
 
-layer zap {
-    source chaos chaos=logistic rate=exp(1800,350) pitch=lin(82,58)
-    chaos_depth 19 0.6
-    hp 700
-    drive 3 hard
-    env keys(0:1, 0.15:0.7, 0.3:0.25, 0.36:0.8, 1:0.001:exp)
-    gain 0.6
+layer arc {
+    source crackle density=keys(0:3000, 0.3:900, 0.45:2600, 1:60:exp) lo=1500 hi=11000
+    events 0.6 3.5 2 0.5
+    env keys(0:1, 0.3:0.35, 0.42:0.8, 1:0.02:exp)
+    len 0.6
+    gain 0.8
+    place 0 0.7
+}
+
+layer hum {
+    source osc wave=saw pitch=43
+    wander 0.5 20
+    hp 500
+    drive 5 hard
+    bp 2600 q=0.4
+    flutter 55 14
+    env keys(0:0.6, 0.12:1, 0.35:0.25, 0.45:0.6, 1:0.002:exp)
+    len 0.5
+    gain 0.35
 }
 
 layer crack {
     source noise color=white
-    hp 1500
-    env ar(0.005,1,0.001)
-    len 0.12
-    gain 0.9
+    lp exp(14000,900)
+    env ar(0.004,1,0.001)
+    len 0.16
+    gain 1
+    place 0 0.3
 }
 
-layer sparks {
-    source noise color=dust density=exp(700,30)
-    hp 3000
-    env decay(0.02)
-    gain 0.4
-    place 0 0.7
+layer boom {
+    source noise color=brown
+    lp exp(500,90)
+    flutter 9 7
+    env ar(0.03,1,0.001)
+    at 0.02
+    len 1
+    gain 0.7
+    place 0 0.5
 }
 )wsfx" },
                 { "lion_roar", "🦁 🐯 🐅 🐻 🐉 🐲 🦖", R"wsfx(name "Roar"
@@ -1449,26 +3693,56 @@ id lion_roar
 emoji 🦁 🐯 🐅 🐻 🐉 🐲 🦖
 category nature
 behavior one-shot
-description "A big roar."
+description "A lion roaring, with the grunts that follow."
 tags emoji, nature
-duration 1.5
-tail 0.3
+duration 2.8
+room size=50 t60=1 mix=0.12 damp=0.7
 
 layer throat {
-    source formant vowel=keys(0:3, 0.3:0:smooth, 1:3.5) pitch=keys(0:33, 0.3:40:smooth, 1:29:smooth) breath=0.45
-    shift -4
-    trem lin(31,22) 0.6
-    drive 4
-    env keys(0:0.02, 0.22:1:smooth, 0.6:0.75, 1:0.003:exp)
+    source voice pitch=keys(0:28, 0.12:30, 0.24:42:smooth, 0.4:45:smooth, 0.6:40:smooth, 0.76:37, 1:29:smooth)
+    pulse 0.32
+    say 0 "260:110:1, 600:170:0.4, 1250:260:0.12, 2400:450:0.03"
+    say 0.18 "560:170:1, 1020:200:1, 1600:280:0.75, 2500:420:0.5, 3500:650:0.25"
+    say 0.6 "520:160:1, 950:190:0.95, 1500:270:0.6, 2400:420:0.35, 3400:650:0.16"
+    say 1 "270:110:1, 620:170:0.35, 1300:260:0.07, 2400:450:0.02"
+    folds rough=0.4 growl=keys(0:0.7, 0.3:0.5, 0.6:0.7, 1:0.8) breath=0.25 bright=9000
+    harsh 0.15
+    drive 3.5
+    env keys(0:0.03, 0.05:0.35:smooth, 0.13:0.25, 0.22:1:smooth, 0.55:1, 0.68:0.35:smooth, 0.76:0.6:smooth, 0.83:0.2:smooth, 0.9:0.35:smooth, 1:0.003:exp)
+    gain 1
 }
 
-layer air {
+layer rattle {
+    source voice pitch=keys(0:28.2, 0.12:30, 0.24:30:smooth, 0.4:33:smooth, 0.6:31:smooth, 1:26:smooth)
+    pulse 0.3
+    say 0 "260:110:1, 600:170:0.4, 1250:260:0.12, 2400:450:0.03"
+    say 0.18 "560:170:1, 1020:200:1, 1600:280:0.75, 2500:420:0.5, 3500:650:0.25"
+    say 0.6 "520:160:1, 950:190:0.95, 1500:270:0.6, 2400:420:0.35, 3400:650:0.16"
+    say 1 "270:110:1, 620:170:0.35, 1300:260:0.07, 2400:450:0.02"
+    folds rough=0.4 growl=0.3 breath=0.3 bright=9000
+    harsh 0.12
+    drive 3
+    env keys(0:0.03, 0.05:0.35:smooth, 0.13:0.25, 0.22:1:smooth, 0.55:1, 0.68:0.35:smooth, 0.76:0.6:smooth, 0.83:0.2:smooth, 0.9:0.35:smooth, 1:0.003:exp)
+    gain 0.8
+}
+
+layer chest {
+    source voice pitch=keys(0:28, 0.24:33:smooth, 0.6:31:smooth, 1:26:smooth) tract="85:50:1, 170:70:1, 300:110:0.6"
+    pulse 0.4
+    folds rough=0.3 growl=0.3 breath=0.05 bright=2500
+    drive 2
+    env keys(0:0.03, 0.05:0.35:smooth, 0.13:0.25, 0.22:1:smooth, 0.55:1, 0.68:0.35:smooth, 0.76:0.6:smooth, 0.83:0.2:smooth, 0.9:0.35:smooth, 1:0.003:exp)
+    gain 0.4
+}
+
+layer wind {
     source noise color=pink
-    bp keys(0:500, 0.3:1100:smooth, 1:400) q=0.8
-    trem lin(31,22) 0.5
-    env keys(0:0.02, 0.25:1:smooth, 1:0.003:exp)
-    gain 0.45
-    place 0 0.5
+    bp keys(0:500, 0.2:1200:smooth, 0.7:900, 1:400) q=0.6
+    trem 47 0.7
+    flutter 20 6
+    env keys(0:0.03, 0.05:0.35:smooth, 0.13:0.25, 0.22:1:smooth, 0.55:1, 0.68:0.35:smooth, 0.76:0.6:smooth, 0.83:0.2:smooth, 0.9:0.35:smooth, 1:0.003:exp)
+    gain 0.15
+    place 0 0.3
 }
 )wsfx" },
                 { "lock_click", "🔒 🔓 🔐", R"wsfx(name "Lock"
@@ -1476,32 +3750,58 @@ id lock_click
 emoji 🔒 🔓 🔐
 category foley
 behavior one-shot
-description "A bolt turning and snapping into place."
+description "A key turned in a lock."
 tags emoji, foley
-duration 0.4
+duration 0.75
+punch 1.3
+room size=5 t60=0.35 mix=0.12 damp=0.45
 
-layer turn {
-    source noise color=white
-    bp exp(1800,3200) q=3
-    pulses rate=55 decay=6 jitter=0.2
-    len 0.13
-    gain 0.25
+layer key_in {
+    source crackle density=keys(0:60, 0.5:420, 1:60) lo=1800 hi=9000
+    events 0.4 2.5 2.6 0.5
+    body "600:-16:20, 1500:-5:30, 3000:0:32, 6000:-3:24, 11000:-12:14" 1 dense=12 noise=0.35
+    env keys(0:0.2, 0.6:1, 1:0.05:exp)
+    len 0.15
+    ring 0.04
+    gain 0.28
 }
 
-layer snap {
-    source modal modes="1:0.05:1, 1.8:0.04:0.8, 3.3:0.03:0.6, 5.7:0.02:0.4" pitch=79
-    strike 1.2
-    at 0.14
-    len 0.2
-    gain 0.9
+layer pins {
+    source hit body="900:-12:14, 2000:-2:18, 3800:0:18, 7000:-5:13, 13000:-16:8" dense=10 noise=0.3 hits=0.1,0.3,0.46,0.62,0.78
+    hit_levels 0.5 0.8 0.6 1 0.7
+    vary 1
+    len 0.16
+    ring 0.04
+    gain 0.32
 }
 
-layer thunk {
-    source osc wave=sine pitch=pitch_hz(190,95,exp)
-    env ar(0.02,1,0.001)
-    at 0.142
-    len 0.07
-    gain 0.45
+layer cam {
+    source hit body="130:-10:45, 280:-2:50, 600:0:48, 1200:-2:40, 2400:-4:32, 4500:-9:22, 9000:-18:13, 14000:-28:8" dense=13 noise=0.35 hits=0,0.45
+    hit_levels 0.7 1
+    hit_notes 5 3
+    at 0.27
+    len 0.09
+    ring 0.15
+    gain 0.4
+}
+
+layer bolt {
+    source hit body="130:-10:45, 280:-2:50, 600:0:48, 1200:-2:40, 2400:-4:32, 4500:-9:22, 9000:-18:13, 14000:-28:8" dense=14 noise=0.3 hits=0,0.09,0.17
+    hit_levels 1 0.55 0.25
+    hit_notes 0 2 4
+    vary 0.8
+    strike 0.3
+    at 0.37
+    len 0.3
+    gain 1
+}
+
+layer door {
+    source hit body="90:-15:70, 160:-4:80, 280:0:66, 520:-1:48, 1000:-4:32, 2000:-9:20, 4000:-17:12, 9000:-28:7" dense=9 noise=0.3
+    strike 1
+    at 0.372
+    len 0.3
+    gain 0.5
 }
 )wsfx" },
                 { "magic_wand", "🪄 🧙 🧚 🔮", R"wsfx(name "Magic Wand"
@@ -1509,41 +3809,145 @@ id magic_wand
 emoji 🪄 🧙 🧚 🔮
 category magic
 behavior one-shot
-description "A wand flick with a trail of sparkles."
+description "A flick of the wand and a shower of sparks."
 tags emoji, magic
-extends magic_sparkle
-param duration 1
-param tail 0.8
+duration 1.3
+tail 0.3
+room size=16 t60=1.7 mix=0.32 damp=0.2
+
+layer flick {
+    source noise color=white
+    bp keys(0:900, 0.6:4200:exp, 1:2500:exp) q=1.3
+    flutter 30 5
+    env keys(0:0.02, 0.65:1:exp, 1:0.01:exp)
+    len 0.2
+    gain 0.3
+}
+
+layer rise {
+    source modal modes="1:0.7:1, 2.004:0.45:0.4, 3.02:0.28:0.2, 5.4:0.14:0.12" pitch=81 hits=0,0.05,0.1,0.15,0.2,0.25,0.3,0.35
+    hit_notes 0 4 7 11 14 19 23 28
+    vary 0.4 6
+    jitter 0.004 0.3
+    strike 0.3
+    at 0.14
+    len 1.1
+    ring 0.3
+    gain 0.55
+    place 0 0.4
+}
+
+layer sparks {
+    source pings density=keys(0:10, 0.3:110, 1:5) lo=2800 hi=11000
+    events 35 300 1.6 0.3
+    at 0.16
+    len 1.3
+    gain 0.45
+    place 0 1
+}
+
+layer fizz {
+    source crackle density=keys(0:100, 0.25:1500, 1:40) lo=5000 hi=14000
+    events 0.5 2.5 2 0.2
+    env keys(0:0.05, 0.25:1:smooth, 1:0.01:exp)
+    at 0.15
+    len 1.1
+    gain 0.13
+    place 0 1
+}
+
+layer shine {
+    source additive pitch=81 notes=0,7,12,16 harmonics=3 rolloff=1.4
+    spread 9
+    flutter 7 4
+    env keys(0:0.01, 0.3:1:smooth, 1:0.003:exp)
+    at 0.15
+    len 1.2
+    gain 0.1
+    place 0 0.7
+}
 )wsfx" },
                 { "message_pop", "💬 🗨 💭 🫧", R"wsfx(name "Message Pop"
 id message_pop
 emoji 💬 🗨 💭 🫧
 category game
 behavior one-shot
-description "A speech bubble popping up."
+description "A soap bubble popping."
 tags emoji, game
-extends bubble_pop
+duration 0.3
+punch 2.6
+room size=5 t60=0.35 mix=0.16 damp=0.4
+
+layer pop {
+    source osc wave=sine pitch=keys(0:74, 0.3:86:smooth, 1:93:smooth)
+    env ar(0.07,1,0.001)
+    len 0.07
+    gain 0.85
+}
+
+layer lip {
+    source osc wave=sine pitch=pitch_hz(340,620,exp)
+    env ar(0.08,1,0.001)
+    len 0.05
+    gain 0.5
+}
+
+layer film {
+    source noise color=white
+    bp 5200 q=0.7
+    env ar(0.02,1,0.001)
+    at 0.004
+    len 0.02
+    gain 0.3
+}
+
+layer drops {
+    source bubbles density=160 lo=2200 hi=7000
+    events 3 13 1.6 0.2
+    rise 0.7
+    env decay(0.02)
+    at 0.02
+    len 0.16
+    gain 0.22
+    place 0 0.7
+}
 )wsfx" },
                 { "mouse_click", "🖱 👆 👇", R"wsfx(name "Mouse Click"
 id mouse_click
 emoji 🖱 👆 👇
 category foley
 behavior one-shot
-description "A mouse button going down and up."
+description "A mouse button, down and up."
 tags emoji, foley
-duration 0.14
+duration 0.2
+punch 4
+room size=3 t60=0.2 mix=0.12 damp=0.5
 
 layer down {
-    source noise color=white
-    bp 3400 q=2
-    env ar(0.03,1,0.001)
-    len 0.014
+    source modal modes="1:0.008:1, 1.62:0.006:0.9, 2.7:0.005:0.7, 4.1:0.003:0.5" pitch=94
+    strike 1
+    len 0.03
 }
 
-layer up : down {
-    bp 4600 q=1.5
-    at 0.085
+layer shell {
+    source modal modes="1:0.022:1, 1.9:0.014:0.6" pitch=68
+    strike 0.8
+    len 0.05
+    gain 0.4
+}
+
+layer up {
+    source modal modes="1:0.007:1, 1.5:0.005:0.9, 2.5:0.004:0.6" pitch=98
+    strike 0.8
+    at 0.098
+    len 0.03
     gain 0.55
+}
+
+layer shell_up : shell {
+    source modal modes="1:0.018:1, 1.7:0.012:0.6" pitch=72
+    at 0.098
+    gain 0.2
 }
 )wsfx" },
                 { "mouse_squeak", "🐭 🐁 🐹 🐀", R"wsfx(name "Squeak"
@@ -1551,9 +3955,41 @@ id mouse_squeak
 emoji 🐭 🐁 🐹 🐀
 category cartoon
 behavior one-shot
-description "A mouse."
+description "A mouse behind the skirting board."
 tags emoji, cartoon
-extends squeak
+duration 0.75
+room size=3 t60=0.25 mix=0.2 damp=0.4
+
+layer s1 {
+    source voice pitch=keys(0:99, 0.3:106:smooth, 1:101:smooth) tract="3600:700:1, 6200:900:0.6, 9500:1500:0.25"
+    folds rough=0.1 growl=0.1 breath=0.12 bright=14000
+    env keys(0:0.02, 0.2:1:smooth, 1:0.002:exp)
+    len 0.075
+    gain 0.8
+}
+
+layer s2 : s1 {
+    source voice pitch=keys(0:100, 0.4:108:smooth, 1:103:smooth) tract="3800:700:1, 6500:900:0.6, 9500:1500:0.25"
+    at 0.13
+    len 0.06
+    gain 0.6
+}
+
+layer s3 : s1 {
+    source voice pitch=keys(0:98, 0.3:107:smooth, 0.7:105, 1:99:smooth) tract="3600:700:1, 6200:900:0.6, 9500:1500:0.25"
+    at 0.37
+    len 0.12
+    gain 1
+}
+
+layer feet {
+    source crackle density=45 lo=900 hi=5000
+    events 2 8 1.5 0.5
+    at 0.15
+    len 0.55
+    gain 0.08
+    place 0.3 0.4
+}
 )wsfx" },
                 { "new_mail", "✉ 📧 📨 📩 💌", R"wsfx(name "New Mail"
 id new_mail
@@ -1563,41 +3999,57 @@ behavior one-shot
 description "A message arriving."
 tags emoji, game
 extends notification
+room size=10 t60=1 mix=0.18 damp=0.3
 )wsfx" },
                 { "owl_hoot", "🦉", R"wsfx(name "Hoot"
 id owl_hoot
 emoji 🦉
 category nature
 behavior one-shot
-description "Hoo, hoo-hoo."
+description "An owl in the trees at night."
 tags emoji, nature
-duration 1.6
-tail 0.4
+duration 2
+room size=32 t60=1.7 mix=0.38 damp=0.55
 
 layer hoo {
-    source osc wave=sine pitch=keys(0:62, 0.2:65:smooth, 1:63.5)
-    env keys(0:0.02, 0.2:1:smooth, 0.7:0.8, 1:0.001:exp)
-    reverb t60=0.8 mix=0.15
-    len 0.42
-    ring 0.3
+    source voice pitch=keys(0:60.5, 0.15:63.6:smooth, 0.7:63.2, 1:61.5:smooth) tract="325:110:1, 640:160:0.5, 980:250:0.12"
+    folds rough=0.04 breath=0.05 bright=900
+    wander 0.15 5
+    env keys(0:0.02, 0.2:1:smooth, 0.65:0.8, 1:0.001:exp)
+    len 0.45
 }
 
 layer breath {
     source noise color=pink
-    bp 380 q=3
-    pulses times=0,0.42,0.6 decay=260 attack=50
-    gain 0.12
+    bp 420 q=1.8
+    flutter 15 5
+    env keys(0:0.05, 0.2:1:smooth, 0.7:0.7, 1:0.02:exp)
+    len 0.45
+    gain 0.05
 }
 
-layer hoo_2 : hoo {
-    at 0.7
-    len 0.2
+layer hu : hoo {
+    source voice pitch=keys(0:61, 0.3:63.4:smooth, 1:62) tract="325:110:1, 640:160:0.45, 980:250:0.1"
+    at 0.72
+    len 0.17
+    gain 0.6
+}
+
+layer hu_2 : hu {
+    at 0.96
     gain 0.75
 }
 
-layer hoo_3 : hoo {
-    at 0.98
-    len 0.5
+layer hooo : hoo {
+    source voice pitch=keys(0:60.5, 0.12:64:smooth, 0.6:63.3, 1:60.5:smooth) tract="330:110:1, 650:160:0.5, 980:250:0.12"
+    wander 0.25 6
+    at 1.22
+    len 0.68
+}
+
+layer breath_2 : breath {
+    at 1.22
+    len 0.68
 }
 )wsfx" },
                 { "page_turn", "📖 📄 📃 📜 📰 📚", R"wsfx(name "Page Turn"
@@ -1605,25 +4057,59 @@ id page_turn
 emoji 📖 📄 📃 📜 📰 📚
 category foley
 behavior one-shot
-description "A page turning."
+description "Turning the page of a big book."
 tags emoji, foley
-duration 0.55
+duration 0.85
+room size=5 t60=0.3 mix=0.12 damp=0.5
+
+layer lift {
+    source crackle density=keys(0:300, 0.5:1600, 1:200) lo=2200 hi=9500
+    events 0.8 4 1.6 0.4
+    env keys(0:0.05, 0.6:1:smooth, 1:0.05:exp)
+    len 0.2
+    gain 0.4
+    place 0.3 0.3
+}
 
 layer swish {
     source noise color=white
-    bp keys(0:1500, 0.45:4800:exp, 1:2300:exp) q=0.9
-    trem 34 0.45
-    env keys(0:0.02, 0.4:1:smooth, 1:0.001:exp)
-    gain 0.8
+    bp keys(0:1300, 0.45:3800:exp, 1:1500:exp) q=0.6
+    flutter 32 9
+    env keys(0:0.01, 0.42:1:smooth, 1:0.003:exp)
+    at 0.1
+    len 0.42
+    gain 0.75
+    place 0 0.4
 }
 
-layer settle {
+layer flex {
+    source crackle density=keys(0:200, 0.4:1500, 1:80) lo=1100 hi=5000
+    events 2 9 1.6 0.5
+    env keys(0:0.05, 0.4:1:smooth, 1:0.02:exp)
+    at 0.1
+    len 0.45
+    gain 0.55
+    place 0 0.5
+}
+
+layer land {
     source noise color=pink
-    bp 1100 q=0.8
-    env ar(0.15,1,0.001)
-    at 0.4
-    len 0.13
-    gain 0.45
+    bp 850 q=0.6
+    env ar(0.12,1,0.002)
+    at 0.49
+    len 0.14
+    gain 0.5
+    place -0.3 0
+}
+
+layer smooth {
+    source crackle density=keys(0:900, 1:60) lo=2500 hi=9000
+    events 0.8 3.5 1.8 0.3
+    env decay(0.01)
+    at 0.5
+    len 0.32
+    gain 0.3
+    place -0.35 0.3
 }
 )wsfx" },
                 { "party_popper", "🎉 🎊 🥳", R"wsfx(name "Party Popper"
@@ -1631,44 +4117,70 @@ id party_popper
 emoji 🎉 🎊 🥳
 category cartoon
 behavior one-shot
-description "A popper goes off, confetti flutters down and somebody blows a party horn."
+description "A party popper, a blower, and paper raining down."
 tags emoji, cartoon
-duration 1.3
-tail 0.2
+duration 1.7
+punch 2
+room size=9 t60=0.5 mix=0.2 damp=0.45
 
 layer bang {
     source noise color=white
-    lp exp(12000,900)
-    env ar(0.005,1,0.001)
-    len 0.12
-    gain 1
+    lp exp(13000,1200)
+    env ar(0.004,1,0.001)
+    len 0.09
+    drive 2.5
+    gain 0.9
+    place 0 0.2
 }
 
 layer thump {
-    source osc wave=sine pitch=pitch_hz(260,70,exp)
-    env ar(0.01,1,0.001)
+    source osc wave=sine pitch=pitch_hz(260,75,exp)
+    env ar(0.015,1,0.001)
     len 0.09
-    gain 0.7
+    gain 0.6
+}
+
+layer streamers {
+    source noise color=white
+    bp exp(3800,1600) q=0.5
+    flutter 40 9
+    env keys(0:0.05, 0.1:1:smooth, 1:0.003:exp)
+    at 0.03
+    len 0.4
+    gain 0.22
+    place 0 0.6
 }
 
 layer confetti {
-    source noise color=dust density=exp(420,18)
-    bp 5200 q=0.8
-    env keys(0:0.9, 1:0.05:exp)
-    at 0.05
-    len 1.2
-    place 0 0.9
-    gain 0.35
+    source crackle density=keys(0:100, 0.15:900, 0.5:450, 1:15:exp) lo=2600 hi=10500
+    events 0.6 4 1.7 0.3
+    env keys(0:0.2, 0.15:1, 1:0.06:exp)
+    at 0.06
+    len 1.6
+    gain 0.42
+    place 0 1
 }
 
-layer horn {
-    source osc wave=pulse pitch=keys(0:62, 0.12:67:smooth, 0.8:67.5, 1:65:smooth) pw=0.18
-    bp 1300 q=1
-    trem 31 0.35
-    env keys(0:0.01, 0.08:1:smooth, 0.85:0.9, 1:0.001:exp)
-    at 0.24
+layer blower {
+    source voice pitch=keys(0:60, 0.1:66.5:smooth, 0.75:67, 1:63:smooth) tract="640:130:1, 1280:160:1, 1950:250:0.7, 3100:400:0.45, 4500:600:0.25"
+    folds rough=0.12 growl=0.2 breath=0.1 bright=9000
+    trem 34 0.35
+    flutter 25 3
+    env keys(0:0.01, 0.07:1:smooth, 0.85:0.85, 1:0.001:exp)
+    at 0.3
     len 0.62
-    gain 0.32
+    gain 0.26
+    place 0.35 0
+}
+
+layer paper {
+    source crackle density=keys(0:100, 0.4:700, 1:300) lo=1500 hi=6500
+    events 1 6 1.6 0.6
+    env keys(0:0.05, 0.5:1:smooth, 1:0.05:exp)
+    at 0.3
+    len 0.45
+    gain 0.1
+    place 0.35 0.2
 }
 )wsfx" },
                 { "pencil_scribble", "✏ 📝 🖊 🖋 ✍ 🖍", R"wsfx(name "Pencil"
@@ -1676,23 +4188,43 @@ id pencil_scribble
 emoji ✏ 📝 🖊 🖋 ✍ 🖍
 category foley
 behavior evolving
-description "Quick handwriting on paper."
+description "A pencil writing a few words."
 tags emoji, foley
-duration 1.1
+duration 1.45
+room size=3 t60=0.25 mix=0.1 damp=0.5
 
 layer strokes {
     source noise color=white
-    bp 3600 q=1.4
-    lfo smooth 11 0.45
-    pulses times=0,0.1,0.17,0.3,0.36,0.46,0.6,0.67,0.8 decay=115 attack=22
-    gain 0.8
+    bp keys(0:3300, 0.2:4300:smooth, 0.4:3000:smooth, 0.6:4600:smooth, 0.8:3200:smooth, 1:3900) q=0.9
+    lfo smooth 12 0.4
+    flutter 45 9
+    pulses times=0,0.07,0.125,0.235,0.28,0.345,0.46,0.515,0.56,0.62,0.76,0.82 decay=120 attack=26
+    gain 0.7
 }
 
-layer paper {
-    source noise color=pink
-    bp 900 q=1.2
-    pulses times=0,0.1,0.17,0.3,0.36,0.46,0.6,0.67,0.8 decay=90 attack=12
-    gain 0.3
+layer grain {
+    source crackle density=2600 lo=2000 hi=8000
+    events 0.6 2.6 1.4 0
+    pulses times=0,0.07,0.125,0.235,0.28,0.345,0.46,0.515,0.56,0.62,0.76,0.82 decay=110 attack=22
+    flutter 30 7
+    gain 0.6
+    place 0 0.2
+}
+
+layer table {
+    source noise color=brown
+    bp 280 q=1
+    pulses times=0,0.07,0.125,0.235,0.28,0.345,0.46,0.515,0.56,0.62,0.76,0.82 decay=90 attack=14
+    flutter 30 6
+    gain 0.25
+}
+
+layer taps {
+    source modal modes="1:0.03:1, 2.2:0.018:0.7, 4.1:0.01:0.4" pitch=74 hits=0,0.235,0.46,0.76,0.95
+    vary 0.8
+    strike 1.5
+    jitter 0 0.5
+    gain 0.35
 }
 )wsfx" },
                 { "phone_buzz", "📱 📳", R"wsfx(name "Phone Buzz"
@@ -1700,23 +4232,87 @@ id phone_buzz
 emoji 📱 📳
 category machines
 behavior one-shot
-description "A phone vibrating on a table, twice."
+description "A phone buzzing on a table."
 tags emoji, machines
-duration 0.85
+duration 1.15
+room size=4 t60=0.25 mix=0.12 damp=0.5
 
 layer motor {
-    source osc wave=saw pitch=pitch_hz(158,164)
-    lp 900 q=1
-    gate_sec steps=1,0,1,1 sec=0.28 smooth=9
-    gain 0.8
+    source osc wave=saw pitch=keys(0:46, 0.06:51.6:exp, 0.4:51.6, 0.42:46:step, 0.5:51.7:exp, 1:51.6)
+    wander 0.12 14
+    lp 700 q=1
+    gate_sec steps=1,0,1 sec=0.4 smooth=16
+    gain 0.75
 }
 
 layer table {
+    source modal modes="1:0.05:1, 1.6:0.04:0.8, 2.5:0.03:0.6, 4.3:0.018:0.5, 7.1:0.01:0.3" pitch=57 hits=0
+    strike 2
+    len 0.06
+    gain 0.2
+}
+
+layer rattle {
+    source crackle density=2200 lo=900 hi=5500
+    events 1 5 1.2 0
+    event_q 2.5
+    pulses rate=160 decay=5 attack=0.4 jitter=0.12
+    flutter 24 8
+    gate_sec steps=1,0,1 sec=0.4 smooth=10
+    gain 0.5
+    place 0 0.25
+}
+
+layer wood {
     source noise color=pink
-    bp 420 q=2
-    pulses rate=80 decay=8
-    gate_sec steps=1,0,1,1 sec=0.28 smooth=9
-    gain 0.4
+    bp 330 q=2.5
+    pulses rate=80 decay=9 jitter=0.1
+    flutter 18 6
+    gate_sec steps=1,0,1 sec=0.4 smooth=14
+    gain 0.45
+}
+
+layer slide {
+    source crackle density=60 lo=1800 hi=6000
+    events 1 5 1.6 0.5
+    gate_sec steps=1,0,1 sec=0.4 smooth=10
+    gain 0.12
+    place 0.3 0.3
+}
+)wsfx" },
+                { "pig_oink", "🐷 🐖 🐽 🐗", R"wsfx(name "Pig"
+id pig_oink
+emoji 🐷 🐖 🐽 🐗
+category nature
+behavior one-shot
+description "A pig rooting around."
+tags emoji, nature
+duration 1.15
+room size=9 t60=0.35 mix=0.18 damp=0.6
+
+layer grunt {
+    source voice pitch=keys(0:41, 0.5:45:smooth, 1:39) tract="480:160:0.9, 860:200:1, 1200:180:0.8, 1900:200:0.45, 2400:180:0.35, 3330:180:0.15, 4000:350:0.07"
+    folds rough=0.85 growl=0.6 breath=0.45 bright=4500
+    flutter 28 8
+    env keys(0:0.02, 0.2:1:smooth, 0.7:0.7, 1:0.002:exp)
+    len 0.23
+    gain 0.8
+}
+
+layer grunt_2 : grunt {
+    at 0.33
+    len 0.2
+    gain 0.65
+    variation 2
+}
+
+layer oink {
+    source voice pitch=keys(0:48, 0.35:64:smooth, 0.7:68:smooth, 1:58:smooth) tract="700:180:0.8, 1180:170:1, 1900:180:0.8, 2440:180:0.6, 3350:200:0.3, 4000:350:0.12"
+    mouth closed="420:150:1, 900:200:0.5, 1800:250:0.15, 2400:300:0.05" open=keys(0:0.1, 0.4:1:smooth, 1:0.4)
+    folds rough=0.6 growl=0.5 breath=0.25 bright=6000
+    env keys(0:0.02, 0.35:1:smooth, 0.7:0.8, 1:0.002:exp)
+    at 0.66
+    len 0.36
 }
 )wsfx" },
                 { "pouring", "☕ 🍵 🫖 🍶 🥛", R"wsfx(name "Pouring a Drink"
@@ -1724,25 +4320,54 @@ id pouring
 emoji ☕ 🍵 🫖 🍶 🥛
 category foley
 behavior evolving
-description "A cup filling up; the gurgle rises as it gets full."
+description "Pouring a drink. The cup sounds higher as it fills."
 tags emoji, foley
-duration 1.7
+duration 2
+punch 1.6
+room size=4 t60=0.35 mix=0.16 damp=0.5
 
-layer gurgle {
-    source grain grain=tone density=48 size=lin(48,30) pitch=71
-    grain_pitch lin(-5,7)
-    scatter 7 1
-    env keys(0:0.05, 0.1:1:smooth, 0.88:0.9, 1:0.01:exp)
-    gain 0.6
-    place 0 0.3
+layer glug {
+    source bubbles density=60 lo=320 hi=1500
+    events 18 70 2 0.35
+    rise 0.35
+    env keys(0:0.1, 0.06:1:smooth, 0.55:0.6, 0.9:0.15, 1:0.01:exp)
+    gain 0.8
+    place 0 0.35
 }
 
-layer water {
+layer fill {
+    source bubbles density=keys(0:20, 0.4:90, 1:140) lo=750 hi=3600
+    events 7 32 2 0.2
+    rise 0.45
+    env keys(0:0.05, 0.5:0.6:smooth, 0.88:1, 1:0.01:exp)
+    gain 0.6
+    place 0 0.4
+}
+
+layer stream {
     source noise color=pink
-    bp exp(700,1900) q=1.3
-    lfo smooth 13 0.35
-    env keys(0:0.05, 0.1:1:smooth, 0.88:0.9, 1:0.01:exp)
-    gain 0.4
+    bp exp(800,2300) q=1.1
+    flutter 15 6
+    env keys(0:0.05, 0.05:1:smooth, 0.88:0.85, 1:0.005:exp)
+    gain 0.2
+}
+
+layer cup {
+    source noise color=pink
+    bp exp(420,1350) q=9
+    flutter 9 5
+    env keys(0:0.02, 0.08:1:smooth, 0.88:0.8, 1:0.005:exp)
+    gain 0.13
+}
+
+layer last {
+    source bubbles density=22 lo=900 hi=3200
+    events 12 40 1 0
+    rise 0.7
+    at 1.85
+    len 0.28
+    ring 0.1
+    gain 0.3
 }
 )wsfx" },
                 { "punch_hit", "👊 🤜 🤛 🥊", R"wsfx(name "Punch"
@@ -1750,43 +4375,190 @@ id punch_hit
 emoji 👊 🤜 🤛 🥊
 category action
 behavior one-shot
-description "A solid punch."
+description "A fist landing."
 tags emoji, action
-extends punch
+duration 0.5
+punch 1.8
+room size=9 t60=0.3 mix=0.08 damp=0.55
+
+layer swing {
+    source noise color=pink
+    bp keys(0:400, 0.9:1300:exp, 1:700) q=0.8
+    flutter 30 4
+    env keys(0:0.02, 0.9:1:exp, 1:0.05)
+    len 0.12
+    gain 0.1
+}
+
+layer flesh {
+    source hit body="45:-6:80, 85:0:85, 160:-2:62, 320:-6:44, 650:-8:32, 1300:-8:25, 2600:-11:19, 5500:-17:13, 11000:-26:8" dense=6 noise=0.75
+    strike 0.4
+    at 0.115
+    len 0.35
+    gain 1
+}
+
+layer knuckles {
+    source hit body="250:-6:22, 600:0:22, 1300:-1:17, 2800:-5:12, 6000:-12:8" dense=9 noise=0.55 hits=0,0.05
+    hit_levels 1 0.5
+    at 0.116
+    len 0.12
+    gain 0.45
+}
+
+layer cloth {
+    source crackle density=keys(0:2500, 1:200) lo=400 hi=3500
+    events 0.5 3 2 0.4
+    event_q 0.6
+    flutter 35 8
+    env keys(0:0.2, 0.2:1:smooth, 1:0.01:exp)
+    at 0.125
+    len 0.2
+    gain 0.09
+    place 0 0.2
+}
 )wsfx" },
                 { "quack", "🦆 🪿", R"wsfx(name "Quack"
 id quack
 emoji 🦆 🪿
 category cartoon
 behavior one-shot
-description "A duck."
+description "Three quacks, each a little lower."
 tags emoji, cartoon
-extends duck_quack
+duration 1.15
+room size=30 t60=0.6 mix=0.18 damp=0.7
+
+layer q1 {
+    source voice pitch=keys(0:58, 0.15:61.5:smooth, 0.6:60.5, 1:56:smooth) tract="940:220:0.7, 1340:100:1, 1750:160:0.9, 2250:380:0.65, 3000:360:0.4, 3600:280:0.16, 4180:240:0.09"
+    mouth closed="700:200:1, 1200:200:0.4, 1700:250:0.15, 2300:400:0.05" open=keys(0:0.1, 0.2:1:smooth, 0.65:0.9, 1:0.1)
+    folds rough=0.25 growl=0.3 breath=0.12 bright=9000
+    drive 1.6
+    env keys(0:0.02, 0.1:1:smooth, 0.6:0.75, 1:0.001:exp)
+    len 0.27
+}
+
+layer q2 : q1 {
+    source voice pitch=keys(0:57, 0.15:60.4:smooth, 0.6:59.4, 1:55:smooth) tract="930:220:0.7, 1320:100:1, 1720:160:0.9, 2200:380:0.42, 2950:360:0.22, 3560:280:0.14"
+    folds rough=0.28 growl=0.32 breath=0.12 bright=8000
+    at 0.37
+    len 0.24
+    gain 0.8
+}
+
+layer q3 : q1 {
+    source voice pitch=keys(0:56, 0.15:59:smooth, 0.6:58, 1:53:smooth) tract="920:220:0.7, 1300:100:1, 1690:160:0.85, 2170:380:0.4, 2900:360:0.2, 3500:280:0.12"
+    folds rough=0.3 growl=0.35 breath=0.14 bright=7000
+    at 0.7
+    len 0.21
+    gain 0.6
+}
+
+layer water {
+    source bubbles density=14 lo=350 hi=1800
+    events 25 90 2.5 0.4
+    place 0 0.8
+    gain 0.05
+}
 )wsfx" },
                 { "rainfall", "🌧 ☔ ☂ 🌦", R"wsfx(name "Rain"
 id rainfall
 emoji 🌧 ☔ ☂ 🌦
 category nature
 behavior sustained
-description "Steady rain."
+description "Rain on leaves and pavement, with fat drops close by."
 tags emoji, nature
-extends light_rain
-param duration 3
-param density 0.55
+duration 3
+room size=16 t60=0.4 mix=0.14 damp=0.6
+
+layer rain {
+    source crackle density=1500 lo=1800 hi=9000
+    events 0.8 3.5 1.8 0
+    flutter 2 3
+    fade 250 500
+    place 0 1
+}
+
+layer sheet {
+    source noise color=pink
+    bp 2600 q=0.4
+    flutter 1.6 3
+    fade 300 600
+    gain 0.09
+    place 0 1
+}
+
+layer patter {
+    source crackle density=75 lo=700 hi=3200
+    events 3 12 2.2 0
+    event_q 2.5
+    fade 150 400
+    gain 0.42
+    place 0 1
+}
+
+layer puddle {
+    source bubbles density=26 lo=600 hi=3000
+    events 10 45 1.8 0.1
+    rise 0.6
+    fade 150 400
+    gain 0.3
+    place 0 0.9
+}
+
+layer close {
+    source crackle density=9 lo=350 hi=1500
+    events 8 26 1.2 0
+    event_q 1.2
+    fade 100 400
+    gain 0.3
+    place 0 0.7
+}
+
+layer far {
+    source noise color=brown
+    bp 320 q=0.5
+    flutter 1 4
+    fade 300 600
+    gain 0.08
+    place 0 1
+}
 )wsfx" },
                 { "ratchet", "🔧 🔩 ⚙", R"wsfx(name "Ratchet"
 id ratchet
 emoji 🔧 🔩 ⚙
 category machines
 behavior one-shot
-description "A ratchet wrench: two quick turns."
+description "A ratchet spanner: tighten, swing back, tighten."
 tags emoji, machines
-duration 0.75
+duration 1.1
+punch 1.8
+room size=9 t60=0.5 mix=0.16 damp=0.45
 
-layer clicks {
-    source modal modes="1:0.02:1, 1.7:0.018:0.8, 2.9:0.012:0.6" pitch=93 hits=0,0.05,0.1,0.15,0.2,0.25,0.3,0.35,0.55,0.6,0.65,0.7,0.75,0.8,0.85,0.9
+layer pawl {
+    source modal modes="1:0.028:1, 1.52:0.024:0.9, 2.4:0.017:0.7, 3.6:0.011:0.5, 5.3:0.007:0.3" pitch=86 hits=0,0.034,0.066,0.097,0.127,0.156,0.185,0.213,0.241,0.27,0.52,0.556,0.59,0.623,0.655,0.686,0.717,0.747,0.777,0.807,0.838
+    vary 0.5
+    jitter 0.0016 0.35
     strike 1
-    jitter 0.003 0.3
+    drive 1.4
+}
+
+layer handle {
+    source modal modes="1:0.09:1, 2.76:0.05:0.5" pitch=70 hits=0,0.097,0.185,0.27,0.52,0.623,0.717,0.838
+    vary 0.5
+    jitter 0.001 0.5
+    strike 0
+    gain 0.22
+}
+
+layer squeak {
+    source osc wave=saw pitch=keys(0:77, 0.5:80:smooth, 1:76:smooth)
+    wander 1.5 18
+    bp 2400 q=2
+    flutter 40 10
+    env keys(0:0.02, 0.5:1:smooth, 1:0.02:exp)
+    at 0.33
+    len 0.2
+    gain 0.07
 }
 )wsfx" },
                 { "rimshot", "🥁", R"wsfx(name "Ba Dum Tss"
@@ -1794,60 +4566,53 @@ id rimshot
 emoji 🥁
 category percussion
 behavior one-shot
-description "The drum hit after a joke."
+description "Ba dum tss."
 tags emoji, percussion
-duration 1.5
-tail 0.3
+duration 1.9
+room size=8 t60=0.4 mix=0.12 damp=0.45
 
-layer drum_1 {
-    source osc wave=sine pitch=pitch_hz(230,165,exp)
-    env ar(0.01,1,0.001)
-    len 0.16
-    gain 0.8
+layer snare {
+    source hit body="170:-3:75, 330:-2:62, 700:-8:48, 1500:-8:55, 3000:-4:70, 6000:-3:68, 10000:-7:52, 15000:-15:35" dense=10 noise=0.75
+    strike 0.15
+    len 0.4
+    gain 0.75
+    place -0.1 0.1
 }
 
-layer wires_1 {
-    source noise color=white
-    bp 2600 q=0.6
-    env ar(0.01,1,0.001)
-    len 0.13
-    gain 0.5
-}
-
-layer drum_2 {
-    source osc wave=sine pitch=pitch_hz(150,88,exp)
-    env ar(0.01,1,0.001)
+layer tom {
+    source hit body="85:-1:210, 150:0:170, 270:-7:110, 550:-14:60, 1200:-16:30, 3000:-19:16, 8000:-30:8" dense=4 noise=0.15
+    strike 0.6
     at 0.17
-    len 0.25
-    gain 0.95
+    len 0.5
+    gain 0.85
+    place 0.25 0
 }
 
 layer kick {
-    source osc wave=sine pitch=pitch_hz(120,48,exp)
-    env ar(0.01,1,0.001)
-    at 0.46
-    len 0.2
-    gain 0.9
+    source hit body="45:-4:120, 70:0:130, 120:-6:80, 300:-16:35, 1000:-20:15, 3500:-18:9, 8000:-30:5" dense=3 noise=0.3
+    strike 0.8
+    at 0.47
+    len 0.4
+    gain 0.7
 }
 
 layer cymbal {
-    source noise color=white
-    hp 5200
-    env keys(0:1, 0.12:0.45:exp, 1:0.001:exp)
-    at 0.46
-    len 1.2
-    gain 0.6
-    place 0 0.6
+    source hit body="280:-26:160, 700:-15:300, 1600:-9:430, 3200:-3:480, 6000:0:430, 10000:-2:330, 16000:-9:180" dense=30 noise=0.35
+    strike 0.1
+    at 0.47
+    len 1.43
+    fade 0.2 900
+    gain 0.65
+    place -0.2 0.35
 }
 
-layer shine {
-    source osc wave=square pitch=68
-    stack 1 1.34 1.81 2.27 2.93 3.61
-    hp 6000
-    env decay(0.001)
-    at 0.46
-    len 0.8
-    gain 0.2
+layer rattle {
+    source hit body="1500:-6:40, 3500:0:60, 8000:-4:50, 14000:-14:30" dense=12 noise=0.95 hits=0,0.75
+    hit_levels 0.7 1
+    strike 6
+    at 0.19
+    len 0.4
+    gain 0.05
 }
 )wsfx" },
                 { "robot", "🤖", R"wsfx(name "Robot"
@@ -1859,39 +4624,79 @@ description "Beep boop."
 tags emoji, scifi
 extends computer_beeps
 param duration 1
+room size=7 t60=0.4 mix=0.14 damp=0.4
 )wsfx" },
                 { "rocket_launch", "🚀", R"wsfx(name "Rocket"
 id rocket_launch
 emoji 🚀
 category machines
 behavior one-shot
-description "Ignition and lift-off."
+description "A rocket leaving the pad."
 tags emoji, machines
-duration 2.6
-tail 0.4
+duration 3.6
+room size=140 t60=1.1 mix=0.2 damp=0.75
 
 layer ignition {
+    source crackle density=keys(0:200, 0.3:2500, 1:300) lo=500 hi=6000
+    events 1.5 10 1.6 0.6
+    env keys(0:0.2, 0.3:1, 1:0.02:exp)
+    len 0.6
+    gain 0.3
+    place 0 0.5
+}
+
+layer blast {
     source noise color=white
-    lp exp(9000,1500)
-    env ar(0.02,1,0.01)
-    len 0.35
-    gain 0.5
+    lp exp(7000,900)
+    env ar(0.12,1,0.01)
+    at 0.22
+    len 0.7
+    gain 0.4
+    place 0 0.6
 }
 
 layer roar {
     source noise color=brown
-    lp keys(0:300, 0.35:2600:exp, 1:700:exp)
-    trem 19 0.3
-    drive 2.5
-    env keys(0:0.05, 0.3:1:smooth, 0.55:0.8, 1:0.004:exp)
+    lp keys(0:250, 0.25:1500:exp, 0.6:900:exp, 1:260:exp)
+    flutter 11 7
+    drive 2.4
+    env keys(0:0.03, 0.22:1:smooth, 0.55:0.8, 1:0.006:exp)
+    at 0.15
+    len 3.4
     place 0 0.7
 }
 
-layer whine {
-    source noise color=white
-    bp keys(0:900, 1:5200:exp) q=2.5
-    env keys(0:0.02, 0.45:1:smooth, 1:0.003:exp)
-    gain 0.3
+layer crackle {
+    source crackle density=keys(0:300, 0.3:900, 1:160) lo=120 hi=1500
+    events 3 15 1.4 0.5
+    event_q 0.7
+    drive 2
+    env keys(0:0.03, 0.3:1:smooth, 0.7:0.6, 1:0.02:exp)
+    at 0.2
+    len 3.5
+    gain 0.7
+    place 0 0.8
+}
+
+layer tear {
+    source noise color=pink
+    bp keys(0:900, 0.4:1900:exp, 1:500:exp) q=0.4
+    flutter 17 8
+    env keys(0:0.03, 0.28:1:smooth, 0.6:0.5, 1:0.003:exp)
+    at 0.2
+    len 3.4
+    gain 0.4
+    place 0 0.8
+}
+
+layer sub {
+    source noise color=brown
+    lp 60
+    flutter 7 6
+    env keys(0:0.03, 0.2:1:smooth, 1:0.02:exp)
+    at 0.15
+    len 3.4
+    gain 0.5
 }
 )wsfx" },
                 { "running", "🏃", R"wsfx(name "Running"
@@ -1899,11 +4704,85 @@ id running
 emoji 🏃
 category foley
 behavior evolving
-description "Running feet."
+description "Running on a road, out of breath."
 tags emoji, foley
-extends footsteps_walking
-param duration 1.5
-param steps 8
+duration 1.85
+punch 1.5
+room size=18 t60=0.3 mix=0.06 damp=0.65
+
+layer thud {
+    source hit body="70:-8:26, 130:-1:28, 260:0:22, 520:-3:15, 1100:-8:10, 2500:-13:7, 6000:-20:5" noise=1 hits=0.0032,0.1654,0.3276,0.4924,0.6546,0.8195
+    hit_levels 0.9474 0.98 0.9474 0.9407 0.9587 0.983
+    jitter 0 0.1
+    vary 0.5
+    strike 1
+    gain 1
+}
+
+layer press {
+    source noise color=pink
+    bp 700 q=0.5
+    pulses times=0,0.1622,0.3243,0.4892,0.6514,0.8162 decay=54 attack=7
+    flutter 45 6
+    gain 0.20
+    place 0 0.2
+}
+
+layer grit {
+    source crackle density=7000 lo=700 hi=4500
+    events 0.5 3 1.1 0.1
+    event_q 0.5
+    pulses times=0.0022,0.1643,0.3265,0.4914,0.6535,0.8184 decay=51 attack=9
+    flutter 26 5
+    gain 0.25
+    place 0 0.3
+}
+
+layer push {
+    source crackle density=6000 lo=700 hi=4500
+    events 0.5 3 1.1 0.1
+    event_q 0.5
+    pulses times=0.0243,0.1865,0.3486,0.5135,0.6757,0.8405 decay=66 attack=19
+    flutter 26 6
+    gain 0.15
+    place 0 0.35
+}
+
+layer out {
+    source voice
+    say 0 "700:300:1, 1250:350:0.8, 2600:600:0.5"
+    say 1 "550:300:1, 1100:350:0.6, 2500:600:0.3"
+    folds breath=1 bright=9000
+    flutter 18 3
+    env keys(0:0.02, 0.35:1:smooth, 0.7:0.7, 1:0.01:exp)
+    at 0.04
+    len 0.26
+    gain 0.2
+}
+
+layer in {
+    source voice
+    say 0 "600:300:0.5, 1700:400:1, 3000:600:0.8"
+    say 1 "700:300:0.5, 2000:400:1, 3300:600:0.8"
+    folds breath=1 bright=9000
+    flutter 18 3
+    env keys(0:0.02, 0.35:1:smooth, 0.7:0.7, 1:0.01:exp)
+    at 0.62
+    len 0.3
+    gain 0.13
+}
+
+layer out_2 {
+    source voice
+    say 0 "700:300:1, 1250:350:0.8, 2600:600:0.5"
+    say 1 "550:300:1, 1100:350:0.6, 2500:600:0.3"
+    folds breath=1 bright=9000
+    flutter 18 3
+    env keys(0:0.02, 0.35:1:smooth, 0.7:0.7, 1:0.01:exp)
+    at 1.22
+    len 0.28
+    gain 0.2
+}
 )wsfx" },
                 { "sad_trombone_short", "📉 😞", R"wsfx(name "Sad Trombone"
 id sad_trombone_short
@@ -1914,40 +4793,116 @@ description "Womp womp."
 tags emoji, cartoon
 extends sad_trombone
 param duration 2.2
+room size=16 t60=0.9 mix=0.24 damp=0.45
 )wsfx" },
                 { "scissors", "✂ 💇", R"wsfx(name "Scissors"
 id scissors
 emoji ✂ 💇
 category foley
 behavior one-shot
-description "Two snips."
+description "Two snips through paper."
 tags emoji, foley
-duration 0.55
+duration 0.85
+punch 1.3
+room size=4 t60=0.25 mix=0.07 damp=0.4
 
-layer blade {
-    source noise color=white
-    bp exp(3200,7200) q=2.2
-    env keys(0:0.1, 0.75:1:exp, 1:0.01:exp)
+layer slide_1 {
+    source crackle density=keys(0:700, 1:4200) lo=2500 hi=14000
+    events 0.3 1.6 1.8 0.2
+    event_q 0.8
+    body "900:-30:20, 2000:-19:35, 3800:-8:55, 6500:0:62, 9500:-1:55, 13000:-7:38, 17000:-16:22" 1 dense=26 noise=0.45
+    flutter 40 6
+    env keys(0:0.03, 0.3:0.25, 0.9:1:exp, 1:0.3)
+    at 0
+    len 0.13
+    ring 0.08
+    gain 0.34
+    place 0 0.2
+    variation 0
+}
+
+layer paper_1 {
+    source crackle density=keys(0:300, 0.8:1600, 1:200) lo=900 hi=6000
+    events 0.5 3 2 0.4
+    body "300:-14:12, 900:-3:14, 2000:0:12, 4500:-3:9, 9000:-10:6" 1 dense=8 noise=0.8
+    env keys(0:0.05, 0.8:1:exp, 1:0.05:exp)
+    at 0
+    len 0.13
+    gain 0.32
+    variation 0
+}
+
+layer snip_1 {
+    source hit body="900:-30:20, 2000:-19:35, 3800:-8:55, 6500:0:62, 9500:-1:55, 13000:-7:38, 17000:-16:22" dense=24 noise=0.45 hits=0,0.06
+    hit_levels 1 0.4
+    vary 0.8
+    at 0.126
+    len 0.2
+    gain 0.72
+    variation 0
+}
+
+layer pivot_1 {
+    source hit body="300:-8:18, 700:0:20, 1500:-2:16, 3000:-8:10" dense=8 noise=0.4
+    at 0.128
+    len 0.1
+    gain 0.16
+    variation 0
+}
+
+layer slide_2 {
+    source crackle density=keys(0:700, 1:4200) lo=2500 hi=14000
+    events 0.3 1.6 1.8 0.2
+    event_q 0.8
+    body "900:-30:20, 2000:-19:35, 3800:-8:55, 6500:0:62, 9500:-1:55, 13000:-7:38, 17000:-16:22" 1 dense=26 noise=0.45
+    flutter 40 6
+    env keys(0:0.03, 0.3:0.25, 0.9:1:exp, 1:0.3)
+    at 0.4
+    len 0.16
+    ring 0.08
+    gain 0.42
+    place 0 0.2
+    variation 1
+}
+
+layer paper_2 {
+    source crackle density=keys(0:300, 0.8:1600, 1:200) lo=900 hi=6000
+    events 0.5 3 2 0.4
+    body "300:-14:12, 900:-3:14, 2000:0:12, 4500:-3:9, 9000:-10:6" 1 dense=8 noise=0.8
+    env keys(0:0.05, 0.8:1:exp, 1:0.05:exp)
+    at 0.4
+    len 0.16
+    gain 0.40
+    variation 1
+}
+
+layer snip_2 {
+    source hit body="900:-30:20, 2000:-19:35, 3800:-8:55, 6500:0:62, 9500:-1:55, 13000:-7:38, 17000:-16:22" dense=24 noise=0.45 hits=0,0.06
+    hit_levels 1 0.4
+    vary 0.8
+    at 0.556
+    len 0.2
+    gain 0.90
+    variation 1
+}
+
+layer pivot_2 {
+    source hit body="300:-8:18, 700:0:20, 1500:-2:16, 3000:-8:10" dense=8 noise=0.4
+    at 0.558
+    len 0.1
+    gain 0.20
+    variation 1
+}
+
+layer open {
+    source crackle density=900 lo=3000 hi=12000
+    events 0.3 1.5 2 0.2
+    body "900:-30:20, 2000:-19:35, 3800:-8:55, 6500:0:62, 9500:-1:55, 13000:-7:38, 17000:-16:22" 1 dense=26 noise=0.45
+    env keys(0:0.1, 0.5:1:smooth, 1:0.02:exp)
+    at 0.24
     len 0.11
-    gain 0.6
-}
-
-layer close {
-    source modal modes="1:0.07:1, 1.52:0.06:0.8, 2.31:0.04:0.6" pitch=106
-    strike 1
-    at 0.105
-    len 0.12
-    gain 0.55
-}
-
-layer blade_2 : blade {
-    at 0.27
-}
-
-layer close_2 : close {
-    at 0.375
-    len 0.17
-    gain 0.65
+    ring 0.05
+    gain 0.14
 }
 )wsfx" },
                 { "scream_sting", "😱 🧟 🧛", R"wsfx(name "Horror Sting"
@@ -1955,34 +4910,114 @@ id scream_sting
 emoji 😱 🧟 🧛
 category cinematic
 behavior one-shot
-description "A shock from the strings."
+description "The moment the door opens."
 tags emoji, cinematic
-extends horror_stinger
-param duration 1
-param tail 0.8
+duration 1.5
+room size=30 t60=1.9 mix=0.32 damp=0.45
+
+layer strings {
+    source osc wave=saw pitch=keys(0:83, 0.06:84:smooth, 0.7:84.3, 1:82)
+    stack 1 1.0595 1.189 1.414 1.498
+    wander 0.35 11
+    unison 1 0
+    bp 3200 q=0.4
+    trem 17 0.3
+    flutter 20 4
+    env keys(0:0.02, 0.03:1, 0.4:0.6, 1:0.002:exp)
+    len 1.2
+    gain 0.4
+    place 0 0.7
+}
+
+layer bows {
+    source noise color=white
+    bp 4300 q=0.8
+    flutter 32 7
+    env keys(0:0.05, 0.03:1, 0.4:0.4, 1:0.002:exp)
+    len 1.1
+    gain 0.13
+    place 0 0.7
+}
+
+layer scream {
+    source voice pitch=keys(0:74, 0.12:85:smooth, 0.6:86, 1:76:smooth) tract="950:180:1, 1650:220:1, 2900:300:0.9, 3900:400:0.5, 5200:700:0.25"
+    folds rough=0.35 growl=0.3 breath=0.2 bright=9000
+    wander 0.6 12
+    drive 2
+    env keys(0:0.01, 0.1:1:smooth, 0.6:0.7, 1:0.002:exp)
+    at 0.03
+    len 0.95
+    gain 0.3
+}
+
+layer hit {
+    source noise color=brown
+    lp exp(1500,120)
+    env ar(0.01,1,0.001)
+    drive 2
+    len 0.7
+    gain 0.7
+    place 0 0.4
+}
+
+layer drum {
+    source osc wave=sine pitch=pitch_hz(90,36,exp)
+    env ar(0.01,1,0.001)
+    drive 1.8
+    len 0.9
+    gain 0.7
+}
 )wsfx" },
                 { "sea_wave", "🌊 🏖 🏄", R"wsfx(name "Wave"
 id sea_wave
 emoji 🌊 🏖 🏄
 category nature
 behavior evolving
-description "One wave rolling in and drawing back."
+description "A wave breaking on the beach and drawing back over the pebbles."
 tags emoji, nature
-duration 4
+duration 4.2
+
+layer swell {
+    source noise color=brown
+    lp keys(0:180, 0.35:650:exp, 0.6:420, 1:160:exp)
+    flutter 2.5 4
+    env keys(0:0.05, 0.36:1:smooth, 0.55:0.5, 1:0.02:exp)
+    gain 0.55
+    place 0 0.7
+}
 
 layer body {
     source noise color=pink
-    lp keys(0:350, 0.45:3200:exp, 1:500:exp)
-    env keys(0:0.03, 0.42:1:smooth, 0.6:0.6, 1:0.02:exp)
+    lp keys(0:300, 0.33:4200:exp, 0.55:2200, 1:600:exp)
+    flutter 6 4
+    env keys(0:0.02, 0.3:0.6:smooth, 0.38:1:smooth, 0.6:0.4, 1:0.01:exp)
+    gain 0.8
     place 0 0.9
 }
 
-layer foam {
-    source noise color=white
-    hp 3500
-    env keys(0:0.001, 0.38:0.05:exp, 0.5:1:smooth, 1:0.01:exp)
+layer crash {
+    source crackle density=keys(0:0, 0.28:300, 0.4:4500, 0.7:2200, 1:300) lo=900 hi=7500
+    events 1 6 1.8 0.2
+    env keys(0:0.001, 0.3:0.3:exp, 0.4:1:smooth, 0.65:0.4, 1:0.02:exp)
+    gain 0.55
     place 0 1
-    gain 0.22
+}
+
+layer foam {
+    source crackle density=keys(0:0, 0.42:600, 0.6:6000, 1:1200) lo=4000 hi=12000
+    events 0.4 1.6 2 0
+    env keys(0:0.001, 0.4:0.1:exp, 0.58:1:smooth, 1:0.02:exp)
+    gain 0.28
+    place 0 1
+}
+
+layer pebbles {
+    source crackle density=keys(0:0, 0.6:30, 0.8:300, 1:60) lo=1400 hi=5200
+    events 2 8 1.6 0.3
+    event_q 4
+    env keys(0:0.001, 0.6:0.05, 0.82:1:smooth, 1:0.05:exp)
+    gain 0.16
+    place 0 0.9
 }
 )wsfx" },
                 { "service_bell", "🛎", R"wsfx(name "Service Bell"
@@ -1990,23 +5025,40 @@ id service_bell
 emoji 🛎
 category foley
 behavior one-shot
-description "One tap on a hotel desk bell."
+description "The bell on a hotel desk."
 tags emoji, foley
-duration 0.9
-tail 0.6
+duration 1.4
+room size=8 t60=0.7 mix=0.2 damp=0.4
+
+layer plunger {
+    source modal modes="1:0.02:1, 1.9:0.014:0.8, 3.4:0.009:0.5" pitch=80
+    strike 1.5
+    len 0.05
+    gain 0.3
+}
 
 layer ding {
-    source modal modes="1:1.3:1, 2.71:0.7:0.5, 5.15:0.35:0.3" pitch=101
-    strike 0.6
-    ring 0.6
+    source modal modes="1:1.5:1, 1.52:1:0.25, 2.71:0.8:0.55, 4.3:0.45:0.25, 5.15:0.35:0.4, 8.2:0.15:0.2" pitch=100.4
+    vary 0.3 6
+    strike 0.5
+    at 0.012
+    ring 0.4
     gain 0.8
 }
 
-layer plunger {
-    source modal modes=wood pitch=81
-    decay_scale 0.15
-    len 0.08
-    gain 0.25
+layer back {
+    source modal modes="1:0.012:1, 2.1:0.009:0.6" pitch=86
+    strike 0.8
+    at 0.13
+    len 0.04
+    gain 0.12
+}
+
+layer desk {
+    source modal modes="1:0.07:1, 1.8:0.045:0.6" pitch=50
+    strike 0
+    len 0.1
+    gain 0.2
 }
 )wsfx" },
                 { "sheep_baa", "🐑 🐏 🐐", R"wsfx(name "Baa"
@@ -2014,15 +5066,32 @@ id sheep_baa
 emoji 🐑 🐏 🐐
 category nature
 behavior one-shot
-description "A sheep."
+description "A sheep, and another one further off."
 tags emoji, nature
-duration 0.95
+duration 1.35
+room size=35 t60=0.8 mix=0.16 damp=0.7
 
 layer voice {
-    source formant vowel=keys(0:1.6, 0.15:0.7:smooth, 1:0.9) pitch=keys(0:58, 0.2:62:smooth, 1:58) breath=0.12
-    shift 2
-    trem 8.5 0.7
-    env keys(0:0.02, 0.12:1:smooth, 0.7:0.8, 1:0.002:exp)
+    source voice pitch=keys(0:49, 0.12:52.2:smooth, 0.6:51.7, 0.9:49.8:smooth, 1:47) tract="665:50:1, 1550:140:1.1, 2340:140:1.8, 2855:230:1.6, 3590:280:0.8, 4370:220:0.45, 4980:250:0.3, 7200:900:0.15"
+    mouth closed="300:100:1, 1100:200:0.15, 2300:250:0.1, 2800:250:0.06" open=keys(0:0, 0.1:0.9:smooth, 0.7:1, 1:0.4)
+    folds rough=0.12 growl=keys(0:0.4, 0.15:0.05, 0.8:0.1, 1:0.5) breath=0.1 bright=6500
+    wander 0.6 9
+    trem keys(0:7, 0.5:8.6, 1:6.5) 0.55
+    flutter 11 3
+    env keys(0:0.02, 0.1:0.8:smooth, 0.3:1, 0.65:0.6, 1:0.002:exp)
+    len 1.1
+}
+
+layer far : voice {
+    source voice pitch=keys(0:54, 0.15:57:smooth, 0.7:56, 1:52) tract="780:60:1, 1750:160:0.5, 2600:160:0.6, 3200:260:0.4, 4000:300:0.15"
+    folds rough=0.12 growl=0.05 breath=0.1 bright=5000
+    trem keys(0:8.5, 1:9.6) 0.6
+    lp 2600
+    at 0.72
+    len 0.6
+    gain 0.09
+    place -0.6 0
+    send 4
 }
 )wsfx" },
                 { "shield", "🛡", R"wsfx(name "Shield"
@@ -2030,20 +5099,103 @@ id shield
 emoji 🛡
 category action
 behavior one-shot
-description "A blow stopped by a shield."
+description "A blow stopped by an iron-rimmed shield."
 tags emoji, action
-extends shield_block
+duration 0.9
+punch 1.8
+room size=18 t60=0.8 mix=0.22 damp=0.5
+
+layer metal {
+    source modal modes="1:0.28:1, 1.38:0.25:0.9, 1.87:0.21:0.9, 2.51:0.17:0.8, 3.23:0.13:0.7, 4.4:0.09:0.5, 6.1:0.06:0.4" pitch=67
+    vary 0.7 12
+    strike 3
+    gain 0.8
+}
+
+layer wood {
+    source modal modes="1:0.11:1, 1.6:0.08:0.8, 2.5:0.05:0.5" pitch=43
+    vary 0.4
+    strike 5
+    gain 0.75
+}
+
+layer hit {
+    source noise color=white
+    bp 2400 q=0.4
+    env ar(0.01,1,0.001)
+    len 0.04
+    gain 0.5
+}
+
+layer blade {
+    source modal modes="1:0.4:1, 1.7:0.3:0.7, 2.9:0.2:0.5" pitch=89
+    vary 0.6 10
+    strike 0.4
+    at 0.008
+    gain 0.2
+    place 0.3 0
+}
+
+layer rattle {
+    source modal modes="1:0.03:1, 1.6:0.024:0.7, 2.8:0.015:0.5" pitch=80 hits=0.12,0.17,0.21,0.27,0.34
+    vary 1
+    strike 1
+    jitter 0.01 0.6
+    gain 0.13
+}
 )wsfx" },
                 { "ship", "🚢 ⛴ 🛳 ⚓", R"wsfx(name "Ship Horn"
 id ship
 emoji 🚢 ⛴ 🛳 ⚓
 category machines
 behavior one-shot
-description "A ship leaving the harbour."
+description "A ship's horn across the harbour."
 tags emoji, machines
-extends ship_horn
-param duration 1.8
-param tail 1
+duration 2.4
+room size=130 t60=2 mix=0.34 damp=0.7
+
+layer horn {
+    source additive pitch=keys(0:41.6, 0.06:43.1:smooth, 0.88:43, 1:41.5:smooth) notes=0,0.12 harmonics=26 rolloff=0.75
+    wander 0.07 6
+    spread 4
+    drive 1.8
+    lp keys(0:500, 0.1:2200:smooth, 0.85:1900, 1:500:smooth)
+    flutter 11 2
+    env keys(0:0.02, 0.09:1:smooth, 0.85:0.9, 1:0.002:exp)
+}
+
+layer fifth {
+    source additive pitch=keys(0:48.8, 0.06:50.15:smooth, 0.88:50.05, 1:48.5:smooth) notes=0 harmonics=18 rolloff=0.8
+    wander 0.07 5
+    lp 1500
+    env keys(0:0.02, 0.1:1:smooth, 0.85:0.9, 1:0.002:exp)
+    gain 0.35
+}
+
+layer air {
+    source noise color=pink
+    bp 1100 q=0.5
+    flutter 23 5
+    env keys(0:0.05, 0.05:1:smooth, 0.15:0.5, 0.85:0.45, 1:0.003:exp)
+    gain 0.07
+}
+
+layer water {
+    source bubbles density=20 lo=250 hi=1200
+    events 25 90 2 0.5
+    fade 300 600
+    gain 0.05
+    place 0 1
+}
+
+layer swell {
+    source noise color=pink
+    lp 700
+    flutter 1.4 8
+    fade 300 600
+    gain 0.05
+    place 0 1
+}
 )wsfx" },
                 { "shooting_star", "🌠 ☄", R"wsfx(name "Shooting Star"
 id shooting_star
@@ -2052,25 +5204,44 @@ category magic
 behavior one-shot
 description "A star falling across the sky."
 tags emoji, magic
-duration 1.3
-tail 0.7
+duration 1.6
+tail 0.3
+room size=60 t60=2 mix=0.36 damp=0.3
 
 layer trail {
-    source grain grain=bell density=keys(0:60, 1:14) size=70 pitch=98
-    grain_pitch lin(8,-16)
+    source grain grain=bell density=keys(0:70, 1:14) size=80 pitch=98
+    grain_pitch lin(9,-17)
     scatter 1.5 0.2
     env keys(0:0.05, 0.12:1:smooth, 1:0.01:exp)
-    reverb t60=1.2 mix=0.3
-    ring 0.7
+    ring 0.3
     place 0 0.8
-    gain 0.8
+    gain 0.6
+}
+
+layer glitter {
+    source pings density=keys(0:30, 0.2:90, 1:8) lo=3000 hi=10500
+    events 40 280 1.7 0.2
+    env keys(0:0.1, 0.15:1:smooth, 1:0.1:exp)
+    ring 0.2
+    gain 0.45
+    place 0 1
 }
 
 layer air {
     source noise color=white
-    bp exp(9000,2200) q=1.6
+    bp exp(8500,1500) q=0.9
+    flutter 14 5
     env keys(0:0.02, 0.15:1:smooth, 1:0.002:exp)
-    gain 0.2
+    gain 0.16
+    place 0 0.5
+}
+
+layer head {
+    source osc wave=sine pitch=keys(0:106, 1:82:smooth)
+    wander 0.3 10
+    flutter 18 6
+    env keys(0:0.02, 0.12:1:smooth, 1:0.002:exp)
+    gain 0.08
 }
 )wsfx" },
                 { "shower", "🚿 🛁 🧼", R"wsfx(name "Shower"
@@ -2078,24 +5249,51 @@ id shower
 emoji 🚿 🛁 🧼
 category foley
 behavior sustained
-description "Water from a shower head."
+description "A shower running in a tiled bathroom."
 tags emoji, foley
-duration 2
+duration 2.4
+room size=3.5 t60=0.75 mix=0.34 damp=0.25
 
 layer spray {
-    source noise color=white
-    bp 3900 q=0.5
-    lfo smooth 7 0.15
-    env keys(0:0.02, 0.1:1:smooth, 0.88:0.9, 1:0.01:exp)
+    source crackle density=3500 lo=2200 hi=10000
+    events 0.5 2.2 1.6 0
+    flutter 4 2
+    env keys(0:0.02, 0.08:1:smooth, 0.88:0.9, 1:0.01:exp)
     place 0 0.8
 }
 
-layer patter {
-    source noise color=dust density=350
-    bp 1500 q=0.9
-    env keys(0:0.02, 0.15:1:smooth, 0.88:0.9, 1:0.01:exp)
-    place 0 0.8
-    gain 0.4
+layer stream {
+    source noise color=pink
+    bp 3400 q=0.45
+    flutter 7 3
+    env keys(0:0.02, 0.1:1:smooth, 0.88:0.9, 1:0.01:exp)
+    gain 0.2
+    place 0 0.7
+}
+
+layer floor {
+    source crackle density=260 lo=500 hi=2400
+    events 3 12 2 0.2
+    event_q 1.6
+    env keys(0:0.01, 0.16:1:smooth, 0.9:0.9, 1:0.02:exp)
+    gain 0.5
+    place 0 0.9
+}
+
+layer drain {
+    source bubbles density=45 lo=250 hi=1200
+    events 18 60 2 0.4
+    env keys(0:0.001, 0.3:0.5:smooth, 0.9:1, 1:0.1:exp)
+    gain 0.2
+    place 0.3 0.4
+}
+
+layer tap {
+    source noise color=pink
+    bp 620 q=3
+    flutter 11 4
+    env keys(0:0.2, 0.06:1, 0.15:0.4:exp, 0.9:0.3, 1:0.01:exp)
+    gain 0.12
 }
 )wsfx" },
                 { "shush", "🤫", R"wsfx(name "Shh"
@@ -2103,21 +5301,40 @@ id shush
 emoji 🤫
 category foley
 behavior one-shot
-description "Shhh!"
+description "A finger to the lips."
 tags emoji, foley
-duration 0.75
+duration 1
+room size=5 t60=0.35 mix=0.12 damp=0.5
 
 layer sh {
     source noise color=white
-    bp keys(0:2500, 0.2:3100:smooth, 1:2700) q=1.1 poles=4
-    env keys(0:0.01, 0.12:1:smooth, 0.65:0.8, 1:0.001:exp)
+    bp keys(0:2300, 0.2:2900:smooth, 0.8:2700, 1:2200) q=1.3
+    flutter 22 3
+    env keys(0:0.01, 0.1:0.8:smooth, 0.35:1, 0.7:0.6, 1:0.001:exp)
 }
 
-layer air {
+layer teeth {
     source noise color=white
-    bp 6200 q=1
-    env keys(0:0.01, 0.12:1:smooth, 0.65:0.8, 1:0.001:exp)
-    gain 0.35
+    bp keys(0:5000, 0.3:6300:smooth, 1:5200) q=0.9
+    flutter 30 4
+    env keys(0:0.01, 0.12:0.8:smooth, 0.35:1, 0.7:0.5, 1:0.001:exp)
+    gain 0.45
+}
+
+layer breath {
+    source noise color=pink
+    bp 1300 q=0.8
+    flutter 16 6
+    env keys(0:0.02, 0.12:1:smooth, 0.7:0.7, 1:0.002:exp)
+    gain 0.14
+}
+
+layer onset {
+    source crackle density=600 lo=2000 hi=7000
+    events 1 4 1.5 0.2
+    env ar(0.1,1,0.01)
+    len 0.03
+    gain 0.2
 }
 )wsfx" },
                 { "siren", "🚨 🚓 🚔 👮", R"wsfx(name "Police Siren"
@@ -2125,35 +5342,103 @@ id siren
 emoji 🚨 🚓 🚔 👮
 category machines
 behavior sustained
-description "A police siren."
+description "A police car going past."
 tags emoji, machines
-extends police_siren
-param duration 2.6
+duration 3
+room size=26 t60=0.9 mix=0.22 damp=0.6
+pass speed=19 distance=10 at=1.4 width=0.95 air=0.8 fall=0.8
+
+layer wail {
+    source osc wave=square pitch=keys(0:75, 0.11:86:smooth, 0.22:75:smooth, 0.33:86:smooth, 0.44:75:smooth, 0.55:86:smooth, 0.66:75:smooth, 0.77:86:smooth, 0.88:75:smooth, 1:86:smooth)
+    bp 1500 q=0.7
+    drive 2
+    hp 550
+    fade 100 300
+}
+
+layer horn {
+    source osc wave=saw pitch=keys(0:75, 0.11:86:smooth, 0.22:75:smooth, 0.33:86:smooth, 0.44:75:smooth, 0.55:86:smooth, 0.66:75:smooth, 0.77:86:smooth, 0.88:75:smooth, 1:86:smooth)
+    bp 3000 q=0.9
+    fade 100 300
+    gain 0.4
+}
+
+layer motor {
+    source motor rate=keys(0:95, 0.5:112, 1:120) cylinders=6 uneven=0.3 air=0.35
+    wander 0.3 6
+    lp 900
+    fade 150 300
+    gain 0.25
+}
+
+layer tyres {
+    source noise color=pink
+    bp 900 q=0.4
+    flutter 7 4
+    fade 150 300
+    gain 0.12
+    place 0 0.4
+}
 )wsfx" },
                 { "sizzle", "🍳 🥓 🥩 🍖 🥘", R"wsfx(name "Sizzling Pan"
 id sizzle
 emoji 🍳 🥓 🥩 🍖 🥘
 category foley
 behavior sustained
-description "Something hitting a hot pan."
+description "Something landing in a hot pan."
 tags emoji, foley
-duration 1.8
+duration 2.2
+room size=4 t60=0.4 mix=0.14 damp=0.4
 
-layer hiss {
+layer slap {
+    source noise color=pink
+    lp exp(3000,500)
+    env ar(0.02,1,0.001)
+    len 0.09
+    gain 0.4
+}
+
+layer pan {
+    source modal modes="1:0.16:1, 1.62:0.12:0.7, 2.41:0.1:0.6, 3.7:0.06:0.4" pitch=67
+    vary 0.4
+    strike 1
+    len 0.25
+    gain 0.16
+}
+
+layer fry {
+    source crackle density=keys(0:9000, 0.25:5500, 1:3500) lo=2600 hi=12000
+    events 0.4 2 2.2 0
+    flutter 8 4
+    env keys(0:0.05, 0.04:1:smooth, 0.3:0.55:exp, 0.88:0.45, 1:0.01:exp)
+    place 0 0.7
+}
+
+layer steam {
     source noise color=white
-    bp 5600 q=0.6
-    lfo smooth 9 0.3
-    env keys(0:0.05, 0.03:1:smooth, 0.3:0.55:exp, 0.85:0.45, 1:0.01:exp)
-    gain 0.45
+    bp 6500 q=0.5
+    flutter 10 5
+    env keys(0:0.02, 0.05:1:smooth, 0.35:0.3:exp, 0.88:0.2, 1:0.005:exp)
+    gain 0.22
     place 0 0.5
 }
 
 layer spit {
-    source noise color=dust density=70
-    bp 3300 q=1.2
-    env keys(0:0.3, 0.05:1, 0.85:0.8, 1:0.01:exp)
-    gain 0.6
+    source crackle density=38 lo=1300 hi=5200
+    events 2 9 2 0.55
+    event_q 1.6
+    env keys(0:0.3, 0.08:1, 0.88:0.8, 1:0.05:exp)
+    gain 0.55
     place 0 0.8
+}
+
+layer fat {
+    source bubbles density=50 lo=500 hi=1900
+    events 6 20 2 0.4
+    rise 0.6
+    env keys(0:0.05, 0.1:1, 0.88:0.8, 1:0.02:exp)
+    gain 0.18
+    place 0 0.6
 }
 )wsfx" },
                 { "slide_up", "📈 🎢", R"wsfx(name "Slide Whistle Up"
@@ -2164,29 +5449,63 @@ behavior one-shot
 description "Up it goes."
 tags emoji, cartoon
 extends slide_whistle_up
+room size=9 t60=0.6 mix=0.2 damp=0.4
 )wsfx" },
                 { "slurp", "🍜 🍝 🍲 😋", R"wsfx(name "Slurp"
 id slurp
 emoji 🍜 🍝 🍲 😋
 category cartoon
 behavior one-shot
-description "Noodles disappearing."
+description "Noodles going down."
 tags emoji, cartoon
-duration 0.75
+duration 1.05
+room size=3 t60=0.2 mix=0.07 damp=0.5
 
 layer suck {
-    source noise color=white
-    bp keys(0:700, 0.7:1900:exp, 1:3600:exp) q=3.5
-    trem keys(0:26, 1:48) 0.75
-    env keys(0:0.05, 0.25:0.7:smooth, 0.9:1, 1:0.001:exp)
+    source voice pitch=keys(0:45, 0.7:52, 1:58)
+    say 0 "430:140:1, 1250:260:0.5, 2700:450:0.2, 5000:900:0.08"
+    say 0.35 "620:170:1, 1700:300:0.75, 3100:480:0.4, 5600:1000:0.18"
+    say 0.7 "900:200:0.9, 2300:340:1, 3700:550:0.6, 6200:1100:0.3"
+    say 1 "1500:260:0.9, 3000:400:1, 4600:650:0.7, 7500:1300:0.35"
+    folds rough=0.6 breath=0.93 bright=14000
+    harsh 0.8
+    flutter 34 13
+    flutter 9 5
+    env keys(0:0.03, 0.15:0.55:smooth, 0.4:0.75, 0.85:1:smooth, 0.96:0.8, 1:0.01:exp)
+    len 0.76
+    gain 0.8
+    place 0 0.1
 }
 
 layer lips {
-    source osc wave=sine pitch=pitch_hz(420,1100,exp)
-    env ar(0.2,1,0.001)
-    at 0.7
-    len 0.04
-    gain 0.5
+    source voice pitch=keys(0:30, 0.6:36, 1:44)
+    pulse 0.35
+    say 0 "380:140:1, 1300:260:0.7, 2600:450:0.4"
+    say 1 "800:200:0.8, 2300:320:1, 3900:550:0.6"
+    folds rough=0.9 growl=0.5 breath=0.55 bright=7000
+    harsh 0.9
+    flutter 14 9
+    env keys(0:0.05, 0.3:0.7:smooth, 0.9:1, 1:0.01:exp)
+    len 0.75
+    gain 0.4
+}
+
+layer broth {
+    source bubbles density=keys(0:50, 0.5:190, 0.9:260, 1:40) lo=450 hi=3000
+    events 4 18 2 0.6
+    rise 0.6
+    env keys(0:0.1, 0.5:0.8:smooth, 0.9:1, 1:0.05:exp)
+    len 0.78
+    gain 0.4
+    place 0 0.3
+}
+
+layer smack {
+    source hit body="400:-10:18, 900:0:16, 1800:-1:13, 3500:-5:10, 7000:-11:8, 12000:-18:6" dense=8 noise=0.7 hits=0,0.55
+    hit_levels 1 0.5
+    at 0.765
+    len 0.2
+    gain 0.8
 }
 )wsfx" },
                 { "snake_hiss", "🐍", R"wsfx(name "Hiss"
@@ -2194,15 +5513,31 @@ id snake_hiss
 emoji 🐍
 category nature
 behavior one-shot
-description "A snake."
+description "A snake warning you off."
 tags emoji, nature
-duration 0.9
+duration 1.3
+room size=4 t60=0.25 mix=0.12 damp=0.4
 
 layer hiss {
     source noise color=white
-    bp 6300 q=0.9 poles=4
-    trem 38 0.25
-    env keys(0:0.01, 0.15:1:smooth, 0.6:0.7, 1:0.001:exp)
+    bp keys(0:5200, 0.3:7200:smooth, 1:5600) q=0.8
+    flutter 24 4
+    env keys(0:0.01, 0.12:0.8:smooth, 0.35:1, 0.7:0.5, 1:0.001:exp)
+}
+
+layer throat {
+    source noise color=white
+    bp keys(0:1900, 0.3:2700:smooth, 1:2100) q=1.6
+    flutter 30 6
+    env keys(0:0.01, 0.12:0.8:smooth, 0.35:1, 0.7:0.5, 1:0.001:exp)
+    gain 0.18
+}
+
+layer spit {
+    source crackle density=160 lo=3500 hi=11000
+    events 0.6 2.5 3 0.4
+    env keys(0:0.1, 0.3:1, 1:0.01:exp)
+    gain 0.25
 }
 )wsfx" },
                 { "snap", "🫰", R"wsfx(name "Finger Snap"
@@ -2210,9 +5545,35 @@ id snap
 emoji 🫰
 category foley
 behavior one-shot
-description "A finger snap."
+description "Snapping your fingers."
 tags emoji, foley
-extends finger_snap
+duration 0.35
+punch 3
+room size=7 t60=0.45 mix=0.14 damp=0.4
+
+layer rub {
+    source noise color=white
+    bp exp(2500,5000) q=0.8
+    flutter 90 9
+    env keys(0:0.02, 0.9:1:exp, 1:0.05)
+    len 0.05
+    gain 0.05
+}
+
+layer snap {
+    source hit body="250:-26:16, 600:-17:13, 1200:-8:11, 2000:0:11, 3200:-4:10, 5500:-9:8, 9000:-12:7, 15000:-18:5" dense=9 noise=0.5 hits=0,0.015
+    hit_levels 1 0.35
+    at 0.048
+    len 0.12
+    gain 1
+}
+
+layer palm {
+    source hit body="180:-4:22, 400:0:20, 900:-3:13, 1800:-12:8" dense=6 noise=0.5
+    at 0.0495
+    len 0.12
+    gain 0.22
+}
 )wsfx" },
                 { "snoring", "😴 💤 🥱 🛌", R"wsfx(name "Snoring"
 id snoring
@@ -2252,45 +5613,101 @@ id sparkles
 emoji ✨ 💫 🌸
 category ear_candy
 behavior one-shot
-description "A handful of tiny bells."
+description "A handful of glitter."
 tags emoji, ear_candy
-extends sparkle
-param duration 1
+duration 1.1
+tail 0.3
+room size=12 t60=1.6 mix=0.32 damp=0.15
+
+layer glitter {
+    source pings density=keys(0:30, 0.2:85, 1:6) lo=2600 hi=9500
+    events 60 420 1.6 0.25
+    ring 0.3
+    gain 0.7
+    place 0 1
+}
+
+layer tune {
+    source modal modes="1:0.8:1, 2.004:0.5:0.35, 3.02:0.3:0.2, 5.4:0.15:0.12" pitch=93 hits=0.02,0.12,0.2,0.31,0.4,0.52
+    hit_notes 0 7 4 12 16 19
+    vary 0.4 5
+    jitter 0.01 0.5
+    strike 0.2
+    ring 0.3
+    gain 0.5
+    place 0 0.4
+}
+
+layer dust {
+    source crackle density=keys(0:200, 0.3:900, 1:60) lo=6000 hi=14000
+    events 0.6 3 1.8 0
+    event_q 8
+    env keys(0:0.1, 0.3:1:smooth, 1:0.01:exp)
+    gain 0.1
+    place 0 1
+}
 )wsfx" },
                 { "splash", "💦 🏊 🤽", R"wsfx(name "Splash"
 id splash
 emoji 💦 🏊 🤽
 category nature
 behavior one-shot
-description "Something falls in the water."
+description "Someone jumping into a pool."
 tags emoji, nature
-duration 0.9
-tail 0.2
+duration 1.5
+room size=22 t60=0.9 mix=0.22 damp=0.4
 
-layer hit {
+layer slap {
     source noise color=white
-    bp exp(900,2600) q=0.6
-    env ar(0.06,1,0.001)
-    len 0.6
-    place 0 0.6
+    lp exp(9000,1400)
+    env ar(0.02,1,0.001)
+    len 0.12
+    gain 0.75
+    place 0 0.4
 }
 
 layer plunge {
-    source osc wave=sine pitch=pitch_hz(190,75,exp)
-    env ar(0.04,1,0.001)
-    len 0.18
+    source osc wave=sine pitch=keys(0:52, 0.3:41:exp, 0.7:47:smooth, 1:55:smooth)
+    env keys(0:0.05, 0.05:1, 0.35:0.5:exp, 1:0.001:exp)
+    len 0.42
+    gain 0.7
+}
+
+layer sheet {
+    source noise color=pink
+    bp keys(0:900, 0.12:2600:exp, 1:1500:exp) q=0.5
+    flutter 13 5
+    env keys(0:0.05, 0.1:1:smooth, 0.4:0.35:exp, 1:0.002:exp)
+    len 0.95
+    gain 0.5
+    place 0 0.8
+}
+
+layer spray {
+    source crackle density=keys(0:300, 0.1:3200, 0.45:900, 1:25:exp) lo=1600 hi=8500
+    events 0.8 4 1.8 0
+    env keys(0:0.1, 0.12:1, 0.5:0.45:exp, 1:0.05:exp)
     gain 0.6
+    place 0 1
+}
+
+layer rise {
+    source bubbles density=keys(0:0, 0.12:70, 0.5:45, 1:6) lo=180 hi=1500
+    events 22 90 1.8 0.4
+    rise 0.5
+    at 0.08
+    gain 0.5
+    place 0 0.7
 }
 
 layer drops {
-    source grain grain=tone density=keys(0:4, 0.2:38, 1:3) size=26 pitch=82
-    grain_pitch lin(4,-3)
-    scatter 9 1
-    env keys(0:0.1, 0.25:1, 1:0.05:exp)
-    at 0.1
-    len 0.95
-    gain 0.4
-    place 0 0.9
+    source bubbles density=keys(0:0, 0.25:45, 1:10) lo=900 hi=4500
+    events 8 30 1.6 0
+    rise 0.6
+    at 0.2
+    len 1.25
+    gain 0.3
+    place 0 1
 }
 )wsfx" },
                 { "squirt", "🔫", R"wsfx(name "Water Pistol"
@@ -2298,23 +5715,64 @@ id squirt
 emoji 🔫
 category cartoon
 behavior one-shot
-description "A squirt of water."
+description "A water pistol: the trigger, the jet, and drops landing."
 tags emoji, cartoon
-duration 0.4
+duration 0.75
+room size=12 t60=0.35 mix=0.14 damp=0.6
+
+layer trigger {
+    source modal modes="1:0.02:1, 1.9:0.014:0.8, 3.4:0.01:0.5" pitch=80
+    strike 1.2
+    len 0.05
+    gain 0.4
+}
+
+layer pump {
+    source noise color=pink
+    bp exp(500,1500) q=2.2
+    env ar(0.3,1,0.01)
+    at 0.01
+    len 0.07
+    gain 0.35
+}
 
 layer jet {
     source noise color=white
-    bp exp(5200,2100) q=1.6
-    trem 44 0.35
-    env keys(0:0.05, 0.08:1:smooth, 0.6:0.6, 1:0.001:exp)
+    bp keys(0:6500, 0.2:4600:exp, 1:2300:exp) q=1
+    flutter 40 7
+    env keys(0:0.05, 0.1:1:smooth, 0.6:0.5, 1:0.002:exp)
+    at 0.05
+    len 0.36
+    gain 0.75
 }
 
-layer trigger {
-    source noise color=white
-    bp 1800 q=2
-    env ar(0.05,1,0.001)
-    len 0.02
-    gain 0.6
+layer spray {
+    source crackle density=1500 lo=2500 hi=9000
+    events 0.6 2.5 1.8 0.1
+    env keys(0:0.05, 0.15:1:smooth, 0.6:0.5, 1:0.002:exp)
+    at 0.05
+    len 0.38
+    gain 0.5
+    place 0 0.3
+}
+
+layer land {
+    source crackle density=keys(0:20, 0.3:240, 1:15) lo=800 hi=4200
+    events 3 11 1.6 0
+    event_q 2
+    at 0.26
+    len 0.48
+    gain 0.45
+    place 0.2 0.6
+}
+
+layer drips {
+    source bubbles density=24 lo=1000 hi=4000
+    events 8 26 1.4 0
+    at 0.32
+    len 0.42
+    gain 0.25
+    place 0.2 0.7
 }
 )wsfx" },
                 { "star_chime", "⭐ 🌟 🤩", R"wsfx(name "Star"
@@ -2322,18 +5780,29 @@ id star_chime
 emoji ⭐ 🌟 🤩
 category magic
 behavior one-shot
-description "A star lighting up."
+description "Four rising chimes with a little stardust."
 tags emoji, magic
-duration 0.8
-tail 0.9
+duration 0.9
+tail 0.8
+room size=14 t60=1.5 mix=0.3 damp=0.2
 
 layer star {
-    source modal modes="1:1.2:1, 2:0.8:0.4, 3:0.5:0.2, 4.2:0.3:0.15" pitch=86 hits=0,0.09,0.18,0.27
+    source modal modes="1:1.3:1, 2.003:0.9:0.4, 3.01:0.55:0.22, 4.2:0.3:0.15, 5.8:0.18:0.1" pitch=86 hits=0,0.1,0.2,0.3
     hit_notes 0 4 7 12
-    jitter 0 0.1
+    vary 0.25 4
+    jitter 0.002 0.12
     strike 0.3
-    ring 0.9
-    place 0 0.2
+    ring 0.8
+    place 0 0.25
+}
+
+layer dust {
+    source pings density=keys(0:20, 0.35:55, 1:4) lo=4000 hi=11000
+    events 40 240 1.8 0.3
+    at 0.15
+    len 1.3
+    gain 0.16
+    place 0 1
 }
 )wsfx" },
                 { "static", "📺 📻 📡", R"wsfx(name "Static"
@@ -2341,55 +5810,137 @@ id static
 emoji 📺 📻 📡
 category glitch
 behavior sustained
-description "A set looking for a signal."
+description "An old radio between stations."
 tags emoji, glitch
-extends transmission_static
-param duration 1.2
+duration 1.8
+
+layer hiss {
+    source noise color=white
+    bp keys(0:1800, 0.3:2600:smooth, 0.55:1500:smooth, 1:2300) q=0.35
+    flutter 14 6
+    dropout 5 6 45 0.75
+    hp 250
+    fade 8 160
+    gain 0.6
+    place 0 0.25
+}
+
+layer crackle {
+    source crackle density=150 lo=900 hi=6000
+    events 0.4 5 2.4 0.7
+    hp 300
+    drive 2
+    fade 5 200
+    gain 0.55
+    place 0 0.2
+}
+
+layer tune {
+    source osc wave=sine pitch=keys(0:96, 0.18:71:smooth, 0.3:58, 0.34:58, 0.5:88:smooth, 0.62:79:smooth, 0.8:101:smooth, 1:84:smooth)
+    fm 0.4 1
+    flutter 9 10
+    bp 1600 q=0.4
+    gain 0.16
+}
+
+layer station {
+    source voice pitch=keys(0:48, 0.1:53:smooth, 0.25:47:smooth, 0.4:51:smooth, 0.6:45:smooth, 0.8:50:smooth, 1:44) tract="620:120:1, 1250:150:0.8, 2500:220:0.5, 3300:300:0.2"
+    mouth closed="320:100:1, 1900:180:0.5, 2600:250:0.3, 3400:300:0.1" open=keys(0:0, 0.12:1, 0.22:0.1, 0.33:0.7, 0.45:0, 0.6:1, 0.72:0.2, 0.85:0.9, 1:0)
+    folds rough=0.1 breath=0.08
+    flutter 8 9
+    bp 1500 q=0.7
+    crush 5 5
+    at 0.45
+    len 0.65
+    gain 0.2
+}
+
+layer hum {
+    source osc wave=saw pitch=35
+    bp 240 q=0.6
+    gain 0.05
+}
 )wsfx" },
                 { "steam_train", "🚂", R"wsfx(name "Steam Train"
 id steam_train
 emoji 🚂
 category machines
 behavior one-shot
-description "Choo choo."
+description "A steam engine whistling as it pulls away."
 tags emoji, machines
-duration 1.9
-tail 0.5
+duration 2.8
+room size=50 t60=1.3 mix=0.22 damp=0.6
 
 layer whistle {
-    source additive pitch=keys(0:67, 0.08:69:smooth, 0.9:69, 1:67) notes=0,3,6,9 harmonics=4 rolloff=1.6
-    env keys(0:0.02, 0.1:1:smooth, 0.8:0.9, 1:0.002:exp)
-    reverb t60=1 mix=0.15
-    len 0.42
-    ring 0.3
+    source additive pitch=keys(0:64.5, 0.12:67:smooth, 0.85:67.1, 1:63.5:smooth) notes=0,3.1,7,10.1 harmonics=5 rolloff=1.5
+    wander 0.15 7
+    spread 6
+    flutter 14 3
+    env keys(0:0.02, 0.12:1:smooth, 0.8:0.9, 1:0.002:exp)
+    len 0.45
     gain 0.6
 }
 
 layer steam {
     source noise color=white
-    bp 2600 q=0.7
+    bp 2300 q=0.45
+    flutter 25 4
     env keys(0:0.02, 0.1:1:smooth, 0.8:0.9, 1:0.002:exp)
-    len 0.42
-    gain 0.22
+    len 0.47
+    gain 0.24
+    place 0 0.4
 }
 
 layer whistle_2 : whistle {
-    at 0.55
-    len 0.75
+    at 0.6
+    len 0.85
 }
 
 layer steam_2 : steam {
-    at 0.55
-    len 0.75
+    at 0.6
+    len 0.88
 }
 
 layer chuff {
     source noise color=pink
-    bp 750 q=0.7
-    pulses times=0,0.25,0.5,0.75 decay=150 attack=8
-    at 1.1
-    len 0.95
-    gain 0.4
+    bp keys(0:620, 1:820) q=0.45
+    pulses times=0,0.27,0.52,0.76 decay=290 attack=14
+    flutter 40 6
+    at 1.45
+    len 1.45
+    drive 1.6
+    gain 0.6
+    place 0 0.4
+}
+
+layer blast {
+    source noise color=brown
+    lp 260
+    pulses times=0,0.27,0.52,0.76 decay=230 attack=10
+    at 1.45
+    len 1.45
+    gain 0.55
+}
+
+layer hiss {
+    source noise color=white
+    hp 3500
+    pulses times=0,0.27,0.52,0.76 decay=340 attack=40
+    at 1.45
+    len 1.45
+    gain 0.09
+    place 0 0.7
+}
+
+layer rods {
+    source modal modes="1:0.1:1, 1.7:0.08:0.7, 2.9:0.05:0.5, 4.6:0.03:0.3" pitch=64 hits=0.12,0.39,0.63,0.88
+    hit_notes 0 -2
+    vary 0.8
+    strike 3
+    jitter 0.006 0.4
+    at 1.45
+    len 1.45
+    gain 0.2
 }
 )wsfx" },
                 { "storm_wind", "🌪", R"wsfx(name "Tornado"
@@ -2397,26 +5948,109 @@ id storm_wind
 emoji 🌪
 category nature
 behavior sustained
-description "Howling wind."
+description "A storm howling around the house."
 tags emoji, nature
-extends howling_wind
-param duration 3
+duration 3.4
+room size=14 t60=0.8 mix=0.18 damp=0.6
+
+layer rumble {
+    source noise color=brown
+    bp 130 q=0.5
+    flutter 3 8
+    fade 300 600
+    gain 0.6
+    place 0 0.9
+}
+
+layer body {
+    source noise color=pink
+    bp keys(0:350, 0.35:900:smooth, 0.55:520:smooth, 0.8:1100:smooth, 1:400:smooth) q=0.9
+    lfo smooth 2 0.4
+    flutter 6 7
+    fade 300 600
+    gain 0.7
+    place 0 0.9
+}
+
+layer howl {
+    source noise color=pink
+    bp keys(0:380, 0.3:720:smooth, 0.5:470:smooth, 0.8:860:smooth, 1:420:smooth) q=16 poles=4
+    lfo smooth 1.7 0.2
+    flutter 4 6
+    fade 400 600
+    gain 0.5
+    place -0.4 0.3
+}
+
+layer howl_2 {
+    source noise color=pink
+    bp keys(0:620, 0.25:840:smooth, 0.5:1180:smooth, 0.75:760:smooth, 1:600:smooth) q=22 poles=4
+    lfo smooth 2.6 0.2
+    flutter 5 9
+    fade 500 700
+    gain 0.28
+    place 0.5 0.3
+}
+
+layer rain {
+    source crackle density=keys(0:800, 0.35:2800, 0.55:1200, 0.8:3200, 1:900) lo=1800 hi=8000
+    events 0.8 4 2 0.1
+    flutter 4 6
+    fade 300 600
+    gain 0.3
+    place 0 1
+}
+
+layer rattle {
+    source modal modes="1:0.04:1, 1.6:0.03:0.7, 2.9:0.02:0.5" pitch=55 hits=0.3,0.325,0.36,0.38,0.42,0.76,0.785,0.8,0.84,0.86,0.9
+    vary 0.8
+    jitter 0.006 0.8
+    strike 3
+    gain 0.16
+    place 0.4 0
+}
 )wsfx" },
                 { "sweeping", "🧹", R"wsfx(name "Sweeping"
 id sweeping
 emoji 🧹
 category foley
 behavior one-shot
-description "Two strokes of a broom."
+description "Two strokes of a stiff broom."
 tags emoji, foley
-duration 1.05
+duration 1.5
+room size=7 t60=0.45 mix=0.16 damp=0.5
 
 layer bristles {
     source noise color=white
-    bp 3000 q=0.7
-    lfo smooth 24 0.3
-    pulses times=0,0.5 decay=520 attack=130
-    place 0 0.3
+    bp keys(0:1900, 0.2:3600:smooth, 0.45:2000:smooth, 0.55:1900, 0.75:3700:smooth, 1:2000:smooth) q=0.5
+    flutter 60 7
+    pulses times=0,0.5 decay=620 attack=210
+    gain 0.6
+    place 0 0.4
+}
+
+layer straws {
+    source crackle density=3200 lo=1500 hi=7500
+    events 0.8 4 1.5 0.2
+    pulses times=0,0.5 decay=560 attack=190
+    flutter 16 5
+    gain 0.7
+    place 0 0.6
+}
+
+layer dust {
+    source crackle density=300 lo=2500 hi=9000
+    events 0.8 4 1.8 0.4
+    pulses times=0.17,0.67 decay=420 attack=40
+    gain 0.25
+    place 0.3 0.6
+}
+
+layer knock {
+    source modal modes="1:0.05:1, 2.4:0.03:0.5" pitch=55 hits=0.01,0.51
+    vary 0.7
+    strike 3
+    gain 0.2
 }
 )wsfx" },
                 { "sword_draw", "🗡 🥷", R"wsfx(name "Drawing a Blade"
@@ -2424,25 +6058,52 @@ id sword_draw
 emoji 🗡 🥷
 category action
 behavior one-shot
-description "A blade leaving its sheath."
+description "A sword leaving its scabbard."
 tags emoji, action
-duration 0.7
-tail 0.6
+duration 1.1
+tail 0.35
+room size=12 t60=0.7 mix=0.12 damp=0.4
 
-layer slide {
-    source noise color=white
-    bp exp(2600,8200) q=3
-    env keys(0:0.03, 0.8:1:exp, 1:0.01:exp)
-    len 0.36
-    gain 0.6
+layer edge {
+    source crackle density=keys(0:500, 1:3600:exp) lo=1500 hi=13000
+    events 0.25 1.6 2 0.3
+    body "700:-26:150, 1500:-11:300, 2800:-1:480, 4800:0:470, 7500:-4:330, 11000:-10:190, 16000:-20:90" 1 dense=18 noise=0.12
+    bp keys(0:2400, 0.38:6500:exp) q=0.45
+    env keys(0:0.02, 0.12:0.25:smooth, 0.37:1:exp, 0.4:0.02, 1:0)
+    ring 0.3
+    fade 0.5 600
+    gain 0.85
+    place 0 0.3
 }
 
-layer ring {
-    source modal modes="1:0.7:1, 1.47:0.6:0.7, 2.13:0.45:0.6, 3.4:0.3:0.4" pitch=91
-    strike 0.5
-    at 0.31
-    ring 0.6
-    gain 0.6
+layer rasp {
+    source noise color=white
+    bp keys(0:1500, 1:4800:exp) q=0.6
+    flutter 60 9
+    env keys(0:0.05, 0.3:0.35, 0.95:1:exp, 1:0.02:exp)
+    len 0.42
+    gain 0.22
+    place 0 0.2
+}
+
+layer scabbard {
+    source crackle density=500 lo=300 hi=2500
+    events 1 6 2.4 0.4
+    body "150:-8:35, 350:0:40, 800:-2:28, 2000:-9:16, 5000:-20:9" 1 dense=8 noise=0.5
+    env keys(0:0.6, 0.5:1, 1:0.05:exp)
+    len 0.38
+    gain 0.14
+}
+
+layer free {
+    source hit body="700:-26:150, 1500:-11:300, 2800:-1:480, 4800:0:470, 7500:-4:330, 11000:-10:190, 16000:-20:90" dense=12 noise=0.06
+    vary 0.8
+    at 0.42
+    len 0.68
+    ring 0.35
+    fade 0.5 600
+    gain 0.4
+    place 0.1 0.1
 }
 )wsfx" },
                 { "swords", "⚔ 🤺", R"wsfx(name "Sword Clash"
@@ -2450,40 +6111,235 @@ id swords
 emoji ⚔ 🤺
 category action
 behavior one-shot
-description "Blades meeting."
+description "Two blades meeting and sliding apart."
 tags emoji, action
-extends sword_clash
+duration 1.3
+tail 0.2
+punch 1.5
+room size=18 t60=0.7 mix=0.12 damp=0.45
+
+layer blade {
+    source hit body="220:-24:120, 500:-11:210, 1000:-4:300, 2000:0:330, 3800:-2:290, 7000:-7:190, 11000:-14:110, 16000:-24:60" dense=16 noise=0.2 hits=0,0.012,0.034
+    fade 0.2 500
+    hit_levels 1 0.5 0.35
+    vary 0.9
+    gain 0.9
+    place -0.15 0.1
+}
+
+layer other {
+    source hit body="220:-24:120, 500:-11:210, 1000:-4:300, 2000:0:330, 3800:-2:290, 7000:-7:190, 11000:-14:110, 16000:-24:60" dense=13 noise=0.2 hits=0.002,0.02
+    fade 0.2 500
+    hit_levels 1 0.6
+    hit_notes 3.4 3.4
+    vary 0.9
+    gain 0.7
+    place 0.2 0.1
+}
+
+layer clank {
+    source hit body="150:-8:30, 350:-1:40, 800:0:36, 1800:-2:24, 4000:-5:14, 9000:-11:9" dense=9 noise=0.6
+    len 0.2
+    gain 0.45
+}
+
+layer scrape {
+    source crackle density=keys(0:900, 0.6:2600, 1:300) lo=1500 hi=11000
+    events 0.3 2 2 0.4
+    body "220:-24:120, 500:-11:210, 1000:-4:300, 2000:0:330, 3800:-2:290, 7000:-7:190, 11000:-14:110, 16000:-24:60" 1 dense=18 noise=0.2
+    bp keys(0:2200, 1:5200:exp) q=0.5
+    flutter 26 8
+    env keys(0:0.05, 0.25:0.7:smooth, 0.8:1, 1:0.02:exp)
+    at 0.08
+    len 0.36
+    ring 0.5
+    gain 0.3
+    place 0 0.35
+}
+
+layer part {
+    source hit body="220:-24:120, 500:-11:210, 1000:-4:300, 2000:0:330, 3800:-2:290, 7000:-7:190, 11000:-14:110, 16000:-24:60" dense=12 noise=0.12
+    hit_notes 5
+    at 0.45
+    len 0.85
+    ring 0.15
+    fade 0.5 450
+    gain 0.25
+    place 0.2 0
+}
 )wsfx" },
                 { "telephone", "☎ 📞", R"wsfx(name "Telephone"
 id telephone
 emoji ☎ 📞
 category machines
 behavior sustained
-description "A telephone ringing."
+description "An old bell telephone, one ring dying away."
 tags emoji, machines
-extends phone_ring
-param duration 2
+duration 2.2
+room size=6 t60=0.6 mix=0.18 damp=0.45
+
+layer bell {
+    source modal modes="1:0.5:1, 1.506:0.36:0.5, 2.74:0.28:0.7, 4.1:0.18:0.4, 5.42:0.12:0.35" pitch=86.2 hits=0,0.02165,0.04329,0.06494,0.08658,0.1082,0.1299,0.1515,0.1732,0.1948,0.2165,0.2381,0.2597,0.2814,0.303,0.3247,0.3463,0.368,0.3896,0.4113,0.4329,0.4545,0.4762,0.4978,0.5195,0.5411
+    vary 0.35 6
+    jitter 0.0008 0.25
+    strike 0.6
+    gain 0.6
+    ring 0.2
+    place -0.12 0
+}
+
+layer bell_2 {
+    source modal modes="1:0.5:1, 1.512:0.36:0.5, 2.71:0.28:0.7, 4.05:0.18:0.4, 5.4:0.12:0.35" pitch=89.4 hits=0.01082,0.03247,0.05411,0.07576,0.0974,0.119,0.1407,0.1623,0.184,0.2056,0.2273,0.2489,0.2706,0.2922,0.3139,0.3355,0.3571,0.3788,0.4004,0.4221,0.4437,0.4654,0.487,0.5087,0.5303
+    vary 0.35 6
+    jitter 0.0008 0.25
+    strike 0.6
+    gain 0.55
+    ring 0.2
+    place 0.12 0
+}
+
+layer clapper {
+    source modal modes="1:0.012:1, 1.7:0.009:0.7, 3:0.006:0.5" pitch=78 hits=0,0.02165,0.04329,0.06494,0.08658,0.1082,0.1299,0.1515,0.1732,0.1948,0.2165,0.2381,0.2597,0.2814,0.303,0.3247,0.3463,0.368,0.3896,0.4113,0.4329,0.4545,0.4762,0.4978,0.5195,0.5411,0.01082,0.03247,0.05411,0.07576,0.0974,0.119,0.1407,0.1623,0.184,0.2056,0.2273,0.2489,0.2706,0.2922,0.3139,0.3355,0.3571,0.3788,0.4004,0.4221,0.4437,0.4654,0.487,0.5087,0.5303
+    vary 0.7
+    strike 0.8
+    gain 0.2
+}
+
+layer case {
+    source modal modes="1:0.04:1, 1.6:0.03:0.7, 2.7:0.02:0.4" pitch=57 hits=0,0.02165,0.04329,0.06494,0.08658,0.1082,0.1299,0.1515,0.1732,0.1948,0.2165,0.2381,0.2597,0.2814,0.303,0.3247,0.3463,0.368,0.3896,0.4113,0.4329,0.4545,0.4762,0.4978,0.5195,0.5411,0.01082,0.03247,0.05411,0.07576,0.0974,0.119,0.1407,0.1623,0.184,0.2056,0.2273,0.2489,0.2706,0.2922,0.3139,0.3355,0.3571,0.3788,0.4004,0.4221,0.4437,0.4654,0.487,0.5087,0.5303
+    vary 0.6
+    strike 0
+    gain 0.16
+}
 )wsfx" },
                 { "thunder", "⛈ 🌩", R"wsfx(name "Thunder"
 id thunder
 emoji ⛈ 🌩
 category nature
 behavior one-shot
-description "Thunder close by."
+description "Lightning close by, then the thunder rolling away."
 tags emoji, nature
-extends thunderclap
-param duration 2.5
-param tail 1.5
+duration 3
+room size=110 t60=1.8 mix=0.4 damp=0.75
+
+layer tear {
+    source crackle density=keys(0:900, 0.2:2500, 0.5:500, 1:20:exp) lo=500 hi=7000
+    events 2 14 2 0.5
+    env keys(0:0.3, 0.15:1, 0.5:0.3:exp, 1:0.005:exp)
+    len 0.75
+    drive 1.6
+    gain 0.4
+    place 0 0.7
+}
+
+layer crack {
+    source noise color=white
+    lp exp(9000,300) poles=4
+    env keys(0:0.02, 0.01:1, 0.2:0.35:exp, 0.24:0.7, 0.45:0.15:exp, 0.5:0.35, 1:0.001:exp)
+    len 0.9
+    drive 2
+    at 0.09
+    gain 0.6
+    place 0 0.5
+}
+
+layer claps {
+    source crackle density=keys(0:26, 0.3:14, 1:5) lo=45 hi=420
+    events 90 380 1.4 0.4
+    event_q 0.7
+    env keys(0:0.6, 0.06:1, 0.4:0.5, 1:0.02:exp)
+    drive 2.2
+    at 0.08
+    len 2.9
+    gain 1
+    place 0 0.8
+}
+
+layer roll {
+    source noise color=brown
+    lp keys(0:420, 0.3:200:exp, 1:90:exp)
+    flutter 5 11
+    env keys(0:0.05, 0.05:1, 0.35:0.55, 0.7:0.3, 1:0.005:exp)
+    at 0.1
+    len 2.9
+    gain 0.9
+    place 0 0.9
+}
+
+layer sub {
+    source noise color=brown
+    lp 65
+    flutter 3 9
+    env keys(0:0.05, 0.08:1, 1:0.01:exp)
+    at 0.1
+    len 2.8
+    gain 0.5
+}
 )wsfx" },
                 { "train_passing", "🚃 🚄 🚅 🚆 🚇 🚊", R"wsfx(name "Train"
 id train_passing
 emoji 🚃 🚄 🚅 🚆 🚇 🚊
 category machines
 behavior one-shot
-description "A train going by."
+description "A train rushing past the platform."
 tags emoji, machines
-extends train_pass
-param duration 4
+duration 4
+room size=40 t60=0.9 mix=0.16 damp=0.6
+pass speed=27 distance=6 at=1.9 width=0.9 air=0.6 fall=0.55
+
+layer roar {
+    source noise color=brown
+    bp 210 q=0.4
+    flutter 7 6
+    fade 400 500
+    gain 0.9
+    place 0 0.6
+}
+
+layer rush {
+    source noise color=pink
+    bp 1200 q=0.35
+    flutter 11 5
+    fade 400 500
+    gain 0.5
+    place 0 0.7
+}
+
+layer wheels {
+    source modal modes="1:0.09:1, 1.57:0.075:0.8, 2.6:0.05:0.7, 4.2:0.035:0.5, 6.8:0.02:0.3" pitch=53 hits=0.03,0.055,0.13,0.155,0.225,0.25,0.32,0.345,0.415,0.44,0.51,0.535,0.605,0.63,0.7,0.725,0.795,0.82,0.89,0.915
+    hit_notes 0 -1
+    vary 0.7
+    jitter 0.0015 0.3
+    strike 5
+    drive 1.8
+    gain 0.75
+}
+
+layer rail {
+    source modal modes="1:0.35:1, 1.83:0.25:0.6, 2.9:0.16:0.5" pitch=91 hits=0.03,0.13,0.225,0.32,0.415,0.51,0.605,0.7,0.795,0.89
+    vary 0.9 10
+    jitter 0.002 0.5
+    strike 0.4
+    gain 0.1
+}
+
+layer squeal {
+    source osc wave=saw pitch=95.5
+    wander 0.5 6
+    bp 4200 q=3
+    flutter 8 16
+    fade 500 600
+    gain 0.05
+}
+
+layer motor {
+    source osc wave=saw pitch=lin(50,50.6)
+    wander 0.1 4
+    unison 4 14
+    bp 700 q=0.8
+    fade 400 500
+    gain 0.2
+}
 )wsfx" },
                 { "trophy", "🏆 🥇 🏅", R"wsfx(name "Trophy"
 id trophy
@@ -2493,6 +6349,7 @@ behavior one-shot
 description "Achievement unlocked."
 tags emoji, game
 extends achievement
+room size=24 t60=1.4 mix=0.24 damp=0.35
 )wsfx" },
                 { "ufo", "🛸 👽", R"wsfx(name "UFO"
 id ufo
@@ -2540,18 +6397,44 @@ id wind_chime
 emoji 🎐
 category ear_candy
 behavior one-shot
-description "A glass wind chime stirred by a summer breeze."
+description "Glass chimes in a light breeze."
 tags emoji, ear_candy
-duration 1.8
-tail 0.9
+duration 2.4
+room size=20 t60=0.8 mix=0.16 damp=0.4
 
 layer glass {
-    source modal modes="1:0.9:1, 2.42:0.5:0.4, 4.6:0.25:0.25" pitch=98 hits=0,0.13,0.2,0.52,0.6
-    hit_notes 0 0.3 0 0.2 0
-    jitter 0.01 0.6
-    strike 0.4
-    ring 0.9
-    place 0 0.4
+    source modal modes="1:1.1:1, 2.42:0.6:0.4, 4.6:0.3:0.3, 6.9:0.15:0.15" pitch=96 hits=0,0.09,0.115,0.21,0.4,0.43,0.52,0.7
+    hit_notes 0 5 9 2 7 12 5 0
+    vary 0.7 7
+    jitter 0.012 0.7
+    strike 0.3
+    ring 0.6
+    place -0.25 0.35
+}
+
+layer clink {
+    source pings density=keys(0:14, 0.5:9, 1:2) lo=3500 hi=9000
+    events 60 300 1.8 0.6
+    ring 0.3
+    gain 0.22
+    place 0.2 0.8
+}
+
+layer strings {
+    source crackle density=40 lo=2500 hi=7000
+    events 1 4 1.8 0.5
+    fade 100 500
+    gain 0.03
+    place 0 0.7
+}
+
+layer breeze {
+    source noise color=pink
+    bp keys(0:350, 0.4:700:smooth, 1:300) q=0.6
+    flutter 2.5 7
+    fade 300 700
+    gain 0.045
+    place 0 1
 }
 )wsfx" },
                 { "wolf_howl", "🐺", R"wsfx(name "Howl"
@@ -2559,17 +6442,37 @@ id wolf_howl
 emoji 🐺
 category nature
 behavior one-shot
-description "A wolf, far away."
+description "A wolf across the valley."
 tags emoji, nature
-duration 2.3
-tail 1
+duration 2.7
+room size=90 t60=2.1 mix=0.42 damp=0.6
 
 layer voice {
-    source formant vowel=keys(0:4, 0.35:3:smooth, 1:4) pitch=keys(0:56, 0.22:68:smooth, 0.6:67.4:smooth, 0.75:65, 1:58:smooth) breath=0.1
-    lp 2200
-    env keys(0:0.02, 0.2:1:smooth, 0.7:0.8, 1:0.003:exp)
-    reverb t60=1.8 mix=0.3
-    ring 1
+    source voice pitch=keys(0:58, 0.12:64:smooth, 0.24:70.5:smooth, 0.6:70, 0.75:68.6:smooth, 1:60:smooth) tract="560:200:1, 1050:220:0.28, 1900:300:0.1, 2900:400:0.04"
+    mouth closed="350:120:1, 900:200:0.1, 1900:300:0.03" open=keys(0:0, 0.25:1:smooth, 0.75:0.9, 1:0.1:smooth)
+    folds rough=keys(0:0.2, 0.15:0.03, 0.9:0.04, 1:0.25) growl=keys(0:0.3, 0.12:0) breath=0.08 bright=2600
+    wander 0.35 4.5
+    flutter 6 2
+    env keys(0:0.02, 0.2:0.9:smooth, 0.5:1, 0.75:0.7, 1:0.002:exp)
+}
+
+layer pack : voice {
+    source voice pitch=keys(0:55, 0.2:63:smooth, 0.4:66.6:smooth, 0.8:65.8, 1:58:smooth) tract="520:200:1, 1000:220:0.2, 1800:300:0.06"
+    wander 0.4 4
+    at 1
+    len 1.6
+    gain 0.1
+    place 0.6 0
+    send 3
+}
+
+layer wind {
+    source noise color=pink
+    bp 450 q=0.7
+    flutter 1.5 8
+    fade 300 600
+    gain 0.03
+    place 0 1
 }
 )wsfx" },
                 { "wrong", "❌ ✖ 🚫 ⛔ 🙅", R"wsfx(name "Wrong"
@@ -2586,10 +6489,54 @@ id zip_it
 emoji 🤐
 category foley
 behavior one-shot
-description "Lips sealed."
+description "A zip pulled shut."
 tags emoji, foley
-extends zipper
-param duration 0.5
+duration 0.62
+room size=3 t60=0.25 mix=0.12 damp=0.4
+
+layer teeth {
+    source modal modes="1:0.014:1, 1.6:0.011:0.8, 2.7:0.008:0.6, 4.2:0.005:0.4" pitch=91 hits=0
+    strike 1
+    len 0.02
+    gain 0.001
+}
+
+layer zip {
+    source noise color=white
+    bp exp(2300,5600) q=1.3
+    pulses rate=keys(0:70, 0.3:190:smooth, 0.8:310, 1:240) decay=8 attack=0.4 jitter=0.12
+    env keys(0:0.05, 0.12:0.7:smooth, 0.8:1, 1:0.02:exp)
+    len 0.48
+    gain 0.8
+    place 0 0.15
+}
+
+layer metal {
+    source crackle density=1700 lo=3500 hi=9500
+    events 0.8 3 1 0
+    event_q 6
+    env keys(0:0.05, 0.15:0.7:smooth, 0.85:1, 1:0.02:exp)
+    len 0.48
+    gain 0.4
+    place 0 0.2
+}
+
+layer cloth {
+    source noise color=pink
+    bp exp(500,900) q=0.8
+    flutter 30 6
+    env keys(0:0.05, 0.2:1:smooth, 1:0.02:exp)
+    len 0.48
+    gain 0.22
+}
+
+layer stop {
+    source modal modes="1:0.03:1, 1.7:0.025:0.8, 2.9:0.015:0.5" pitch=88
+    strike 1.5
+    at 0.475
+    len 0.08
+    gain 0.55
+}
 )wsfx" },
             };
         }

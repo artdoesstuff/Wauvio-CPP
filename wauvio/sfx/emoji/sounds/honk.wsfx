@@ -3,18 +3,58 @@ id honk
 emoji 🤡
 category cartoon
 behavior one-shot
-description "Honk honk."
+description "Two squeezes of a rubber horn."
 tags emoji, cartoon
-duration 0.62
+duration 0.85
+room size=8 t60=0.35 mix=0.1 damp=0.5
 
-layer honk {
-    source osc wave=pulse pitch=keys(0:55, 0.15:58:smooth, 0.8:57.5, 1:53) pw=0.22
-    bp 950 q=1.6
-    env keys(0:0.02, 0.1:1:smooth, 0.75:0.8, 1:0.001:exp)
-    len 0.2
+layer squeeze {
+    source noise color=pink
+    bp keys(0:600, 1:1400:exp) q=1
+    flutter 45 9
+    pulses times=0,0.4 decay=60 attack=15
+    len 0.6
+    gain 0.05
 }
 
-layer honk_2 : honk {
-    at 0.29
-    len 0.3
+layer honk {
+    source voice pitch=keys(0:54, 0.08:60:smooth, 0.2:61.6:smooth, 0.7:61, 0.88:59.5:smooth, 1:52:smooth)
+    pulse 0.32
+    say 0 "520:120:1, 1150:180:0.5, 2100:300:0.15"
+    say 0.2 "720:110:1, 1380:150:0.95, 2150:240:0.6, 3150:350:0.4, 4500:550:0.16"
+    say 0.8 "680:110:1, 1300:150:0.85, 2100:240:0.45, 3050:350:0.25, 4400:550:0.08"
+    say 1 "480:120:1, 1050:180:0.3, 2000:300:0.05"
+    folds rough=0.05 growl=keys(0:0.4, 0.12:0.04, 0.85:0.06, 1:0.5) breath=0.07 bright=11000
+    harsh keys(0:0.6, 0.12:0.06, 0.85:0.08, 1:0.6)
+    drive 1.4
+    env keys(0:0.02, 0.1:0.9:smooth, 0.3:1, 0.75:0.75, 0.9:0.25:smooth, 1:0.002:exp)
+    at 0.02
+    len 0.24
+    gain 0.85
+    variation 1
+}
+
+layer honk_2 {
+    source voice pitch=keys(0:53.6, 0.08:59.6:smooth, 0.2:61.2:smooth, 0.7:60.6, 0.88:59.1:smooth, 1:51.6:smooth)
+    pulse 0.32
+    say 0 "520:120:1, 1150:180:0.5, 2100:300:0.15"
+    say 0.2 "720:110:1, 1380:150:0.95, 2150:240:0.6, 3150:350:0.4, 4500:550:0.16"
+    say 0.8 "680:110:1, 1300:150:0.85, 2100:240:0.45, 3050:350:0.25, 4400:550:0.08"
+    say 1 "480:120:1, 1050:180:0.3, 2000:300:0.05"
+    folds rough=0.05 growl=keys(0:0.4, 0.12:0.04, 0.85:0.06, 1:0.5) breath=0.07 bright=11000
+    harsh keys(0:0.6, 0.12:0.06, 0.85:0.08, 1:0.6)
+    drive 1.4
+    env keys(0:0.02, 0.1:0.9:smooth, 0.3:1, 0.75:0.75, 0.9:0.25:smooth, 1:0.002:exp)
+    at 0.38
+    len 0.34
+    gain 1
+    variation 3
+}
+
+layer refill {
+    source noise color=pink
+    bp 1500 q=1.8
+    flutter 40 9
+    pulses times=0.28,0.76 decay=110 attack=35
+    gain 0.05
 }

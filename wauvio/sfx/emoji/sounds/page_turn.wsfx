@@ -3,23 +3,57 @@ id page_turn
 emoji 📖 📄 📃 📜 📰 📚
 category foley
 behavior one-shot
-description "A page turning."
+description "Turning the page of a big book."
 tags emoji, foley
-duration 0.55
+duration 0.85
+room size=5 t60=0.3 mix=0.12 damp=0.5
+
+layer lift {
+    source crackle density=keys(0:300, 0.5:1600, 1:200) lo=2200 hi=9500
+    events 0.8 4 1.6 0.4
+    env keys(0:0.05, 0.6:1:smooth, 1:0.05:exp)
+    len 0.2
+    gain 0.4
+    place 0.3 0.3
+}
 
 layer swish {
     source noise color=white
-    bp keys(0:1500, 0.45:4800:exp, 1:2300:exp) q=0.9
-    trem 34 0.45
-    env keys(0:0.02, 0.4:1:smooth, 1:0.001:exp)
-    gain 0.8
+    bp keys(0:1300, 0.45:3800:exp, 1:1500:exp) q=0.6
+    flutter 32 9
+    env keys(0:0.01, 0.42:1:smooth, 1:0.003:exp)
+    at 0.1
+    len 0.42
+    gain 0.75
+    place 0 0.4
 }
 
-layer settle {
+layer flex {
+    source crackle density=keys(0:200, 0.4:1500, 1:80) lo=1100 hi=5000
+    events 2 9 1.6 0.5
+    env keys(0:0.05, 0.4:1:smooth, 1:0.02:exp)
+    at 0.1
+    len 0.45
+    gain 0.55
+    place 0 0.5
+}
+
+layer land {
     source noise color=pink
-    bp 1100 q=0.8
-    env ar(0.15,1,0.001)
-    at 0.4
-    len 0.13
-    gain 0.45
+    bp 850 q=0.6
+    env ar(0.12,1,0.002)
+    at 0.49
+    len 0.14
+    gain 0.5
+    place -0.3 0
+}
+
+layer smooth {
+    source crackle density=keys(0:900, 1:60) lo=2500 hi=9000
+    events 0.8 3.5 1.8 0.3
+    env decay(0.01)
+    at 0.5
+    len 0.32
+    gain 0.3
+    place -0.35 0.3
 }

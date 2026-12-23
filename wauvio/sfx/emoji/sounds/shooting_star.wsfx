@@ -5,23 +5,42 @@ category magic
 behavior one-shot
 description "A star falling across the sky."
 tags emoji, magic
-duration 1.3
-tail 0.7
+duration 1.6
+tail 0.3
+room size=60 t60=2 mix=0.36 damp=0.3
 
 layer trail {
-    source grain grain=bell density=keys(0:60, 1:14) size=70 pitch=98
-    grain_pitch lin(8,-16)
+    source grain grain=bell density=keys(0:70, 1:14) size=80 pitch=98
+    grain_pitch lin(9,-17)
     scatter 1.5 0.2
     env keys(0:0.05, 0.12:1:smooth, 1:0.01:exp)
-    reverb t60=1.2 mix=0.3
-    ring 0.7
+    ring 0.3
     place 0 0.8
-    gain 0.8
+    gain 0.6
+}
+
+layer glitter {
+    source pings density=keys(0:30, 0.2:90, 1:8) lo=3000 hi=10500
+    events 40 280 1.7 0.2
+    env keys(0:0.1, 0.15:1:smooth, 1:0.1:exp)
+    ring 0.2
+    gain 0.45
+    place 0 1
 }
 
 layer air {
     source noise color=white
-    bp exp(9000,2200) q=1.6
+    bp exp(8500,1500) q=0.9
+    flutter 14 5
     env keys(0:0.02, 0.15:1:smooth, 1:0.002:exp)
-    gain 0.2
+    gain 0.16
+    place 0 0.5
+}
+
+layer head {
+    source osc wave=sine pitch=keys(0:106, 1:82:smooth)
+    wander 0.3 10
+    flutter 18 6
+    env keys(0:0.02, 0.12:1:smooth, 1:0.002:exp)
+    gain 0.08
 }

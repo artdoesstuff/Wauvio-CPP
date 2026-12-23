@@ -3,15 +3,42 @@ id elephant
 emoji 🐘
 category nature
 behavior one-shot
-description "A trumpet from the trunk."
+description "An elephant trumpeting."
 tags emoji, nature
-duration 1.1
+duration 2
+room size=45 t60=0.9 mix=0.13 damp=0.65
 
 layer trumpet {
-    source osc wave=saw pitch=keys(0:60, 0.18:72:smooth, 0.5:74:smooth, 1:66:smooth)
-    unison 3 30
-    trem 29 0.5
-    drive 3
-    bp keys(0:900, 0.3:2200:smooth, 1:1100) q=0.8
-    env keys(0:0.02, 0.15:1:smooth, 0.7:0.8, 1:0.003:exp)
+    source voice pitch=keys(0:57, 0.09:59.5:smooth, 0.12:74:smooth, 0.17:78:smooth, 0.3:76.4:smooth, 0.42:77.6:smooth, 0.6:76:smooth, 0.8:73:smooth, 0.92:68:smooth, 1:58:smooth)
+    pulse 0.4
+    say 0 "420:200:1, 980:300:0.5, 1900:450:0.15, 3000:700:0.05"
+    say 0.15 "620:260:0.7, 1400:330:1.1, 2050:400:1.3, 3100:650:1.2, 4700:1000:0.8"
+    say 0.55 "680:260:0.9, 1250:330:1.1, 1950:400:1, 3000:650:0.9, 4600:1000:0.5"
+    say 0.85 "560:240:1, 1450:350:0.7, 2400:450:0.25, 3300:700:0.1"
+    say 1 "420:200:1, 1000:300:0.3, 2200:500:0.05, 3000:700:0.02"
+    folds rough=keys(0:0.6, 0.15:0.2, 0.6:0.25, 1:0.7) growl=keys(0:0.6, 0.13:0.3, 0.25:0.08, 0.6:0.2, 0.85:0.4, 1:0.7) breath=keys(0:0.4, 0.15:0.16, 0.7:0.2, 1:0.55) bright=keys(0:3500, 0.15:12000:smooth, 0.7:8000, 1:2500)
+    harsh keys(0:0.8, 0.14:0.45, 0.3:0.22, 0.55:0.4, 0.8:0.6, 1:0.9)
+    wander 0.8 7
+    comb 96 0.45 0.3
+    drive 1.6
+    flutter 16 4
+    env keys(0:0.03, 0.08:0.2:smooth, 0.16:0.7:smooth, 0.38:1:smooth, 0.65:0.85, 0.85:0.3:smooth, 1:0.003:exp)
+}
+
+layer spit {
+    source noise color=white
+    bp keys(0:900, 0.15:2100:smooth, 0.6:1700, 1:800) q=0.7
+    flutter 55 11
+    env keys(0:0.05, 0.15:0.9:smooth, 0.4:1, 0.7:0.7, 1:0.003:exp)
+    gain 0.13
+    place 0 0.25
+}
+
+layer chest {
+    source voice pitch=keys(0:31, 0.3:34, 1:29) tract="110:70:1, 240:110:0.7, 480:200:0.25"
+    pulse 0.5
+    folds rough=0.6 growl=0.4 breath=0.2 bright=1500
+    harsh 0.4
+    env keys(0:0.1, 0.12:0.7:smooth, 0.3:0.4, 0.8:0.6:smooth, 1:0.003:exp)
+    gain 0.16
 }

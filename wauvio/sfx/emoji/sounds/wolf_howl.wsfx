@@ -3,15 +3,35 @@ id wolf_howl
 emoji 🐺
 category nature
 behavior one-shot
-description "A wolf, far away."
+description "A wolf across the valley."
 tags emoji, nature
-duration 2.3
-tail 1
+duration 2.7
+room size=90 t60=2.1 mix=0.42 damp=0.6
 
 layer voice {
-    source formant vowel=keys(0:4, 0.35:3:smooth, 1:4) pitch=keys(0:56, 0.22:68:smooth, 0.6:67.4:smooth, 0.75:65, 1:58:smooth) breath=0.1
-    lp 2200
-    env keys(0:0.02, 0.2:1:smooth, 0.7:0.8, 1:0.003:exp)
-    reverb t60=1.8 mix=0.3
-    ring 1
+    source voice pitch=keys(0:58, 0.12:64:smooth, 0.24:70.5:smooth, 0.6:70, 0.75:68.6:smooth, 1:60:smooth) tract="560:200:1, 1050:220:0.28, 1900:300:0.1, 2900:400:0.04"
+    mouth closed="350:120:1, 900:200:0.1, 1900:300:0.03" open=keys(0:0, 0.25:1:smooth, 0.75:0.9, 1:0.1:smooth)
+    folds rough=keys(0:0.2, 0.15:0.03, 0.9:0.04, 1:0.25) growl=keys(0:0.3, 0.12:0) breath=0.08 bright=2600
+    wander 0.35 4.5
+    flutter 6 2
+    env keys(0:0.02, 0.2:0.9:smooth, 0.5:1, 0.75:0.7, 1:0.002:exp)
+}
+
+layer pack : voice {
+    source voice pitch=keys(0:55, 0.2:63:smooth, 0.4:66.6:smooth, 0.8:65.8, 1:58:smooth) tract="520:200:1, 1000:220:0.2, 1800:300:0.06"
+    wander 0.4 4
+    at 1
+    len 1.6
+    gain 0.1
+    place 0.6 0
+    send 3
+}
+
+layer wind {
+    source noise color=pink
+    bp 450 q=0.7
+    flutter 1.5 8
+    fade 300 600
+    gain 0.03
+    place 0 1
 }

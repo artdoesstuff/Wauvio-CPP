@@ -3,28 +3,83 @@ id crunch
 emoji 🍎 🍏 🍪 🥕 🍟 🥨 🍘 🥒
 category foley
 behavior one-shot
-description "One crisp bite, and a second crunch."
+description "A big bite of an apple, then chewing."
 tags emoji, foley
-duration 0.6
+duration 1.4
+punch 1.5
+room size=3 t60=0.15 mix=0.03 damp=0.6
 
-layer bite {
-    source noise color=dust density=keys(0:2600, 0.4:1400, 1:200:exp)
-    bp 2100 q=0.7
-    env keys(0:0.4, 0.12:1, 1:0.01:exp)
-    len 0.2
+layer crack_1 {
+    source hit body="150:-14:8, 350:-8:9, 800:-2:9, 1600:0:8, 3200:-1:7, 6500:-3:6, 12000:-9:5" noise=1 hits=0,0.076,0.0902,0.0989,0.1951,0.2204,0.2334,0.2658,0.2936,0.5096,0.5254,0.5599,0.6713,0.7409,0.8558
+    hit_levels 0.8 0.1485 0.1981 0.5797 0.2585 0.3403 0.6227 0.0865 0.0751 0.7997 0.6731 0.1323 0.0827 0.4256 0.4845
+    jitter 0 0.2
+    vary 0.9
+    at 0
+    len 0.37
+    gain 1
+    place 0 0.12
+    variation 5
 }
 
-layer jaw {
-    source noise color=brown
-    lp 600
-    env ar(0.1,1,0.01)
-    len 0.12
-    gain 0.5
-}
-
-layer chew : bite {
-    bp 1500 q=0.8
-    at 0.33
-    len 0.24
+layer crumble_1 {
+    source crackle density=keys(0:400, 0.2:2600, 0.7:1400, 1:100) lo=900 hi=8000
+    events 0.6 4 2.2 0.35
+    event_q 0.5
+    flutter 28 8
+    env keys(0:0.3, 0.25:1:smooth, 0.7:0.6, 1:0.01:exp)
+    at 0
+    len 0.36
     gain 0.55
+    place 0 0.2
+    variation 5
+}
+
+layer crack_2 {
+    source hit body="120:-6:12, 300:-2:12, 700:0:11, 1500:-4:9, 3000:-10:7, 6000:-18:6" noise=1 hits=0,0.0502,0.101,0.1733,0.3487,0.4908,0.7081,0.7611
+    hit_levels 0.8 0.5269 0.09 0.4267 0.1467 0.6785 0.3013 0.1058
+    jitter 0 0.2
+    vary 0.9
+    at 0.58
+    len 0.25
+    gain 0.5
+    place 0 0.12
+    variation 6
+}
+
+layer crumble_2 {
+    source crackle density=keys(0:400, 0.2:2600, 0.7:1400, 1:100) lo=500 hi=3500
+    events 0.6 4 2.2 0.35
+    event_q 0.5
+    flutter 28 8
+    env keys(0:0.3, 0.25:1:smooth, 0.7:0.6, 1:0.01:exp)
+    at 0.58
+    len 0.24
+    gain 0.28
+    place 0 0.2
+    variation 6
+}
+
+layer crack_3 {
+    source hit body="120:-6:12, 300:-2:12, 700:0:11, 1500:-4:9, 3000:-10:7, 6000:-18:6" noise=1 hits=0,0.0736,0.1568,0.1981,0.4563,0.4992,0.5819,0.6849
+    hit_levels 0.8 0.1032 0.6066 0.0897 0.0219 0.1493 0.2519 0.0271
+    jitter 0 0.2
+    vary 0.9
+    at 0.98
+    len 0.25
+    gain 0.42
+    place 0 0.12
+    variation 7
+}
+
+layer crumble_3 {
+    source crackle density=keys(0:400, 0.2:2600, 0.7:1400, 1:100) lo=500 hi=3000
+    events 0.6 4 2.2 0.35
+    event_q 0.5
+    flutter 28 8
+    env keys(0:0.3, 0.25:1:smooth, 0.7:0.6, 1:0.01:exp)
+    at 0.98
+    len 0.24
+    gain 0.23
+    place 0 0.2
+    variation 7
 }

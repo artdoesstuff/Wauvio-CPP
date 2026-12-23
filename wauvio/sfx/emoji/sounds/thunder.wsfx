@@ -3,8 +3,61 @@ id thunder
 emoji ⛈ 🌩
 category nature
 behavior one-shot
-description "Thunder close by."
+description "Lightning close by, then the thunder rolling away."
 tags emoji, nature
-extends thunderclap
-param duration 2.5
-param tail 1.5
+duration 3
+room size=110 t60=1.8 mix=0.4 damp=0.75
+
+layer tear {
+    source crackle density=keys(0:900, 0.2:2500, 0.5:500, 1:20:exp) lo=500 hi=7000
+    events 2 14 2 0.5
+    env keys(0:0.3, 0.15:1, 0.5:0.3:exp, 1:0.005:exp)
+    len 0.75
+    drive 1.6
+    gain 0.4
+    place 0 0.7
+}
+
+layer crack {
+    source noise color=white
+    lp exp(9000,300) poles=4
+    env keys(0:0.02, 0.01:1, 0.2:0.35:exp, 0.24:0.7, 0.45:0.15:exp, 0.5:0.35, 1:0.001:exp)
+    len 0.9
+    drive 2
+    at 0.09
+    gain 0.6
+    place 0 0.5
+}
+
+layer claps {
+    source crackle density=keys(0:26, 0.3:14, 1:5) lo=45 hi=420
+    events 90 380 1.4 0.4
+    event_q 0.7
+    env keys(0:0.6, 0.06:1, 0.4:0.5, 1:0.02:exp)
+    drive 2.2
+    at 0.08
+    len 2.9
+    gain 1
+    place 0 0.8
+}
+
+layer roll {
+    source noise color=brown
+    lp keys(0:420, 0.3:200:exp, 1:90:exp)
+    flutter 5 11
+    env keys(0:0.05, 0.05:1, 0.35:0.55, 0.7:0.3, 1:0.005:exp)
+    at 0.1
+    len 2.9
+    gain 0.9
+    place 0 0.9
+}
+
+layer sub {
+    source noise color=brown
+    lp 65
+    flutter 3 9
+    env keys(0:0.05, 0.08:1, 1:0.01:exp)
+    at 0.1
+    len 2.8
+    gain 0.5
+}

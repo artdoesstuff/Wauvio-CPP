@@ -3,58 +3,51 @@ id rimshot
 emoji 🥁
 category percussion
 behavior one-shot
-description "The drum hit after a joke."
+description "Ba dum tss."
 tags emoji, percussion
-duration 1.5
-tail 0.3
+duration 1.9
+room size=8 t60=0.4 mix=0.12 damp=0.45
 
-layer drum_1 {
-    source osc wave=sine pitch=pitch_hz(230,165,exp)
-    env ar(0.01,1,0.001)
-    len 0.16
-    gain 0.8
+layer snare {
+    source hit body="170:-3:75, 330:-2:62, 700:-8:48, 1500:-8:55, 3000:-4:70, 6000:-3:68, 10000:-7:52, 15000:-15:35" dense=10 noise=0.75
+    strike 0.15
+    len 0.4
+    gain 0.75
+    place -0.1 0.1
 }
 
-layer wires_1 {
-    source noise color=white
-    bp 2600 q=0.6
-    env ar(0.01,1,0.001)
-    len 0.13
-    gain 0.5
-}
-
-layer drum_2 {
-    source osc wave=sine pitch=pitch_hz(150,88,exp)
-    env ar(0.01,1,0.001)
+layer tom {
+    source hit body="85:-1:210, 150:0:170, 270:-7:110, 550:-14:60, 1200:-16:30, 3000:-19:16, 8000:-30:8" dense=4 noise=0.15
+    strike 0.6
     at 0.17
-    len 0.25
-    gain 0.95
+    len 0.5
+    gain 0.85
+    place 0.25 0
 }
 
 layer kick {
-    source osc wave=sine pitch=pitch_hz(120,48,exp)
-    env ar(0.01,1,0.001)
-    at 0.46
-    len 0.2
-    gain 0.9
+    source hit body="45:-4:120, 70:0:130, 120:-6:80, 300:-16:35, 1000:-20:15, 3500:-18:9, 8000:-30:5" dense=3 noise=0.3
+    strike 0.8
+    at 0.47
+    len 0.4
+    gain 0.7
 }
 
 layer cymbal {
-    source noise color=white
-    hp 5200
-    env keys(0:1, 0.12:0.45:exp, 1:0.001:exp)
-    at 0.46
-    len 1.2
-    gain 0.6
-    place 0 0.6
+    source hit body="280:-26:160, 700:-15:300, 1600:-9:430, 3200:-3:480, 6000:0:430, 10000:-2:330, 16000:-9:180" dense=30 noise=0.35
+    strike 0.1
+    at 0.47
+    len 1.43
+    fade 0.2 900
+    gain 0.65
+    place -0.2 0.35
 }
 
-layer shine {
-    source osc wave=square pitch=68
-    stack 1 1.34 1.81 2.27 2.93 3.61
-    hp 6000
-    env decay(0.001)
-    at 0.46
-    len 0.8
-    gain 0.2
+layer rattle {
+    source hit body="1500:-6:40, 3500:0:60, 8000:-4:50, 14000:-14:30" dense=12 noise=0.95 hits=0,0.75
+    hit_levels 0.7 1
+    strike 6
+    at 0.19
+    len 0.4
+    gain 0.05
 }

@@ -3,21 +3,34 @@ id fanfare
 emoji 🎺 👑 🎖
 category game
 behavior one-shot
-description "Ta-ta-ta-taaa, in C."
+description "Two trumpets in a throne room."
 tags emoji, game
-duration 1.35
-tail 0.4
+duration 1.5
+room size=28 t60=1.5 mix=0.3 damp=0.4
 
 layer ta {
-    source osc wave=saw pitch=67
-    unison 3 7
-    lp keys(0:900, 0.2:4200:exp, 1:1600:exp) q=0.9
-    env keys(0:0.02, 0.1:1:smooth, 0.75:0.8, 1:0.001:exp)
-    len 0.13
-    gain 0.6
+    source additive pitch=keys(0:66.4, 0.15:67.05:smooth, 1:67) notes=0 harmonics=18 rolloff=0.45
+    wander 0.08 9
+    lp keys(0:700, 0.18:5200:exp, 0.7:3200, 1:1200:exp) q=0.8
+    env keys(0:0.02, 0.09:1:smooth, 0.3:0.8, 0.8:0.75, 1:0.001:exp)
+    len 0.135
+    gain 0.5
+    place -0.15 0
+}
+
+layer lip {
+    source noise color=pink
+    bp 1500 q=0.7
+    env ar(0.15,1,0.002)
+    len 0.04
+    gain 0.06
 }
 
 layer ta_2 : ta {
+    at 0.16
+}
+
+layer lip_2 : lip {
     at 0.16
 }
 
@@ -25,26 +38,42 @@ layer ta_3 : ta {
     at 0.32
 }
 
+layer lip_3 : lip {
+    at 0.32
+}
+
 layer taa {
-    source osc wave=saw pitch=72
-    unison 3 8
-    lp keys(0:900, 0.08:4800:exp, 1:1500:exp) q=0.9
-    env keys(0:0.02, 0.04:1:smooth, 0.7:0.8, 1:0.001:exp)
-    reverb t60=0.9 mix=0.15
+    source additive pitch=keys(0:71.3, 0.05:72.05:smooth, 0.4:72, 0.5:72.1:smooth, 0.58:71.9:smooth, 0.66:72.12:smooth, 0.74:71.88:smooth, 0.82:72.1:smooth, 1:71.9) notes=0 harmonics=18 rolloff=0.42
+    wander 0.07 7
+    lp keys(0:800, 0.07:5800:exp, 0.3:4200, 0.7:4800, 1:1200:exp) q=0.8
+    flutter 9 1
+    env keys(0:0.02, 0.035:1:smooth, 0.15:0.8, 0.75:0.85, 1:0.001:exp)
     at 0.48
-    len 0.85
-    ring 0.4
-    gain 0.6
+    len 0.95
+    gain 0.55
+    place -0.15 0
 }
 
 layer taa_low : taa {
-    source osc wave=saw pitch=64
-    unison 3 8
-    gain 0.4
+    source additive pitch=keys(0:63.4, 0.05:64.04:smooth, 1:64) notes=0 harmonics=20 rolloff=0.45
+    wander 0.09 6
+    gain 0.36
+    place 0.25 0
 }
 
 layer taa_mid : taa {
-    source osc wave=saw pitch=67
-    unison 3 8
-    gain 0.4
+    source additive pitch=keys(0:66.4, 0.05:67.04:smooth, 1:67) notes=0 harmonics=20 rolloff=0.45
+    wander 0.09 8
+    gain 0.36
+    place 0.4 0
+}
+
+layer breath {
+    source noise color=pink
+    bp 2200 q=0.5
+    flutter 12 4
+    env keys(0:0.02, 0.05:1:smooth, 0.8:0.6, 1:0.002:exp)
+    at 0.48
+    len 0.95
+    gain 0.025
 }

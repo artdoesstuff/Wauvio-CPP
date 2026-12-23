@@ -3,8 +3,60 @@ id rainfall
 emoji 🌧 ☔ ☂ 🌦
 category nature
 behavior sustained
-description "Steady rain."
+description "Rain on leaves and pavement, with fat drops close by."
 tags emoji, nature
-extends light_rain
-param duration 3
-param density 0.55
+duration 3
+room size=16 t60=0.4 mix=0.14 damp=0.6
+
+layer rain {
+    source crackle density=1500 lo=1800 hi=9000
+    events 0.8 3.5 1.8 0
+    flutter 2 3
+    fade 250 500
+    place 0 1
+}
+
+layer sheet {
+    source noise color=pink
+    bp 2600 q=0.4
+    flutter 1.6 3
+    fade 300 600
+    gain 0.09
+    place 0 1
+}
+
+layer patter {
+    source crackle density=75 lo=700 hi=3200
+    events 3 12 2.2 0
+    event_q 2.5
+    fade 150 400
+    gain 0.42
+    place 0 1
+}
+
+layer puddle {
+    source bubbles density=26 lo=600 hi=3000
+    events 10 45 1.8 0.1
+    rise 0.6
+    fade 150 400
+    gain 0.3
+    place 0 0.9
+}
+
+layer close {
+    source crackle density=9 lo=350 hi=1500
+    events 8 26 1.2 0
+    event_q 1.2
+    fade 100 400
+    gain 0.3
+    place 0 0.7
+}
+
+layer far {
+    source noise color=brown
+    bp 320 q=0.5
+    flutter 1 4
+    fade 300 600
+    gain 0.08
+    place 0 1
+}

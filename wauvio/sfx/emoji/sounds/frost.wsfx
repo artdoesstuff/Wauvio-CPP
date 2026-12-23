@@ -3,8 +3,48 @@ id frost
 emoji ❄ 🧊 ⛄ ☃ 🥶
 category magic
 behavior one-shot
-description "Ice forming."
+description "Ice creaking and splitting."
 tags emoji, magic
-extends ice_crystal
-param duration 1
-param tail 0.8
+duration 1.2
+tail 0.4
+room size=20 t60=1.6 mix=0.3 damp=0.3
+
+layer split {
+    source crackle density=keys(0:700, 0.12:120, 0.4:260, 1:15:exp) lo=1200 hi=8000
+    events 1.5 9 2.2 0.6
+    event_q 3
+    drive 2.5
+    env keys(0:1, 0.15:0.5, 0.4:0.7, 1:0.03:exp)
+    gain 0.6
+    place 0 0.7
+}
+
+layer ring {
+    source modal modes="1:0.5:1, 1.71:0.4:0.6, 2.63:0.3:0.5, 3.89:0.2:0.4, 5.4:0.12:0.3" pitch=88 hits=0,0.13,0.34,0.42,0.66
+    hit_notes 0 5 -2 8 3
+    vary 0.9 9
+    jitter 0.01 0.6
+    strike 0.4
+    ring 0.4
+    gain 0.6
+    place 0 0.5
+}
+
+layer crystals {
+    source pings density=keys(0:50, 0.4:32, 1:8) lo=3000 hi=9500
+    events 40 260 2 0.4
+    ring 0.3
+    gain 0.3
+    place 0 1
+}
+
+layer creak {
+    source osc wave=saw pitch=keys(0:40, 0.4:47:smooth, 1:35:smooth)
+    wander 3 14
+    bp keys(0:900, 0.4:1700:smooth, 1:700) q=3
+    flutter 25 12
+    env keys(0:0.02, 0.3:1:smooth, 1:0.003:exp)
+    at 0.1
+    len 0.7
+    gain 0.16
+}

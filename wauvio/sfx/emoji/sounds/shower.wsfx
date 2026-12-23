@@ -3,22 +3,49 @@ id shower
 emoji 🚿 🛁 🧼
 category foley
 behavior sustained
-description "Water from a shower head."
+description "A shower running in a tiled bathroom."
 tags emoji, foley
-duration 2
+duration 2.4
+room size=3.5 t60=0.75 mix=0.34 damp=0.25
 
 layer spray {
-    source noise color=white
-    bp 3900 q=0.5
-    lfo smooth 7 0.15
-    env keys(0:0.02, 0.1:1:smooth, 0.88:0.9, 1:0.01:exp)
+    source crackle density=3500 lo=2200 hi=10000
+    events 0.5 2.2 1.6 0
+    flutter 4 2
+    env keys(0:0.02, 0.08:1:smooth, 0.88:0.9, 1:0.01:exp)
     place 0 0.8
 }
 
-layer patter {
-    source noise color=dust density=350
-    bp 1500 q=0.9
-    env keys(0:0.02, 0.15:1:smooth, 0.88:0.9, 1:0.01:exp)
-    place 0 0.8
-    gain 0.4
+layer stream {
+    source noise color=pink
+    bp 3400 q=0.45
+    flutter 7 3
+    env keys(0:0.02, 0.1:1:smooth, 0.88:0.9, 1:0.01:exp)
+    gain 0.2
+    place 0 0.7
+}
+
+layer floor {
+    source crackle density=260 lo=500 hi=2400
+    events 3 12 2 0.2
+    event_q 1.6
+    env keys(0:0.01, 0.16:1:smooth, 0.9:0.9, 1:0.02:exp)
+    gain 0.5
+    place 0 0.9
+}
+
+layer drain {
+    source bubbles density=45 lo=250 hi=1200
+    events 18 60 2 0.4
+    env keys(0:0.001, 0.3:0.5:smooth, 0.9:1, 1:0.1:exp)
+    gain 0.2
+    place 0.3 0.4
+}
+
+layer tap {
+    source noise color=pink
+    bp 620 q=3
+    flutter 11 4
+    env keys(0:0.2, 0.06:1, 0.15:0.4:exp, 0.9:0.3, 1:0.01:exp)
+    gain 0.12
 }

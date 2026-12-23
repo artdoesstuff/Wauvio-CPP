@@ -5,4 +5,33 @@ category vocal
 behavior one-shot
 description "A sharp breath in."
 tags emoji, vocal
-extends synthetic_gasp
+duration 0.7
+room size=4 t60=0.3 mix=0.1 damp=0.5
+
+layer air {
+    source voice pitch=60 tract="560:200:0.7, 1350:200:1, 2500:300:1, 3500:400:0.7, 5200:900:0.45"
+    mouth closed="400:200:0.7, 1700:250:1, 2500:300:0.8, 3400:400:0.5, 5000:900:0.3" open=keys(0:0, 0.6:1:smooth)
+    folds rough=0.3 growl=0 breath=1 bright=8000
+    hp 350
+    flutter 26 5
+    env keys(0:0.01, 0.3:0.6:smooth, 0.62:1, 0.8:0.3:exp, 1:0.002:exp)
+    len 0.5
+}
+
+layer voiced {
+    source voice pitch=keys(0:66, 0.6:75:smooth, 1:72) tract="600:150:1, 1400:180:0.6, 2600:280:0.35, 3600:400:0.15"
+    folds rough=0.5 growl=0.3 breath=0.5 bright=4000
+    env keys(0:0.01, 0.4:0.6:smooth, 0.65:1, 1:0.002:exp)
+    at 0.05
+    len 0.38
+    gain 0.2
+}
+
+layer catch {
+    source noise color=pink
+    bp 1200 q=1
+    env ar(0.05,1,0.001)
+    at 0.45
+    len 0.04
+    gain 0.12
+}

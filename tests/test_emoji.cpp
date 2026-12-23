@@ -162,6 +162,93 @@ namespace {
         CHECK(!sfx::wsfx::parse("name x\nlayer a : nosuch {\n}", wp, &err) && err.find("nosuch") != std::string::npos);
     }
 
+    // The layer lines and recipe lines behind the natural sounds.
+    sfx::Rendered cook(const std::string& body) {
+        sfx::wsfx::WsfxPreset wp;
+        std::string err;
+        CHECK(sfx::wsfx::parse("name x\n" + body, wp, &err) && wp.warnings.empty());
+        if (!err.empty()) std::printf("%s\n", err.c_str());
+        sfx::RenderSettings rs;
+        rs.sample_rate = 22050;
+        return sfx::Effect(sfx::wsfx::to_preset(wp, &sfx::builtin_registry())).render(rs);
+    }
+    double energy(const Buffer& b, double from = 0.0, double to = 100.0) {
+        double e = 0;
+        for (size_t i = static_cast<size_t>(from * 22050); i < std::min(b.size(), static_cast<size_t>(to * 22050)); ++i) e += static_cast<double>(b[i]) * b[i];
+        return e;
+    }
+    double crossings(const Buffer& b, double from, double to) {      // per second, upwards
+        size_t n = 0;
+        for (size_t i = static_cast<size_t>(from * 22050) + 1; i < static_cast<size_t>(to * 22050); ++i) n += b[i - 1] < 0 && b[i] >= 0;
+        return static_cast<double>(n) / (to - from);
+    }
+
+    void natural_sources() {
+        for (const std::string source : { "source crackle density=200 lo=800 hi=5000\n events min=2 max=9 contrast=2 clump=0.5\n event_q 3", "source bubbles density=60 lo=400 hi=3000\n rise 0.5",
+                                          "source pings density=40 lo=2000 hi=9000\n events 30 200", "source motor rate=exp(40,160) cylinders=6 uneven=0.4 air=0.3\n wander 0.5 6",
+                                          "source voice pitch=keys(0:60, 0.5:70:smooth, 1:58) tract=\"800:100:1, 1500:150:0.7\"\n mouth closed=\"400:100:1, 1200:200:0.3\" open=lin(0,1)\n folds rough=0.4 growl=0.3 breath=0.3 bright=5000",
+                                          "source voice pitch=60\n say 0 \"400:100:1\"\n say 1 \"900:120:1, 1600:150:0.8\"\n pulse 0.5\n harsh 0.4",
+                                          "source hit body=\"200:-6:60, 1000:0:40, 6000:-12:10\" dense=10 noise=0.4 hits=0,0.3,0.6\n hit_levels 1 0.5\n vary 1",
+                                          "source noise\n body \"300:0:60, 3000:-6:30\"" }) {
+            const std::string text = "duration 0.6\nlayer a {\n " + source + "\n flutter 8 6\n place 0 1\n}\n";
+            const auto a = cook(text), b = cook(text), other = cook("seed 2\n" + text);
+            CHECK(!a.stats().silent && a.stats().peak < 1.0 && std::fabs(a.stats().dc) < 0.01);
+            CHECK(a.left == b.left && a.right == b.right && a.left != other.left && a.left != a.right);
+        }
+        const auto sparse = cook("duration 1\nlayer a {\n source crackle density=keys(0:0, 0.5:0, 0.51:400, 1:400)\n}");
+        CHECK(energy(sparse.left, 0.0, 0.45) < 1e-6 && energy(sparse.left, 0.55, 1.0) > 0.1);             // follows its density
+        const auto high = cook("duration 0.5\nlayer a {\n source pings density=200 lo=5000 hi=6000\n}"), low = cook("duration 0.5\nlayer a {\n source pings density=200 lo=300 hi=400\n}");
+        CHECK(crossings(high.left, 0.1, 0.5) > 4.0 * crossings(low.left, 0.1, 0.5));
+        const auto voice = cook("duration 0.5\nlayer a {\n source voice pitch=69 tract=\"440:60:1\"\n folds rough=0 breath=0\n}");
+        CHECK(near(crossings(voice.left, 0.1, 0.4), 440.0, 15.0));
+        sfx::wsfx::WsfxPreset wp;
+        CHECK(sfx::wsfx::parse("name x\nlayer a {\n source voice pitch=60\n}", wp));                     // a voice needs a throat, or `say` lines
+        bool refused = false; try { sfx::render(wp.recipe); } catch (const sfx::Error&) { refused = true; }
+        CHECK(refused);
+
+        // The mouth opens: the low resonance fades out and the high one takes over.
+        const auto opening = cook("duration 1\nlayer a {\n source voice pitch=45\n folds rough=0 breath=0\n say 0 \"300:60:1\"\n say 1 \"3000:200:1\"\n}");
+        CHECK(crossings(opening.left, 0.8, 0.95) > 3.0 * crossings(opening.left, 0.05, 0.2));
+
+        // An object rings as long as its body says, and the second blow is as strong as asked.
+        const std::string blow = "duration 1\nlayer a {\n source hit body=\"500:0:MS, 2000:0:MS\" hits=0,0.5 noise=NOISE\n hit_levels 1 0.25\n jitter 0 0\n vary 0\n}";
+        for (const std::string noise : { "0", "1" }) {
+            auto body = [&](const std::string& ms) { std::string t = blow; for (size_t at; (at = t.find("MS")) != std::string::npos;) t.replace(at, 2, ms); t.replace(t.find("NOISE"), 5, noise); return cook(t); };
+            const auto dull = body("20"), ringing = body("200");
+            CHECK(energy(dull.left, 0.2, 0.45) < 0.01 * energy(ringing.left, 0.2, 0.45));
+            const double ratio = energy(dull.left, 0.5, 0.7) / energy(dull.left, 0.0, 0.2);
+            CHECK(ratio > 0.03 && ratio < 0.12);                                                      // a quarter of the level
+        }
+        for (const std::string bad : { "", "500:0", "500:0:20, 400:0:20", "500:0:0" })
+            CHECK(!sfx::wsfx::parse("name x\nlayer a {\n source hit body=\"" + bad + "\"\n}", wp));
+    }
+
+    void rooms_and_movement() {
+        const std::string tone = "duration 1\nlayer a {\n source osc wave=sine pitch=81\n len 0.2\n}\n";
+        const auto dry = cook(tone), room = cook("room size=10 t60=1 mix=0.4 damp=0.3\n" + tone);
+        CHECK(energy(dry.left, 0.25) < 1e-6 && energy(room.left, 0.25) > 1e-3 && room.left != room.right);
+        CHECK(room.seconds() > dry.seconds() + 0.9 && energy(room.left, 1.7) < 0.01 * energy(room.left, 0.25));
+        const auto far = cook("room size=10 t60=1 mix=0.4 damp=0.3\nduration 1\nlayer a {\n source osc wave=sine pitch=81\n len 0.2\n send 0\n}\n");
+        CHECK(energy(far.left, 0.25) < 1e-6);
+
+        const std::string hum = "duration 2\nlayer a {\n source osc wave=sine pitch=81\n}\n";
+        const auto pass = cook("pass speed=30 distance=5 at=1\n" + hum);
+        CHECK(energy(pass.left, 0.2, 0.7) > 3.0 * energy(pass.right, 0.2, 0.7) && energy(pass.right, 1.3, 1.8) > 3.0 * energy(pass.left, 1.3, 1.8));
+        CHECK(energy(pass.left, 0.9, 1.1) > 3.0 * energy(pass.left, 0.2, 0.4));
+        CHECK(near(crossings(pass.left, 0.2, 0.6), 880.0 * 343.0 / 313.0, 15.0) && near(crossings(pass.right, 1.4, 1.8), 880.0 * 343.0 / 373.0, 15.0));
+
+        const std::string knock = "duration 0.5\nlayer a {\n source modal modes=wood pitch=60\n}\n";
+        CHECK(cook("punch 3\n" + knock).stats().rms > 1.2 * cook(knock).stats().rms);
+        const auto plain = cook("extends coin\n"), placed = cook("extends coin\nroom size=8 t60=0.6 mix=0.2\n");
+        CHECK(placed.seconds() > plain.seconds() + 0.5);
+
+        sfx::wsfx::WsfxPreset wp;
+        CHECK(sfx::wsfx::parse("name x\nextends coin\nroom size=8 t60=0.6 mix=0.2\npass speed=9 distance=3 at=0.5\npunch 2", wp));
+        const std::string saved = sfx::wsfx::to_text(wp);
+        CHECK(sfx::wsfx::parse(saved, wp) && wp.recipe.room.size == 8.0 && wp.recipe.pass.distance == 3.0 && wp.recipe.punch == 2.0 && sfx::wsfx::to_text(wp) == saved);
+        CHECK(sfx::wsfx::parse("name x\nroom sise=4\npass 20\nlayer a {\n source noise\n}", wp) && wp.warnings.size() == 2);
+    }
+
     void ends_up_in_the_mix() {
         const Score s = parse("tempo 120\ntrack p : Piano gain=0.5 {\n C4/4 📸 r/2 📸\n}");
         const auto pack = render_stems(s, { 22050 });
@@ -184,6 +271,8 @@ int main() {
     survives_saving();
     every_sound_works();
     your_own_wsfx();
+    natural_sources();
+    rooms_and_movement();
     ends_up_in_the_mix();
     return finish();
 }

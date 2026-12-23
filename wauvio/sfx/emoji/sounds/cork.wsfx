@@ -3,29 +3,83 @@ id cork
 emoji 🍾
 category foley
 behavior one-shot
-description "A cork leaving the bottle, then the fizz."
+description "A champagne cork, then the fizz."
 tags emoji, foley
-duration 1.2
+duration 1.7
+punch 2.2
+room size=8 t60=0.55 mix=0.2 damp=0.45
+
+layer twist {
+    source noise color=pink
+    bp exp(900,1700) q=2
+    flutter 45 9
+    env keys(0:0.05, 0.85:1:exp, 1:0.1)
+    len 0.09
+    gain 0.12
+}
 
 layer pop {
-    source osc wave=sine pitch=pitch_hz(330,820,exp)
-    env ar(0.05,1,0.001)
-    len 0.05
+    source osc wave=sine pitch=keys(0:55, 0.35:63:smooth, 1:67:smooth)
+    env ar(0.06,1,0.001)
+    at 0.088
+    len 0.085
+    gain 0.9
+}
+
+layer neck {
+    source modal modes="1:0.05:1, 2.1:0.03:0.6, 3.4:0.02:0.4" pitch=70
+    strike 1.5
+    at 0.088
+    len 0.08
+    gain 0.4
 }
 
 layer snap {
-    source noise color=pink
-    bp 1300 q=0.9
+    source noise color=white
+    bp 2100 q=0.5
     env ar(0.01,1,0.001)
-    len 0.05
-    gain 0.7
+    at 0.088
+    len 0.03
+    gain 0.6
+}
+
+layer gush {
+    source noise color=white
+    bp keys(0:3200, 1:5500) q=0.5
+    flutter 20 6
+    env keys(0:0.02, 0.1:1:smooth, 0.4:0.35:exp, 1:0.003:exp)
+    at 0.12
+    len 1.1
+    gain 0.2
+    place 0 0.4
 }
 
 layer fizz {
-    source noise color=dust density=exp(1800,250)
-    hp 4200
-    env keys(0:0.1, 0.1:1:smooth, 1:0.01:exp)
-    at 0.07
-    gain 0.5
+    source crackle density=keys(0:600, 0.15:5500, 1:900) lo=3500 hi=13000
+    events 0.4 1.8 1.8 0
+    env keys(0:0.05, 0.12:1:smooth, 0.5:0.45, 1:0.02:exp)
+    at 0.12
+    gain 0.3
+    place 0 0.7
+}
+
+layer foam {
+    source bubbles density=keys(0:20, 0.2:160, 1:40) lo=900 hi=4500
+    events 4 16 1.8 0.3
+    rise 0.5
+    env keys(0:0.05, 0.2:1:smooth, 1:0.05:exp)
+    at 0.14
+    gain 0.22
     place 0 0.6
+}
+
+layer cap {
+    source modal modes="1:0.035:1, 1.8:0.025:0.7, 3:0.016:0.4" pitch=74 hits=0,0.4,0.62,0.74
+    vary 0.9
+    strike 1.5
+    at 0.72
+    len 0.42
+    gain 0.1
+    place 0.6 0
+    send 2
 }
