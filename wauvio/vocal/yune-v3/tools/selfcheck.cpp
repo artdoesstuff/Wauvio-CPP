@@ -601,6 +601,30 @@ int main() {
         }
     }
 
+    // ---- V3.10: noise_blend ----
+    {
+        auto sing = [](float noise) {
+            VoiceProfile yune; make_voice("yune", yune);
+            Singer s(yune); s.noise_blend(noise);
+            s.note_sec(52, 0.3, "お"); s.note_sec(64, 0.3, "に"); s.note_sec(76, 0.3, "す"); s.note_sec(88, 0.4, "<whisper>あ"); s.note_sec(90, 0.3, "い");
+            return s;
+        };
+        const Buffer off = sing(0.f).render(), full = sing(1.f).render();
+        float peak = 0.f; for (float v : full) peak = std::max(peak, std::fabs(v));
+        CHECK(finite(full) && peak < 1.f && !same(full, off), "V3.10 noise_blend changes the sound and stays in range");
+        VoiceProfile yune; make_voice("yune", yune);
+        CHECK(yune.style.noise_blend == 0.f, "V3.10 noise_blend is off by default");
+
+        Singer s = sing(0.7f);
+        const Buffer whole = s.render();
+        VoiceStream vs = s.stream(); Buffer chunked; float tmp[13];
+        while (const size_t n = vs.read(tmp, 13)) chunked.insert(chunked.end(), tmp, tmp + n);
+        CHECK(same(whole, chunked), "V3.10 noise_blend streams identically");
+
+        VoiceProfile vp, vp2 = default_profile(); vp.style.noise_blend = 0.7f;
+        CHECK(profile_from_text(profile_to_text(vp), vp2) && std::fabs(vp2.style.noise_blend - 0.7f) < 1e-3f, "V3.10 noise_blend survives .wvc round trip");
+    }
+
     // ---- source: no NaN/inf at extreme pitches ----
     for (int midi : { 40, 60, 84, 96 }) {
         Singer s; s.note_sec(midi, 0.5, "あ");
