@@ -1,7 +1,7 @@
 #pragma once
 
 #include "common.hpp"
-#include "../ext/watermark.hpp"
+#include "watermark.hpp"
 
 namespace wauvio {
     // =============================================================================

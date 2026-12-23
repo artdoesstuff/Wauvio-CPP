@@ -1,15 +1,26 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>What’s new (v2.16.1) · Wauvio Docs</title><meta name="description" content="Changes in Wauvio 2.16.1 (more realistic emoji sounds), 2.16.0 (more realistic instruments, emoji sound effects in scores, Yune 3.10), 2.15.1 (sing a hummed tune with Yune), 2.15.0 (bug fixes and performance), 2.14.0–2.14.2 (audio analysis &amp; MIR, real-time streaming engine, sidechain/tempo-sync FX, WAV sampler/slicer, .wscore expressive upgrades, and .wscore &lt;-&gt; .mvp/.mid interoperability) and earlier updates.">
+<title>What’s new (v2.16.2) · Wauvio Docs</title><meta name="description" content="Changes in Wauvio 2.16.2 (stronger audio watermark), 2.16.1 (more realistic emoji sounds), 2.16.0 (more realistic instruments, emoji sound effects in scores, Yune 3.10), 2.15.1 (sing a hummed tune with Yune), 2.15.0 (bug fixes and performance), 2.14.0–2.14.2 (audio analysis &amp; MIR, real-time streaming engine, sidechain/tempo-sync FX, WAV sampler/slicer, .wscore expressive upgrades, and .wscore &lt;-&gt; .mvp/.mid interoperability) and earlier updates.">
 <script>try{var t=localStorage.getItem("wauvio-docs:theme");if(t)document.documentElement.setAttribute("data-theme",t)}catch(e){}</script>
 <link rel="stylesheet" href="style.css"></head><body>
 <div class="layout">
 <nav class="side" id="sidebar" aria-label="Documentation"><noscript><a href="index.html">Documentation index</a></noscript></nav>
-<main><div class="content"><div class="crumbs">Overview</div><h1>What’s new in Wauvio 2.16.1</h1>
+<main><div class="content"><div class="crumbs">Overview</div><h1>What’s new in Wauvio 2.16.2</h1>
 
+<p><strong>Wauvio 2.16.2</strong> gives exports a watermark that hides better in the music and is much harder to lose. The music itself is made exactly as in 2.16.1.</p>
+
+<h2 id="v2-16-2">New in 2.16.2</h2>
+<table><thead><tr><th>Area</th><th>Change</th><th>Docs</th></tr></thead><tbody>
+<tr><td><strong>Stronger watermark</strong></td><td>The mark now covers about 0.5–8.8 kHz, follows what the music can hide, and drops just before sharp notes. In tests it could still be read after MP3, AAC and Opus, where the old one was often lost. <strong>Wauvio 2.16.1 and older cannot read it</strong>; <code>EmbedConfig::legacy_layout</code> writes the old mark. Files with the old mark are still read.</td><td></td></tr>
+<tr><td><strong>Finding a known track</strong></td><td>Save <code>known_mark(cfg)</code> for each export and pass the list as <code>VerifyConfig::known</code>: <code>verify()</code> can then name a track from audio too damaged to decode. Give each track its own creator ID. If a file was marked twice, <code>VerifyResult::marks</code> lists both.</td><td></td></tr>
+<tr><td><strong>Changed speed or pitch</strong></td><td><code>VerifyConfig::speed_search</code> also looks for marks in audio that was sped up, slowed down or shifted in pitch. It is off by default because it takes longer.</td><td></td></tr>
+<tr><td><strong>Private keys</strong></td><td>With a private key, the whole mark now depends on it, including the pattern used to find it. The default key is public, so marks made with it can still be removed on purpose.</td><td></td></tr>
+<tr><td><strong><code>wauvio/core/watermark.hpp</code></strong></td><td>The watermark moved from <code>wauvio/ext</code> to <code>wauvio/core</code>. The old path still works.</td><td></td></tr>
+</tbody></table>
+
+<h2 id="v2-16-1">Wauvio 2.16.1</h2>
 <p><strong>Wauvio 2.16.1</strong> makes the emoji sounds deeper and more realistic. Only sound effects change: instruments, vocals and the built-in SFX presets sound as they did in 2.16.0.</p>
 
-<h2 id="v2-16-1">New in 2.16.1</h2>
 <table><thead><tr><th>Area</th><th>Change</th><th>Docs</th></tr></thead><tbody>
 <tr><td><strong>Emoji sounds</strong></td><td>Almost all of them were rebuilt: animals have a throat and a mouth that moves, water, fire and gravel are made of thousands of small events, vehicles pass by, and struck objects ring like real ones. 🐴 and 🦄 now whinny, 🐷 🐖 🐽 🐗 are new, and there are now 129 sounds. <strong>Scores with emojis sound different.</strong></td><td><a href="score.html#emoji">Score DSL (.wscore)</a></td></tr>
 <tr><td><strong><code>.wsfx</code> sources</strong></td><td>Added <code>crackle</code>, <code>bubbles</code>, <code>pings</code>, <code>voice</code>, <code>motor</code> and <code>hit</code>, with <code>events</code>, <code>mouth</code>, <code>say</code>, <code>folds</code>, <code>harsh</code>, <code>vary</code>, <code>flutter</code>, <code>body</code> and more to shape them.</td><td><a href="presets.html#natural">Presets</a></td></tr>
@@ -190,4 +201,4 @@
 
 <div class="pager"><a href="tools.html"><small>Previous</small>Tools</a><a class="r" href="guide-concepts.html"><small>Next</small>Concepts for beginners</a></div></div><aside class="toc" id="toc" aria-label="On this page"></aside></main>
 </div>
-<script src="nav.js?v=2.16.1"></script></body></html>
+<script src="nav.js?v=2.16.2"></script></body></html>

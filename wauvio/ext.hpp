@@ -25,5 +25,5 @@
 #include "ext/genre/genre_registry.hpp"
 #include "ext/genre/wgp_format.hpp"
 
-#include "ext/watermark.hpp"
+#include "core/watermark.hpp"
 #include "ext/files.hpp"

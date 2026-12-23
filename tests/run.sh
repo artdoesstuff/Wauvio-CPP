@@ -21,7 +21,7 @@ each() { xargs -P "$JOBS" -I{} bash -c "$1"; }
 versions() {
     echo "== versions"
     local v bad=0
-    v=$(sed -nE 's/.*kDefaultEngineVersion = pack_engine_version\(([0-9]+)u, ([0-9]+)u, ([0-9]+)u\).*/\1.\2.\3/p' wauvio/ext/watermark.hpp)
+    v=$(sed -nE 's/.*kDefaultEngineVersion = pack_engine_version\(([0-9]+)u, ([0-9]+)u, ([0-9]+)u\).*/\1.\2.\3/p' wauvio/core/watermark.hpp)
     # file | text around the version; every place that names the current version
     while IFS='|' read -r file text; do
         grep -qF -- "${text//@/$v}" "$file" || { echo "FAILED $file: expected \"${text//@/$v}\""; bad=1; }

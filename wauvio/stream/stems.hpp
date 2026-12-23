@@ -3,7 +3,7 @@
 #include "../core/common.hpp"
 #include "../ext/core/core.hpp"
 #include "../ext/core/render.hpp"
-#include "../ext/watermark.hpp"
+#include "../core/watermark.hpp"
 #include "../fx/mixer/mixer.hpp"
 
 #include <algorithm>
