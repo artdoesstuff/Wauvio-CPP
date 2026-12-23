@@ -7,11 +7,24 @@
 <nav class="side" id="sidebar" aria-label="Documentation"><noscript><a href="./">Documentation index</a></noscript></nav>
 <main><div class="content"><div class="crumbs">Compose engine (wauvio/compose)</div><h1>Composer, sections and songs</h1>
 
-<p>Header <code>compose/arrangement/song.hpp</code>. The <code>Composer</code> is a fluent builder around <code>ComposeConfig</code>; <code>compose()</code> returns a <code>ComposedSong</code>.</p><div class="tryit"><strong>See it in action:</strong> <a href="guide-compose#compose_02_composer">The Composer</a> &middot; <a href="guide-compose#compose_03_sections">Song structure</a></div>
-<h2>Composer</h2><table><thead><tr><th>Method</th><th>Meaning</th></tr></thead><tbody><tr><td><code>key(root, scale)</code>, <code>tempo(bpm)</code>, <code>meter(n, d)</code></td><td>Musical basics (defaults: C major, 120 BPM, 4/4)</td></tr><tr><td><code>mood(Mood)</code></td><td>Chooses default instruments, drum pattern and feel (see below)</td></tr><tr><td><code>genre(name, strength = 0.7)</code></td><td>Looks up a <a href="ext-genre">genre</a> (any name or alias) and restyles the instruments at that strength</td></tr><tr><td><code>progression(ChordProgression | name)</code>, <code>motif(Motif | name)</code></td><td>Use a built-in (by name) or your own; <code>use_wcp(bank, prog, motif)</code> takes both from a <a href="compose-wcp">.wcp bank</a></td></tr><tr><td><code>accompaniment(pattern)</code>, <code>bass_pattern(pattern)</code>, <code>drum_pattern(pattern)</code></td><td>Pattern choices (enums below). Drums default to <code>Auto</code> (from the mood; waltz for 3 beats per bar)</td></tr><tr><td><code>add_section(SectionSpec)</code>, <code>clear_sections()</code></td><td>Define the song structure</td></tr><tr><td><code>quick_draft(bars = 8)</code></td><td>One short section instead of a full song</td></tr><tr><td><code>lead_instrument</code>, <code>chord_instrument</code>, <code>bass_instrument</code>, <code>counter_instrument</code>, <code>drum_kit</code></td><td>Override the mood’s instruments (shared pointers)</td></tr><tr><td><code>seed(n)</code></td><td>Everything random derives from it (default 42)</td></tr><tr><td><code>compose()</code></td><td>Generate the <code>ComposedSong</code> (const; the Composer can be reused)</td></tr></tbody></table>
+<p>Header <code>compose/arrangement/song.hpp</code>. The <code>Composer</code> is a fluent builder around <code>ComposeConfig</code>; <code>compose()</code> returns a <code>ComposedSong</code>.</p><div class="tryit"><strong>See it in action:</strong> <a href="guide-compose#compose_02_composer">The Composer</a> &middot; <a href="guide-compose#compose_03_sections">Song structure</a> &middot; <a href="guide-compose#compose_06_hum_to_song">A song from a hummed tune</a></div>
+<h2>Composer</h2><table><thead><tr><th>Method</th><th>Meaning</th></tr></thead><tbody><tr><td><code>key(root, scale)</code>, <code>tempo(bpm)</code>, <code>meter(n, d)</code></td><td>Musical basics (defaults: C major, 120 BPM, 4/4)</td></tr><tr><td><code>mood(Mood)</code></td><td>Chooses default instruments, drum pattern and feel (see below)</td></tr><tr><td><code>genre(name, strength = 0.7)</code></td><td>Looks up a <a href="ext-genre">genre</a> (any name or alias) and restyles the instruments at that strength</td></tr><tr><td><code>progression(ChordProgression | name)</code>, <code>motif(Motif | name)</code></td><td>Use a built-in (by name) or your own; <code>use_wcp(bank, prog, motif)</code> takes both from a <a href="compose-wcp">.wcp bank</a></td></tr><tr><td><code>accompaniment(pattern)</code>, <code>bass_pattern(pattern)</code>, <code>drum_pattern(pattern)</code></td><td>Pattern choices (enums below). Drums default to <code>Auto</code> (from the mood; waltz for 3 beats per bar)</td></tr><tr><td><code>tune(HumTune | HumTake)</code>, <code>chords(text)</code>, <code>lead_plays_tune(bool)</code></td><td>Build the song around <a href="#tune">a hummed tune</a>, with chords by name</td></tr><tr><td><code>add_section(SectionSpec)</code>, <code>clear_sections()</code></td><td>Define the song structure</td></tr><tr><td><code>quick_draft(bars = 8)</code></td><td>One short section instead of a full song</td></tr><tr><td><code>lead_instrument</code>, <code>chord_instrument</code>, <code>bass_instrument</code>, <code>counter_instrument</code>, <code>drum_kit</code></td><td>Override the mood’s instruments (shared pointers)</td></tr><tr><td><code>seed(n)</code></td><td>Everything random derives from it (default 42)</td></tr><tr><td><code>compose()</code></td><td>Generate the <code>ComposedSong</code> (const; the Composer can be reused)</td></tr></tbody></table>
 <p>Shortcuts: <code>compose_draft(root, scale, bpm, mood, bars, seed)</code> and <code>compose_from_wcp(path, prog, motif, mood, seed)</code>.</p>
 <h2>Sections</h2>
-<p>A <code>SectionSpec</code> has <code>role</code> (<code>SectionRole</code>: Intro, Verse, PreChorus, Chorus, Bridge, Breakdown, Outro), <code>name</code>, <code>bars</code> (4), <code>energy</code> 0–1 (0.6; busier and louder when higher), its own <code>progression</code> and <code>motif</code>, and switches <code>enable_melody</code>, <code>enable_chords</code>, <code>enable_bass</code>, <code>enable_drums</code> (all true) and <code>enable_counter</code> (false). If you add none, the default structure is six sections of four bars: Intro (chords and bass), Verse 1, Chorus 1 (with countermelody), Verse 2, Chorus 2, Outro. With <code>quick_draft(n)</code> it is one “Draft” section of <code>n</code> bars at energy 0.75.</p>
+<p>A <code>SectionSpec</code> has <code>role</code> (<code>SectionRole</code>: Intro, Verse, PreChorus, Chorus, Bridge, Breakdown, Outro), <code>name</code>, <code>bars</code> (4), <code>energy</code> 0–1 (0.6; busier and louder when higher), its own <code>progression</code> and <code>motif</code>, and switches <code>enable_melody</code>, <code>enable_chords</code>, <code>enable_bass</code>, <code>enable_drums</code> (all true) and <code>enable_counter</code> (false); <code>use_tune</code> (true) matters only with a <a href="#tune">tune</a>. If you add none, the default structure is six sections of four bars: Intro (chords and bass), Verse 1, Chorus 1 (with countermelody), Verse 2, Chorus 2, Outro. With <code>quick_draft(n)</code> it is one “Draft” section of <code>n</code> bars at energy 0.75.</p>
+<h2 id="tune">A song around a hummed tune</h2>
+<p>Header <code>compose/tune/tune.hpp</code>. <code>Composer::tune()</code> takes a melody instead of writing one, and builds the band around it. See <a href="guide-compose#compose_06_hum_to_song">example 6</a>.</p>
+<pre><code>auto hum  = analyze::transcribe_hum(recording, sample_rate);
+auto song = Composer().tune(hum).mood(Mood::Chill).compose();
+std::cout &lt;&lt; chords_to_text(song.config.progression, song.config.key, song.config.meter);   // C | Am | F:2 G:2 | C</code></pre>
+<ul>
+<li><code>read_tune(take, TuneOptions)</code> → <code>HumTune</code>: finds tempo, meter (4/4 or 3/4), bar lines, pickup and key, and moves each note to the nearest fitting sixteenth. A hum has no drummer, so some tunes can be heard in more than one way: set <code>bpm</code>, <code>beats_per_bar</code>, <code>pickup</code> or <code>key</code> if it chose another one than you meant. Notes between two pitches go to the one in the key (<code>snap_to_key</code>). Triplets are not recognised.</li>
+<li><code>harmonize(tune, HarmonizeOptions)</code> → <code>ChordProgression</code>: chords that contain the notes that matter, lead into each other and come home at the end. <code>richness</code> 0–1 adds sevenths and ninths where the melody leaves room; <code>beats_per_chord</code> sets the shortest chord. The Composer calls it if you give no progression, with a richness that suits the mood.</li>
+<li><code>chords_to_text(progression, key, meter)</code> and <code>chords_from_text(text, key, meter)</code> write and read chords by name, such as <code>C | Am | F:2 G7/B:2 | C</code>. The number is a length in beats; without it a chord lasts a bar. <code>Composer::chords(text)</code> uses them; call it after <code>tune()</code>.</li>
+<li><code>tune()</code> sets key, tempo and meter. <code>tempo()</code> and <code>key()</code> afterwards change the speed and transpose the melody and its chords together.</li>
+<li>The default structure is Intro, Verse, Chorus, Break (develops your tune), Last chorus, Outro; tunes over 12 bars skip the break and the last chorus. In your own sections, <code>use_tune = false</code> gives a melody made from the tune’s opening. The mood also picks the accompaniment and bass patterns unless you set them.</li>
+<li><code>lead_plays_tune(false)</code> leaves the melody to a singer. <code>on_beat(take, tune, downbeat_sec)</code> moves the recording onto the beat for <a href="vocal-tools#sing_hum"><code>sing_hum()</code></a>, keeping its slides and dynamics.</li>
+</ul>
 <h2>Patterns</h2><table><thead><tr><th>Enum</th><th>Values</th></tr></thead><tbody><tr><td><code>AccompanimentPattern</code></td><td>Pad, BlockChords, ArpUp, ArpDown, ArpBounce (default), Alberti, PulseEighths, OffbeatSkank</td></tr><tr><td><code>BassPattern</code></td><td>RootWhole, RootFifth (default), OctaveBounce, DrivingEighths, Walking, Syncopated</td></tr><tr><td><code>DrumPattern</code></td><td>Auto (default), None, PopRock, FourOnFloor, HalfTime, Breakbeat, Waltz, JazzSwing, Bossa, LoFi</td></tr></tbody></table>
 <h2 id="moods">Moods</h2>
 <p><code>Mood</code> = Bright, Melancholic, Epic, Chill, Energetic, Jazzy, Ambient, Retro. Each picks a default palette (any instrument you set yourself is kept):</p><table><thead><tr><th>Mood</th><th>Lead</th><th>Chords</th><th>Bass</th><th>Counter</th><th>Drum kit</th><th>Default drums</th></tr></thead><tbody><tr><td>Bright</td><td><code>AcousticGrandPiano</code></td><td><code>ElectricPiano</code></td><td><code>BassGuitar</code></td><td><code>StringEnsemble</code></td><td><code>StudioKit</code></td><td><code>PopRock</code></td></tr><tr><td>Melancholic</td><td><code>FeltPiano</code></td><td><code>ChamberStrings</code></td><td><code>FretlessBass</code></td><td><code>SoloCello</code></td><td><code>LoFiKit</code></td><td><code>HalfTime</code></td></tr><tr><td>Epic</td><td><code>FrenchHorn</code></td><td><code>FullStringSection</code></td><td><code>LowBrassSection</code></td><td><code>SoloViolin</code></td><td><code>OrchestralPercussionKit</code></td><td><code>HalfTime</code></td></tr><tr><td>Chill</td><td><code>RhodesMarkI</code></td><td><code>WarmPad</code></td><td><code>SubBass</code></td><td><code>Flute</code></td><td><code>LoFiKit</code></td><td><code>LoFi</code></td></tr><tr><td>Energetic</td><td><code>SynthLead</code></td><td><code>PolySynth</code></td><td><code>SynthBass</code></td><td><code>ArpeggioSynth</code></td><td><code>Kit909</code></td><td><code>FourOnFloor</code></td></tr><tr><td>Jazzy</td><td><code>TenorSaxophone</code></td><td><code>RhodesMarkII</code></td><td><code>UprightBassPluck</code></td><td><code>Vibraphone</code></td><td><code>JazzKit</code></td><td><code>JazzSwing</code></td></tr><tr><td>Ambient</td><td><code>Celesta</code></td><td><code>GlassPad</code></td><td><code>SubBass</code></td><td><code>Harp</code></td><td><code>LoFiKit</code></td><td><code>None</code></td></tr><tr><td>Retro</td><td><code>ChiptuneLead</code></td><td><code>SquareLead</code></td><td><code>ChiptuneBass</code></td><td><code>Pluck</code></td><td><code>Kit808</code></td><td><code>PopRock</code></td></tr></tbody></table>
@@ -93,7 +106,8 @@ inline const char* section_role_name(SectionRole r) noexcept
     bool             enable_chords  = true;
     bool             enable_bass    = true;
     bool             enable_drums   = true;
-    bool             enable_counter = false;</code></pre>
+    bool             enable_counter = false;
+    bool             use_tune       = true;</code></pre>
 <h4 id="wauvio-compose-arrangement-song-hpp-wauvio-compose-composeconfig"><span class="ns">wauvio::compose::</span>struct ComposeConfig</h4>
 <pre><code>struct ComposeConfig
     Key         key            { PitchClass::C, ScaleType::Major };
@@ -107,6 +121,10 @@ inline const char* section_role_name(SectionRole r) noexcept
     ChordProgression progression;
     Motif            motif;
     std::vector&lt;SectionSpec&gt; sections;
+    HumTune          tune;
+    bool             lead_plays_tune    = true;
+    bool             mood_accompaniment = false;
+    bool             mood_bass          = false;
     AccompanimentPattern accompaniment = AccompanimentPattern::ArpBounce;
     BassPattern          bass_pattern  = BassPattern::RootFifth;
     DrumPattern          drum_pattern  = DrumPattern::Auto;
@@ -150,6 +168,10 @@ inline const char* section_role_name(SectionRole r) noexcept
 public:
     Composer() = default;
     explicit Composer(ComposeConfig cfg) : cfg_(std::move(cfg)) {}
+    Composer&amp; tune(HumTune t)
+    Composer&amp; tune(const analyze::HumTake&amp; hum, const TuneOptions&amp; opt = {})
+    Composer&amp; chords(const std::string&amp; text)
+    Composer&amp; lead_plays_tune(bool on)
     Composer&amp; key(PitchClass root, ScaleType scale = ScaleType::Major) { cfg_.key = Key(root, scale); return *this; }
     Composer&amp; tempo(double bpm) { cfg_.bpm = bpm; return *this; }
     Composer&amp; meter(int beats_per_bar, int beat_unit = 4) { cfg_.meter = Meter{ beats_per_bar, beat_unit }; return *this; }
@@ -161,8 +183,8 @@ public:
     Composer&amp; progression(const std::string&amp; name)
     Composer&amp; motif(Motif m) { cfg_.motif = std::move(m); return *this; }
     Composer&amp; motif(const std::string&amp; name)
-    Composer&amp; accompaniment(AccompanimentPattern p) { cfg_.accompaniment = p; return *this; }
-    Composer&amp; bass_pattern(BassPattern p) { cfg_.bass_pattern = p; return *this; }
+    Composer&amp; accompaniment(AccompanimentPattern p)
+    Composer&amp; bass_pattern(BassPattern p)
     Composer&amp; drum_pattern(DrumPattern p) { cfg_.drum_pattern = p; return *this; }
     Composer&amp; add_section(SectionSpec s) { cfg_.sections.push_back(std::move(s)); return *this; }
     Composer&amp; clear_sections() { cfg_.sections.clear(); return *this; }
@@ -186,6 +208,47 @@ inline ComposedSong compose_from_wcp(const std::string&amp; wcp_path,
                                      Mood mood = Mood::Bright,
                                      uint64_t seed = 42)
 </code></pre>
+</section>
+<section class="file" id="wauvio-compose-tune-tune-hpp"><h3><code>wauvio/compose/tune/tune.hpp</code></h3>
+<h4 id="wauvio-compose-tune-tune-hpp-wauvio-compose-humtune"><span class="ns">wauvio::compose::</span>struct HumTune</h4>
+<pre><code>struct TuneNote
+    double beat   = 0.0;
+    double beats  = 1.0;
+    int    midi   = 60;
+    double level  = 1.0;
+    bool   phrase_start = false;
+    size_t source = 0;
+    size_t source_end = 0;
+
+struct HumTune
+    Key    key;
+    double bpm       = 120.0;
+    Meter  meter;
+    int    bars      = 0;
+    int    transpose = 0;
+    std::vector&lt;TuneNote&gt; notes;
+    bool   empty() const noexcept
+    double total_beats() const noexcept
+    double pickup_beats() const noexcept</code></pre>
+<h4 id="wauvio-compose-tune-tune-hpp-wauvio-compose-tuneoptions"><span class="ns">wauvio::compose::</span>struct TuneOptions, struct HarmonizeOptions</h4>
+<pre><code>struct TuneOptions
+    double                bpm           = 0.0;
+    int                   beats_per_bar = 0;
+    std::optional&lt;double&gt; pickup;
+    std::optional&lt;Key&gt;    key;
+    bool                  snap_to_key   = true;
+    bool                  auto_octave   = true;
+
+struct HarmonizeOptions
+    double richness        = 0.35;
+    double beats_per_chord = 0.0;</code></pre>
+<h4 id="wauvio-compose-tune-tune-hpp-wauvio-compose-free-functions"><span class="ns">wauvio::compose::</span>Free functions</h4>
+<pre><code>inline HumTune read_tune(const analyze::HumTake&amp; take, const TuneOptions&amp; opt = {})
+inline ChordProgression harmonize(const HumTune&amp; tune, const HarmonizeOptions&amp; opt = {})
+inline std::string chords_to_text(const ChordProgression&amp; prog, const Key&amp; key, const Meter&amp; meter = {})
+inline ChordProgression chords_from_text(const std::string&amp; text, const Key&amp; key, const Meter&amp; meter = {})
+inline analyze::HumTake on_beat(const analyze::HumTake&amp; take, const HumTune&amp; tune, double downbeat_sec, double bpm = 0.0)
+inline Motif motif_from_tune(const HumTune&amp; tune, double beats = 0.0)</code></pre>
 </section>
 <div class="note"><strong>v2.10.0 updates:</strong> Compound and cut-time meters (such as <code>6/8</code> and <code>2/2</code>) keep drums synchronized with melody/chords using <code>Meter::bar_beats()</code>, and custom section progressions are always fitted to the section’s beat length.</div>
 <div class="pager"><a href="compose-wcp"><small>Previous</small>The .wcp format</a><a class="r" href="compose-tools"><small>Next</small>MIDI export, mastering and the example</a></div></div><aside class="toc" id="toc" aria-label="On this page"></aside></main>

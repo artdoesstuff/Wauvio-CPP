@@ -1,8 +1,10 @@
 #pragma once
 
 #include "../melody/melody_gen.hpp"
+#include "../tune/tune.hpp"
 #include "../wcp/wcp_format.hpp"
 
+#include <array>
 #include <memory>
 #include <sstream>
 #include <string>
@@ -336,6 +338,7 @@ namespace wauvio {
             bool             enable_bass    = true;
             bool             enable_drums   = true;
             bool             enable_counter = false;
+            bool             use_tune       = true;    ///< With ComposeConfig::tune: play it here. false = a melody developed from it
         };
 
         struct ComposeConfig {
@@ -351,6 +354,11 @@ namespace wauvio {
             ChordProgression progression;
             Motif            motif;
             std::vector<SectionSpec> sections;
+
+            HumTune             tune;                          ///< A given melody (see Composer::tune). Empty = the Composer writes its own
+            bool             lead_plays_tune      = true;   ///< false leaves the tune to a singer and keeps the lead silent there
+            bool             mood_accompaniment   = false;  ///< Let the mood choose instead of `accompaniment`
+            bool             mood_bass            = false;  ///< Let the mood choose instead of `bass_pattern`
 
             AccompanimentPattern accompaniment = AccompanimentPattern::ArpBounce;
             BassPattern          bass_pattern  = BassPattern::RootFifth;
@@ -502,6 +510,100 @@ namespace wauvio {
                 return DrumPattern::PopRock;
             }
 
+            inline AccompanimentPattern accompaniment_for_mood(Mood mood, bool full) noexcept {
+                switch (mood) {
+                    case Mood::Bright:      return full ? AccompanimentPattern::ArpBounce : AccompanimentPattern::BlockChords;
+                    case Mood::Energetic:   return full ? AccompanimentPattern::ArpUp : AccompanimentPattern::BlockChords;
+                    case Mood::Retro:       return AccompanimentPattern::ArpUp;
+                    case Mood::Ambient:     return full ? AccompanimentPattern::ArpUp : AccompanimentPattern::Pad;
+                    case Mood::Jazzy:       return AccompanimentPattern::BlockChords;
+                    case Mood::Melancholic:
+                    case Mood::Epic:
+                    case Mood::Chill:       return AccompanimentPattern::Pad;
+                }
+                return AccompanimentPattern::Pad;
+            }
+
+            inline BassPattern bass_for_mood(Mood mood, bool full) noexcept {
+                switch (mood) {
+                    case Mood::Bright:      return full ? BassPattern::DrivingEighths : BassPattern::RootFifth;
+                    case Mood::Energetic:   return full ? BassPattern::OctaveBounce : BassPattern::DrivingEighths;
+                    case Mood::Retro:       return BassPattern::OctaveBounce;
+                    case Mood::Jazzy:       return BassPattern::Walking;
+                    case Mood::Chill:       return BassPattern::Syncopated;
+                    case Mood::Melancholic: return BassPattern::RootFifth;
+                    case Mood::Epic:        return full ? BassPattern::RootFifth : BassPattern::RootWhole;
+                    case Mood::Ambient:     return BassPattern::RootWhole;
+                }
+                return BassPattern::RootFifth;
+            }
+
+            /// A song around a given tune: the tune quietly, then with the whole band, with a break that develops it.
+            inline std::vector<SectionSpec> tune_sections(const HumTune& tune, int quick_bars) {
+                auto mk = [](SectionRole r, const char* n, int b, double e) {
+                    SectionSpec s; s.role = r; s.name = n; s.bars = b; s.energy = e; return s;
+                };
+                if (quick_bars > 0) return { mk(SectionRole::Chorus, "Draft", quick_bars, 0.75) };
+                const int once = tune.bars <= 4 ? 2 * tune.bars : tune.bars;   // a short tune is heard twice in a row
+                SectionSpec intro = mk(SectionRole::Intro, "Intro", std::min(4, once), 0.35);
+                intro.enable_melody = false; intro.enable_drums = false;
+                SectionSpec verse = mk(SectionRole::Verse, "Verse", once, 0.5);
+                SectionSpec chorus = mk(SectionRole::Chorus, "Chorus", once, 0.85);
+                chorus.enable_counter = true;
+                SectionSpec outro = mk(SectionRole::Outro, "Outro", 4, 0.30);
+                outro.enable_melody = false; outro.enable_drums = false;
+                const double bar = tune.meter.bar_beats();
+                const auto chord = [&](int degree, ChordQuality q, double bars) {
+                    RomanChord rc; rc.degree = degree; rc.quality = q; rc.duration_beats = bars * bar; return rc;
+                };
+                if (is_minor_scale(tune.key.scale))
+                    outro.progression.chords = { chord(5, ChordQuality::Major, 1), chord(6, ChordQuality::Major, 1), chord(0, ChordQuality::Minor, 2) };
+                else
+                    outro.progression.chords = { chord(3, ChordQuality::Major, 1), chord(4, ChordQuality::Major, 1), chord(0, ChordQuality::Major, 2) };
+                if (once > 12) return { intro, verse, chorus, outro };
+                SectionSpec bridge = mk(SectionRole::Bridge, "Break", 4, 0.6);
+                bridge.use_tune = false;
+                SectionSpec last = chorus;
+                last.name = "Last chorus"; last.energy = 0.95;
+                return { intro, verse, chorus, bridge, last, outro };
+            }
+
+            /// Decibels that bring each mood's own instruments to the same balance under a tune (lead, chords, bass, counter),
+            /// measured as loudness (LUFS): the lead about 8 dB over the chords and 6 dB over the bass.
+            inline const std::array<float, 4>& balance_for_mood(Mood mood) noexcept {
+                static const std::array<float, 4> table[] = {
+                    { -0.5f, -1.3f,  2.0f, -1.2f },   // Bright
+                    { -0.3f, -1.5f,  1.5f, -2.2f },   // Melancholic
+                    { -4.1f, -1.9f, -5.6f, -2.2f },   // Epic
+                    {  0.8f,  0.9f, -2.0f, -3.7f },   // Chill
+                    { -1.7f, -3.4f, -4.3f, -2.0f },   // Energetic
+                    { -3.4f,  4.6f,  1.3f,  0.5f },   // Jazzy
+                    {  0.4f,  2.9f, -2.8f,  3.7f },   // Ambient
+                    { -6.1f, -6.6f, -8.2f, -1.9f },   // Retro
+                };
+                return table[static_cast<size_t>(mood)];
+            }
+
+            struct LeadNote { double start; wauvio::music::Note note; };   // seconds
+
+            /// Notes at fixed times as one line. A note is cut where the next one begins.
+            inline wauvio::music::Melody line_of(std::vector<LeadNote> notes, double length) {
+                std::stable_sort(notes.begin(), notes.end(), [](const LeadNote& a, const LeadNote& b) { return a.start < b.start; });
+                wauvio::music::Melody out;
+                double t = 0.0;
+                for (size_t i = 0; i < notes.size(); ++i) {
+                    if (notes[i].start > t + 1e-6) { out.push_back(wauvio::music::rest(notes[i].start - t)); t = notes[i].start; }
+                    wauvio::music::Note n = notes[i].note;
+                    const double until = i + 1 < notes.size() ? notes[i + 1].start : std::max(length, notes[i].start);
+                    n.duration = std::min(n.duration, until - t);
+                    if (n.duration <= 1e-6) continue;
+                    out.push_back(n);
+                    t += n.duration;
+                }
+                if (length > t + 1e-6) out.push_back(wauvio::music::rest(length - t));
+                return out;
+            }
+
             inline std::vector<SectionSpec> default_sections(int quick_bars) {
                 if (quick_bars > 0) {
                     SectionSpec s;
@@ -531,6 +633,21 @@ namespace wauvio {
             Composer() = default;
             explicit Composer(ComposeConfig cfg) : cfg_(std::move(cfg)) {}
 
+            /// Builds the song around `t` instead of a melody of its own. Takes key, tempo and meter from the tune; call
+            /// key() or tempo() afterwards to move it. Without a progression(), chords are found with harmonize().
+            Composer& tune(HumTune t) {
+                if (t.empty()) throw ComposeError("Composer: the tune has no notes");
+                cfg_.key = t.key; cfg_.bpm = t.bpm; cfg_.meter = t.meter;
+                cfg_.tune = std::move(t);
+                cfg_.mood_accompaniment = !chose_accompaniment_;
+                cfg_.mood_bass = !chose_bass_;
+                return *this;
+            }
+            /// A hum, straight from analyze::transcribe_hum().
+            Composer& tune(const analyze::HumTake& hum, const TuneOptions& opt = {}) { return tune(read_tune(hum, opt)); }
+            /// Chords by name, for example "C | Am | F:2 G:2 | C". Read in the current key(), so call it after tune() or key().
+            Composer& chords(const std::string& text) { cfg_.progression = chords_from_text(text, cfg_.key, cfg_.meter); return *this; }
+            Composer& lead_plays_tune(bool on) { cfg_.lead_plays_tune = on; return *this; }
             Composer& key(PitchClass root, ScaleType scale = ScaleType::Major) { cfg_.key = Key(root, scale); return *this; }
             Composer& tempo(double bpm) { cfg_.bpm = bpm; return *this; }
             Composer& meter(int beats_per_bar, int beat_unit = 4) { cfg_.meter = Meter{ beats_per_bar, beat_unit }; return *this; }
@@ -550,8 +667,8 @@ namespace wauvio {
                 else throw ComposeError("Composer: unknown motif '" + name + "'");
                 return *this;
             }
-            Composer& accompaniment(AccompanimentPattern p) { cfg_.accompaniment = p; return *this; }
-            Composer& bass_pattern(BassPattern p) { cfg_.bass_pattern = p; return *this; }
+            Composer& accompaniment(AccompanimentPattern p) { cfg_.accompaniment = p; chose_accompaniment_ = true; cfg_.mood_accompaniment = false; return *this; }
+            Composer& bass_pattern(BassPattern p) { cfg_.bass_pattern = p; chose_bass_ = true; cfg_.mood_bass = false; return *this; }
             Composer& drum_pattern(DrumPattern p) { cfg_.drum_pattern = p; return *this; }
             Composer& add_section(SectionSpec s) { cfg_.sections.push_back(std::move(s)); return *this; }
             Composer& clear_sections() { cfg_.sections.clear(); return *this; }
@@ -610,7 +727,24 @@ namespace wauvio {
                     }
                 }
 
+                const bool has_tune = !cfg_.tune.empty();
+                if (has_tune && std::fabs(cfg_.meter.bar_beats() - cfg_.tune.meter.bar_beats()) > 1e-9)
+                    throw ComposeError("Composer: the tune was read in another meter; set TuneOptions::beats_per_bar instead of meter()");
+                HumTune tune = cfg_.tune;
+                if (has_tune) {                                      // moved to key(), the short way round
+                    const int up = wrap_pc(cfg_.key.root_pc() - tune.key.root_pc()), by = up > 6 ? up - 12 : up;
+                    for (TuneNote& n : tune.notes) n.midi += by;
+                    tune.key = cfg_.key;
+                }
+
                 ChordProgression base_prog = cfg_.progression;
+                if (base_prog.chords.empty() && has_tune) {
+                    HarmonizeOptions ho;
+                    ho.richness = cfg_.mood == Mood::Jazzy ? 0.9 : cfg_.mood == Mood::Chill ? 0.7 : cfg_.mood == Mood::Ambient ? 0.6
+                                : cfg_.mood == Mood::Melancholic ? 0.45 : 0.2;
+                    base_prog = harmonize(tune, ho);
+                }
+                if (has_tune) song.config.progression = base_prog;   // to print, edit and use again
                 if (base_prog.chords.empty()) {
                     ProgressionOptions po;
                     po.bars = 4;
@@ -623,6 +757,7 @@ namespace wauvio {
                 }
 
                 Motif base_motif = cfg_.motif;
+                if (base_motif.notes.empty() && has_tune) base_motif = motif_from_tune(tune);
                 if (base_motif.notes.empty()) {
                     MotifOptions mo;
                     mo.length_beats = cfg_.meter.bar_beats();
@@ -636,7 +771,7 @@ namespace wauvio {
                 }
 
                 std::vector<SectionSpec> specs = cfg_.sections.empty()
-                    ? compose_detail::default_sections(cfg_.quick_bars)
+                    ? (has_tune ? compose_detail::tune_sections(tune, cfg_.quick_bars) : compose_detail::default_sections(cfg_.quick_bars))
                     : cfg_.sections;
 
                 song.arrangement.tempo = wauvio::music::Tempo(cfg_.bpm);
@@ -653,6 +788,15 @@ namespace wauvio {
 
                 const double sec_per_beat = 60.0 / std::max(20.0, cfg_.bpm);
                 double cursor_sec = 0.0;
+
+                // With a tune the lead is collected here and becomes a track at the end, because a pickup begins in the
+                // section before it. A song that starts with the tune waits for the pickup first.
+                std::vector<compose_detail::LeadNote> lead_notes;
+                const auto plays_tune = [&](const SectionSpec& s) { return has_tune && s.enable_melody && s.use_tune; };
+                if (!specs.empty() && plays_tune(specs.front()) && tune.pickup_beats() > 0.0) {
+                    cursor_sec = std::ceil(tune.pickup_beats() - 1e-6) * sec_per_beat;
+                    for (auto* t : { &chord_track, &bass_track, &counter_track, &kick_track, &snare_track, &hat_track, &crash_track }) t->rest(cursor_sec);
+                }
 
                 for (size_t si = 0; si < specs.size(); ++si) {
                     const SectionSpec& sp = specs[si];
@@ -697,7 +841,24 @@ namespace wauvio {
                     cs.duration_sec = sec_len;
                     cs.chords = sec_prog.resolve(cfg_.key);
 
-                    if (sp.enable_melody) {
+                    if (plays_tune(sp)) {
+                        std::vector<compose_detail::LeadNote> here;
+                        const double length = std::max(1.0, tune.total_beats());
+                        const auto dyn = sp.energy > 0.7 ? wauvio::music::Dynamics::f : wauvio::music::Dynamics::mf;
+                        for (double round = 0.0; round < target_beats - 1e-6; round += length)
+                            for (const TuneNote& n : tune.notes) {
+                                const double at = round + n.beat;
+                                if (at >= target_beats - 1e-6) break;
+                                const double until = std::min(n.beats, target_beats - at);
+                                wauvio::music::Note note(n.midi, until * sec_per_beat, dyn);
+                                note.expression = n.level;
+                                here.push_back({ at * sec_per_beat, note });
+                            }
+                        if (cfg_.lead_plays_tune)
+                            for (const auto& n : here) lead_notes.push_back({ cursor_sec + n.start, n.note });
+                        here.erase(std::remove_if(here.begin(), here.end(), [](const auto& n) { return n.start < -1e-9; }), here.end());
+                        cs.melody = compose_detail::line_of(std::move(here), sec_len);
+                    } else if (sp.enable_melody) {
                         Motif sec_motif = sp.motif.notes.empty() ? base_motif : sp.motif;
                         if (sp.role == SectionRole::Chorus && sp.motif.notes.empty())
                             sec_motif = transpose(sec_motif, 2);
@@ -709,17 +870,23 @@ namespace wauvio {
                         mo.beats_per_bar = cfg_.meter.beats_per_bar;
                         mo.seed = cfg_.seed + si * 17 + 3;
                         cs.melody = generate_melody(cfg_.key, sec_prog, sec_motif, mo);
-                        if (genre_preset)
+                        if (genre_preset && !has_tune)
                             wauvio::music::genre::apply_to_melody(cs.melody, *genre_preset,
                                 wauvio::music::genre::Role::Melodic, lead_in.get(), cfg_.seed + si, cfg_.bpm);
-                        lead_track.add(cs.melody);
-                    } else {
+                        if (has_tune) {
+                            double t = cursor_sec;
+                            for (const auto& n : cs.melody) { if (!n.is_rest()) lead_notes.push_back({ t, n }); t += n.duration; }
+                        } else lead_track.add(cs.melody);
+                    } else if (!has_tune) {
                         lead_track.rest(sec_len);
                     }
 
+                    const bool full = sp.energy > 0.7;
+                    const AccompanimentPattern accompaniment = cfg_.mood_accompaniment ? compose_detail::accompaniment_for_mood(cfg_.mood, full) : cfg_.accompaniment;
+
                     if (sp.enable_chords) {
-                        if (cfg_.accompaniment == AccompanimentPattern::Pad ||
-                            cfg_.accompaniment == AccompanimentPattern::BlockChords ||
+                        if (accompaniment == AccompanimentPattern::Pad ||
+                            accompaniment == AccompanimentPattern::BlockChords ||
                             sp.role == SectionRole::Intro || sp.role == SectionRole::Outro)
                         {
                             auto voicings = voice_lead_progression(cs.chords, 48, 72, 4);
@@ -731,7 +898,7 @@ namespace wauvio {
                         } else {
                             auto dyn = (sp.energy > 0.7) ? wauvio::music::Dynamics::mf : wauvio::music::Dynamics::mp;
                             cs.accompaniment = pattern_detail::generate_arp_track(
-                                cs.chords, cfg_.accompaniment, cfg_.bpm, 52, 76, dyn);
+                                cs.chords, accompaniment, cfg_.bpm, 52, 76, dyn);
                             if (genre_preset)
                                 wauvio::music::genre::apply_to_melody(cs.accompaniment, *genre_preset,
                                     wauvio::music::genre::Role::Melodic, chord_in.get(), cfg_.seed + 200 + si, cfg_.bpm);
@@ -742,8 +909,9 @@ namespace wauvio {
                     }
 
                     if (sp.enable_bass) {
-                        BassPattern bp = cfg_.bass_pattern;
-                        if (sp.role == SectionRole::Chorus && cfg_.bass_pattern == BassPattern::RootWhole)
+                        const bool quiet = sp.role == SectionRole::Intro || sp.role == SectionRole::Outro;
+                        BassPattern bp = !cfg_.mood_bass ? cfg_.bass_pattern : quiet ? BassPattern::RootWhole : compose_detail::bass_for_mood(cfg_.mood, full);
+                        if (sp.role == SectionRole::Chorus && !cfg_.mood_bass && cfg_.bass_pattern == BassPattern::RootWhole)
                             bp = BassPattern::DrivingEighths;
                         auto dyn = (sp.energy > 0.65) ? wauvio::music::Dynamics::f : wauvio::music::Dynamics::mf;
                         cs.bass = pattern_detail::generate_bass_track(cfg_.key, cs.chords, bp, cfg_.bpm, 33, 52, dyn, rng);
@@ -765,8 +933,11 @@ namespace wauvio {
                     DrumPattern dp = (cfg_.drum_pattern == DrumPattern::Auto)
                         ? compose_detail::default_drums_for_mood(cfg_.mood, cfg_.meter.beats_per_bar)
                         : cfg_.drum_pattern;
+                    if (has_tune && cfg_.mood == Mood::Ambient && cfg_.drum_pattern == DrumPattern::Auto) dp = DrumPattern::None;   // no waltz either
                     if (sp.enable_drums && dp != DrumPattern::None) {
                         auto dts = pattern_detail::generate_drums(dp, sec_bars, cfg_.meter.bar_beats(), cfg_.bpm, sp.energy, rng);
+                        if (has_tune && !kit->has(36) && kit->has(35))       // an orchestra's bass drum
+                            for (auto& n : dts.kick) if (!n.is_rest()) n.midi_note = 35;
                         kick_track.add(dts.kick);
                         snare_track.add(dts.snare);
                         hat_track.add(dts.hat);
@@ -782,14 +953,26 @@ namespace wauvio {
                     cursor_sec += sec_len;
                 }
 
-                song.arrangement.add_compose_track(lead_track,    0.0, 0.90f);
-                song.arrangement.add_compose_track(chord_track,   0.0, 0.55f);
-                song.arrangement.add_compose_track(bass_track,    0.0, 0.70f);
-                song.arrangement.add_compose_track(counter_track, 0.0, 0.45f);
-                song.arrangement.add_compose_track(kick_track,    0.0, 0.75f);
-                song.arrangement.add_compose_track(snare_track,   0.0, 0.65f);
-                song.arrangement.add_compose_track(hat_track,     0.0, 0.45f);
-                song.arrangement.add_compose_track(crash_track,   0.0, 0.50f);
+                if (has_tune) {
+                    wauvio::music::Melody line = compose_detail::line_of(std::move(lead_notes), cursor_sec);
+                    if (genre_preset)                                // its swing and feel, but every note of the tune stays
+                        wauvio::music::genre::apply_timing_to_melody(line, genre_preset->profile_for(wauvio::music::genre::Role::Melodic), cfg_.bpm, cfg_.seed);
+                    lead_track.add(line);
+                }
+
+                const float all = has_tune ? 0.7f : 1.0f;            // keeps the limiter out of the way
+                const auto gain = [&](float base, size_t part, const wauvio::music::InstrumentPtr& chosen) {
+                    return all * (has_tune && !chosen ? base * std::pow(10.0f, compose_detail::balance_for_mood(cfg_.mood)[part] / 20.0f) : base);
+                };
+                const bool drums_up = has_tune && !cfg_.drum_kit;
+                song.arrangement.add_compose_track(lead_track,    0.0, gain(0.90f, 0, cfg_.lead_instrument));
+                song.arrangement.add_compose_track(chord_track,   0.0, gain(0.55f, 1, cfg_.chord_instrument));
+                song.arrangement.add_compose_track(bass_track,    0.0, gain(0.70f, 2, cfg_.bass_instrument));
+                song.arrangement.add_compose_track(counter_track, 0.0, gain(0.45f, 3, cfg_.counter_instrument));
+                song.arrangement.add_compose_track(kick_track,    0.0, all * (drums_up ? 1.0f : 0.75f));
+                song.arrangement.add_compose_track(snare_track,   0.0, all * (drums_up ? 0.82f : 0.65f));
+                song.arrangement.add_compose_track(hat_track,     0.0, all * (drums_up ? 0.34f : 0.45f));
+                song.arrangement.add_compose_track(crash_track,   0.0, all * 0.50f);
                 song.arrangement.master_reverb(0.45f, 0.14f);
                 song.arrangement.limiter(0.92f);
 
@@ -798,6 +981,7 @@ namespace wauvio {
 
         private:
             ComposeConfig cfg_;
+            bool chose_accompaniment_ = false, chose_bass_ = false;
         };
 
         inline ComposedSong compose_draft(PitchClass root = PitchClass::C,

@@ -34,7 +34,7 @@
 <li><strong>Effects:</strong> <code>sfx::make(id)</code> → <code>set()</code> → <code>render()</code>; compose with <code>Layered</code>.</li>
 <li><strong>Vocals:</strong> <code>Singer</code> notes → <code>render()</code> or <code>Ensemble</code> → <code>process_vocal</code>.</li>
 <li><strong>Text scores:</strong> <code>.wscore</code> → <code>score::render_to_wav()</code>, or the <code>wauvio_score</code> tool.</li>
-<li><strong>Hum a song:</strong> <code>analyze::transcribe_hum()</code> → <code>vocal::v3::sing_hum()</code>.</li>
+<li><strong>Hum a song:</strong> <code>analyze::transcribe_hum()</code> → <code>vocal::v3::sing_hum()</code>, or <code>Composer().tune(hum)</code> for a whole song around it.</li>
 <li><strong>Checking a file:</strong> <code>watermark::verify_wav_file()</code>, or <a href="verify">Verify audio</a> in the browser.</li>
 <li><strong>Melovio projects:</strong> <code>load_mvp()</code> → <code>render_mvp()</code>, or export from <code>Singer</code> / <code>Arrangement</code> / <code>ComposedSong</code> via <code>export_mvp_from_*()</code>.</li>
 </ol>
