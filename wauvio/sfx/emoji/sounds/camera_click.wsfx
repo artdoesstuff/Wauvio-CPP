@@ -3,44 +3,89 @@ id camera_click
 emoji 📸 📷 🤳
 category foley
 behavior one-shot
-description "An SLR taking a photo: mirror up, a breath of shutter, mirror down."
+description "An SLR taking a photo: mirror up, shutter, mirror down, film advance."
 tags emoji, foley
-duration 0.3
+duration 0.5
+punch 2.5
+room size=5 t60=0.25 mix=0.14 damp=0.4
 
 layer mirror_up {
+    source modal modes="1:0.022:1, 1.63:0.018:0.9, 2.52:0.014:0.8, 3.9:0.01:0.6, 5.8:0.007:0.4" pitch=78
+    vary 0.5
+    strike 4
+    len 0.06
+    gain 0.8
+}
+
+layer slap_up {
     source noise color=white
-    bp 2600 q=1.2
+    bp 3600 q=0.5
     env ar(0.03,1,0.001)
-    len 0.028
-    gain 0.85
+    len 0.03
+    gain 0.6
 }
 
-layer up_body {
-    source modal modes="1:0.03:1, 2.7:0.02:0.7, 5.1:0.012:0.5" pitch=69
-    strike 0.4
-    len 0.06
-    gain 0.5
+layer blades {
+    source crackle density=2600 lo=4000 hi=13000
+    events 0.4 1.8 1.4 0
+    env keys(0:0.2, 0.3:1:smooth, 1:0.05:exp)
+    at 0.028
+    len 0.045
+    gain 0.45
 }
 
-layer shutter {
-    source noise color=pink
-    bp exp(3800,2400) q=2
-    env ar(0.3,1,0.05)
-    at 0.03
-    len 0.06
-    gain 0.13
+layer curtain {
+    source modal modes="1:0.012:1, 1.8:0.009:0.8, 3.1:0.006:0.5" pitch=93 hits=0,0.42
+    vary 0.8
+    strike 0.8
+    at 0.05
+    len 0.05
+    gain 0.45
 }
 
 layer mirror_down : mirror_up {
-    bp 1900 q=0.9
-    at 0.092
-    len 0.045
+    source modal modes="1:0.03:1, 1.55:0.024:0.9, 2.4:0.018:0.8, 3.7:0.012:0.6, 5.5:0.008:0.4" pitch=74
+    at 0.112
+    len 0.09
     gain 1
 }
 
-layer down_body : up_body {
-    source modal modes="1:0.05:1, 2.3:0.03:0.7, 4.4:0.015:0.4" pitch=62
-    at 0.092
-    len 0.1
-    gain 0.6
+layer slap_down : slap_up {
+    bp 2800 q=0.5
+    at 0.112
+    len 0.045
+    gain 0.75
+}
+
+layer body {
+    source modal modes="1:0.05:1, 1.9:0.03:0.5" pitch=54 hits=0,0.8
+    strike 0
+    len 0.14
+    gain 0.4
+}
+
+layer spring {
+    source modal modes="1:0.1:1, 1.27:0.09:0.8, 1.71:0.07:0.6" pitch=100
+    vary 0.6
+    strike 0
+    at 0.114
+    len 0.12
+    gain 0.08
+}
+
+layer winder {
+    source motor rate=keys(0:120, 0.2:210, 0.85:220, 1:120) cylinders=9 uneven=0.6 air=0.5
+    bp 3300 q=0.7
+    env keys(0:0.05, 0.15:1:smooth, 0.85:0.8, 1:0.01:exp)
+    at 0.19
+    len 0.27
+    gain 0.16
+}
+
+layer stop {
+    source modal modes="1:0.015:1, 1.9:0.01:0.6" pitch=84
+    strike 1
+    at 0.455
+    len 0.04
+    gain 0.2
 }

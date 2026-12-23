@@ -3,23 +3,58 @@ id sizzle
 emoji 🍳 🥓 🥩 🍖 🥘
 category foley
 behavior sustained
-description "Something hitting a hot pan."
+description "Something landing in a hot pan."
 tags emoji, foley
-duration 1.8
+duration 2.2
+room size=4 t60=0.4 mix=0.14 damp=0.4
 
-layer hiss {
+layer slap {
+    source noise color=pink
+    lp exp(3000,500)
+    env ar(0.02,1,0.001)
+    len 0.09
+    gain 0.4
+}
+
+layer pan {
+    source modal modes="1:0.16:1, 1.62:0.12:0.7, 2.41:0.1:0.6, 3.7:0.06:0.4" pitch=67
+    vary 0.4
+    strike 1
+    len 0.25
+    gain 0.16
+}
+
+layer fry {
+    source crackle density=keys(0:9000, 0.25:5500, 1:3500) lo=2600 hi=12000
+    events 0.4 2 2.2 0
+    flutter 8 4
+    env keys(0:0.05, 0.04:1:smooth, 0.3:0.55:exp, 0.88:0.45, 1:0.01:exp)
+    place 0 0.7
+}
+
+layer steam {
     source noise color=white
-    bp 5600 q=0.6
-    lfo smooth 9 0.3
-    env keys(0:0.05, 0.03:1:smooth, 0.3:0.55:exp, 0.85:0.45, 1:0.01:exp)
-    gain 0.45
+    bp 6500 q=0.5
+    flutter 10 5
+    env keys(0:0.02, 0.05:1:smooth, 0.35:0.3:exp, 0.88:0.2, 1:0.005:exp)
+    gain 0.22
     place 0 0.5
 }
 
 layer spit {
-    source noise color=dust density=70
-    bp 3300 q=1.2
-    env keys(0:0.3, 0.05:1, 0.85:0.8, 1:0.01:exp)
-    gain 0.6
+    source crackle density=38 lo=1300 hi=5200
+    events 2 9 2 0.55
+    event_q 1.6
+    env keys(0:0.3, 0.08:1, 0.88:0.8, 1:0.05:exp)
+    gain 0.55
     place 0 0.8
+}
+
+layer fat {
+    source bubbles density=50 lo=500 hi=1900
+    events 6 20 2 0.4
+    rise 0.6
+    env keys(0:0.05, 0.1:1, 0.88:0.8, 1:0.02:exp)
+    gain 0.18
+    place 0 0.6
 }

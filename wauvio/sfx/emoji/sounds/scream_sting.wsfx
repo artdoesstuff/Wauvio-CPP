@@ -3,8 +3,60 @@ id scream_sting
 emoji 😱 🧟 🧛
 category cinematic
 behavior one-shot
-description "A shock from the strings."
+description "The moment the door opens."
 tags emoji, cinematic
-extends horror_stinger
-param duration 1
-param tail 0.8
+duration 1.5
+room size=30 t60=1.9 mix=0.32 damp=0.45
+
+layer strings {
+    source osc wave=saw pitch=keys(0:83, 0.06:84:smooth, 0.7:84.3, 1:82)
+    stack 1 1.0595 1.189 1.414 1.498
+    wander 0.35 11
+    unison 1 0
+    bp 3200 q=0.4
+    trem 17 0.3
+    flutter 20 4
+    env keys(0:0.02, 0.03:1, 0.4:0.6, 1:0.002:exp)
+    len 1.2
+    gain 0.4
+    place 0 0.7
+}
+
+layer bows {
+    source noise color=white
+    bp 4300 q=0.8
+    flutter 32 7
+    env keys(0:0.05, 0.03:1, 0.4:0.4, 1:0.002:exp)
+    len 1.1
+    gain 0.13
+    place 0 0.7
+}
+
+layer scream {
+    source voice pitch=keys(0:74, 0.12:85:smooth, 0.6:86, 1:76:smooth) tract="950:180:1, 1650:220:1, 2900:300:0.9, 3900:400:0.5, 5200:700:0.25"
+    folds rough=0.35 growl=0.3 breath=0.2 bright=9000
+    wander 0.6 12
+    drive 2
+    env keys(0:0.01, 0.1:1:smooth, 0.6:0.7, 1:0.002:exp)
+    at 0.03
+    len 0.95
+    gain 0.3
+}
+
+layer hit {
+    source noise color=brown
+    lp exp(1500,120)
+    env ar(0.01,1,0.001)
+    drive 2
+    len 0.7
+    gain 0.7
+    place 0 0.4
+}
+
+layer drum {
+    source osc wave=sine pitch=pitch_hz(90,36,exp)
+    env ar(0.01,1,0.001)
+    drive 1.8
+    len 0.9
+    gain 0.7
+}

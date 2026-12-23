@@ -3,21 +3,40 @@ id bubbles
 emoji 🐟 🐠 🐡 🐙 🤿
 category nature
 behavior evolving
-description "Bubbles under water."
+description "Bubbles rising in an aquarium."
 tags emoji, nature
-duration 1.3
+duration 1.7
+punch 1.8
+room size=3 t60=0.4 mix=0.2 damp=0.6
 
-layer bubbles {
-    source grain grain=tone density=20 size=45 pitch=74
-    grain_pitch lin(-3,5)
-    scatter 8 1
-    env keys(0:0.1, 0.2:1, 0.7:0.8, 1:0.02:exp)
-    place 0 0.6
+layer stream {
+    source bubbles density=keys(0:15, 0.25:60, 0.7:42, 1:8) lo=350 hi=2200
+    events 18 75 1.8 0.45
+    rise 0.5
+    place 0 0.7
+}
+
+layer big {
+    source bubbles density=keys(0:3, 0.3:12, 1:3) lo=150 hi=520
+    events 50 130 1.2 0.3
+    rise 0.6
+    gain 0.7
+    place 0 0.5
 }
 
 layer water {
     source noise color=brown
-    lp 500
-    env keys(0:0.1, 0.2:1, 0.7:0.8, 1:0.02:exp)
-    gain 0.2
+    lp 420
+    flutter 5 6
+    env keys(0:0.05, 0.25:1:smooth, 0.75:0.7, 1:0.02:exp)
+    gain 0.14
+    place 0 0.8
+}
+
+layer fizz {
+    source bubbles density=130 lo=2500 hi=6500
+    events 4 14 2.4 0.2
+    env keys(0:0.05, 0.3:1:smooth, 1:0.05:exp)
+    gain 0.1
+    place 0 0.9
 }

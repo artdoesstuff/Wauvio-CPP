@@ -3,19 +3,39 @@ id bat_crack
 emoji ⚾ 🏏 🏑 🎾
 category game
 behavior one-shot
-description "A clean hit."
+description "A bat meeting the ball."
 tags emoji, game
-duration 0.4
+duration 0.75
+punch 3
+room size=60 t60=0.6 mix=0.1 damp=0.7
 
-layer wood {
-    source modal modes="1:0.12:1, 2.57:0.07:0.6, 4.2:0.04:0.4" pitch=76
-    strike 2
+layer crack {
+    source hit body="110:-16:30, 230:-7:36, 480:-1:34, 950:0:26, 1900:-2:18, 3800:-6:12, 8000:-12:8, 15000:-22:5" dense=9 noise=0.35 hits=0,0.004
+    hit_levels 1 0.4
+    gain 1
 }
 
-layer smack {
-    source noise color=white
-    bp 2200 q=0.8
-    env ar(0.01,1,0.001)
-    len 0.05
-    gain 0.7
+layer handle {
+    source hit body="90:-3:70, 180:0:65, 380:-6:40, 800:-16:22" dense=4 noise=0.1
+    gain 0.25
+}
+
+layer stands {
+    source hit body="200:-3:50, 500:0:45, 1200:-4:30, 3000:-14:18" dense=12 noise=0.9
+    at 0.21
+    len 0.3
+    strike 3
+    gain 0.07
+    place 0 0.7
+}
+
+layer ball {
+    source noise color=pink
+    bp keys(0:2200, 1:700:exp) q=0.9
+    flutter 45 7
+    env keys(0:0.1, 0.1:1, 1:0.01:exp)
+    at 0.02
+    len 0.35
+    gain 0.04
+    place 0.4 0
 }

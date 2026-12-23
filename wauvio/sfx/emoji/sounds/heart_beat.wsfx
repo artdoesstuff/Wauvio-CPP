@@ -3,38 +3,72 @@ id heart_beat
 emoji ❤ 💓 💗 💖 💕 💞 💘 🧡 💛 💚 💙 💜 🩷 🩵 🖤 🤍 🤎 🥰 😍 🫀
 category cinematic
 behavior one-shot
-description "Two heartbeats, lub-dub, lub-dub."
+description "A heart, heard through the chest."
 tags emoji, cinematic
-duration 1.25
+duration 1.7
 
 layer lub {
-    source osc wave=sine pitch=pitch_hz(105,48,exp)
-    env ar(0.08,1,0.001)
-    drive 1.6
-    len 0.16
-    gain 1
+    source osc wave=sine pitch=keys(0:46, 0.3:41:smooth, 1:32:smooth)
+    env keys(0:0.02, 0.16:1:smooth, 0.4:0.5, 1:0.001:exp)
+    drive 1.8
+    len 0.19
+    gain 0.9
+}
+
+layer lub_valve {
+    source noise color=brown
+    bp 170 q=0.9
+    env keys(0:0.02, 0.2:1:smooth, 0.4:0.5, 0.5:0.7, 1:0.001:exp)
+    len 0.15
+    gain 0.5
 }
 
 layer dub {
-    source osc wave=sine pitch=pitch_hz(125,62,exp)
-    env ar(0.08,1,0.001)
+    source osc wave=sine pitch=keys(0:51, 0.3:46:smooth, 1:38:smooth)
+    env keys(0:0.02, 0.14:1:smooth, 1:0.001:exp)
     drive 1.6
-    at 0.2
+    at 0.3
     len 0.13
-    gain 0.7
+    gain 0.6
+}
+
+layer dub_valve {
+    source noise color=pink
+    bp 260 q=1
+    env keys(0:0.02, 0.18:1:smooth, 1:0.001:exp)
+    at 0.3
+    len 0.1
+    gain 0.35
 }
 
 layer lub_2 : lub {
-    at 0.75
+    at 0.86
+}
+
+layer lub_valve_2 : lub_valve {
+    at 0.86
 }
 
 layer dub_2 : dub {
-    at 0.95
+    at 1.16
 }
 
-layer skin {
-    source noise color=brown
-    bp 240 q=1
-    pulses times=0,0.16,0.6,0.76 decay=55 attack=6
+layer dub_valve_2 : dub_valve {
+    at 1.16
+}
+
+layer chest {
+    source modal modes="1:0.09:1, 1.7:0.06:0.6, 2.6:0.04:0.3" pitch=50 hits=0.012,0.189,0.517,0.694
+    hit_notes 0 4 0 4
+    vary 0.3
+    strike 0
     gain 0.35
+}
+
+layer blood {
+    source noise color=brown
+    bp 130 q=0.6
+    pulses times=0.02,0.52 decay=420 attack=90
+    flutter 12 4
+    gain 0.16
 }

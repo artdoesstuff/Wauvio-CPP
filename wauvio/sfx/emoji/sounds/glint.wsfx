@@ -5,21 +5,34 @@ category ear_candy
 behavior one-shot
 description "Light catching an edge."
 tags emoji, ear_candy
-duration 0.5
-tail 0.8
+duration 0.7
+tail 0.5
+room size=12 t60=1.4 mix=0.28 damp=0.15
+
+layer shing {
+    source noise color=white
+    bp exp(4200,10500) q=4
+    env keys(0:0.02, 0.4:1:exp, 1:0.002:exp)
+    len 0.36
+    gain 0.26
+    place 0 0.3
+}
 
 layer ping {
-    source modal modes="1:0.9:1, 1.51:0.7:0.6, 2.63:0.4:0.4" pitch=103
+    source modal modes="1:1:1, 1.51:0.8:0.6, 2.13:0.6:0.45, 2.63:0.45:0.4, 3.4:0.28:0.3, 4.6:0.18:0.2" pitch=100
+    vary 0.5 9
     strike 0.2
-    ring 0.8
+    at 0.06
+    ring 0.5
     env keys(0:0.05, 0.08:1:smooth, 1:0.9)
     gain 0.7
 }
 
-layer shing {
-    source noise color=white
-    bp exp(5000,10500) q=5
-    env keys(0:0.02, 0.35:1:exp, 1:0.002:exp)
-    len 0.35
-    gain 0.35
+layer dust {
+    source pings density=keys(0:40, 0.4:22, 1:2) lo=5000 hi=12000
+    events 40 200 1.6 0.2
+    at 0.06
+    len 0.8
+    gain 0.14
+    place 0 1
 }

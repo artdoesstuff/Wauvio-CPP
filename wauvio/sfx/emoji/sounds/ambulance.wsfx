@@ -3,7 +3,40 @@ id ambulance
 emoji 🚑 🚒
 category machines
 behavior sustained
-description "An ambulance."
+description "An ambulance going past with the two-tone horn."
 tags emoji, machines
-extends ambulance_siren
-param duration 2.4
+duration 3
+room size=26 t60=0.9 mix=0.22 damp=0.6
+pass speed=17 distance=10 at=1.4 width=0.95 air=0.8 fall=0.8
+
+layer tone {
+    source osc wave=saw pitch=keys(0:69.2, 0.2:69.2:step, 0.201:74.1:step, 0.4:74.1:step, 0.401:69.2:step, 0.6:69.2:step, 0.601:74.1:step, 0.8:74.1:step, 0.801:69.2:step, 1:69.2:step)
+    wander 0.04 14
+    drive 2.5
+    bp 1500 q=0.6
+    fade 100 300
+}
+
+layer reed {
+    source osc wave=pulse pitch=keys(0:69.25, 0.2:69.25:step, 0.201:74.15:step, 0.4:74.15:step, 0.401:69.25:step, 0.6:69.25:step, 0.601:74.15:step, 0.8:74.15:step, 0.801:69.25:step, 1:69.25:step) pw=0.15
+    bp 2800 q=0.8
+    fade 100 300
+    gain 0.4
+}
+
+layer motor {
+    source motor rate=keys(0:70, 0.5:84, 1:90) cylinders=4 uneven=0.35 air=0.4
+    wander 0.3 6
+    lp 850
+    fade 150 300
+    gain 0.28
+}
+
+layer tyres {
+    source noise color=pink
+    bp 850 q=0.4
+    flutter 7 4
+    fade 150 300
+    gain 0.12
+    place 0 0.4
+}

@@ -3,15 +3,31 @@ id hand_bell
 emoji 🔔
 category foley
 behavior one-shot
-description "A bright hand bell swung twice."
+description "A brass hand bell, rung twice."
 tags emoji, foley
-duration 1.2
-tail 0.8
+duration 1.8
+room size=9 t60=0.8 mix=0.22 damp=0.35
 
 layer bell {
-    source modal modes="1:1.1:1, 2:0.9:0.7, 2.76:0.6:0.45, 5.4:0.3:0.3, 8.1:0.15:0.15" pitch=91 hits=0,0.24
-    jitter 0 0.25
-    strike 0.8
-    ring 0.8
+    source modal modes="1:1.5:1, 2.003:1.2:0.7, 2.76:0.8:0.5, 4.02:0.55:0.35, 5.4:0.4:0.35, 6.8:0.25:0.25, 8.93:0.16:0.2, 11.3:0.1:0.12" pitch=88 hits=0,0.17,0.36
+    hit_notes 0 0.02 -0.01
+    vary 0.6 5
+    jitter 0 0.35
+    strike 0.5
+    ring 0.7
     gain 0.9
+}
+
+layer clapper {
+    source modal modes="1:0.02:1, 1.8:0.014:0.8, 3.1:0.009:0.6" pitch=91 hits=0,0.17,0.36
+    vary 0.8
+    strike 1
+    gain 0.22
+}
+
+layer handle {
+    source modal modes="1:0.04:1, 2.4:0.02:0.4" pitch=60 hits=0,0.17,0.36
+    vary 0.7
+    strike 0
+    gain 0.12
 }

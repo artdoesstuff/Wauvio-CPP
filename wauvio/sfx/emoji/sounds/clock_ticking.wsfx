@@ -3,7 +3,56 @@ id clock_ticking
 emoji 🕰 ⏱ ⏲ ⌚ ⏳ ⌛
 category foley
 behavior sustained
-description "Seconds ticking by."
+description "An old clock in a quiet room."
 tags emoji, foley
-extends clock_tick
-param duration 2
+duration 2.4
+punch 4
+room size=5 t60=0.55 mix=0.26 damp=0.45
+
+layer tick {
+    source modal modes="1:0.03:1, 1.47:0.025:0.8, 2.31:0.018:0.7, 3.6:0.012:0.5" pitch=92 hits=0,0.417,0.834
+    vary 0.3
+    strike 0.7
+    jitter 0 0.1
+    gain 0.8
+}
+
+layer tock {
+    source modal modes="1:0.035:1, 1.52:0.028:0.8, 2.4:0.02:0.6, 3.5:0.012:0.4" pitch=87.5 hits=0.2085,0.6255
+    vary 0.3
+    strike 0.7
+    jitter 0 0.1
+    gain 0.75
+}
+
+layer drop {
+    source modal modes="1:0.015:1, 1.8:0.01:0.7" pitch=99 hits=0.0055,0.213,0.422,0.6315,0.839
+    vary 0.8
+    strike 0.5
+    jitter 0.0004 0.4
+    gain 0.4
+}
+
+layer lock {
+    source modal modes="1:0.012:1, 2.1:0.008:0.6" pitch=94 hits=0.0105,0.2185,0.4275,0.6365,0.845
+    vary 0.8
+    strike 0.5
+    jitter 0.0005 0.4
+    gain 0.28
+}
+
+layer case {
+    source modal modes="1:0.09:1, 1.8:0.06:0.6, 3.1:0.04:0.35" pitch=59 hits=0,0.2085,0.417,0.6255,0.834
+    hit_notes 0 -1.5 0 -1.5 0
+    vary 0.4
+    strike 1
+    jitter 0 0.15
+    gain 0.38
+}
+
+layer gears {
+    source crackle density=30 lo=3500 hi=9000
+    events 0.5 2 1.5 0.4
+    fade 30 200
+    gain 0.03
+}

@@ -3,32 +3,107 @@ id scissors
 emoji ✂ 💇
 category foley
 behavior one-shot
-description "Two snips."
+description "Two snips through paper."
 tags emoji, foley
-duration 0.55
+duration 0.85
+punch 1.3
+room size=4 t60=0.25 mix=0.07 damp=0.4
 
-layer blade {
-    source noise color=white
-    bp exp(3200,7200) q=2.2
-    env keys(0:0.1, 0.75:1:exp, 1:0.01:exp)
+layer slide_1 {
+    source crackle density=keys(0:700, 1:4200) lo=2500 hi=14000
+    events 0.3 1.6 1.8 0.2
+    event_q 0.8
+    body "900:-30:20, 2000:-19:35, 3800:-8:55, 6500:0:62, 9500:-1:55, 13000:-7:38, 17000:-16:22" 1 dense=26 noise=0.45
+    flutter 40 6
+    env keys(0:0.03, 0.3:0.25, 0.9:1:exp, 1:0.3)
+    at 0
+    len 0.13
+    ring 0.08
+    gain 0.34
+    place 0 0.2
+    variation 0
+}
+
+layer paper_1 {
+    source crackle density=keys(0:300, 0.8:1600, 1:200) lo=900 hi=6000
+    events 0.5 3 2 0.4
+    body "300:-14:12, 900:-3:14, 2000:0:12, 4500:-3:9, 9000:-10:6" 1 dense=8 noise=0.8
+    env keys(0:0.05, 0.8:1:exp, 1:0.05:exp)
+    at 0
+    len 0.13
+    gain 0.32
+    variation 0
+}
+
+layer snip_1 {
+    source hit body="900:-30:20, 2000:-19:35, 3800:-8:55, 6500:0:62, 9500:-1:55, 13000:-7:38, 17000:-16:22" dense=24 noise=0.45 hits=0,0.06
+    hit_levels 1 0.4
+    vary 0.8
+    at 0.126
+    len 0.2
+    gain 0.72
+    variation 0
+}
+
+layer pivot_1 {
+    source hit body="300:-8:18, 700:0:20, 1500:-2:16, 3000:-8:10" dense=8 noise=0.4
+    at 0.128
+    len 0.1
+    gain 0.16
+    variation 0
+}
+
+layer slide_2 {
+    source crackle density=keys(0:700, 1:4200) lo=2500 hi=14000
+    events 0.3 1.6 1.8 0.2
+    event_q 0.8
+    body "900:-30:20, 2000:-19:35, 3800:-8:55, 6500:0:62, 9500:-1:55, 13000:-7:38, 17000:-16:22" 1 dense=26 noise=0.45
+    flutter 40 6
+    env keys(0:0.03, 0.3:0.25, 0.9:1:exp, 1:0.3)
+    at 0.4
+    len 0.16
+    ring 0.08
+    gain 0.42
+    place 0 0.2
+    variation 1
+}
+
+layer paper_2 {
+    source crackle density=keys(0:300, 0.8:1600, 1:200) lo=900 hi=6000
+    events 0.5 3 2 0.4
+    body "300:-14:12, 900:-3:14, 2000:0:12, 4500:-3:9, 9000:-10:6" 1 dense=8 noise=0.8
+    env keys(0:0.05, 0.8:1:exp, 1:0.05:exp)
+    at 0.4
+    len 0.16
+    gain 0.40
+    variation 1
+}
+
+layer snip_2 {
+    source hit body="900:-30:20, 2000:-19:35, 3800:-8:55, 6500:0:62, 9500:-1:55, 13000:-7:38, 17000:-16:22" dense=24 noise=0.45 hits=0,0.06
+    hit_levels 1 0.4
+    vary 0.8
+    at 0.556
+    len 0.2
+    gain 0.90
+    variation 1
+}
+
+layer pivot_2 {
+    source hit body="300:-8:18, 700:0:20, 1500:-2:16, 3000:-8:10" dense=8 noise=0.4
+    at 0.558
+    len 0.1
+    gain 0.20
+    variation 1
+}
+
+layer open {
+    source crackle density=900 lo=3000 hi=12000
+    events 0.3 1.5 2 0.2
+    body "900:-30:20, 2000:-19:35, 3800:-8:55, 6500:0:62, 9500:-1:55, 13000:-7:38, 17000:-16:22" 1 dense=26 noise=0.45
+    env keys(0:0.1, 0.5:1:smooth, 1:0.02:exp)
+    at 0.24
     len 0.11
-    gain 0.6
-}
-
-layer close {
-    source modal modes="1:0.07:1, 1.52:0.06:0.8, 2.31:0.04:0.6" pitch=106
-    strike 1
-    at 0.105
-    len 0.12
-    gain 0.55
-}
-
-layer blade_2 : blade {
-    at 0.27
-}
-
-layer close_2 : close {
-    at 0.375
-    len 0.17
-    gain 0.65
+    ring 0.05
+    gain 0.14
 }

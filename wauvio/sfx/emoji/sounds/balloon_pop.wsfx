@@ -5,18 +5,40 @@ category cartoon
 behavior one-shot
 description "A balloon bursting."
 tags emoji, cartoon
-duration 0.22
+duration 0.4
+punch 2.5
+room size=7 t60=0.6 mix=0.26 damp=0.35
 
 layer snap {
     source noise color=white
-    lp exp(15000,1200)
+    lp exp(16000,1800)
     env ar(0.003,1,0.0008)
-    len 0.09
+    len 0.035
+    drive 2.5
+    gain 0.95
 }
 
 layer air {
-    source osc wave=sine pitch=pitch_hz(520,130,exp)
-    env ar(0.01,1,0.001)
-    len 0.06
-    gain 0.7
+    source osc wave=sine pitch=pitch_hz(420,150,exp)
+    env ar(0.02,1,0.001)
+    len 0.05
+    gain 0.55
+}
+
+layer rubber {
+    source modal modes="1:0.02:1, 1.8:0.014:0.8, 3.1:0.01:0.6" pitch=83
+    vary 0.6
+    strike 1
+    at 0.002
+    len 0.04
+    gain 0.35
+}
+
+layer shreds {
+    source crackle density=keys(0:900, 1:30:exp) lo=1800 hi=7500
+    events 1 5 1.6 0.5
+    at 0.03
+    len 0.22
+    gain 0.13
+    place 0 0.7
 }

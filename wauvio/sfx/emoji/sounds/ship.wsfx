@@ -3,8 +3,50 @@ id ship
 emoji 🚢 ⛴ 🛳 ⚓
 category machines
 behavior one-shot
-description "A ship leaving the harbour."
+description "A ship's horn across the harbour."
 tags emoji, machines
-extends ship_horn
-param duration 1.8
-param tail 1
+duration 2.4
+room size=130 t60=2 mix=0.34 damp=0.7
+
+layer horn {
+    source additive pitch=keys(0:41.6, 0.06:43.1:smooth, 0.88:43, 1:41.5:smooth) notes=0,0.12 harmonics=26 rolloff=0.75
+    wander 0.07 6
+    spread 4
+    drive 1.8
+    lp keys(0:500, 0.1:2200:smooth, 0.85:1900, 1:500:smooth)
+    flutter 11 2
+    env keys(0:0.02, 0.09:1:smooth, 0.85:0.9, 1:0.002:exp)
+}
+
+layer fifth {
+    source additive pitch=keys(0:48.8, 0.06:50.15:smooth, 0.88:50.05, 1:48.5:smooth) notes=0 harmonics=18 rolloff=0.8
+    wander 0.07 5
+    lp 1500
+    env keys(0:0.02, 0.1:1:smooth, 0.85:0.9, 1:0.002:exp)
+    gain 0.35
+}
+
+layer air {
+    source noise color=pink
+    bp 1100 q=0.5
+    flutter 23 5
+    env keys(0:0.05, 0.05:1:smooth, 0.15:0.5, 0.85:0.45, 1:0.003:exp)
+    gain 0.07
+}
+
+layer water {
+    source bubbles density=20 lo=250 hi=1200
+    events 25 90 2 0.5
+    fade 300 600
+    gain 0.05
+    place 0 1
+}
+
+layer swell {
+    source noise color=pink
+    lp 700
+    flutter 1.4 8
+    fade 300 600
+    gain 0.05
+    place 0 1
+}

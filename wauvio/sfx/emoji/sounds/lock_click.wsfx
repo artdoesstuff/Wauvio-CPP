@@ -3,30 +3,56 @@ id lock_click
 emoji 🔒 🔓 🔐
 category foley
 behavior one-shot
-description "A bolt turning and snapping into place."
+description "A key turned in a lock."
 tags emoji, foley
-duration 0.4
+duration 0.75
+punch 1.3
+room size=5 t60=0.35 mix=0.12 damp=0.45
 
-layer turn {
-    source noise color=white
-    bp exp(1800,3200) q=3
-    pulses rate=55 decay=6 jitter=0.2
-    len 0.13
-    gain 0.25
+layer key_in {
+    source crackle density=keys(0:60, 0.5:420, 1:60) lo=1800 hi=9000
+    events 0.4 2.5 2.6 0.5
+    body "600:-16:20, 1500:-5:30, 3000:0:32, 6000:-3:24, 11000:-12:14" 1 dense=12 noise=0.35
+    env keys(0:0.2, 0.6:1, 1:0.05:exp)
+    len 0.15
+    ring 0.04
+    gain 0.28
 }
 
-layer snap {
-    source modal modes="1:0.05:1, 1.8:0.04:0.8, 3.3:0.03:0.6, 5.7:0.02:0.4" pitch=79
-    strike 1.2
-    at 0.14
-    len 0.2
-    gain 0.9
+layer pins {
+    source hit body="900:-12:14, 2000:-2:18, 3800:0:18, 7000:-5:13, 13000:-16:8" dense=10 noise=0.3 hits=0.1,0.3,0.46,0.62,0.78
+    hit_levels 0.5 0.8 0.6 1 0.7
+    vary 1
+    len 0.16
+    ring 0.04
+    gain 0.32
 }
 
-layer thunk {
-    source osc wave=sine pitch=pitch_hz(190,95,exp)
-    env ar(0.02,1,0.001)
-    at 0.142
-    len 0.07
-    gain 0.45
+layer cam {
+    source hit body="130:-10:45, 280:-2:50, 600:0:48, 1200:-2:40, 2400:-4:32, 4500:-9:22, 9000:-18:13, 14000:-28:8" dense=13 noise=0.35 hits=0,0.45
+    hit_levels 0.7 1
+    hit_notes 5 3
+    at 0.27
+    len 0.09
+    ring 0.15
+    gain 0.4
+}
+
+layer bolt {
+    source hit body="130:-10:45, 280:-2:50, 600:0:48, 1200:-2:40, 2400:-4:32, 4500:-9:22, 9000:-18:13, 14000:-28:8" dense=14 noise=0.3 hits=0,0.09,0.17
+    hit_levels 1 0.55 0.25
+    hit_notes 0 2 4
+    vary 0.8
+    strike 0.3
+    at 0.37
+    len 0.3
+    gain 1
+}
+
+layer door {
+    source hit body="90:-15:70, 160:-4:80, 280:0:66, 520:-1:48, 1000:-4:32, 2000:-9:20, 4000:-17:12, 9000:-28:7" dense=9 noise=0.3
+    strike 1
+    at 0.372
+    len 0.3
+    gain 0.5
 }

@@ -3,8 +3,45 @@ id ghost
 emoji 👻 🎃
 category cinematic
 behavior evolving
-description "A ghostly wail."
+description "A ghost in a stone corridor."
 tags emoji, cinematic
-extends ghost_wail
-param duration 1.8
-param tail 1
+duration 2.4
+room size=26 t60=2.1 mix=0.42 damp=0.4
+
+layer wail {
+    source voice pitch=keys(0:62, 0.3:69:smooth, 0.55:67.4:smooth, 0.75:71:smooth, 1:58:smooth) tract="380:90:1, 820:110:0.6, 2350:250:0.18, 3200:350:0.1"
+    mouth closed="300:80:1, 700:120:0.25, 2200:250:0.06" open=keys(0:0, 0.35:0.8:smooth, 0.75:1, 1:0)
+    folds rough=0.05 breath=0.4 bright=2800
+    wander 0.9 5.2
+    flutter 6 5
+    env keys(0:0.01, 0.3:0.8:smooth, 0.7:1, 1:0.002:exp)
+    gain 0.75
+}
+
+layer second : wail {
+    source voice pitch=keys(0:57, 0.4:63:smooth, 0.8:64.5:smooth, 1:53:smooth) tract="350:90:1, 760:110:0.5, 2200:250:0.15"
+    wander 1.1 4.3
+    at 0.35
+    len 1.9
+    gain 0.3
+    place -0.6 0.2
+}
+
+layer whisper {
+    source voice pitch=50 tract="420:120:0.7, 1500:200:1, 2600:260:0.9, 3700:400:0.5"
+    mouth closed="350:120:0.7, 900:180:1, 2300:260:0.4" open=keys(0:0, 0.2:1:smooth, 0.35:0.2:smooth, 0.55:1:smooth, 0.7:0.1:smooth, 0.9:0.9:smooth, 1:0)
+    folds breath=1 bright=6000
+    flutter 9 12
+    env keys(0:0.01, 0.4:1:smooth, 1:0.003:exp)
+    gain 0.22
+    place 0.5 0.5
+}
+
+layer draught {
+    source noise color=pink
+    bp keys(0:300, 0.5:650:smooth, 1:280) q=5
+    flutter 3 7
+    fade 400 700
+    gain 0.12
+    place 0 0.9
+}

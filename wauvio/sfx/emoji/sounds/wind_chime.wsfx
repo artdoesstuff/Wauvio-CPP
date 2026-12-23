@@ -3,16 +3,42 @@ id wind_chime
 emoji 🎐
 category ear_candy
 behavior one-shot
-description "A glass wind chime stirred by a summer breeze."
+description "Glass chimes in a light breeze."
 tags emoji, ear_candy
-duration 1.8
-tail 0.9
+duration 2.4
+room size=20 t60=0.8 mix=0.16 damp=0.4
 
 layer glass {
-    source modal modes="1:0.9:1, 2.42:0.5:0.4, 4.6:0.25:0.25" pitch=98 hits=0,0.13,0.2,0.52,0.6
-    hit_notes 0 0.3 0 0.2 0
-    jitter 0.01 0.6
-    strike 0.4
-    ring 0.9
-    place 0 0.4
+    source modal modes="1:1.1:1, 2.42:0.6:0.4, 4.6:0.3:0.3, 6.9:0.15:0.15" pitch=96 hits=0,0.09,0.115,0.21,0.4,0.43,0.52,0.7
+    hit_notes 0 5 9 2 7 12 5 0
+    vary 0.7 7
+    jitter 0.012 0.7
+    strike 0.3
+    ring 0.6
+    place -0.25 0.35
+}
+
+layer clink {
+    source pings density=keys(0:14, 0.5:9, 1:2) lo=3500 hi=9000
+    events 60 300 1.8 0.6
+    ring 0.3
+    gain 0.22
+    place 0.2 0.8
+}
+
+layer strings {
+    source crackle density=40 lo=2500 hi=7000
+    events 1 4 1.8 0.5
+    fade 100 500
+    gain 0.03
+    place 0 0.7
+}
+
+layer breeze {
+    source noise color=pink
+    bp keys(0:350, 0.4:700:smooth, 1:300) q=0.6
+    flutter 2.5 7
+    fade 300 700
+    gain 0.045
+    place 0 1
 }

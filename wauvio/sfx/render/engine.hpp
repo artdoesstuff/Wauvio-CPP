@@ -1,5 +1,6 @@
 #pragma once
 #include "processors.hpp"
+#include "space.hpp"
 
 namespace wauvio {
     namespace sfx {
@@ -55,8 +56,11 @@ namespace wauvio {
             if (!std::isfinite(r.bpm) || r.bpm < 20.0 || r.bpm > 400.0) throw Error("recipe bpm must be within 20..400");
             if (r.layers.empty()) throw Error("recipe has no layers");
             if (r.layers.size() > 64) throw Error("recipe has more than 64 layers");
+            for (double v : { r.room.size, r.room.t60, r.room.mix, r.room.damping, r.pass.speed, r.pass.distance, r.pass.at, r.pass.width, r.pass.air, r.pass.fall, r.punch })
+                if (!std::isfinite(v)) throw Error("recipe room, pass and punch settings must be finite");
             for (const auto& l : r.layers) {
                 if (l.src.kind == SourceKind::None) throw Error("layer '" + l.name + "' has no source");
+                if (l.src.kind == SourceKind::Voice && l.src.tract.empty() && l.src.say.empty()) throw Error("layer '" + l.name + "': a voice needs a tract or `say` lines");
                 if (l.chain.size() > 32) throw Error("layer '" + l.name + "' has more than 32 processors");
                 for (double v : { l.level, l.start, l.length, l.tail, l.pan, l.width, l.fade_in_ms, l.fade_out_ms })
                     if (!std::isfinite(v)) throw Error("layer '" + l.name + "' has a non-finite setting");
@@ -68,24 +72,35 @@ namespace wauvio {
         namespace detail {
             struct LayerCtx { double sr; double bpm; double duration; };
 
-            inline Buffer render_layer(const LayerSpec& L, const LayerCtx& c, uint64_t seed) {
+            /// Renders a layer. With `right`, the source makes both channels itself and they are leveled together.
+            inline Buffer render_layer(const LayerSpec& L, const LayerCtx& c, uint64_t seed, Buffer* right = nullptr) {
                 const double len = L.length < 0.0 ? std::max(0.0, c.duration - L.start) : L.length;
                 const size_t Nlen = static_cast<size_t>(std::llround(len * c.sr)), N = static_cast<size_t>(std::llround((len + L.tail) * c.sr));
                 if (N == 0) return Buffer();
-                Buffer b = generate_source(L.src, N, Nlen, c.sr, mix_seed(seed, 0x51));
-                auto peak_of = [](Buffer& x) { float p = 0; for (float& v : x) { if (!std::isfinite(v)) v = 0.0f; else p = std::max(p, std::fabs(v)); } return p; };
-                float pk = peak_of(b); if (pk > 1e-9f) for (auto& v : b) v *= 0.9f / pk;                // standard level into env / chain
-                for (size_t i = 0; i < N; ++i) b[i] = static_cast<float>(b[i] * std::max(0.0, L.env.at(unit_pos(i, Nlen))));
-                uint64_t pseed = mix_seed(seed, 0x7001);
-                for (const Proc& p : L.chain) { run_proc(b, p, ProcCtx{ c.sr, c.bpm, pseed, Nlen }); pseed = hash64(pseed); }
-                pk = peak_of(b); if (pk > 1e-9f) for (auto& v : b) v *= 1.0f / pk;                      // layer peak = 1 before post/level
-                for (size_t i = 0; i < N; ++i) b[i] = static_cast<float>(b[i] * std::max(0.0, L.post.at(unit_pos(i, Nlen))));
-                // clean edges
-                const size_t fi = std::min(N / 2, static_cast<size_t>(L.fade_in_ms * 0.001 * c.sr)), fo = std::min(N / 2, static_cast<size_t>(L.fade_out_ms * 0.001 * c.sr));
-                for (size_t i = 0; i < fi; ++i) b[i] *= static_cast<float>(static_cast<double>(i) / static_cast<double>(fi));
-                for (size_t i = 0; i < fo; ++i) b[N - 1 - i] *= static_cast<float>(static_cast<double>(i) / static_cast<double>(fo));
-                for (auto& v : b) if (!std::isfinite(v)) v = 0.0f;
-                return b;
+                Buffer first;
+                if (right) gen_particles(L.src, N, Nlen, c.sr, mix_seed(seed, 0x51), clampd(L.width, 0.0, 1.0), first, right);
+                else first = generate_source(L.src, N, Nlen, c.sr, mix_seed(seed, 0x51));
+                auto each = [&](auto&& work) { work(first); if (right) work(*right); };
+                auto level_to = [&](float target) {
+                    float p = 0; each([&](Buffer& x) { for (float& v : x) { if (!std::isfinite(v)) v = 0.0f; else p = std::max(p, std::fabs(v)); } });
+                    if (p > 1e-9f) each([&](Buffer& x) { for (auto& v : x) v *= target / p; });
+                };
+                level_to(0.9f);                                                                         // standard level into env / chain
+                each([&](Buffer& b) {
+                    for (size_t i = 0; i < N; ++i) b[i] = static_cast<float>(b[i] * std::max(0.0, L.env.at(unit_pos(i, Nlen))));
+                    uint64_t pseed = mix_seed(seed, 0x7001);
+                    for (const Proc& p : L.chain) { run_proc(b, p, ProcCtx{ c.sr, c.bpm, pseed, Nlen }); pseed = hash64(pseed); }
+                });
+                level_to(1.0f);                                                                         // layer peak = 1 before post/level
+                each([&](Buffer& b) {
+                    for (size_t i = 0; i < N; ++i) b[i] = static_cast<float>(b[i] * std::max(0.0, L.post.at(unit_pos(i, Nlen))));
+                    // clean edges
+                    const size_t fi = std::min(N / 2, static_cast<size_t>(L.fade_in_ms * 0.001 * c.sr)), fo = std::min(N / 2, static_cast<size_t>(L.fade_out_ms * 0.001 * c.sr));
+                    for (size_t i = 0; i < fi; ++i) b[i] *= static_cast<float>(static_cast<double>(i) / static_cast<double>(fi));
+                    for (size_t i = 0; i < fo; ++i) b[N - 1 - i] *= static_cast<float>(static_cast<double>(i) / static_cast<double>(fo));
+                    for (auto& v : b) if (!std::isfinite(v)) v = 0.0f;
+                });
+                return first;
             }
         }
 
@@ -100,21 +115,34 @@ namespace wauvio {
             if (N == 0) return out;
 
             detail::LayerCtx lc{ sr, r.bpm, r.duration };
+            const bool room = r.room.mix > 0.0;
+            Buffer send_l, send_r; if (room) { send_l.assign(N, 0.0f); send_r.assign(N, 0.0f); }
             for (size_t li = 0; li < r.layers.size(); ++li) {
                 const LayerSpec& L = r.layers[li];
                 const uint64_t ls = mix_seed(mix_seed(seed, li + 1), L.seed_offset);
-                const Buffer m = detail::render_layer(L, lc, ls);
+                const bool own_stereo = L.src.kind == SourceKind::Particles && L.width > 0.0;
+                Buffer m2;
+                const Buffer m = detail::render_layer(L, lc, ls, own_stereo ? &m2 : nullptr);
                 if (m.empty()) continue;
-                const double w = clampd(L.width, 0.0, 1.0);
-                Buffer m2; if (w > 0.0) m2 = detail::render_layer(L, lc, mix_seed(ls, 0xB0B0));     // independently rendered second channel
+                const double w = own_stereo ? 1.0 : clampd(L.width, 0.0, 1.0);
+                if (w > 0.0 && !own_stereo) m2 = detail::render_layer(L, lc, mix_seed(ls, 0xB0B0));     // independently rendered second channel
                 const double th = (clampd(L.pan, -1.0, 1.0) + 1.0) * PI / 4.0, gl = std::cos(th) * std::sqrt(2.0) * L.level, gr = std::sin(th) * std::sqrt(2.0) * L.level;
                 const size_t off = static_cast<size_t>(std::llround(L.start * sr));
                 for (size_t i = 0; i < m.size() && off + i < N; ++i) {
                     const double a = m[i], b = (w > 0.0 && i < m2.size()) ? (1.0 - w) * m[i] + w * m2[i] : m[i];
                     out.left[off + i] += static_cast<float>(a * gl); out.right[off + i] += static_cast<float>(b * gr);
+                    if (room) { send_l[off + i] += static_cast<float>(a * gl * L.send); send_r[off + i] += static_cast<float>(b * gr * L.send); }
                 }
             }
+            if (r.pass.speed > 0.0) { detail::apply_pass(out.left, out.right, r.pass, sr); if (room) detail::apply_pass(send_l, send_r, r.pass, sr); }
+            if (room) detail::apply_room(out.left, out.right, send_l, send_r, r.room, sr, mix_seed(seed, 0x4007));
             if (r.reverse_all) { std::reverse(out.left.begin(), out.left.end()); std::reverse(out.right.begin(), out.right.end()); }
+
+            if (r.punch > 0.0) {
+                float pk = 0; for (size_t i = 0; i < N; ++i) pk = std::max({ pk, std::fabs(out.left[i]), std::fabs(out.right[i]) });
+                const double a = clampd(r.punch, 0.0, 12.0), in = pk > 1e-9f ? a / pk : 0.0;
+                for (Buffer* ch : { &out.left, &out.right }) for (auto& v : *ch) v = static_cast<float>(std::tanh(v * in));
+            }
 
             if (st.dc_cutoff_hz > 0.0) {
                 const double a = std::exp(-TWO_PI * st.dc_cutoff_hz / sr);

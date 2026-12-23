@@ -43,10 +43,11 @@ namespace wauvio {
                 std::vector<double> v_ratio(static_cast<size_t>(V), 1.0);
                 if (stacked) { for (int k = 0; k < V; ++k) v_ratio[static_cast<size_t>(k)] = s.ratios[static_cast<size_t>(k)]; }
                 double f0 = 440.0, pw = 0.5, idx = 0.0;
+                const uint64_t drift = mix_seed(seed, 0x57);
                 for (size_t i = 0; i < N; ++i) {
                     if ((i & 15u) == 0u) {
                         const double u = unit_pos(i, Nlen);
-                        f0 = clampd(midi_to_hz(s.pitch.at(u)), 1.0, nyq);
+                        f0 = clampd(midi_to_hz(s.pitch.at(u) + (s.wander > 0.0 ? s.wander * value_noise(static_cast<double>(i) / sr * s.wander_rate, drift) : 0.0)), 1.0, nyq);
                         pw = s.pulse_width.at(u);
                         idx = clampd(s.fm_index.at(u), 0.0, 40.0);
                         if (!stacked && V > 1) {
@@ -110,9 +111,9 @@ namespace wauvio {
                 const size_t BLK = 32;
                 std::vector<double> acc(BLK);
                 for (size_t i = 0; i < N; i += BLK) {
-                    const double u = unit_pos(i, Nlen), roll = s.rolloff.at(u), spr = s.partial_spread.at(u);
+                    const double u = unit_pos(i, Nlen), roll = s.rolloff.at(u), spr = s.partial_spread.at(u), drift = s.wander > 0.0 ? s.wander * value_noise(static_cast<double>(i) / sr * s.wander_rate, mix_seed(seed, 0x57)) : 0.0;
                     for (size_t n = 0; n < NN; ++n) {
-                        const double f0 = midi_to_hz(s.pitch.at(u) + (s.notes.empty() ? 0.0 : s.notes[n]));
+                        const double f0 = midi_to_hz(s.pitch.at(u) + drift + (s.notes.empty() ? 0.0 : s.notes[n]));
                         for (int h = 1; h <= H; ++h) {
                             const size_t k = n * static_cast<size_t>(H) + static_cast<size_t>(h - 1);
                             const double hh = static_cast<double>(h);
@@ -148,13 +149,18 @@ namespace wauvio {
                     if (n0 >= N) continue;
                     const double note = s.pitch.at(t) + (s.hit_notes.empty() ? 0.0 : s.hit_notes[k % s.hit_notes.size()]);
                     const double f0 = midi_to_hz(note), vel = 1.0 - s.velocity_var * rng.uniform();
-                    for (const Mode& m : s.modes) {
-                        const double f = f0 * m.ratio; if (f >= nyq || m.amp <= 0.0) continue;
-                        const double t60 = std::max(0.005, m.t60 * s.t60_scale);
+                    auto ring = [&](double f, double t60, double level) {
+                        if (f >= nyq || level <= 0.0) return;
                         const double d = std::pow(10.0, -3.0 / (t60 * sr)), w = TWO_PI * f / sr, cw = std::cos(w), sw = std::sin(w);
-                        double re = 1.0, im = 0.0, a = vel * m.amp; const size_t life = static_cast<size_t>(t60 * sr * 1.05);
+                        double re = 1.0, im = 0.0, a = vel * level; const size_t life = static_cast<size_t>(t60 * sr * 1.05);
                         const size_t end = std::min(N, n0 + life);
                         for (size_t i = n0; i < end; ++i) { out[i] += static_cast<float>(a * im); const double nre = re * cw - im * sw; im = re * sw + im * cw; re = nre; a *= d; }
+                    };
+                    for (const Mode& m : s.modes) {
+                        double f = f0 * m.ratio, t60 = std::max(0.005, m.t60 * s.t60_scale), level = m.amp;
+                        if (s.vary > 0.0) { f *= 1.0 + 0.012 * s.vary * rng.bipolar(); t60 *= 1.0 + 0.3 * s.vary * rng.bipolar(); level *= std::pow(10.0, 0.6 * s.vary * rng.bipolar()); }   // struck at another spot
+                        if (s.split > 0.0) { const double r = std::exp2(s.split * (0.5 + 0.5 * hash01(mix_seed(seed, static_cast<uint64_t>(&m - s.modes.data())))) / 1200.0); ring(f, t60, 0.6 * level); ring(f * r, t60 * 0.85, 0.4 * level); }
+                        else ring(f, t60, level);
                     }
                     const size_t sn = static_cast<size_t>(clampd(s.strike_ms, 0.0, 1000.0) * 0.001 * sr); // attack click
                     for (size_t i = 0; i < sn && n0 + i < N; ++i) out[n0 + i] += static_cast<float>(0.4 * vel * rng.bipolar() * std::exp(-4.0 * static_cast<double>(i) / std::max<double>(1.0, static_cast<double>(sn))));
@@ -286,21 +292,6 @@ namespace wauvio {
                     out[i] = static_cast<float>(amp * wave_sample(s.wave, ph, dt, s.pulse_width.at(u)));
                 }
                 return out;
-            }
-
-            inline Buffer generate_source(const Source& s, size_t N, size_t Nlen, double sr, uint64_t seed) {
-                switch (s.kind) {
-                    case SourceKind::Osc:      return gen_osc(s, N, Nlen, sr, seed);
-                    case SourceKind::Noise:    return gen_noise(s, N, Nlen, sr, seed);
-                    case SourceKind::Additive: return gen_additive(s, N, Nlen, sr, seed);
-                    case SourceKind::Modal:    return gen_modal(s, N, Nlen, sr, seed);
-                    case SourceKind::Formant:  return gen_formant(s, N, Nlen, sr, seed);
-                    case SourceKind::Grain:    return gen_grain(s, N, Nlen, sr, seed);
-                    case SourceKind::Pluck:    return gen_pluck(s, N, Nlen, sr, seed);
-                    case SourceKind::Chaos:    return gen_chaos(s, N, Nlen, sr, seed);
-                    case SourceKind::None:     break;
-                }
-                throw Error("layer has no source");
             }
         }
     }

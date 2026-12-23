@@ -3,7 +3,43 @@ id leaves
 emoji 🍃 🍂 🍁 🌿
 category nature
 behavior sustained
-description "Leaves in the wind."
+description "Wind moving through dry leaves."
 tags emoji, nature
-extends rustling_leaves
-param duration 2
+duration 2.6
+punch 2
+
+layer rustle {
+    source crackle density=keys(0:150, 0.35:1300, 0.55:600, 0.75:1100, 1:100) lo=2200 hi=9500
+    events 1 6 1 0.3
+    flutter 5 5
+    drive 1.8
+    env keys(0:0.05, 0.33:1:smooth, 0.55:0.45:smooth, 0.75:0.8:smooth, 1:0.02:exp)
+    place 0 1
+}
+
+layer dry {
+    source crackle density=keys(0:15, 0.35:130, 0.55:50, 0.75:110, 1:8) lo=900 hi=4000
+    events 3 14 1.2 0.4
+    event_q 1.1
+    drive 1.5
+    env keys(0:0.1, 0.33:1:smooth, 0.6:0.5, 0.78:0.8, 1:0.05:exp)
+    gain 0.45
+    place 0 0.9
+}
+
+layer air {
+    source noise color=pink
+    bp keys(0:350, 0.35:900:smooth, 0.55:500:smooth, 0.75:800:smooth, 1:300) q=0.6
+    flutter 4 5
+    env keys(0:0.03, 0.33:1:smooth, 0.55:0.4:smooth, 0.75:0.8:smooth, 1:0.01:exp)
+    gain 0.2
+    place 0 0.9
+}
+
+layer scrape {
+    source crackle density=keys(0:0, 0.7:0, 0.78:90, 1:30) lo=1500 hi=5500
+    events 2 7 1 0.8
+    env keys(0:0.01, 0.75:0.8, 1:0.05:exp)
+    gain 0.3
+    place 0.5 0.3
+}

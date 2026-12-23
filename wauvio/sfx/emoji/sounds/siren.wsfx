@@ -3,7 +3,40 @@ id siren
 emoji 🚨 🚓 🚔 👮
 category machines
 behavior sustained
-description "A police siren."
+description "A police car going past."
 tags emoji, machines
-extends police_siren
-param duration 2.6
+duration 3
+room size=26 t60=0.9 mix=0.22 damp=0.6
+pass speed=19 distance=10 at=1.4 width=0.95 air=0.8 fall=0.8
+
+layer wail {
+    source osc wave=square pitch=keys(0:75, 0.11:86:smooth, 0.22:75:smooth, 0.33:86:smooth, 0.44:75:smooth, 0.55:86:smooth, 0.66:75:smooth, 0.77:86:smooth, 0.88:75:smooth, 1:86:smooth)
+    bp 1500 q=0.7
+    drive 2
+    hp 550
+    fade 100 300
+}
+
+layer horn {
+    source osc wave=saw pitch=keys(0:75, 0.11:86:smooth, 0.22:75:smooth, 0.33:86:smooth, 0.44:75:smooth, 0.55:86:smooth, 0.66:75:smooth, 0.77:86:smooth, 0.88:75:smooth, 1:86:smooth)
+    bp 3000 q=0.9
+    fade 100 300
+    gain 0.4
+}
+
+layer motor {
+    source motor rate=keys(0:95, 0.5:112, 1:120) cylinders=6 uneven=0.3 air=0.35
+    wander 0.3 6
+    lp 900
+    fade 150 300
+    gain 0.25
+}
+
+layer tyres {
+    source noise color=pink
+    bp 900 q=0.4
+    flutter 7 4
+    fade 150 300
+    gain 0.12
+    place 0 0.4
+}

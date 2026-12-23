@@ -1,5 +1,5 @@
 #pragma once
-#include "sources.hpp"
+#include "natural.hpp"
 #include "../../core/fft.hpp"
 #include <complex>
 
@@ -224,6 +224,25 @@ namespace wauvio {
                 for (size_t i = 0; i < b.size(); ++i) b[i] = static_cast<float>(out[N + i] / 1.5);     // Hann^2 overlap at hop N/4 sums to 1.5
             }
 
+            inline void proc_flutter(Buffer& b, const FlutterP& p, const ProcCtx& c) {
+                const double rate = clampd(p.rate, 0.01, 200.0), depth = clampd(p.depth_db, 0.0, 60.0); double g = 1.0, step = 0.0;
+                auto level = [&](size_t i) { return db_to_lin(depth * wander_at(static_cast<double>(i) / c.sr, rate, c.seed)); };
+                for (size_t i = 0; i < b.size(); ++i) { if ((i & 31u) == 0u) { g = level(i); step = (level(i + 32) - g) / 32.0; } b[i] = static_cast<float>(b[i] * g); g += step; }
+            }
+
+            inline void proc_body(Buffer& b, const BodyP& p, const ProcCtx& c) {
+                if (p.shape.bands.empty() || b.empty()) return;
+                double longest = 1.0; for (const auto& x : p.shape.bands) longest = std::max(longest, x.ms);
+                Buffer ir(std::min(static_cast<size_t>(clampd(longest * 0.0035, 0.01, 4.0) * c.sr), b.size() + 1), 0.0f); Rng rng(c.seed);
+                strike_body(ir, 0, make_body(p.shape, mix_seed(c.seed, 0xB0D)), 1.0, 1.0, 0.0, c.sr, rng);
+                size_t n = 1; while (n < b.size() + ir.size()) n <<= 1;
+                std::vector<std::complex<double>> x(n), h(n); for (size_t i = 0; i < b.size(); ++i) x[i] = b[i]; for (size_t i = 0; i < ir.size(); ++i) h[i] = ir[i];
+                wauvio::detail::fft(x, false); wauvio::detail::fft(h, false); for (size_t i = 0; i < n; ++i) x[i] *= h[i]; wauvio::detail::fft(x, true);
+                double dry = 0.0, wet = 0.0; for (size_t i = 0; i < b.size(); ++i) { dry = std::max(dry, std::fabs(static_cast<double>(b[i]))); wet = std::max(wet, std::fabs(x[i].real())); }
+                const double mix = clampd(p.mix, 0.0, 1.0), g = wet > 1e-12 ? mix * dry / wet : 0.0;
+                for (size_t i = 0; i < b.size(); ++i) b[i] = static_cast<float>((1.0 - mix) * b[i] + g * x[i].real());
+            }
+
             inline void run_proc(Buffer& b, const Proc& pr, const ProcCtx& c) {
                 std::visit([&](const auto& p) {
                     using T = std::decay_t<decltype(p)>;
@@ -242,6 +261,8 @@ namespace wauvio {
                     else if constexpr (std::is_same_v<T, EchoP>) proc_echo(b, p, c);
                     else if constexpr (std::is_same_v<T, ReverseP>) std::reverse(b.begin(), b.end());
                     else if constexpr (std::is_same_v<T, SpectralP>) proc_spectral(b, p, c);
+                    else if constexpr (std::is_same_v<T, FlutterP>) proc_flutter(b, p, c);
+                    else if constexpr (std::is_same_v<T, BodyP>) proc_body(b, p, c);
                 }, pr);
             }
         }

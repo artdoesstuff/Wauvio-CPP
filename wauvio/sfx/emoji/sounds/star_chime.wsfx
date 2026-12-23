@@ -3,16 +3,27 @@ id star_chime
 emoji ⭐ 🌟 🤩
 category magic
 behavior one-shot
-description "A star lighting up."
+description "Four rising chimes with a little stardust."
 tags emoji, magic
-duration 0.8
-tail 0.9
+duration 0.9
+tail 0.8
+room size=14 t60=1.5 mix=0.3 damp=0.2
 
 layer star {
-    source modal modes="1:1.2:1, 2:0.8:0.4, 3:0.5:0.2, 4.2:0.3:0.15" pitch=86 hits=0,0.09,0.18,0.27
+    source modal modes="1:1.3:1, 2.003:0.9:0.4, 3.01:0.55:0.22, 4.2:0.3:0.15, 5.8:0.18:0.1" pitch=86 hits=0,0.1,0.2,0.3
     hit_notes 0 4 7 12
-    jitter 0 0.1
+    vary 0.25 4
+    jitter 0.002 0.12
     strike 0.3
-    ring 0.9
-    place 0 0.2
+    ring 0.8
+    place 0 0.25
+}
+
+layer dust {
+    source pings density=keys(0:20, 0.35:55, 1:4) lo=4000 hi=11000
+    events 40 240 1.8 0.3
+    at 0.15
+    len 1.3
+    gain 0.16
+    place 0 1
 }

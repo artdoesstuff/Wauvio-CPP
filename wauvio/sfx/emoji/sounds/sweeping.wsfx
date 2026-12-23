@@ -3,14 +3,40 @@ id sweeping
 emoji 🧹
 category foley
 behavior one-shot
-description "Two strokes of a broom."
+description "Two strokes of a stiff broom."
 tags emoji, foley
-duration 1.05
+duration 1.5
+room size=7 t60=0.45 mix=0.16 damp=0.5
 
 layer bristles {
     source noise color=white
-    bp 3000 q=0.7
-    lfo smooth 24 0.3
-    pulses times=0,0.5 decay=520 attack=130
-    place 0 0.3
+    bp keys(0:1900, 0.2:3600:smooth, 0.45:2000:smooth, 0.55:1900, 0.75:3700:smooth, 1:2000:smooth) q=0.5
+    flutter 60 7
+    pulses times=0,0.5 decay=620 attack=210
+    gain 0.6
+    place 0 0.4
+}
+
+layer straws {
+    source crackle density=3200 lo=1500 hi=7500
+    events 0.8 4 1.5 0.2
+    pulses times=0,0.5 decay=560 attack=190
+    flutter 16 5
+    gain 0.7
+    place 0 0.6
+}
+
+layer dust {
+    source crackle density=300 lo=2500 hi=9000
+    events 0.8 4 1.8 0.4
+    pulses times=0.17,0.67 decay=420 attack=40
+    gain 0.25
+    place 0.3 0.6
+}
+
+layer knock {
+    source modal modes="1:0.05:1, 2.4:0.03:0.5" pitch=55 hits=0.01,0.51
+    vary 0.7
+    strike 3
+    gain 0.2
 }

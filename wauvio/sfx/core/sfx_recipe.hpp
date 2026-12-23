@@ -22,7 +22,15 @@ namespace wauvio {
             return m;
         }
 
-        enum class SourceKind { None, Osc, Noise, Additive, Modal, Formant, Grain, Pluck, Chaos };
+        enum class SourceKind { None, Osc, Noise, Additive, Modal, Formant, Grain, Pluck, Chaos, Particles, Voice, Motor, Hit };
+        enum class ParticleKind { Crackle, Bubble, Ping };
+        struct Formant { double hz = 500.0; double width = 100.0; double amp = 1.0; };   ///< one resonance of a throat
+        struct TractKey { double at = 0.0; std::vector<Formant> tract; };                    ///< what the mouth does at a point of the layer, 0..1
+
+        /// How an object rings: at `hz`, how loud (dB) and how many ms until it has fallen by 20 dB.
+        struct BodyBand { double hz = 1000.0; double db = 0.0; double ms = 50.0; };
+        /// `dense` partials per octave around 1 kHz (4 a tube, 12 wood, 25 a blade); `noise` is the share too dense to hear as partials.
+        struct BodyShape { std::vector<BodyBand> bands; double dense = 12.0; double noise = 0.3; };
 
         struct Source {
             SourceKind kind = SourceKind::None;
@@ -64,6 +72,33 @@ namespace wauvio {
             double chaos_amp = 0.0;                  ///< amount the attractor also modulates the level
             bool   chaos_direct = false;             ///< output the attractor itself instead of an oscillator
             Traj logistic_r = 3.9;
+
+            // Particles: `density` small events per second, each one different
+            ParticleKind particle = ParticleKind::Crackle;
+            double freq_lo = 500.0, freq_hi = 4000.0;        ///< where the events sit, in Hz (big ones low, small ones high)
+            double event_ms_lo = 4.0, event_ms_hi = 20.0;    ///< how long they ring
+            double contrast = 2.0;                           ///< 0 all equally loud .. 4 a few loud ones among many faint ones
+            double clump = 0.0;                              ///< 0 evenly random .. 0.95 comes in bursts
+            double event_q = 1.5;                            ///< Crackle: 0.5 noisy .. 30 pitched
+            double rise = 0.4;                               ///< Bubble: octaves the pitch climbs
+
+            // Voice: an animal's throat
+            std::vector<Formant> tract, tract_closed;        ///< resonances with the mouth open and (optional) closed
+            Traj open = 1.0;                                 ///< 0 closed .. 1 open
+            Traj breath_curve = 0.1, rough = 0.1, growl = 0.0;   ///< air, irregular folds, and cycles that alternate in level
+            Traj bright = 6000.0;                            ///< Hz above which the folds lose strength
+            std::vector<TractKey> say;                       ///< mouth shapes over time; used instead of `tract` when set
+            Traj harsh = 0.0;                                ///< folds that lose control: fast wobble that smears the high partials
+            double pulse = 0.0;                              ///< 0 plain saw .. or the open part of each cycle (0.3 pressed .. 0.8 soft)
+
+            // Hit: uses hits, hit_notes, hit_jitter, vary, and strike_ms as the time the hammer stays in contact
+            BodyShape body; std::vector<double> hit_levels;
+
+            // Motor
+            int cylinders = 4; double uneven = 0.3;          ///< how much the cylinders differ
+
+            double wander = 0.0, wander_rate = 4.0;          ///< semitones of smooth random pitch movement (Osc, Additive, Voice, Motor)
+            double vary = 0.0, split = 0.0;                  ///< Modal, Hit: how much every hit differs; Modal: cents between two halves of each mode (a slow beat)
         };
 
         struct FilterP  { enum Type { LowPass, HighPass, BandPass, Notch } type = LowPass; Traj cutoff = 1000.0; Traj q = 0.707; int poles = 2; Mod lfo; };   // lfo depth in octaves
@@ -80,9 +115,16 @@ namespace wauvio {
         struct ReverbP  { double t60 = 2.0; double damping = 0.4; double mix = 0.3; double predelay_ms = 0.0; };   // small synthetic Schroeder tail, not a convolution reverb
         struct EchoP    { double time_sec = 0.25; double feedback = 0.4; double mix = 0.4; double damping = 0.3; };
         struct ReverseP {};
+        struct FlutterP { double rate = 6.0; double depth_db = 6.0; };   ///< smooth random level changes, as in wind or water
+        struct BodyP    { BodyShape shape; double mix = 1.0; };         ///< the sound goes through an object: a scraped blade, a rubbed board
         struct SpectralP { enum Mode { Disintegrate, Scramble, TiltFade, Freeze } mode = Scramble; Traj amount = 0.5; double at = 0.5; };
 
-        using Proc = std::variant<FilterP, DriveP, CrushP, GateP, TremP, PulsesP, StutterP, FreezeP, DropoutP, CombP, RingP, ReverbP, EchoP, ReverseP, SpectralP>;
+        using Proc = std::variant<FilterP, DriveP, CrushP, GateP, TremP, PulsesP, StutterP, FreezeP, DropoutP, CombP, RingP, ReverbP, EchoP, ReverseP, SpectralP, FlutterP, BodyP>;
+
+        /// A stereo room around the whole effect. `size` is the distance between walls in metres, `mix` the level of the room against the direct sound.
+        struct RoomP { double size = 6.0; double t60 = 0.5; double mix = 0.0; double damping = 0.4; };
+        /// The whole effect moves past the listener in a straight line, and is closest at `at` seconds.
+        struct PassP { double speed = 0.0; double distance = 8.0; double at = 1.0; double width = 0.9; double air = 1.0; double fall = 1.0; };
 
         struct LayerSpec {
             std::string name;
@@ -97,6 +139,7 @@ namespace wauvio {
             double pan = 0.0;          ///< -1 left .. +1 right (equal power)
             double width = 0.0;        ///< 0 mono (just panned) .. 1 independently rendered L/R (decorrelated)
             double fade_in_ms = 0.5, fade_out_ms = 4.0;
+            double send = 1.0;         ///< how much of the layer the recipe's room hears
             uint64_t seed_offset = 0;  ///< change to get a different random take of just this layer
 
             // sources
@@ -108,6 +151,11 @@ namespace wauvio {
             LayerSpec& grain(GrainSource gs, Traj density, Traj size_ms, Traj pitch_midi = 60.0) { src = Source(); src.kind = SourceKind::Grain; src.grain_source = gs; src.density = density; src.grain_ms = size_ms; src.pitch = pitch_midi; return *this; }
             LayerSpec& pluck(Traj pitch_midi, std::vector<double> hits, double damping = 0.5) { src = Source(); src.kind = SourceKind::Pluck; src.pitch = pitch_midi; src.hits = std::move(hits); src.damping = damping; return *this; }
             LayerSpec& chaos(ChaosKind k, Traj rate, Traj pitch_midi = 60.0) { src = Source(); src.kind = SourceKind::Chaos; src.chaos = k; src.chaos_rate = rate; src.pitch = pitch_midi; return *this; }
+
+            LayerSpec& particles(ParticleKind k, Traj density, double lo_hz, double hi_hz) { src = Source(); src.kind = SourceKind::Particles; src.particle = k; src.density = density; src.freq_lo = lo_hz; src.freq_hi = hi_hz; return *this; }
+            LayerSpec& voice(std::vector<Formant> tract, Traj pitch_midi) { src = Source(); src.kind = SourceKind::Voice; src.tract = std::move(tract); src.pitch = pitch_midi; return *this; }
+            LayerSpec& hit(BodyShape body, std::vector<double> hits = { 0.0 }) { src = Source(); src.kind = SourceKind::Hit; src.body = std::move(body); src.hits = std::move(hits); src.strike_ms = 0.0; src.vary = 0.5; return *this; }
+            LayerSpec& motor(Traj firings_per_sec, int cylinders = 4, double uneven = 0.3, Traj air = 0.3) { src = Source(); src.kind = SourceKind::Motor; src.density = firings_per_sec; src.cylinders = cylinders; src.uneven = uneven; src.breath_curve = air; return *this; }
 
             // source options
             LayerSpec& unison(int voices, Traj cents) { src.voices = voices; src.detune_cents = cents; return *this; }
@@ -127,6 +175,15 @@ namespace wauvio {
             LayerSpec& shift(Traj semis) { src.formant_shift = semis; return *this; }
             LayerSpec& whisper(double breath) { src.breath = breath; return *this; }
             LayerSpec& chaos_depth(Traj semis, double amp = 0.0) { src.chaos_depth = semis; src.chaos_amp = amp; return *this; }
+            LayerSpec& events(double min_ms, double max_ms, double contrast = 2.0, double clump = 0.0) { src.event_ms_lo = min_ms; src.event_ms_hi = max_ms; src.contrast = contrast; src.clump = clump; return *this; }
+            LayerSpec& mouth(std::vector<Formant> closed, Traj open) { src.tract_closed = std::move(closed); src.open = open; return *this; }
+            LayerSpec& folds(Traj rough, Traj growl, Traj breath, Traj bright = 6000.0) { src.rough = rough; src.growl = growl; src.breath_curve = breath; src.bright = bright; return *this; }
+            LayerSpec& say(double at, std::vector<Formant> tract) { src.say.push_back({ at, std::move(tract) }); return *this; }
+            LayerSpec& pulse(double open_part) { src.pulse = open_part; return *this; }
+            LayerSpec& harsh(Traj amount) { src.harsh = amount; return *this; }
+            LayerSpec& hit_levels(std::vector<double> levels) { src.hit_levels = std::move(levels); return *this; }
+            LayerSpec& wander(double semis, double rate_hz = 4.0) { src.wander = semis; src.wander_rate = rate_hz; return *this; }
+            LayerSpec& vary(double amount, double split_cents = 0.0) { src.vary = amount; src.split = split_cents; return *this; }
             LayerSpec& chaos_out(bool direct) { src.chaos_direct = direct; return *this; }
 
             // shaping and placement
@@ -138,9 +195,11 @@ namespace wauvio {
             LayerSpec& ring(double sec) { tail = sec; return *this; }
             LayerSpec& place(double p, double w = 0.0) { pan = p; width = w; return *this; }
             LayerSpec& fade(double in_ms, double out_ms) { fade_in_ms = in_ms; fade_out_ms = out_ms; return *this; }
+            LayerSpec& room_send(double amount) { send = amount; return *this; }
             LayerSpec& variation(uint64_t s) { seed_offset = s; return *this; }
 
             // processors
+            LayerSpec& through(BodyShape shape, double mix = 1.0) { chain.push_back(BodyP{ std::move(shape), mix }); return *this; }
             LayerSpec& lp(Traj cutoff, Traj q = 0.707, int poles = 2) { FilterP f; f.type = FilterP::LowPass; f.cutoff = cutoff; f.q = q; f.poles = poles; chain.push_back(f); return *this; }
             LayerSpec& hp(Traj cutoff, Traj q = 0.707, int poles = 2) { FilterP f; f.type = FilterP::HighPass; f.cutoff = cutoff; f.q = q; f.poles = poles; chain.push_back(f); return *this; }
             LayerSpec& bp(Traj cutoff, Traj q = 2.0, int poles = 2) { FilterP f; f.type = FilterP::BandPass; f.cutoff = cutoff; f.q = q; f.poles = poles; chain.push_back(f); return *this; }
@@ -160,6 +219,7 @@ namespace wauvio {
             LayerSpec& ringmod(Traj freq_hz, double mix = 1.0) { RingP r; r.freq = freq_hz; r.mix = mix; chain.push_back(r); return *this; }
             LayerSpec& reverb(double t60, double damping = 0.4, double mix = 0.3, double predelay_ms = 0.0) { ReverbP r; r.t60 = t60; r.damping = damping; r.mix = mix; r.predelay_ms = predelay_ms; chain.push_back(r); return *this; }
             LayerSpec& echo(double time_sec, double feedback, double mix = 0.4, double damping = 0.3) { EchoP e; e.time_sec = time_sec; e.feedback = feedback; e.mix = mix; e.damping = damping; chain.push_back(e); return *this; }
+            LayerSpec& flutter(double rate_hz, double depth_db) { FlutterP f; f.rate = rate_hz; f.depth_db = depth_db; chain.push_back(f); return *this; }
             LayerSpec& reverse() { chain.push_back(ReverseP{}); return *this; }
             LayerSpec& spectral(SpectralP::Mode m, Traj amount, double at_frac = 0.5) { SpectralP s; s.mode = m; s.amount = amount; s.at = at_frac; chain.push_back(s); return *this; }
         };
@@ -172,12 +232,15 @@ namespace wauvio {
             bool   reverse_all = false;///< reverse the finished mix (offline)
             double fade_in_ms = 1.0, fade_out_ms = 6.0;
             std::vector<LayerSpec> layers;
+            RoomP room;                ///< off while room.mix is 0
+            PassP pass;                ///< off while pass.speed is 0
+            double punch = 0.0;        ///< rounds off the highest peaks of the mix, so that short knocks and clicks sound fuller (0 off .. 6)
 
             LayerSpec& add(const std::string& layer_name) { layers.emplace_back(); layers.back().name = layer_name; return layers.back(); }
             double total_seconds() const {
                 double t = duration + tail;
                 for (const auto& l : layers) { const double len = l.length < 0.0 ? std::max(0.0, duration - l.start) : l.length; t = std::max(t, l.start + len + l.tail); }
-                return t;
+                return room.mix > 0.0 ? t + std::min(room.t60, 4.0) : t;
             }
         };
     }

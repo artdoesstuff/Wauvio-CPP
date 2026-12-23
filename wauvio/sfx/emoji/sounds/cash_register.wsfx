@@ -3,41 +3,73 @@ id cash_register
 emoji 💸 🤑 🛒 🧾 💳
 category machines
 behavior one-shot
-description "Ka-ching!"
+description "An old till: the lever, the bell, the drawer full of coins."
 tags emoji, machines
-duration 1.1
-tail 0.5
+duration 1.5
+room size=7 t60=0.45 mix=0.18 damp=0.45
 
-layer lever {
-    source modal modes="1:0.05:1, 1.6:0.04:0.8, 2.7:0.03:0.6" pitch=74
-    strike 3
-    len 0.12
-    gain 0.6
+layer key {
+    source modal modes="1:0.035:1, 1.6:0.028:0.8, 2.7:0.02:0.7, 4.4:0.012:0.4" pitch=74 hits=0,0.5
+    hit_notes 0 -4
+    vary 0.6
+    strike 2.5
+    len 0.13
+    gain 0.55
 }
 
-layer drawer {
-    source noise color=pink
-    bp exp(700,1500) q=1
-    env ar(0.5,1,0.01)
-    at 0.05
-    len 0.13
+layer gears {
+    source modal modes="1:0.014:1, 1.7:0.011:0.8, 2.9:0.008:0.5" pitch=87 hits=0.05,0.14,0.22,0.31,0.4,0.48,0.57
+    vary 0.9
+    strike 1
+    len 0.16
     gain 0.35
 }
 
 layer bell {
-    source modal modes="1:1.1:1, 2.74:0.6:0.5, 5.2:0.3:0.3" pitch=98 hits=0,0.09
+    source modal modes="1:1:1, 1.51:0.7:0.4, 2.74:0.5:0.6, 4.2:0.3:0.3, 5.4:0.2:0.3" pitch=95.6
+    vary 0.3 7
     strike 0.7
-    at 0.17
-    ring 0.5
-    gain 0.8
+    at 0.18
+    len 1.1
+    ring 0.2
+    gain 0.65
+}
+
+layer drawer {
+    source noise color=pink
+    bp keys(0:380, 1:900) q=0.8
+    flutter 30 6
+    env keys(0:0.1, 0.4:0.7, 0.9:1, 1:0.05:exp)
+    at 0.23
+    len 0.26
+    gain 0.35
+}
+
+layer stop {
+    source modal modes="1:0.1:1, 1.6:0.08:0.8, 2.5:0.06:0.6, 4:0.035:0.4" pitch=48
+    vary 0.4
+    strike 5
+    at 0.48
+    len 0.22
+    gain 0.7
 }
 
 layer coins {
-    source modal modes="1:0.12:1, 1.58:0.09:0.7, 2.4:0.06:0.4" pitch=102 hits=0,0.12,0.2,0.33,0.4,0.55,0.75
-    hit_notes 0 3 -2 5 1 -4 2
-    jitter 0.02 0.6
-    at 0.24
-    len 0.5
-    gain 0.22
-    place 0 0.4
+    source pings density=keys(0:90, 0.25:120, 1:4:exp) lo=2600 hi=9000
+    events 20 130 1.4 0.5
+    at 0.48
+    len 0.85
+    ring 0.1
+    gain 0.5
+    place 0 0.7
+}
+
+layer rattle {
+    source crackle density=keys(0:420, 0.3:300, 1:10:exp) lo=1500 hi=7000
+    events 1.5 7 1.6 0.6
+    event_q 5
+    at 0.48
+    len 0.6
+    gain 0.3
+    place 0 0.6
 }

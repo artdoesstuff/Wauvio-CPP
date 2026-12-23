@@ -270,6 +270,35 @@ namespace wauvio {
                     return modes_bell();
                 }
 
+                /// The resonances of a throat: "hz:width[:level], ...".
+                inline std::vector<Formant> parse_tract(const std::string& raw) {
+                    std::vector<Formant> t;
+                    std::istringstream is(raw);
+                    std::string item;
+                    while (std::getline(is, item, ',')) {
+                        Formant f;
+                        if (std::sscanf(item.c_str(), " %lf:%lf:%lf", &f.hz, &f.width, &f.amp) < 2) throw Error("bad resonance '" + trim(item) + "', expected hz:width[:level]");
+                        t.push_back(f);
+                    }
+                    if (t.empty()) throw Error("a voice needs tract=\"hz:width:level, ...\"");
+                    return t;
+                }
+
+                /// How an object rings: "hz:dB:ms, ...", low to high.
+                inline std::vector<BodyBand> parse_body(const std::string& raw) {
+                    std::vector<BodyBand> b;
+                    std::istringstream is(raw);
+                    std::string item;
+                    while (std::getline(is, item, ',')) {
+                        BodyBand x;
+                        if (std::sscanf(item.c_str(), " %lf:%lf:%lf", &x.hz, &x.db, &x.ms) != 3 || !(x.hz > 0.0) || !(x.ms > 0.0)) throw Error("bad body part '" + trim(item) + "', expected hz:dB:ms");
+                        if (!b.empty() && x.hz <= b.back().hz) throw Error("the parts of a body go from low to high");
+                        b.push_back(x);
+                    }
+                    if (b.empty()) throw Error("a hit needs body=\"hz:dB:ms, ...\"");
+                    return b;
+                }
+
                 inline std::map<std::string, std::string> parse_kv(const std::vector<std::string>& toks, size_t start, std::vector<std::string>& pos) {
                     std::map<std::string, std::string> kv;
                     for (size_t i = start; i < toks.size(); ++i) {
@@ -346,6 +375,17 @@ namespace wauvio {
                             L.chaos(parse_chaos_kind(get_str("chaos", 1, "lorenz"), w),
                                     get_traj("rate", 2, Traj(40.0)),
                                     get_traj("pitch", 3, Traj(60.0)));
+                        } else if (kind == "crackle" || kind == "bubbles" || kind == "pings") {
+                            L.particles(kind == "bubbles" ? ParticleKind::Bubble : kind == "pings" ? ParticleKind::Ping : ParticleKind::Crackle,
+                                        get_traj("density", 1, Traj(100.0)), get_dbl("lo", 2, 500.0), get_dbl("hi", 3, 4000.0));
+                        } else if (kind == "voice") {
+                            const std::string tract = get_str("tract", 1, "");                                // or `say` lines instead
+                            L.voice(tract.empty() ? std::vector<Formant>() : parse_tract(tract), get_traj("pitch", 2, Traj(60.0)));
+                        } else if (kind == "hit") {
+                            auto hits = kv.count("hits") ? parse_nums(kv["hits"]) : std::vector<double>{0.0};
+                            L.hit({ parse_body(get_str("body", 1, "")), get_dbl("dense", 2, 12.0), get_dbl("noise", 3, 0.3) }, std::move(hits));
+                        } else if (kind == "motor") {
+                            L.motor(get_traj("rate", 1, Traj(60.0)), static_cast<int>(get_dbl("cylinders", 2, 4.0)), get_dbl("uneven", 3, 0.3), get_traj("air", 4, Traj(0.3)));
                         } else throw Error("unknown source '" + kind + "'");
                     }
                     else if (cmd == "unison")  L.unison(static_cast<int>(get_dbl("voices", 0, 3)), get_traj("cents", 1, Traj(12.0)));
@@ -386,6 +426,21 @@ namespace wauvio {
                     else if (cmd == "grain_pos")   L.grain_pos(get_traj("pos", 0, Traj(0.0)));
                     else if (cmd == "chaos_depth") L.chaos_depth(get_traj("semitones", 0, Traj(12.0)), get_dbl("amp", 1, 0.0));
                     else if (cmd == "variation")   L.variation(static_cast<uint64_t>(std::max(0.0, get_dbl("n", 0, 1.0))));
+                    // Natural variation
+                    else if (cmd == "events")  L.events(get_dbl("min", 0, 4.0), get_dbl("max", 1, 20.0), get_dbl("contrast", 2, 2.0), get_dbl("clump", 3, 0.0));
+                    else if (cmd == "event_q") L.src.event_q = get_dbl("q", 0, 1.5);
+                    else if (cmd == "rise")    L.src.rise = get_dbl("octaves", 0, 0.4);
+                    else if (cmd == "mouth")   L.mouth(parse_tract(get_str("closed", 0, "")), get_traj("open", 1, Traj(1.0)));
+                    else if (cmd == "folds")   L.folds(get_traj("rough", 0, Traj(0.1)), get_traj("growl", 1, Traj(0.0)), get_traj("breath", 2, Traj(0.1)), get_traj("bright", 3, Traj(6000.0)));
+                    else if (cmd == "say")     L.say(get_dbl("at", 0, 0.0), parse_tract(get_str("tract", 1, "")));
+                    else if (cmd == "pulse")   L.pulse(get_dbl("open", 0, 0.6));
+                    else if (cmd == "harsh")   L.harsh(get_traj("amount", 0, Traj(0.3)));
+                    else if (cmd == "hit_levels") L.hit_levels(get_nums("levels"));
+                    else if (cmd == "body")    L.through({ parse_body(get_str("body", 0, "")), get_dbl("dense", 2, 12.0), get_dbl("noise", 3, 0.3) }, get_dbl("mix", 1, 1.0));
+                    else if (cmd == "wander")  L.wander(get_dbl("semitones", 0, 0.5), get_dbl("rate", 1, 4.0));
+                    else if (cmd == "vary")    L.vary(get_dbl("amount", 0, 0.5), get_dbl("split", 1, 0.0));
+                    else if (cmd == "flutter") L.flutter(get_dbl("rate", 0, 6.0), get_dbl("depth", 1, 6.0));
+                    else if (cmd == "send")    L.room_send(get_dbl("amount", 0, 1.0));
                     // Rhythm and damage
                     else if (cmd == "gate" || cmd == "gate_sec") {
                         const auto steps = kv.count("steps") ? parse_nums(kv["steps"]) : std::vector<double>{ 1.0, 0.0 };
@@ -511,6 +566,21 @@ namespace wauvio {
                             out.param_overrides["tail"] = d;
                         } else if (lcmd == "bpm") {
                             out.recipe.bpm = std::stod(rest);
+                        } else if (lcmd == "room" || lcmd == "pass") {
+                            std::vector<std::string> pos;
+                            auto kv = parse_kv(split_ws_parens(rest), 0, pos);
+                            auto take = [&](const char* k, double& into) { const auto it = kv.find(k); if (it != kv.end()) { into = std::stod(it->second); kv.erase(it); } };
+                            if (lcmd == "room") {
+                                RoomP& m = out.recipe.room; m.mix = 0.3;
+                                take("size", m.size); take("t60", m.t60); take("mix", m.mix); take("damp", m.damping);
+                            } else {
+                                PassP& m = out.recipe.pass; m.speed = 20.0;
+                                take("speed", m.speed); take("distance", m.distance); take("at", m.at); take("width", m.width); take("air", m.air); take("fall", m.fall);
+                            }
+                            for (const auto& [k, v] : kv) warn("unknown " + lcmd + " setting '" + k + "'");
+                            for (const auto& v : pos) warn("unknown " + lcmd + " setting '" + v + "'");
+                        } else if (lcmd == "punch") {
+                            out.recipe.punch = std::stod(rest);
                         } else if (lcmd == "seed") {
                             out.seed = std::stoull(rest);
                         } else if (lcmd == "reverse_all") {
@@ -571,6 +641,10 @@ namespace wauvio {
                 }
                 if (!p.extends_id.empty()) o << "extends " << p.extends_id << "\n";
                 o << "seed " << p.seed << "\n";
+                if (const RoomP& r = p.recipe.room; r.mix > 0.0) o << "room size=" << r.size << " t60=" << r.t60 << " mix=" << r.mix << " damp=" << r.damping << "\n";
+                if (const PassP& m = p.recipe.pass; m.speed > 0.0)
+                    o << "pass speed=" << m.speed << " distance=" << m.distance << " at=" << m.at << " width=" << m.width << " air=" << m.air << " fall=" << m.fall << "\n";
+                if (p.recipe.punch > 0.0) o << "punch " << p.recipe.punch << "\n";
                 for (const auto& [k, v] : p.param_overrides) o << "param " << k << " " << v << "\n";
                 return o.str();
             }
@@ -601,6 +675,13 @@ namespace wauvio {
                             if (spec.name == k) spec.def = clampd(v, spec.min, spec.max);
                         }
                     }
+                    if (wp.recipe.room.mix > 0.0 || wp.recipe.pass.speed > 0.0 || wp.recipe.punch > 0.0)
+                        p.build = [inner = parent->build, room = wp.recipe.room, pass = wp.recipe.pass, punch = wp.recipe.punch](Recipe& out_r, const BuildCtx& c) {
+                            inner(out_r, c);
+                            out_r.room = room;
+                            out_r.pass = pass;
+                            out_r.punch = punch;
+                        };
                     return p;
                 }
 
@@ -623,6 +704,7 @@ namespace wauvio {
                 p.build = [base_recipe](Recipe& out_r, const BuildCtx& c) {
                     out_r = base_recipe;
                     out_r.duration = c.duration;
+                    if (base_recipe.duration > 0.0) out_r.pass.at *= c.duration / base_recipe.duration;   // still passes at the same point of a longer sound
                     out_r.bpm      = c.bpm;
                     if (c.params.has("tail")) out_r.tail = c.p("tail");
                 };

@@ -3,21 +3,54 @@ id slurp
 emoji 🍜 🍝 🍲 😋
 category cartoon
 behavior one-shot
-description "Noodles disappearing."
+description "Noodles going down."
 tags emoji, cartoon
-duration 0.75
+duration 1.05
+room size=3 t60=0.2 mix=0.07 damp=0.5
 
 layer suck {
-    source noise color=white
-    bp keys(0:700, 0.7:1900:exp, 1:3600:exp) q=3.5
-    trem keys(0:26, 1:48) 0.75
-    env keys(0:0.05, 0.25:0.7:smooth, 0.9:1, 1:0.001:exp)
+    source voice pitch=keys(0:45, 0.7:52, 1:58)
+    say 0 "430:140:1, 1250:260:0.5, 2700:450:0.2, 5000:900:0.08"
+    say 0.35 "620:170:1, 1700:300:0.75, 3100:480:0.4, 5600:1000:0.18"
+    say 0.7 "900:200:0.9, 2300:340:1, 3700:550:0.6, 6200:1100:0.3"
+    say 1 "1500:260:0.9, 3000:400:1, 4600:650:0.7, 7500:1300:0.35"
+    folds rough=0.6 breath=0.93 bright=14000
+    harsh 0.8
+    flutter 34 13
+    flutter 9 5
+    env keys(0:0.03, 0.15:0.55:smooth, 0.4:0.75, 0.85:1:smooth, 0.96:0.8, 1:0.01:exp)
+    len 0.76
+    gain 0.8
+    place 0 0.1
 }
 
 layer lips {
-    source osc wave=sine pitch=pitch_hz(420,1100,exp)
-    env ar(0.2,1,0.001)
-    at 0.7
-    len 0.04
-    gain 0.5
+    source voice pitch=keys(0:30, 0.6:36, 1:44)
+    pulse 0.35
+    say 0 "380:140:1, 1300:260:0.7, 2600:450:0.4"
+    say 1 "800:200:0.8, 2300:320:1, 3900:550:0.6"
+    folds rough=0.9 growl=0.5 breath=0.55 bright=7000
+    harsh 0.9
+    flutter 14 9
+    env keys(0:0.05, 0.3:0.7:smooth, 0.9:1, 1:0.01:exp)
+    len 0.75
+    gain 0.4
+}
+
+layer broth {
+    source bubbles density=keys(0:50, 0.5:190, 0.9:260, 1:40) lo=450 hi=3000
+    events 4 18 2 0.6
+    rise 0.6
+    env keys(0:0.1, 0.5:0.8:smooth, 0.9:1, 1:0.05:exp)
+    len 0.78
+    gain 0.4
+    place 0 0.3
+}
+
+layer smack {
+    source hit body="400:-10:18, 900:0:16, 1800:-1:13, 3500:-5:10, 7000:-11:8, 12000:-18:6" dense=8 noise=0.7 hits=0,0.55
+    hit_levels 1 0.5
+    at 0.765
+    len 0.2
+    gain 0.8
 }

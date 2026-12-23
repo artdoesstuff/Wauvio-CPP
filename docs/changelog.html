@@ -1,15 +1,24 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>What’s new (v2.16.0) · Wauvio Docs</title><meta name="description" content="Changes in Wauvio 2.16.0 (more realistic instruments, emoji sound effects in scores, Yune 3.10), 2.15.1 (sing a hummed tune with Yune), 2.15.0 (bug fixes and performance), 2.14.0–2.14.2 (audio analysis &amp; MIR, real-time streaming engine, sidechain/tempo-sync FX, WAV sampler/slicer, .wscore expressive upgrades, and .wscore &lt;-&gt; .mvp/.mid interoperability) and earlier updates.">
+<title>What’s new (v2.16.1) · Wauvio Docs</title><meta name="description" content="Changes in Wauvio 2.16.1 (more realistic emoji sounds), 2.16.0 (more realistic instruments, emoji sound effects in scores, Yune 3.10), 2.15.1 (sing a hummed tune with Yune), 2.15.0 (bug fixes and performance), 2.14.0–2.14.2 (audio analysis &amp; MIR, real-time streaming engine, sidechain/tempo-sync FX, WAV sampler/slicer, .wscore expressive upgrades, and .wscore &lt;-&gt; .mvp/.mid interoperability) and earlier updates.">
 <script>try{var t=localStorage.getItem("wauvio-docs:theme");if(t)document.documentElement.setAttribute("data-theme",t)}catch(e){}</script>
 <link rel="stylesheet" href="style.css"></head><body>
 <div class="layout">
 <nav class="side" id="sidebar" aria-label="Documentation"><noscript><a href="index.html">Documentation index</a></noscript></nav>
-<main><div class="content"><div class="crumbs">Overview</div><h1>What’s new in Wauvio 2.16.0</h1>
+<main><div class="content"><div class="crumbs">Overview</div><h1>What’s new in Wauvio 2.16.1</h1>
 
+<p><strong>Wauvio 2.16.1</strong> makes the emoji sounds deeper and more realistic. Only sound effects change: instruments, vocals and the built-in SFX presets sound as they did in 2.16.0.</p>
+
+<h2 id="v2-16-1">New in 2.16.1</h2>
+<table><thead><tr><th>Area</th><th>Change</th><th>Docs</th></tr></thead><tbody>
+<tr><td><strong>Emoji sounds</strong></td><td>Almost all of them were rebuilt: animals have a throat and a mouth that moves, water, fire and gravel are made of thousands of small events, vehicles pass by, and struck objects ring like real ones. 🐴 and 🦄 now whinny, 🐷 🐖 🐽 🐗 are new, and there are now 129 sounds. <strong>Scores with emojis sound different.</strong></td><td><a href="score.html#emoji">Score DSL (.wscore)</a></td></tr>
+<tr><td><strong><code>.wsfx</code> sources</strong></td><td>Added <code>crackle</code>, <code>bubbles</code>, <code>pings</code>, <code>voice</code>, <code>motor</code> and <code>hit</code>, with <code>events</code>, <code>mouth</code>, <code>say</code>, <code>folds</code>, <code>harsh</code>, <code>vary</code>, <code>flutter</code>, <code>body</code> and more to shape them.</td><td><a href="presets.html#natural">Presets</a></td></tr>
+<tr><td><strong><code>.wsfx</code> space</strong></td><td>Added <code>room</code>, <code>pass</code> (the sound drives past the listener) and <code>punch</code> for the whole sound. The same parts are available to C++ recipes.</td><td><a href="sfx-recipes.html">Recipes</a></td></tr>
+</tbody></table>
+
+<h2 id="v2-16-0">Wauvio 2.16.0</h2>
 <p><strong>Wauvio 2.16.0</strong> makes the instruments more realistic, plays sound effects for emojis in scores, and gives Yune an optional way to soften her buzz.</p>
 
-<h2 id="v2-16-0">New in 2.16.0</h2>
 <table><thead><tr><th>Area</th><th>Change</th><th>Docs</th></tr></thead><tbody>
 <tr><td><strong>More realistic instruments</strong></td><td>Harmonics move on their own, strings, bells and cymbals ring on after the written end, and a repeated note is never an identical copy (<code>recipe.nuance</code>, <code>Note::take</code>). 66 world and mallet instruments moved to physical models, and the main families were retuned against real recordings. <strong>Existing songs that use modeled instruments sound different.</strong></td><td><a href="ext-modeling.html">Modeling</a>, <a href="ext-instruments.html">Instruments</a></td></tr>
 <tr><td><strong>Emojis in <code>.wscore</code></strong></td><td>An emoji plays a matching sound effect where it stands: in a lyric (<code>C4:た📸/4</code>), between notes, inside <code>say "..."</code> or as a drum lane. 127 sounds cover 380 emojis, and the <code>emoji</code> line changes or silences them.</td><td><a href="score.html">Score DSL (.wscore)</a></td></tr>
@@ -181,4 +190,4 @@
 
 <div class="pager"><a href="tools.html"><small>Previous</small>Tools</a><a class="r" href="guide-concepts.html"><small>Next</small>Concepts for beginners</a></div></div><aside class="toc" id="toc" aria-label="On this page"></aside></main>
 </div>
-<script src="nav.js?v=2.16.0"></script></body></html>
+<script src="nav.js?v=2.16.1"></script></body></html>

@@ -3,8 +3,82 @@ id running
 emoji 🏃
 category foley
 behavior evolving
-description "Running feet."
+description "Running on a road, out of breath."
 tags emoji, foley
-extends footsteps_walking
-param duration 1.5
-param steps 8
+duration 1.85
+punch 1.5
+room size=18 t60=0.3 mix=0.06 damp=0.65
+
+layer thud {
+    source hit body="70:-8:26, 130:-1:28, 260:0:22, 520:-3:15, 1100:-8:10, 2500:-13:7, 6000:-20:5" noise=1 hits=0.0032,0.1654,0.3276,0.4924,0.6546,0.8195
+    hit_levels 0.9474 0.98 0.9474 0.9407 0.9587 0.983
+    jitter 0 0.1
+    vary 0.5
+    strike 1
+    gain 1
+}
+
+layer press {
+    source noise color=pink
+    bp 700 q=0.5
+    pulses times=0,0.1622,0.3243,0.4892,0.6514,0.8162 decay=54 attack=7
+    flutter 45 6
+    gain 0.20
+    place 0 0.2
+}
+
+layer grit {
+    source crackle density=7000 lo=700 hi=4500
+    events 0.5 3 1.1 0.1
+    event_q 0.5
+    pulses times=0.0022,0.1643,0.3265,0.4914,0.6535,0.8184 decay=51 attack=9
+    flutter 26 5
+    gain 0.25
+    place 0 0.3
+}
+
+layer push {
+    source crackle density=6000 lo=700 hi=4500
+    events 0.5 3 1.1 0.1
+    event_q 0.5
+    pulses times=0.0243,0.1865,0.3486,0.5135,0.6757,0.8405 decay=66 attack=19
+    flutter 26 6
+    gain 0.15
+    place 0 0.35
+}
+
+layer out {
+    source voice
+    say 0 "700:300:1, 1250:350:0.8, 2600:600:0.5"
+    say 1 "550:300:1, 1100:350:0.6, 2500:600:0.3"
+    folds breath=1 bright=9000
+    flutter 18 3
+    env keys(0:0.02, 0.35:1:smooth, 0.7:0.7, 1:0.01:exp)
+    at 0.04
+    len 0.26
+    gain 0.2
+}
+
+layer in {
+    source voice
+    say 0 "600:300:0.5, 1700:400:1, 3000:600:0.8"
+    say 1 "700:300:0.5, 2000:400:1, 3300:600:0.8"
+    folds breath=1 bright=9000
+    flutter 18 3
+    env keys(0:0.02, 0.35:1:smooth, 0.7:0.7, 1:0.01:exp)
+    at 0.62
+    len 0.3
+    gain 0.13
+}
+
+layer out_2 {
+    source voice
+    say 0 "700:300:1, 1250:350:0.8, 2600:600:0.5"
+    say 1 "550:300:1, 1100:350:0.6, 2500:600:0.3"
+    folds breath=1 bright=9000
+    flutter 18 3
+    env keys(0:0.02, 0.35:1:smooth, 0.7:0.7, 1:0.01:exp)
+    at 1.22
+    len 0.28
+    gain 0.2
+}

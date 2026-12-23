@@ -6,3 +6,4 @@ behavior one-shot
 description "A message arriving."
 tags emoji, game
 extends notification
+room size=10 t60=1 mix=0.18 damp=0.3

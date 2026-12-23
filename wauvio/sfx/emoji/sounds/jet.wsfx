@@ -3,8 +3,53 @@ id jet
 emoji ✈ 🛫 🛬 🛩
 category machines
 behavior one-shot
-description "A jet overhead."
+description "A jet passing overhead."
 tags emoji, machines
-extends jet_flyby
-param duration 3
-param tail 1
+duration 3.8
+room size=100 t60=1 mix=0.12 damp=0.8
+pass speed=75 distance=75 at=1.7 width=0.8 air=0.35 fall=0.9
+
+layer roar {
+    source noise color=brown
+    bp 170 q=0.35
+    flutter 7 7
+    fade 400 600
+    gain 0.9
+    place 0 0.7
+}
+
+layer tear {
+    source noise color=pink
+    bp 750 q=0.35
+    flutter 13 7
+    fade 400 600
+    gain 0.6
+    place 0 0.7
+}
+
+layer crackle {
+    source crackle density=600 lo=250 hi=2200
+    events 2 9 1.6 0.4
+    event_q 0.8
+    flutter 9 6
+    fade 400 600
+    gain 0.3
+    place 0 0.6
+}
+
+layer fan {
+    source osc wave=saw pitch=93.5
+    wander 0.12 5
+    unison 3 9
+    bp 2700 q=1.6
+    flutter 6 4
+    fade 500 600
+    gain 0.16
+}
+
+layer fan_2 {
+    source osc wave=sine pitch=99.8
+    wander 0.12 5
+    fade 500 600
+    gain 0.05
+}

@@ -3,7 +3,59 @@ id frog
 emoji 🐸
 category nature
 behavior sustained
-description "Frogs by a pond."
+description "A frog by the pond, and one answering."
 tags emoji, nature
-extends frogs
-param duration 2
+duration 1.7
+room size=30 t60=0.7 mix=0.18 damp=0.6
+
+layer rib {
+    source voice pitch=keys(0:30, 1:39:smooth) tract="620:140:0.5, 1180:130:1, 2150:260:0.85, 3100:400:0.2"
+    folds rough=0.12 growl=0.1 breath=0.1 bright=7000
+    drive 4
+    env keys(0:0.05, 0.6:0.7:smooth, 0.9:1, 1:0.01:exp)
+    len 0.2
+    gain 0.75
+}
+
+layer bit : rib {
+    source voice pitch=keys(0:40, 0.5:44:smooth, 1:41) tract="700:140:0.5, 1420:130:1, 2350:260:0.9, 3300:400:0.25"
+    env keys(0:0.1, 0.25:1:smooth, 0.6:0.7, 1:0.002:exp)
+    at 0.23
+    len 0.2
+    gain 1
+}
+
+layer far_rib : rib {
+    source voice pitch=keys(0:33, 1:42:smooth) tract="760:140:0.5, 1420:130:1, 2500:260:0.7"
+    at 0.75
+    len 0.18
+    gain 0.14
+    place 0.65 0
+    send 3
+}
+
+layer far_bit : bit {
+    source voice pitch=keys(0:43, 0.5:47:smooth, 1:44) tract="800:140:0.5, 1650:130:1, 2700:260:0.7"
+    at 0.95
+    len 0.17
+    gain 0.2
+    place 0.65 0
+    send 3
+}
+
+layer rib_2 : rib {
+    at 1.2
+    gain 0.55
+}
+
+layer bit_2 : bit {
+    at 1.42
+    gain 0.75
+}
+
+layer pond {
+    source bubbles density=9 lo=300 hi=1500
+    events 30 120 3 0.3
+    place 0 1
+    gain 0.05
+}

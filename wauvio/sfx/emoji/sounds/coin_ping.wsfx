@@ -6,3 +6,4 @@ behavior one-shot
 description "A coin collected."
 tags emoji, game
 extends coin
+room size=8 t60=0.6 mix=0.12 damp=0.3

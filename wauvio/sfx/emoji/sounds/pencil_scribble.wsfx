@@ -3,21 +3,41 @@ id pencil_scribble
 emoji ✏ 📝 🖊 🖋 ✍ 🖍
 category foley
 behavior evolving
-description "Quick handwriting on paper."
+description "A pencil writing a few words."
 tags emoji, foley
-duration 1.1
+duration 1.45
+room size=3 t60=0.25 mix=0.1 damp=0.5
 
 layer strokes {
     source noise color=white
-    bp 3600 q=1.4
-    lfo smooth 11 0.45
-    pulses times=0,0.1,0.17,0.3,0.36,0.46,0.6,0.67,0.8 decay=115 attack=22
-    gain 0.8
+    bp keys(0:3300, 0.2:4300:smooth, 0.4:3000:smooth, 0.6:4600:smooth, 0.8:3200:smooth, 1:3900) q=0.9
+    lfo smooth 12 0.4
+    flutter 45 9
+    pulses times=0,0.07,0.125,0.235,0.28,0.345,0.46,0.515,0.56,0.62,0.76,0.82 decay=120 attack=26
+    gain 0.7
 }
 
-layer paper {
-    source noise color=pink
-    bp 900 q=1.2
-    pulses times=0,0.1,0.17,0.3,0.36,0.46,0.6,0.67,0.8 decay=90 attack=12
-    gain 0.3
+layer grain {
+    source crackle density=2600 lo=2000 hi=8000
+    events 0.6 2.6 1.4 0
+    pulses times=0,0.07,0.125,0.235,0.28,0.345,0.46,0.515,0.56,0.62,0.76,0.82 decay=110 attack=22
+    flutter 30 7
+    gain 0.6
+    place 0 0.2
+}
+
+layer table {
+    source noise color=brown
+    bp 280 q=1
+    pulses times=0,0.07,0.125,0.235,0.28,0.345,0.46,0.515,0.56,0.62,0.76,0.82 decay=90 attack=14
+    flutter 30 6
+    gain 0.25
+}
+
+layer taps {
+    source modal modes="1:0.03:1, 2.2:0.018:0.7, 4.1:0.01:0.4" pitch=74 hits=0,0.235,0.46,0.76,0.95
+    vary 0.8
+    strike 1.5
+    jitter 0 0.5
+    gain 0.35
 }

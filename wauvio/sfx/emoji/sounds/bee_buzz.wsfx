@@ -5,12 +5,32 @@ category nature
 behavior sustained
 description "A bee flying past your ear."
 tags emoji, nature
-duration 1.4
+duration 1.7
+pass speed=2.6 distance=0.55 at=0.8 width=1 air=0 fall=0.8
 
 layer wings {
-    source osc wave=saw pitch=keys(0:56, 0.25:58.5:smooth, 0.5:56.8:smooth, 0.75:59:smooth, 1:55:smooth)
-    unison 2 16
-    bp 1500 q=0.6
-    trem 27 0.25
-    env keys(0:0.03, 0.4:1:smooth, 0.7:0.7, 1:0.005:exp)
+    source osc wave=saw pitch=keys(0:56.5, 0.3:58:smooth, 0.55:57.2:smooth, 0.8:59:smooth, 1:57:smooth)
+    wander 0.9 9
+    unison 2 9
+    bp 900 q=0.5
+    flutter 22 4
+    fade 120 250
+}
+
+layer body {
+    source osc wave=pulse pitch=keys(0:56.5, 0.3:58:smooth, 0.55:57.2:smooth, 0.8:59:smooth, 1:57:smooth) pw=0.12
+    wander 0.9 9
+    bp 3200 q=0.8
+    flutter 30 7
+    fade 120 250
+    gain 0.4
+}
+
+layer air {
+    source noise color=pink
+    bp 1200 q=0.8
+    trem 60 0.5
+    flutter 14 6
+    fade 120 250
+    gain 0.12
 }

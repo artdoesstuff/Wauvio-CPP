@@ -3,6 +3,63 @@ id droplet
 emoji 💧 🩸
 category nature
 behavior one-shot
-description "A single drop."
+description "Drops falling into a pool in a cave."
 tags emoji, nature
-extends water_drop
+duration 1
+room size=11 t60=1.5 mix=0.4 damp=0.35
+
+layer tick {
+    source crackle density=300 lo=2500 hi=9000
+    events 0.6 2 1 0
+    len 0.012
+    gain 0.22
+}
+
+layer drop {
+    source osc wave=sine pitch=keys(0:73, 0.25:77:smooth, 1:97:exp)
+    env keys(0:0.05, 0.05:1, 0.5:0.35:exp, 1:0.001:exp)
+    at 0.012
+    len 0.11
+}
+
+layer body {
+    source osc wave=sine pitch=pitch_hz(420,560,exp)
+    env ar(0.08,1,0.001)
+    at 0.01
+    len 0.06
+    gain 0.35
+}
+
+layer splash {
+    source bubbles density=60 lo=1400 hi=6000
+    events 5 22 2 0.2
+    rise 0.8
+    env decay(0.02)
+    at 0.03
+    len 0.16
+    gain 0.25
+    place 0 0.5
+}
+
+layer drop_2 : drop {
+    source osc wave=sine pitch=keys(0:81, 0.25:84:smooth, 1:101:exp)
+    at 0.43
+    len 0.075
+    gain 0.3
+    place 0.4 0
+    send 1.8
+}
+
+layer tick_2 : tick {
+    at 0.42
+    gain 0.06
+}
+
+layer drop_3 : drop {
+    source osc wave=sine pitch=keys(0:77, 0.3:80:smooth, 1:95:exp)
+    at 0.8
+    len 0.09
+    gain 0.17
+    place -0.5 0
+    send 2.2
+}

@@ -3,13 +3,30 @@ id sheep_baa
 emoji 🐑 🐏 🐐
 category nature
 behavior one-shot
-description "A sheep."
+description "A sheep, and another one further off."
 tags emoji, nature
-duration 0.95
+duration 1.35
+room size=35 t60=0.8 mix=0.16 damp=0.7
 
 layer voice {
-    source formant vowel=keys(0:1.6, 0.15:0.7:smooth, 1:0.9) pitch=keys(0:58, 0.2:62:smooth, 1:58) breath=0.12
-    shift 2
-    trem 8.5 0.7
-    env keys(0:0.02, 0.12:1:smooth, 0.7:0.8, 1:0.002:exp)
+    source voice pitch=keys(0:49, 0.12:52.2:smooth, 0.6:51.7, 0.9:49.8:smooth, 1:47) tract="665:50:1, 1550:140:1.1, 2340:140:1.8, 2855:230:1.6, 3590:280:0.8, 4370:220:0.45, 4980:250:0.3, 7200:900:0.15"
+    mouth closed="300:100:1, 1100:200:0.15, 2300:250:0.1, 2800:250:0.06" open=keys(0:0, 0.1:0.9:smooth, 0.7:1, 1:0.4)
+    folds rough=0.12 growl=keys(0:0.4, 0.15:0.05, 0.8:0.1, 1:0.5) breath=0.1 bright=6500
+    wander 0.6 9
+    trem keys(0:7, 0.5:8.6, 1:6.5) 0.55
+    flutter 11 3
+    env keys(0:0.02, 0.1:0.8:smooth, 0.3:1, 0.65:0.6, 1:0.002:exp)
+    len 1.1
+}
+
+layer far : voice {
+    source voice pitch=keys(0:54, 0.15:57:smooth, 0.7:56, 1:52) tract="780:60:1, 1750:160:0.5, 2600:160:0.6, 3200:260:0.4, 4000:300:0.15"
+    folds rough=0.12 growl=0.05 breath=0.1 bright=5000
+    trem keys(0:8.5, 1:9.6) 0.6
+    lp 2600
+    at 0.72
+    len 0.6
+    gain 0.09
+    place -0.6 0
+    send 4
 }

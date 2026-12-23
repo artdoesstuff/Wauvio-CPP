@@ -3,7 +3,72 @@ id campfire
 emoji 🔥 🏕 🪵
 category nature
 behavior sustained
-description "Crackling fire."
+description "A wood fire crackling."
 tags emoji, nature
-extends fire_crackle
-param duration 2.5
+duration 3
+punch 2
+room size=30 t60=0.35 mix=0.08 damp=0.7
+
+layer flames {
+    source noise color=brown
+    bp 240 q=0.5
+    flutter 6 8
+    fade 250 500
+    gain 0.5
+    place 0 0.7
+}
+
+layer draft {
+    source noise color=pink
+    bp 900 q=0.5
+    flutter 9 10
+    fade 250 500
+    gain 0.14
+    place 0 0.8
+}
+
+layer crackle {
+    source crackle density=48 lo=1000 hi=7500
+    events 1 7 3 0.72
+    event_q 1.3
+    drive 2.5
+    fade 20 300
+    gain 0.7
+    place 0 0.8
+}
+
+layer snaps {
+    source crackle density=6 lo=450 hi=2600
+    events 6 22 1.6 0.45
+    event_q 1.8
+    drive 2
+    fade 10 300
+    gain 0.85
+    place 0 0.6
+}
+
+layer pops {
+    source bubbles density=3.5 lo=160 hi=420
+    events 14 35 1.2 0.2
+    rise -0.8
+    fade 10 300
+    gain 0.5
+    place 0 0.5
+}
+
+layer sparks {
+    source crackle density=keys(0:120, 0.5:300, 0.6:80, 1:160) lo=4500 hi=12000
+    events 0.4 1.5 2.6 0.5
+    fade 100 400
+    gain 0.22
+    place 0 1
+}
+
+layer hiss {
+    source noise color=white
+    bp 5200 q=1.2
+    flutter 3 12
+    fade 250 500
+    gain 0.035
+    place 0.3 0.3
+}

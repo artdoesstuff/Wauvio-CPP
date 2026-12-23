@@ -3,24 +3,54 @@ id lion_roar
 emoji 🦁 🐯 🐅 🐻 🐉 🐲 🦖
 category nature
 behavior one-shot
-description "A big roar."
+description "A lion roaring, with the grunts that follow."
 tags emoji, nature
-duration 1.5
-tail 0.3
+duration 2.8
+room size=50 t60=1 mix=0.12 damp=0.7
 
 layer throat {
-    source formant vowel=keys(0:3, 0.3:0:smooth, 1:3.5) pitch=keys(0:33, 0.3:40:smooth, 1:29:smooth) breath=0.45
-    shift -4
-    trem lin(31,22) 0.6
-    drive 4
-    env keys(0:0.02, 0.22:1:smooth, 0.6:0.75, 1:0.003:exp)
+    source voice pitch=keys(0:28, 0.12:30, 0.24:42:smooth, 0.4:45:smooth, 0.6:40:smooth, 0.76:37, 1:29:smooth)
+    pulse 0.32
+    say 0 "260:110:1, 600:170:0.4, 1250:260:0.12, 2400:450:0.03"
+    say 0.18 "560:170:1, 1020:200:1, 1600:280:0.75, 2500:420:0.5, 3500:650:0.25"
+    say 0.6 "520:160:1, 950:190:0.95, 1500:270:0.6, 2400:420:0.35, 3400:650:0.16"
+    say 1 "270:110:1, 620:170:0.35, 1300:260:0.07, 2400:450:0.02"
+    folds rough=0.4 growl=keys(0:0.7, 0.3:0.5, 0.6:0.7, 1:0.8) breath=0.25 bright=9000
+    harsh 0.15
+    drive 3.5
+    env keys(0:0.03, 0.05:0.35:smooth, 0.13:0.25, 0.22:1:smooth, 0.55:1, 0.68:0.35:smooth, 0.76:0.6:smooth, 0.83:0.2:smooth, 0.9:0.35:smooth, 1:0.003:exp)
+    gain 1
 }
 
-layer air {
+layer rattle {
+    source voice pitch=keys(0:28.2, 0.12:30, 0.24:30:smooth, 0.4:33:smooth, 0.6:31:smooth, 1:26:smooth)
+    pulse 0.3
+    say 0 "260:110:1, 600:170:0.4, 1250:260:0.12, 2400:450:0.03"
+    say 0.18 "560:170:1, 1020:200:1, 1600:280:0.75, 2500:420:0.5, 3500:650:0.25"
+    say 0.6 "520:160:1, 950:190:0.95, 1500:270:0.6, 2400:420:0.35, 3400:650:0.16"
+    say 1 "270:110:1, 620:170:0.35, 1300:260:0.07, 2400:450:0.02"
+    folds rough=0.4 growl=0.3 breath=0.3 bright=9000
+    harsh 0.12
+    drive 3
+    env keys(0:0.03, 0.05:0.35:smooth, 0.13:0.25, 0.22:1:smooth, 0.55:1, 0.68:0.35:smooth, 0.76:0.6:smooth, 0.83:0.2:smooth, 0.9:0.35:smooth, 1:0.003:exp)
+    gain 0.8
+}
+
+layer chest {
+    source voice pitch=keys(0:28, 0.24:33:smooth, 0.6:31:smooth, 1:26:smooth) tract="85:50:1, 170:70:1, 300:110:0.6"
+    pulse 0.4
+    folds rough=0.3 growl=0.3 breath=0.05 bright=2500
+    drive 2
+    env keys(0:0.03, 0.05:0.35:smooth, 0.13:0.25, 0.22:1:smooth, 0.55:1, 0.68:0.35:smooth, 0.76:0.6:smooth, 0.83:0.2:smooth, 0.9:0.35:smooth, 1:0.003:exp)
+    gain 0.4
+}
+
+layer wind {
     source noise color=pink
-    bp keys(0:500, 0.3:1100:smooth, 1:400) q=0.8
-    trem lin(31,22) 0.5
-    env keys(0:0.02, 0.25:1:smooth, 1:0.003:exp)
-    gain 0.45
-    place 0 0.5
+    bp keys(0:500, 0.2:1200:smooth, 0.7:900, 1:400) q=0.6
+    trem 47 0.7
+    flutter 20 6
+    env keys(0:0.03, 0.05:0.35:smooth, 0.13:0.25, 0.22:1:smooth, 0.55:1, 0.68:0.35:smooth, 0.76:0.6:smooth, 0.83:0.2:smooth, 0.9:0.35:smooth, 1:0.003:exp)
+    gain 0.15
+    place 0 0.3
 }

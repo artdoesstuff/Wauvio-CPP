@@ -3,15 +3,38 @@ id heels
 emoji 👠
 category foley
 behavior one-shot
-description "Four steps in heels."
+description "High heels in a stone hallway."
 tags emoji, foley
-duration 1.7
+duration 1.9
+punch 2.5
+room size=13 t60=1.1 mix=0.32 damp=0.3
 
 layer heel {
-    source modal modes="1:0.035:1, 2.4:0.025:0.6, 4.3:0.015:0.4" pitch=81 hits=0,0.27,0.54,0.81
-    hit_notes 0 -1.2 0.2 -1
-    strike 1.5
+    source modal modes="1:0.035:1, 1.83:0.028:0.7, 2.9:0.02:0.6, 4.6:0.013:0.4" pitch=83 hits=0,0.265,0.53,0.795
+    hit_notes 0 -1.6 0.5 -1.1
+    vary 0.8
+    strike 1.4
     jitter 0.004 0.2
-    reverb t60=0.5 mix=0.15
-    ring 0.3
+    drive 1.5
+}
+
+layer floor {
+    source modal modes="1:0.05:1, 2.3:0.03:0.5" pitch=50 hits=0,0.265,0.53,0.795
+    vary 0.6
+    strike 3
+    gain 0.4
+}
+
+layer toe {
+    source crackle density=1600 lo=1800 hi=7000
+    events 1 4 1.5 0.2
+    pulses times=0.052,0.32,0.583,0.85 decay=32 attack=2
+    gain 0.28
+}
+
+layer tap {
+    source modal modes="1:0.025:1, 2.2:0.015:0.5" pitch=70 hits=0.052,0.32,0.583,0.85
+    vary 0.7
+    strike 1.5
+    gain 0.22
 }
