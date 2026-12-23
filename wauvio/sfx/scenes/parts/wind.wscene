@@ -1,0 +1,4 @@
+words wind windy breeze breezy
+kind weather
+bed air : wind_soft level=-31 swell=4 slow=12 gust=13 not=indoors
+bed air : wind_soft level=-31 level:2=-36 swell=4 slow=12 gust=13 if=indoors

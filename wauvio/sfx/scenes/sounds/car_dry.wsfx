@@ -1,0 +1,43 @@
+name "Car Passing"
+id car_dry
+category machines
+behavior one-shot
+description "A car passing at town speed."
+tags scene, machines
+duration 9
+pass speed=12 distance=6 at=4.5 width=0.95 air=1.1 fall=1.15
+
+layer tyres {
+    source noise color=pink
+    bp 850 q=0.55
+    flutter 8 3
+    fade 1500 1500
+    gain 0.9
+    place 0 0.5
+}
+
+layer road {
+    source noise color=brown
+    bp 260 q=0.6
+    flutter 5 4
+    fade 1500 1500
+    gain 0.6
+    place 0 0.4
+}
+
+layer air {
+    source noise color=pink
+    bp 2400 q=0.5
+    flutter 7 3
+    fade 1500 1500
+    gain 0.12
+    place 0 0.7
+}
+
+layer engine {
+    source motor rate=lin(60,72) cylinders=4 uneven=0.22 air=0.2
+    wander 0.5 1.1
+    lp 520
+    fade 1500 1500
+    gain 0.55
+}

@@ -1,0 +1,31 @@
+name "Steady Rain"
+id rain_steady
+category nature
+behavior sustained
+description "Rain on a street, so many drops that they blur into one another."
+tags scene, nature
+duration 4
+
+layer sheet {
+    source crackle density=7000 lo=1500 hi=12000
+    events 0.3 1.8 1.2 0
+    flutter 0.9 1.5
+    place 0 1
+}
+
+layer ground {
+    source crackle density=1300 lo=500 hi=3500
+    events 1 5 1.4 0
+    event_q 0.5
+    flutter 0.8 2
+    gain 0.45
+    place 0 1
+}
+
+layer hush {
+    source noise color=pink
+    bp 2400 q=0.3
+    flutter 0.7 2
+    gain 0.3
+    place 0 1
+}

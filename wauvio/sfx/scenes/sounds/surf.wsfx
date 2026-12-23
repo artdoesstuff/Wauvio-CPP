@@ -1,0 +1,30 @@
+name "Surf"
+id surf
+category nature
+behavior sustained
+description "The sea further out, always there."
+tags scene, nature
+duration 6
+
+layer deep {
+    source noise color=brown
+    lp 240
+    flutter 0.35 7
+    place 0 1
+}
+
+layer wash {
+    source noise color=pink
+    bp 700 q=0.4
+    flutter 0.4 7
+    gain 0.4
+    place 0 1
+}
+
+layer spray {
+    source noise color=pink
+    bp 3200 q=0.4
+    flutter 0.5 8
+    gain 0.07
+    place 0 1
+}

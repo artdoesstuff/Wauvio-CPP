@@ -2,6 +2,7 @@
 
 #include "types.hpp"
 #include "../sfx/emoji/emoji_sounds.hpp"
+#include "../sfx/scenes/scene_words.hpp"
 
 #include <algorithm>
 #include <cctype>
@@ -1612,6 +1613,47 @@ namespace wauvio {
                 return ev;
             }
 
+            /// `scene "rainy street at night":2 gain=0.8 at=16 fade=4 dur=20 seed=3`, `scene off`
+            inline SceneEvent parse_scene_line(Score& sc, const std::string& rest, double base_beat_offset, int line_no) {
+                const std::string here = "wscore line " + std::to_string(line_no) + ": ";
+                SceneEvent ev;
+                ev.start_beat = base_beat_offset;
+                for (const std::string& t : tokenize_expr(rest)) {
+                    const size_t eq = t.find('=');
+                    if (eq == std::string::npos || t[0] == '"' || t[0] == '\'') { ev.text += (ev.text.empty() ? "" : " ") + unquote(t); continue; }
+                    const std::string k = lower_ascii(t.substr(0, eq)), v = unquote(t.substr(eq + 1));
+                    const bool in_sec = k == "at_sec" || (k == "at" && !v.empty() && (v.back() == 's' || v.back() == 'S'));
+                    const double x = to_double(k == "at" && in_sec ? v.substr(0, v.size() - 1) : v, line_no);
+                    if (!std::isfinite(x) || x < 0.0) throw ScoreError(here + "bad scene option '" + t + "'");
+                    if (in_sec)                               { ev.start_in_seconds = true; ev.start_sec = x; }
+                    else if (k == "at")                       ev.start_beat = base_beat_offset + x;
+                    else if (k == "dur" || k == "duration")   ev.duration = x;
+                    else if (k == "gain" || k == "vol")       ev.gain = static_cast<float>(x);
+                    else if (k == "fade")                     ev.fade = x;
+                    else if (k == "seed")                     ev.seed = static_cast<uint64_t>(x);
+                    else throw ScoreError(here + "unknown scene option '" + t + "'");
+                }
+                if (const size_t colon = ev.text.rfind(':'); colon != std::string::npos) {   // "...":2
+                    const std::string v = trim(ev.text.substr(colon + 1));
+                    if (v.empty() || v.size() > 3 || v.find_first_not_of("0123456789") != std::string::npos || std::stoi(v) < 1)
+                        throw ScoreError(here + "expected a version number after ':', such as: scene \"rainy street at night\":2");
+                    ev.version = std::stoi(v);
+                    ev.text = trim(ev.text.substr(0, colon));
+                }
+                if (ev.text.empty()) throw ScoreError(here + "'scene' expects a place, weather or time, such as: scene \"rainy street at night\"");
+                if (lower_ascii(ev.text) == "off") { ev.text.clear(); return ev; }
+                wauvio::sfx::scenes::Scene known;
+                try { known = wauvio::sfx::scenes::read(ev.text, sc.base_dir, ev.version); }
+                catch (const std::exception& ex) { throw ScoreError(here + ex.what()); }
+                if (known.elements.empty())
+                    throw ScoreError(here + "no scene for '" + ev.text + "'; words to use: " + wauvio::sfx::scenes::known_words());
+                if (!known.versions.count(ev.version))
+                    sc.warnings.push_back("scene \"" + ev.text + "\" has no version " + std::to_string(ev.version) + " and plays the first");
+                for (const auto& w : known.unknown)
+                    sc.warnings.push_back("scene \"" + ev.text + "\" does not know the word '" + w + "' and plays without it");
+                return ev;
+            }
+
             inline TrackDef* find_or_create_track(Score& sc, const std::string& name, TrackKind kind, const std::string& source) {
                 for (auto& t : sc.tracks) {
                     if (t.name == name && t.kind == kind) {
@@ -1661,6 +1703,10 @@ namespace wauvio {
 
                     if (lcmd == "sfx") {
                         sc.sfx_events.push_back(parse_sfx_line(rest, base_beat_offset, ln));
+                        continue;
+                    }
+                    if (lcmd == "scene") {
+                        sc.scene_events.push_back(parse_scene_line(sc, rest, base_beat_offset, ln));
                         continue;
                     }
                     if (lcmd == "tempo" || lcmd == "bpm" || lcmd == "rit" || lcmd == "rit." || lcmd == "accel" || lcmd == "accel.") {
@@ -2039,7 +2085,7 @@ namespace wauvio {
                     continue;
                 }
 
-                // Otherwise it belongs to the top-level scope (track / drums / vocal / sfx / automate)
+                // Otherwise it belongs to the top-level scope (track / drums / vocal / sfx / scene / automate)
                 top_scope_lines.push_back({ln, all_lines[i - 1].second});
                 if (lcmd == "track" || lcmd == "drums" || lcmd == "vocal") {
                     bool opened = (!rest.empty() && rest.back() == '{');

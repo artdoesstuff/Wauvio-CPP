@@ -11,6 +11,7 @@
 
 #ifndef WAUVIO_SCORE_NO_SFX
 #  include "../sfx.hpp"
+#  include "../sfx/scenes/scene.hpp"
 #endif
 
 #ifndef WAUVIO_SCORE_NO_VOCAL
@@ -602,6 +603,55 @@ namespace wauvio {
                 out.sub_flags  = static_cast<uint8_t>(out.sub_flags | SUB_SFX);
                 return out;
             }
+
+            /// All scenes of a score on one timeline that starts at 0. `music_end` is where everything else has died away, in seconds.
+            inline StereoBuffer render_scenes(const Score& sc, double music_end, int sr) {
+                struct Stay { const SceneEvent* ev; double from, to, fade_out; };
+                std::vector<Stay> stays;
+                std::vector<const SceneEvent*> evs;
+                for (const auto& ev : sc.scene_events) evs.push_back(&ev);
+                const auto start = [&](const SceneEvent& e) { return e.start_in_seconds ? e.start_sec : sc.beat_to_seconds(e.start_beat); };
+                std::stable_sort(evs.begin(), evs.end(), [&](const SceneEvent* a, const SceneEvent* b) { return start(*a) < start(*b); });
+                bool open = false;                                                   // the last stay still waits for something to end it
+                for (const SceneEvent* ev : evs) {
+                    const double t = start(*ev);
+                    if (open || (!stays.empty() && stays.back().to > t)) {
+                        Stay& last = stays.back();
+                        if (open && ev->duration <= 0.0 && ev->text == last.ev->text && ev->version == last.ev->version && ev->seed == last.ev->seed && ev->gain == last.ev->gain) continue;   // the same place goes on
+                        last.fade_out = ev->text.empty() ? last.ev->fade : ev->fade;
+                        last.to = t + last.fade_out;
+                        open = false;
+                    }
+                    if (ev->text.empty()) continue;
+                    open = ev->duration <= 0.0;
+                    stays.push_back({ ev, t, t + ev->duration, ev->fade });
+                }
+                if (open) {
+                    Stay& last = stays.back();                                       // lingers for a moment after the last note
+                    last.to = music_end > last.from ? music_end + last.fade_out : last.from + 30.0;
+                }
+
+                StereoBuffer out;
+                for (const Stay& s : stays) {
+                    StereoBuffer b;
+                    try { b = wauvio::sfx::scenes::render(wauvio::sfx::scenes::read(s.ev->text, sc.base_dir, s.ev->version), s.to - s.from, sr, s.ev->seed); }
+                    catch (const std::exception& ex) { throw ScoreError(std::string("wscore: scene \"") + s.ev->text + "\": " + ex.what()); }
+                    const size_t from = static_cast<size_t>(s.from * sr), n = b.size();
+                    if (out.size() < from + n) { out.L.resize(from + n, 0.0f); out.R.resize(from + n, 0.0f); }
+                    const double in = std::min(s.ev->fade * sr, 0.5 * static_cast<double>(n)), off = std::min(s.fade_out * sr, static_cast<double>(n));
+                    for (size_t i = 0; i < n; ++i) {
+                        const double x = static_cast<double>(i), left = static_cast<double>(n - i);
+                        double g = s.ev->gain;
+                        if (x < in) g *= std::sin(0.5 * PI * x / in);
+                        if (left < off) g *= std::sin(0.5 * PI * left / off);
+                        out.L[from + i] += static_cast<float>(g * b.L[i]);
+                        out.R[from + i] += static_cast<float>(g * b.R[i]);
+                    }
+                }
+                out.provenance = static_cast<uint8_t>(out.provenance | PROVENANCE_USER);
+                out.sub_flags  = static_cast<uint8_t>(out.sub_flags | SUB_SFX);
+                return out;
+            }
 #endif
 
             inline wauvio::fx::Mixer build_score_mixer(const Score& sc, int sr, bool& has_master_preset) {
@@ -612,6 +662,8 @@ namespace wauvio {
                 std::unordered_map<std::string, size_t> name_to_src;
                 SoundFontCache fonts;
                 std::vector<std::pair<size_t, const TrackDef*>> pending_sc;
+                double music_end = 0.0;
+                const auto note_end = [&](const wauvio::fx::Source& s) { music_end = std::max(music_end, s.start_sec + static_cast<double>(s.audio.size()) / sr); };
 
                 for (const auto& tr : sc.tracks) {
                     const bool audible = any_solo ? tr.solo : !tr.mute;
@@ -636,6 +688,7 @@ namespace wauvio {
                     src.audio     = std::move(audio);
                     src.start_sec = 0.0;
                     src.gain      = tr.gain;
+                    note_end(src);
                     const size_t idx = mixer.add_source(std::move(src));
                     append_fx_specs(mixer.insert(idx), tr.fx, sc.tempo);
                     name_to_src[detail::lower_ascii(tr.name)] = idx;
@@ -679,6 +732,7 @@ namespace wauvio {
                     src.audio     = std::move(audio);
                     src.start_sec = ev.start_in_seconds ? ev.start_sec : sc.beat_to_seconds(ev.start_beat);
                     src.gain      = ev.gain;
+                    note_end(src);
                     mixer.add_source(std::move(src));
                 }
                 if (any_emoji) {
@@ -687,7 +741,14 @@ namespace wauvio {
                     src.audio = emoji_bus.mix_stereo();
                     src.audio.provenance = static_cast<uint8_t>(src.audio.provenance | PROVENANCE_USER);
                     src.audio.sub_flags  = static_cast<uint8_t>(src.audio.sub_flags | SUB_SFX);
+                    note_end(src);
                     mixer.add_source(std::move(src));
+                }
+                if (!sc.scene_events.empty()) {
+                    wauvio::fx::Source src;
+                    src.name  = "scene";
+                    src.audio = render_scenes(sc, music_end, sr);
+                    if (!src.audio.empty()) mixer.add_source(std::move(src));
                 }
 #endif
 

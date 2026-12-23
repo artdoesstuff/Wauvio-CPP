@@ -1,0 +1,6 @@
+words storm stormy thunderstorm thunder
+kind weather
+implies rain heavy wind
+event thunder : thunder level=-19 rate=2.6 dist=300..1100 dur=3..6 pitch=3
+bed howl : wind_howl level=-35 swell=5 slow=11 gust=10 not=indoors
+bed howl : wind_howl level=-35 level:2=-42 swell=5 slow=11 gust=10 if=indoors

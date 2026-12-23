@@ -563,6 +563,19 @@ namespace wauvio {
                 for (const auto& [k, v] : sfx.params) o << " " << k << "=" << number(v);
                 o << "\n";
             }
+            for (const auto& s : sc.scene_events) {
+                o << "scene " << (s.text.empty() ? "off" : quoted(s.text));
+                if (!s.text.empty() && s.version != 1) o << ":" << s.version;
+                if (s.start_in_seconds) o << " at_sec=" << number(s.start_sec);
+                else if (s.start_beat > 0.0) o << " at=" << number(s.start_beat);
+                if (!s.text.empty()) {
+                    if (s.duration > 0.0) o << " dur=" << number(s.duration);
+                    if (s.gain != 1.0f) o << " gain=" << s.gain;
+                    if (s.fade != 3.0) o << " fade=" << number(s.fade);
+                    if (s.seed != 1) o << " seed=" << s.seed;
+                }
+                o << "\n";
+            }
 
             return o.str();
         }

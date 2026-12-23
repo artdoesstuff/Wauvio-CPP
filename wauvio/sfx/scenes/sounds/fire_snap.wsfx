@@ -1,0 +1,23 @@
+name "Snap"
+id fire_snap
+category nature
+behavior one-shot
+description "A splinter snapping in the fire."
+tags scene, nature
+duration 0.12
+punch 1.5
+
+layer crack {
+    source hit body="350:-8:14, 800:-2:10, 1700:0:6, 3400:-2:4, 7000:-6:2" noise=0.75 hits=0
+    vary 1
+    strike 0.15
+}
+
+layer splinters {
+    source crackle density=260 lo=2000 hi=9000
+    events 0.3 1.4 2 0.4
+    event_q 0.5
+    env decay(0.02)
+    gain 0.4
+    place 0 0.5
+}

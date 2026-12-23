@@ -1,0 +1,38 @@
+name "Hearth"
+id hearth
+category nature
+behavior sustained
+description "The breath of a fire: flames without the crackle."
+tags scene, nature
+duration 6
+
+layer flames {
+    source noise color=brown
+    bp 190 q=0.45
+    flutter 2.6 5
+    place 0 0.7
+}
+
+layer lick {
+    source noise color=pink
+    bp 480 q=0.5
+    flutter 4.5 7
+    gain 0.22
+    place 0 0.8
+}
+
+layer draft {
+    source noise color=pink
+    bp 1500 q=0.4
+    flutter 1.2 4
+    gain 0.05
+    place 0 0.9
+}
+
+layer embers {
+    source crackle density=9 lo=2500 hi=9500
+    events 0.3 1.4 2.4 0.55
+    event_q 0.5
+    gain 0.16
+    place 0 0.8
+}

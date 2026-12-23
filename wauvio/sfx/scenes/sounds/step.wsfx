@@ -1,0 +1,30 @@
+name "Step"
+id step
+category foley
+behavior one-shot
+description "One step on a dry pavement."
+tags scene, foley
+duration 0.28
+punch 1.4
+
+layer thud {
+    source hit body="70:-10:26, 130:-3:28, 260:0:22, 520:-3:15, 1100:-9:9, 2500:-16:6" noise=1 hits=0.005
+    vary 0.5
+    strike 1.2
+}
+
+layer grit {
+    source crackle density=7000 lo=500 hi=3500
+    events 0.5 3 1.1 0.1
+    event_q 0.5
+    env keys(0:0.05, 0.08:1:smooth, 0.4:0.2:exp, 1:0.005:exp)
+    gain 0.2
+    place 0 0.3
+}
+
+layer toe {
+    source hit body="110:-5:20, 240:0:18, 500:-4:12, 1200:-12:8" noise=1 hits=0.36
+    vary 0.6
+    strike 2
+    gain 0.3
+}

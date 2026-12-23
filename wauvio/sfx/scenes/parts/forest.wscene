@@ -1,0 +1,15 @@
+words forest woods woodland trees jungle
+kind place
+space size=45 t60=1.1 damp=0.65
+bed leaves : leaves_rustle level=-37 swell=5 slow=12 gust=12
+bed air : wind_soft level=-40 swell=4 slow=15 gust=7 not=wind
+event singer : bird_whistle|bird_rise|bird_trill|bird_whistle level=-29 rate=9 voices=3 count=3..6 gap=0.36..0.5 dist=12..45 pitch=4 if=morning not=rain
+event singer : bird_whistle|bird_rise|bird_trill|bird_whistle level=-30 rate=4 voices=2 count=3..6 gap=0.36..0.5 dist=15..50 pitch=4 if=day not=rain,morning
+event small : bird_chirp|bird_rise|bird_twitter|bird_trill level=-32 rate=14 voices=5 count=2..8 gap=0.16..0.42 dist=8..50 pitch=3 if=day not=rain
+event small : bird_chirp|bird_twitter level=-34 rate=2.5 voices=2 count=2..4 gap=0.2..0.5 dist=15..50 pitch=3 if=evening not=rain
+event cuckoo : cuckoo level=-29 rate=1.1 count=3..7 gap=1.3..1.6 dist=70..160 pitch=1 if=day not=rain
+event woodpecker : woodpecker level=-29 rate=0.9 count=1..2 gap=3..6 dist=40..110 pitch=3 if=day not=rain
+event owl : owl_hoot level=-28 rate=1.5 count=1..2 gap=5..9 dist=40..120 pitch=1.5 if=night not=storm
+event crickets : cricket_chirp level=-37 rate=9 voices=3 count=12..34 gap=0.5..0.72 dist=6..25 pitch=1.6 if=night not=rain
+event crickets : cricket_chirp level=-39 rate=6 voices=2 count=10..28 gap=0.5..0.7 dist=8..25 pitch=1.6 if=evening not=rain
+event drips : drip level=-39 rate=20 voices=6 count=1..4 gap=0.5..1.8 dist=2..9 pitch=6 if=rain

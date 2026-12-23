@@ -1,0 +1,24 @@
+name "Soft Rain"
+id rain_soft
+category nature
+behavior sustained
+description "Light rain, drop by drop."
+tags scene, nature
+duration 4
+punch 2
+
+layer fine {
+    source crackle density=900 lo=2200 hi=11000
+    events 0.4 2 1.8 0
+    fade 200 300
+    gain 0.7
+    place 0 1
+}
+
+layer air {
+    source noise color=pink
+    bp 3200 q=0.3
+    flutter 0.8 2
+    gain 0.16
+    place 0 1
+}

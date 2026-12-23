@@ -51,7 +51,7 @@ END
 
 headers() {
     echo "== headers"
-    if command -v python3 > /dev/null; then python3 wauvio/sfx/emoji/gen_emoji_pack.py --check; fi
+    if command -v python3 > /dev/null; then python3 wauvio/sfx/emoji/gen_emoji_pack.py --check; python3 wauvio/sfx/scenes/gen_scene_pack.py --check; fi
     find wauvio.hpp wauvio -name '*.hpp' | sort |
         each 'echo "#include \"{}\"" | $CXX $FLAGS -fsyntax-only -x c++ - || { echo "FAILED {}"; exit 1; }'
 }

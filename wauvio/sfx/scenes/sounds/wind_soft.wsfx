@@ -1,0 +1,32 @@
+name "Soft Wind"
+id wind_soft
+category nature
+behavior sustained
+description "Moving air, without a beginning or an end."
+tags scene, nature
+duration 6
+
+layer low {
+    source noise color=pink
+    bp 260 q=0.5
+    lfo smooth 0.35 0.6
+    flutter 0.8 4
+    place 0 0.9
+}
+
+layer mid {
+    source noise color=pink
+    bp 680 q=0.7
+    lfo smooth 0.5 0.7
+    flutter 1.4 5
+    gain 0.4
+    place 0 1
+}
+
+layer high {
+    source noise color=pink
+    bp 2100 q=0.5
+    flutter 1.8 6
+    gain 0.08
+    place 0 1
+}

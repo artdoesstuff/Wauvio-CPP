@@ -1,0 +1,30 @@
+name "Distant Town"
+id city_hum
+category ambience
+behavior sustained
+description "The low rumble of a town a few streets away."
+tags scene, ambience
+duration 6
+
+layer rumble {
+    source noise color=brown
+    bp 110 q=0.45
+    flutter 0.5 5
+    place 0 0.9
+}
+
+layer roads {
+    source noise color=pink
+    bp 420 q=0.6
+    flutter 0.35 7
+    gain 0.22
+    place 0 1
+}
+
+layer far {
+    source noise color=pink
+    bp 950 q=0.6
+    flutter 0.25 9
+    gain 0.06
+    place 0 1
+}

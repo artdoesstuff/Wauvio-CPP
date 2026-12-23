@@ -1,0 +1,16 @@
+name "Gull"
+id gull
+category nature
+behavior one-shot
+description "One cry of a gull."
+tags scene, nature
+duration 0.5
+
+layer cry {
+    source voice pitch=keys(0:77, 0.15:85.5:smooth, 0.45:86.5:smooth, 0.8:81:smooth, 1:76:smooth) tract="1150:260:0.8, 2150:240:1, 3350:350:0.7, 4900:500:0.3"
+    mouth closed="700:200:1, 1500:300:0.3, 2600:400:0.1" open=keys(0:0.1, 0.2:1:smooth, 0.75:0.9, 1:0.3:smooth)
+    folds rough=0.12 growl=keys(0:0.2, 0.2:0.05, 0.8:0.15, 1:0.4) breath=0.08 bright=8000
+    wander 0.4 9
+    env keys(0:0.02, 0.18:1:smooth, 0.7:0.8, 1:0.002:exp)
+    len 0.45
+}

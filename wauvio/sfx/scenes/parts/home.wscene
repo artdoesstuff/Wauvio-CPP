@@ -1,0 +1,10 @@
+# A quiet room; whatever happens outside is heard through the walls. Version 2 brings the rain forward.
+words home house room bedroom cabin cottage indoors inside window
+kind place
+indoors
+space size=5 t60=0.4 damp=0.5
+bed hush : house_hush level=-46 swell=2
+bed glass : rain_window level=-41 level:2=-37 swell=5 slow=9 gust=7 if=rain
+bed roof : rain_roof level=-37 level:2=-33 swell=4 slow=13 gust=4 if=rain not=heavy
+bed roof : rain_roof level=-32 level:2=-28 swell=4 slow=13 gust=5 if=heavy
+event creak : creak level=-36 rate=1.4 dist=3..7 pitch=4

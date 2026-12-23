@@ -1,0 +1,44 @@
+name "Car on a Wet Road"
+id car_wet
+category machines
+behavior one-shot
+description "A car passing in the rain, tyres hissing."
+tags scene, machines
+duration 11
+pass speed=13 distance=9 at=5 width=0.95 air=0.8 fall=1
+
+layer tyres {
+    source noise color=white
+    bp 2600 q=0.3
+    flutter 1.5 2
+    fade 2000 2500
+    gain 0.7
+    place 0 0.6
+}
+
+layer spray {
+    source crackle density=9000 lo=2500 hi=12000
+    events 0.3 1.2 1 0
+    flutter 2 2
+    env keys(0:0.05, 0.42:0.6, 0.5:1:smooth, 0.65:0.55:smooth, 1:0.05)
+    fade 2000 2500
+    gain 0.45
+    place 0 0.8
+}
+
+layer road {
+    source noise color=pink
+    bp 520 q=0.5
+    flutter 1.5 2
+    fade 2000 2500
+    gain 0.4
+    place 0 0.4
+}
+
+layer engine {
+    source noise color=brown
+    bp 120 q=0.7
+    flutter 3 3
+    fade 2000 2500
+    gain 0.4
+}

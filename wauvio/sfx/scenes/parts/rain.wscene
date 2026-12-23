@@ -1,0 +1,8 @@
+# Rain: two showers drift against each other, so it thickens and thins.
+words rain rainy raining rainfall
+kind weather
+bed soft : rain_soft level=-34 level:2=-38 swell=4 slow=13 gust=3 not=heavy,indoors
+bed shower : rain_steady level=-31 swell=4 slow=19 gust=4 not=light,indoors
+bed patter : rain_patter level=-38 level:2=-46 swell=4 slow=11 not=indoors
+bed downpour : rain_heavy level=-25 swell=5 slow=16 gust=5 if=heavy not=indoors
+event drips : drip level=-40 level:2=-46 rate=16 voices=4 count=2..7 gap=0.7..1.9 loose=0.3 dist=2..7 pitch=5 not=indoors,forest

@@ -1,0 +1,41 @@
+name "Howling Wind"
+id wind_howl
+category nature
+behavior sustained
+description "Wind finding the gaps around a roof."
+tags scene, nature
+duration 6
+
+layer howl {
+    source noise color=pink
+    bp 520 q=14 poles=4
+    lfo smooth 0.45 0.75
+    flutter 0.7 9
+    place -0.4 0.3
+}
+
+layer howl_2 {
+    source noise color=pink
+    bp 810 q=18 poles=4
+    lfo smooth 0.6 0.6
+    flutter 0.5 12
+    gain 0.5
+    place 0.5 0.3
+}
+
+layer body {
+    source noise color=pink
+    bp 420 q=0.5
+    lfo smooth 0.5 0.5
+    flutter 1.2 6
+    gain 0.8
+    place 0 0.9
+}
+
+layer rumble {
+    source noise color=brown
+    lp 130
+    flutter 1.1 7
+    gain 0.5
+    place 0 0.9
+}

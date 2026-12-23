@@ -235,6 +235,19 @@ namespace wauvio {
             std::map<std::string, double> params;
         };
 
+        /// A living background: `scene "rainy street at night"`. It plays until the next scene, `scene off` or the end of the music.
+        struct SceneEvent {
+            std::string text;                        ///< what to hear; empty = silence from here on (`scene off`)
+            int         version    = 1;              ///< `scene "rainy street at night":2` plays the second version
+            double      start_beat = 0.0;
+            bool        start_in_seconds = false;
+            double      start_sec  = 0.0;
+            double      duration   = -1.0;           ///< seconds; <0 = until something ends it
+            float       gain       = 1.0f;
+            double      fade       = 3.0;            ///< seconds to fade in, out and into the next scene
+            uint64_t    seed       = 1;              ///< another seed is another evening in the same place
+        };
+
         struct Score {
             std::string title;
             std::string author;
@@ -258,6 +271,7 @@ namespace wauvio {
             std::vector<FxSpec>   master_fx;
             std::vector<TrackDef> tracks;
             std::vector<SfxEvent> sfx_events;
+            std::vector<SceneEvent> scene_events;
 
             bool emoji_sounds = true;                ///< `emoji off` keeps emojis in tracks and lyrics silent
             std::map<std::string, SfxEvent> emoji_rules; ///< `emoji 🥑 : "splat" gain=0.8`, by emoji; an empty preset is silent
@@ -378,6 +392,10 @@ namespace wauvio {
                     const double sb = s.start_in_seconds ? seconds_to_beat(s.start_sec) : s.start_beat;
                     const double db = (s.duration > 0.0 ? s.duration : 1.0) / beat_seconds();
                     mx = std::max(mx, sb + db);
+                }
+                for (const auto& s : scene_events) {
+                    if (s.duration <= 0.0) continue;
+                    mx = std::max(mx, seconds_to_beat((s.start_in_seconds ? s.start_sec : beat_to_seconds(s.start_beat)) + s.duration));
                 }
                 return mx;
             }
