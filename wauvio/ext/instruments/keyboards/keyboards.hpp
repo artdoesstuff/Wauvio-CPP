@@ -10,11 +10,12 @@ namespace wauvio {
         public:
             AcousticGrandPiano() : StringKeyboardInstrument("Acoustic Grand Piano") {
                 auto& p = recipe.plucked;
-                p.inharm_B = 0.0003; p.inharm_B_oct = 0.8; p.tau_s = 0.55; p.tau_reg_exp = 0.6; p.hf_damp = 0.45; p.stage2_mix = 0.35; p.stage2_tau_mult = 5.0;
-                p.pluck_pos = 0.125; p.comb_depth = 0.85; p.exc_tilt = 1.1; p.exc_tilt_soft = 1.6; p.cutoff_hz = 9000.0; p.cutoff_vel_gain = 1.2;
-                p.extra_strings = 2; p.course_ratio = 1.0; p.course_mix = 0.9; p.course_detune_cents = 0.8; p.course_stagger_ms = 0.0; p.res[0] = { 90.0, 3.0, 2.0 };
-                p.res[1] = { 250.0, 3.0, 1.5 }; p.res[2] = { 700.0, 2.0, 1.2 }; p.res[3] = { 3200.0, 2.0, 1.0 }; p.pick_db = -24.0; p.pick_hz = 2500.0;
-                p.pick_ms = 4.0; p.thump_db = -18.0; p.thump_hz = 80.0; p.thump_ms = 25.0; p.attack_ms = 2.0; p.level = 0.0661;
+                p.inharm_B = 0.0003; p.inharm_B_oct = 0.8; p.tau_s = 0.743; p.tau_reg_exp = 0.7; p.hf_damp = 0.187; p.stage2_mix = 0.35; p.stage2_tau_mult = 5.0;
+                p.pluck_pos = 0.125; p.comb_depth = 0.45; p.exc_tilt = 1.0; p.exc_tilt_soft = 1.6; p.cutoff_hz = 4050.0; p.cutoff_vel_gain = 1.2;
+                p.extra_strings = 2; p.course_ratio = 1.0; p.course_mix = 0.9; p.course_detune_cents = 0.8; p.course_stagger_ms = 0.0; p.res[0] = { 90.0, 1.0, 2.0 };
+                p.res[1] = { 250.0, 3.0, 1.5 }; p.res[2] = { 700.0, 3.5, 1.2 }; p.res[3] = { 3200.0, 2.0, 1.0 }; p.pick_db = -24.0; p.pick_hz = 2500.0;
+                p.pick_ms = 4.0; p.thump_db = -14.0; p.thump_hz = 80.0; p.thump_ms = 25.0; p.attack_ms = 2.0; p.level = 0.0661;
+                p.cutoff_order = 2.6; p.hf_pow = 1.0;
             }
         };
 
@@ -22,11 +23,12 @@ namespace wauvio {
         public:
             UprightPiano() : StringKeyboardInstrument("Upright Piano") {
                 auto& p = recipe.plucked;
-                p.inharm_B = 0.00035; p.inharm_B_oct = 0.8; p.tau_s = 0.4; p.tau_reg_exp = 0.6; p.hf_damp = 0.45; p.stage2_mix = 0.35; p.stage2_tau_mult = 5.0;
-                p.pluck_pos = 0.125; p.comb_depth = 0.85; p.exc_tilt = 1.1; p.exc_tilt_soft = 1.6; p.cutoff_hz = 6800.0; p.cutoff_vel_gain = 1.2;
-                p.extra_strings = 2; p.course_ratio = 1.0; p.course_mix = 0.9; p.course_detune_cents = 0.8; p.course_stagger_ms = 0.0; p.res[0] = { 120.0, 3.0, 2.0 };
+                p.inharm_B = 0.00035; p.inharm_B_oct = 0.8; p.tau_s = 0.38; p.tau_reg_exp = 0.85; p.hf_damp = 0.279; p.stage2_mix = 0.35; p.stage2_tau_mult = 5.0;
+                p.pluck_pos = 0.115; p.comb_depth = 0.65; p.exc_tilt = 0.6; p.exc_tilt_soft = 1.6; p.cutoff_hz = 2860.0; p.cutoff_vel_gain = 1.2;
+                p.extra_strings = 2; p.course_ratio = 1.0; p.course_mix = 0.9; p.course_detune_cents = 0.8; p.course_stagger_ms = 0.0; p.res[0] = { 120.0, 2.0, 2.0 };
                 p.res[1] = { 300.0, 3.0, 1.5 }; p.res[2] = { 700.0, 2.0, 1.2 }; p.res[3] = { 3200.0, 2.0, 1.0 }; p.pick_db = -24.0; p.pick_hz = 2500.0;
-                p.pick_ms = 4.0; p.thump_db = -15.0; p.thump_hz = 80.0; p.thump_ms = 25.0; p.attack_ms = 2.0; p.level = 0.0661;
+                p.pick_ms = 4.0; p.thump_db = -11.0; p.thump_hz = 80.0; p.thump_ms = 25.0; p.attack_ms = 2.0; p.level = 0.0661;
+                p.cutoff_order = 2.5; p.hf_pow = 1.0;
             }
         };
 
@@ -102,11 +104,12 @@ namespace wauvio {
         public:
             Harpsichord() : StringKeyboardInstrument("Harpsichord") {
                 auto& p = recipe.plucked;
-                p.inharm_B = 8e-05; p.tau_s = 0.5; p.hf_damp = 0.2; p.stage2_mix = 0.1; p.stage2_tau_mult = 3.0; p.pluck_pos = 0.17; p.comb_depth = 0.85;
-                p.exc_tilt = 0.4; p.exc_tilt_soft = 0.0; p.vel_sens = 0.05; p.cutoff_hz = 8500.0; p.extra_strings = 1; p.course_ratio = 2.0;
+                p.inharm_B = 8e-05; p.tau_s = 0.5; p.hf_damp = 0.15; p.stage2_mix = 0.1; p.stage2_tau_mult = 3.0; p.pluck_pos = 0.17; p.comb_depth = 0.85;
+                p.exc_tilt = 0.25; p.exc_tilt_soft = 0.0; p.vel_sens = 0.05; p.cutoff_hz = 7650.0; p.extra_strings = 1; p.course_ratio = 2.0;
                 p.course_mix = 0.45; p.course_detune_cents = 1.0; p.course_stagger_ms = 0.0; p.res[0] = { 200.0, 3.0, 3.0 }; p.res[1] = { 600.0, 2.0, 2.0 };
                 p.pick_db = -14.0; p.pick_hz = 6000.0; p.pick_ms = 2.0; p.thump_db = -20.0; p.thump_hz = 400.0; p.thump_ms = 8.0; p.attack_ms = 1.0;
                 p.level = 0.1122;
+                p.tau_reg_exp = 0.5;
             }
         };
 
@@ -185,11 +188,12 @@ namespace wauvio {
         public:
             SpinetPiano() : StringKeyboardInstrument("Spinet Piano") {
                 auto& p = recipe.plucked;
-                p.inharm_B = 0.00045; p.inharm_B_oct = 0.8; p.tau_s = 0.3; p.tau_reg_exp = 0.6; p.hf_damp = 0.45; p.stage2_mix = 0.35; p.stage2_tau_mult = 5.0;
-                p.pluck_pos = 0.125; p.comb_depth = 0.85; p.exc_tilt = 1.1; p.exc_tilt_soft = 1.6; p.cutoff_hz = 5200.0; p.cutoff_vel_gain = 1.2;
-                p.extra_strings = 2; p.course_ratio = 1.0; p.course_mix = 0.9; p.course_detune_cents = 0.8; p.course_stagger_ms = 0.0; p.res[0] = { 150.0, 3.0, 2.0 };
+                p.inharm_B = 0.00045; p.inharm_B_oct = 0.8; p.tau_s = 0.285; p.tau_reg_exp = 0.85; p.hf_damp = 0.279; p.stage2_mix = 0.35; p.stage2_tau_mult = 5.0;
+                p.pluck_pos = 0.115; p.comb_depth = 0.65; p.exc_tilt = 0.6; p.exc_tilt_soft = 1.6; p.cutoff_hz = 2180.0; p.cutoff_vel_gain = 1.2;
+                p.extra_strings = 2; p.course_ratio = 1.0; p.course_mix = 0.9; p.course_detune_cents = 0.8; p.course_stagger_ms = 0.0; p.res[0] = { 150.0, 2.0, 2.0 };
                 p.res[1] = { 350.0, 2.0, 1.5 }; p.res[2] = { 700.0, 2.0, 1.2 }; p.res[3] = { 3200.0, 2.0, 1.0 }; p.pick_db = -24.0; p.pick_hz = 2500.0;
-                p.pick_ms = 4.0; p.thump_db = -14.0; p.thump_hz = 80.0; p.thump_ms = 25.0; p.attack_ms = 2.0; p.level = 0.0661;
+                p.pick_ms = 4.0; p.thump_db = -10.0; p.thump_hz = 80.0; p.thump_ms = 25.0; p.attack_ms = 2.0; p.level = 0.0661;
+                p.cutoff_order = 2.5; p.hf_pow = 1.0;
             }
         };
 
@@ -197,11 +201,12 @@ namespace wauvio {
         public:
             CloseMicGrandPiano() : StringKeyboardInstrument("Close-Mic Grand Piano") {
                 auto& p = recipe.plucked;
-                p.inharm_B = 0.0003; p.inharm_B_oct = 0.8; p.tau_s = 0.55; p.tau_reg_exp = 0.6; p.hf_damp = 0.45; p.stage2_mix = 0.35; p.stage2_tau_mult = 5.0;
-                p.pluck_pos = 0.125; p.comb_depth = 0.85; p.exc_tilt = 1.1; p.exc_tilt_soft = 1.6; p.cutoff_hz = 11000.0; p.cutoff_vel_gain = 1.2;
-                p.extra_strings = 2; p.course_ratio = 1.0; p.course_mix = 0.9; p.course_detune_cents = 0.8; p.course_stagger_ms = 0.0; p.res[0] = { 90.0, 3.0, 2.0 };
-                p.res[1] = { 250.0, 3.0, 1.5 }; p.res[2] = { 700.0, 2.0, 1.2 }; p.res[3] = { 3200.0, 2.0, 1.0 }; p.pick_db = -18.0; p.pick_hz = 2500.0;
-                p.pick_ms = 4.0; p.thump_db = -18.0; p.thump_hz = 80.0; p.thump_ms = 25.0; p.attack_ms = 2.0; p.level = 0.0646; recipe.stereo_width = 0.08;
+                p.inharm_B = 0.0003; p.inharm_B_oct = 0.8; p.tau_s = 0.743; p.tau_reg_exp = 0.7; p.hf_damp = 0.187; p.stage2_mix = 0.35; p.stage2_tau_mult = 5.0;
+                p.pluck_pos = 0.125; p.comb_depth = 0.45; p.exc_tilt = 1.0; p.exc_tilt_soft = 1.6; p.cutoff_hz = 6050.0; p.cutoff_vel_gain = 1.2;
+                p.extra_strings = 2; p.course_ratio = 1.0; p.course_mix = 0.9; p.course_detune_cents = 0.8; p.course_stagger_ms = 0.0; p.res[0] = { 90.0, 1.0, 2.0 };
+                p.res[1] = { 250.0, 3.0, 1.5 }; p.res[2] = { 700.0, 3.5, 1.2 }; p.res[3] = { 3200.0, 2.0, 1.0 }; p.pick_db = -18.0; p.pick_hz = 2500.0;
+                p.pick_ms = 4.0; p.thump_db = -14.0; p.thump_hz = 80.0; p.thump_ms = 25.0; p.attack_ms = 2.0; p.level = 0.0646; recipe.stereo_width = 0.08;
+                p.cutoff_order = 2.6; p.hf_pow = 1.0;
             }
         };
 
@@ -209,11 +214,13 @@ namespace wauvio {
         public:
             RoomMicGrandPiano() : StringKeyboardInstrument("Room-Mic Grand Piano") {
                 auto& p = recipe.plucked;
-                p.inharm_B = 0.0003; p.inharm_B_oct = 0.8; p.tau_s = 0.6; p.tau_reg_exp = 0.6; p.hf_damp = 0.45; p.stage2_mix = 0.35; p.stage2_tau_mult = 5.0;
-                p.pluck_pos = 0.125; p.comb_depth = 0.85; p.exc_tilt = 1.1; p.exc_tilt_soft = 1.6; p.cutoff_hz = 7500.0; p.cutoff_vel_gain = 1.2;
-                p.extra_strings = 2; p.course_ratio = 1.0; p.course_mix = 0.9; p.course_detune_cents = 0.8; p.course_stagger_ms = 0.0; p.res[0] = { 90.0, 3.0, 2.0 };
-                p.res[1] = { 250.0, 3.0, 1.5 }; p.res[2] = { 700.0, 2.0, 1.2 }; p.res[3] = { 3200.0, 2.0, 1.0 }; p.pick_db = -24.0; p.pick_hz = 2500.0;
-                p.pick_ms = 4.0; p.thump_db = -18.0; p.thump_hz = 80.0; p.thump_ms = 25.0; p.attack_ms = 2.0; p.level = 0.0596; recipe.stereo_width = 0.45;
+                p.inharm_B = 0.0003; p.inharm_B_oct = 0.8; p.tau_s = 0.81; p.tau_reg_exp = 0.7; p.hf_damp = 0.187; p.stage2_mix = 0.35; p.stage2_tau_mult = 5.0;
+                p.pluck_pos = 0.125; p.comb_depth = 0.45; p.exc_tilt = 1.0; p.exc_tilt_soft = 1.6; p.cutoff_hz = 3380.0; p.cutoff_vel_gain = 1.2;
+                p.extra_strings = 2; p.course_ratio = 1.0; p.course_mix = 0.9; p.course_detune_cents = 0.8; p.course_stagger_ms = 0.0; p.res[0] = { 90.0, 1.0, 2.0 };
+                p.res[1] = { 250.0, 3.0, 1.5 }; p.res[2] = { 700.0, 3.5, 1.2 }; p.res[3] = { 3200.0, 2.0, 1.0 }; p.pick_db = -24.0; p.pick_hz = 2500.0;
+                p.pick_ms = 4.0; p.thump_db = -14.0; p.thump_hz = 80.0; p.thump_ms = 25.0; p.attack_ms = 2.0; p.level = 0.0596; recipe.stereo_width = 0.45;
+                p.cutoff_order = 2.6; p.hf_pow = 1.0;
+                recipe.gain *= 1.20;
             }
         };
 
@@ -222,11 +229,12 @@ namespace wauvio {
         public:
             HonkyTonkPiano() : StringKeyboardInstrument("Honky-Tonk Piano") {
                 auto& p = recipe.plucked;
-                p.inharm_B = 0.0003; p.inharm_B_oct = 0.8; p.tau_s = 0.45; p.tau_reg_exp = 0.6; p.hf_damp = 0.45; p.stage2_mix = 0.35; p.stage2_tau_mult = 5.0;
-                p.pluck_pos = 0.125; p.comb_depth = 0.85; p.exc_tilt = 1.1; p.exc_tilt_soft = 1.6; p.cutoff_hz = 5500.0; p.cutoff_vel_gain = 1.2;
-                p.extra_strings = 2; p.course_ratio = 1.0; p.course_mix = 0.9; p.course_detune_cents = 9.0; p.course_stagger_ms = 0.0; p.res[0] = { 90.0, 3.0, 2.0 };
+                p.inharm_B = 0.0003; p.inharm_B_oct = 0.8; p.tau_s = 0.427; p.tau_reg_exp = 0.85; p.hf_damp = 0.279; p.stage2_mix = 0.35; p.stage2_tau_mult = 5.0;
+                p.pluck_pos = 0.115; p.comb_depth = 0.65; p.exc_tilt = 0.6; p.exc_tilt_soft = 1.6; p.cutoff_hz = 2310.0; p.cutoff_vel_gain = 1.2;
+                p.extra_strings = 2; p.course_ratio = 1.0; p.course_mix = 0.9; p.course_detune_cents = 9.0; p.course_stagger_ms = 0.0; p.res[0] = { 90.0, 2.0, 2.0 };
                 p.res[1] = { 250.0, 3.0, 1.5 }; p.res[2] = { 700.0, 2.0, 1.2 }; p.res[3] = { 3200.0, 2.0, 1.0 }; p.pick_db = -24.0; p.pick_hz = 2500.0;
-                p.pick_ms = 4.0; p.thump_db = -18.0; p.thump_hz = 80.0; p.thump_ms = 25.0; p.attack_ms = 2.0; p.level = 0.0912;
+                p.pick_ms = 4.0; p.thump_db = -14.0; p.thump_hz = 80.0; p.thump_ms = 25.0; p.attack_ms = 2.0; p.level = 0.0912;
+                p.cutoff_order = 2.5; p.hf_pow = 1.0;
             }
         };
 
@@ -234,11 +242,12 @@ namespace wauvio {
         public:
             FeltPiano() : StringKeyboardInstrument("Felt Piano") {
                 auto& p = recipe.plucked;
-                p.inharm_B = 0.0003; p.inharm_B_oct = 0.8; p.tau_s = 0.7; p.tau_reg_exp = 0.6; p.hf_damp = 0.45; p.stage2_mix = 0.35; p.stage2_tau_mult = 5.0;
-                p.pluck_pos = 0.125; p.comb_depth = 0.85; p.exc_tilt = 1.8; p.exc_tilt_soft = 1.2; p.cutoff_hz = 2600.0; p.cutoff_vel_gain = 0.6;
-                p.extra_strings = 2; p.course_ratio = 1.0; p.course_mix = 0.9; p.course_detune_cents = 0.8; p.course_stagger_ms = 0.0; p.res[0] = { 90.0, 3.0, 2.0 };
-                p.res[1] = { 250.0, 3.0, 1.5 }; p.res[2] = { 700.0, 2.0, 1.2 }; p.res[3] = { 3200.0, 2.0, 1.0 }; p.pick_db = -34.0; p.pick_hz = 2500.0;
-                p.pick_ms = 4.0; p.thump_db = -18.0; p.thump_hz = 80.0; p.thump_ms = 25.0; p.attack_ms = 2.0; p.level = 0.0661;
+                p.inharm_B = 0.0003; p.inharm_B_oct = 0.8; p.tau_s = 0.945; p.tau_reg_exp = 0.7; p.hf_damp = 0.187; p.stage2_mix = 0.35; p.stage2_tau_mult = 5.0;
+                p.pluck_pos = 0.125; p.comb_depth = 0.45; p.exc_tilt = 1.7; p.exc_tilt_soft = 1.2; p.cutoff_hz = 1170.0; p.cutoff_vel_gain = 0.6;
+                p.extra_strings = 2; p.course_ratio = 1.0; p.course_mix = 0.9; p.course_detune_cents = 0.8; p.course_stagger_ms = 0.0; p.res[0] = { 90.0, 1.0, 2.0 };
+                p.res[1] = { 250.0, 3.0, 1.5 }; p.res[2] = { 700.0, 3.5, 1.2 }; p.res[3] = { 3200.0, 2.0, 1.0 }; p.pick_db = -34.0; p.pick_hz = 2500.0;
+                p.pick_ms = 4.0; p.thump_db = -14.0; p.thump_hz = 80.0; p.thump_ms = 25.0; p.attack_ms = 2.0; p.level = 0.0661;
+                p.cutoff_order = 2.6; p.hf_pow = 1.0;
             }
         };
 
@@ -246,11 +255,12 @@ namespace wauvio {
         public:
             TackPiano() : StringKeyboardInstrument("Tack Piano") {
                 auto& p = recipe.plucked;
-                p.inharm_B = 0.0003; p.inharm_B_oct = 0.8; p.tau_s = 0.3; p.tau_reg_exp = 0.6; p.hf_damp = 0.3; p.stage2_mix = 0.35; p.stage2_tau_mult = 5.0;
-                p.pluck_pos = 0.125; p.comb_depth = 0.85; p.exc_tilt = 0.5; p.exc_tilt_soft = 0.6; p.cutoff_hz = 10000.0; p.cutoff_vel_gain = 1.2;
-                p.extra_strings = 2; p.course_ratio = 1.0; p.course_mix = 0.9; p.course_detune_cents = 1.5; p.course_stagger_ms = 0.0; p.res[0] = { 90.0, 3.0, 2.0 };
+                p.inharm_B = 0.0003; p.inharm_B_oct = 0.8; p.tau_s = 0.285; p.tau_reg_exp = 0.85; p.hf_damp = 0.186; p.stage2_mix = 0.35; p.stage2_tau_mult = 5.0;
+                p.pluck_pos = 0.115; p.comb_depth = 0.65; p.exc_tilt = 0.0; p.exc_tilt_soft = 0.6; p.cutoff_hz = 7000.0; p.cutoff_vel_gain = 1.2;
+                p.extra_strings = 2; p.course_ratio = 1.0; p.course_mix = 0.9; p.course_detune_cents = 1.5; p.course_stagger_ms = 0.0; p.res[0] = { 90.0, 2.0, 2.0 };
                 p.res[1] = { 250.0, 3.0, 1.5 }; p.res[2] = { 700.0, 2.0, 1.2 }; p.res[3] = { 3200.0, 2.0, 1.0 }; p.pick_db = -6.0; p.pick_hz = 4500.0;
-                p.pick_ms = 3.0; p.thump_db = -18.0; p.thump_hz = 80.0; p.thump_ms = 25.0; p.attack_ms = 2.0; p.level = 0.0653;
+                p.pick_ms = 3.0; p.thump_db = -14.0; p.thump_hz = 80.0; p.thump_ms = 25.0; p.attack_ms = 2.0; p.level = 0.0653;
+                p.cutoff_order = 2.5; p.hf_pow = 1.0;
             }
         };
 
@@ -259,11 +269,12 @@ namespace wauvio {
         public:
             PreparedPiano() : StringKeyboardInstrument("Prepared Piano") {
                 auto& p = recipe.plucked;
-                p.inharm_B = 0.002; p.inharm_B_oct = 0.5; p.tau_s = 0.3; p.tau_reg_exp = 0.6; p.hf_damp = 0.6; p.stage2_mix = 0.35; p.stage2_tau_mult = 5.0;
-                p.pluck_pos = 0.125; p.comb_depth = 0.85; p.exc_tilt = 0.9; p.exc_tilt_soft = 1.6; p.cutoff_hz = 3400.0; p.cutoff_vel_gain = 1.2;
-                p.extra_strings = 2; p.course_ratio = 1.0; p.course_mix = 0.9; p.course_detune_cents = 35.0; p.course_stagger_ms = 0.0; p.res[0] = { 90.0, 3.0, 2.0 };
-                p.res[1] = { 250.0, 3.0, 1.5 }; p.res[2] = { 700.0, 2.0, 1.2 }; p.res[3] = { 3200.0, 2.0, 1.0 }; p.pick_db = -6.0; p.pick_hz = 3000.0;
-                p.pick_ms = 4.0; p.thump_db = -12.0; p.thump_hz = 80.0; p.thump_ms = 25.0; p.attack_ms = 2.0; p.level = 0.091;
+                p.inharm_B = 0.002; p.inharm_B_oct = 0.5; p.tau_s = 0.405; p.tau_reg_exp = 0.7; p.hf_damp = 0.249; p.stage2_mix = 0.35; p.stage2_tau_mult = 5.0;
+                p.pluck_pos = 0.125; p.comb_depth = 0.45; p.exc_tilt = 0.8; p.exc_tilt_soft = 1.6; p.cutoff_hz = 1530.0; p.cutoff_vel_gain = 1.2;
+                p.extra_strings = 2; p.course_ratio = 1.0; p.course_mix = 0.9; p.course_detune_cents = 35.0; p.course_stagger_ms = 0.0; p.res[0] = { 90.0, 1.0, 2.0 };
+                p.res[1] = { 250.0, 3.0, 1.5 }; p.res[2] = { 700.0, 3.5, 1.2 }; p.res[3] = { 3200.0, 2.0, 1.0 }; p.pick_db = -6.0; p.pick_hz = 3000.0;
+                p.pick_ms = 4.0; p.thump_db = -8.0; p.thump_hz = 80.0; p.thump_ms = 25.0; p.attack_ms = 2.0; p.level = 0.091;
+                p.cutoff_order = 2.6; p.hf_pow = 1.0;
             }
         };
 
@@ -341,7 +352,7 @@ namespace wauvio {
                 o.stops[0] = { 1.0, 1.0, 1.0, 0.0, 0.0, 16 };
                 o.stops[1] = { 1.0, 0.6, 1.0, 0.0, 6.0, 16 };
                 o.stops[2] = { 2.0, 0.4, 1.2, 0.0, 0.0, 8 };
-                o.res[0] = { 800.0, 3.0, 1.5 }; o.res[1] = { 1800.0, 2.0, 1.5 }; o.attack_ms = 50.0; o.release_ms = 100.0; o.wind_db = -34.0;
+                o.res[0] = { 800.0, 3.0, 1.5 }; o.res[1] = { 1800.0, 2.0, 1.5 }; o.attack_ms = 85.0; o.release_ms = 100.0; o.wind_db = -34.0;
                 o.wind_hz = 1500.0; o.cutoff_hz = 3000.0; o.vel_sens = 0.3; o.level = 0.132;
             }
         };
@@ -367,6 +378,7 @@ namespace wauvio {
                 p.comb_depth = 0.85; p.exc_tilt = 1.2; p.exc_tilt_soft = 1.2; p.cutoff_hz = 6500.0; p.cutoff_vel_gain = 0.8; p.extra_strings = 2;
                 p.course_ratio = 1.0; p.course_mix = 0.9; p.course_detune_cents = 0.6; p.pickup_res = { 2500.0, 3.0, 1.5 }; p.pick_db = -22.0;
                 p.pick_hz = 2500.0; p.thump_db = -22.0; p.thump_hz = 120.0; p.attack_ms = 2.0; p.level = 0.0902;
+                recipe.gain *= 0.80;
             }
         };
 
@@ -375,11 +387,12 @@ namespace wauvio {
         public:
             SoftPedalPiano() : StringKeyboardInstrument("Soft-Pedal Piano") {
                 auto& p = recipe.plucked;
-                p.inharm_B = 0.0003; p.inharm_B_oct = 0.8; p.tau_s = 0.6; p.tau_reg_exp = 0.6; p.hf_damp = 0.45; p.stage2_mix = 0.35; p.stage2_tau_mult = 5.0;
-                p.pluck_pos = 0.125; p.comb_depth = 0.85; p.exc_tilt = 1.6; p.exc_tilt_soft = 1.6; p.cutoff_hz = 3400.0; p.cutoff_vel_gain = 0.6;
-                p.extra_strings = 1; p.course_ratio = 1.0; p.course_mix = 0.9; p.course_detune_cents = 0.8; p.course_stagger_ms = 0.0; p.res[0] = { 90.0, 3.0, 2.0 };
-                p.res[1] = { 250.0, 3.0, 1.5 }; p.res[2] = { 700.0, 2.0, 1.2 }; p.res[3] = { 3200.0, 2.0, 1.0 }; p.pick_db = -24.0; p.pick_hz = 2500.0;
-                p.pick_ms = 4.0; p.thump_db = -18.0; p.thump_hz = 80.0; p.thump_ms = 25.0; p.attack_ms = 2.0; p.level = 0.0933;
+                p.inharm_B = 0.0003; p.inharm_B_oct = 0.8; p.tau_s = 0.81; p.tau_reg_exp = 0.7; p.hf_damp = 0.187; p.stage2_mix = 0.35; p.stage2_tau_mult = 5.0;
+                p.pluck_pos = 0.125; p.comb_depth = 0.45; p.exc_tilt = 1.5; p.exc_tilt_soft = 1.6; p.cutoff_hz = 1530.0; p.cutoff_vel_gain = 0.6;
+                p.extra_strings = 1; p.course_ratio = 1.0; p.course_mix = 0.9; p.course_detune_cents = 0.8; p.course_stagger_ms = 0.0; p.res[0] = { 90.0, 1.0, 2.0 };
+                p.res[1] = { 250.0, 3.0, 1.5 }; p.res[2] = { 700.0, 3.5, 1.2 }; p.res[3] = { 3200.0, 2.0, 1.0 }; p.pick_db = -24.0; p.pick_hz = 2500.0;
+                p.pick_ms = 4.0; p.thump_db = -14.0; p.thump_hz = 80.0; p.thump_ms = 25.0; p.attack_ms = 2.0; p.level = 0.0933;
+                p.cutoff_order = 2.6; p.hf_pow = 1.0;
             }
         };
 

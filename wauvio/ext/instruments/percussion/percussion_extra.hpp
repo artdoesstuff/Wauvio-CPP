@@ -11,6 +11,7 @@ namespace wauvio {
                 recipe.use_fm = false; recipe.percussive = false; recipe.envelope = wauvio::env::DAHDSR{0.0, 0.0008, 0.0, 0.0, 1.0, 0.06};
                 recipe.modes = { {1.0, 1.0, 3.0}, {2.756, 0.6, 1.5}, {5.404, 0.3, 0.7}, {8.933, 0.12, 0.3} };
                 recipe.filter_cutoff = 12000.0; recipe.gain = 1.0;
+                recipe.nuance.split_cents = 2.0;
             }
         };
 
@@ -20,6 +21,7 @@ namespace wauvio {
                 recipe.use_fm = false; recipe.percussive = false; recipe.envelope = wauvio::env::DAHDSR{0.0, 0.0008, 0.0, 0.0, 1.0, 0.06};
                 recipe.modes = { {1.0, 1.0, 1.8}, {2.756, 0.66, 0.9}, {5.404, 0.33, 0.42}, {8.933, 0.132, 0.18} };
                 recipe.filter_cutoff = 13000.0; recipe.gain = 1.0;
+                recipe.nuance.split_cents = 2.0;
             }
         };
 
@@ -29,6 +31,7 @@ namespace wauvio {
                 recipe.use_fm = false; recipe.percussive = false; recipe.envelope = wauvio::env::DAHDSR{0.0, 0.0008, 0.0, 0.0, 1.0, 0.06};
                 recipe.modes = { {1.0, 1.0, 4.2}, {2.756, 0.54, 2.1}, {5.404, 0.27, 0.98}, {8.933, 0.108, 0.42} };
                 recipe.filter_cutoff = 10000.0; recipe.gain = 1.0;
+                recipe.nuance.split_cents = 2.5;
             }
         };
 
@@ -38,6 +41,7 @@ namespace wauvio {
                 recipe.use_fm = false; recipe.percussive = false; recipe.envelope = wauvio::env::DAHDSR{0.0, 0.0008, 0.0, 0.0, 1.0, 0.06};
                 recipe.modes = { {1.0, 1.0, 5.0}, {2.756, 0.35, 2.4}, {5.404, 0.12, 1.0} };
                 recipe.filter_cutoff = 6000.0; recipe.gain = 1.0;
+                recipe.nuance.split_cents = 2.5;
             }
         };
 
@@ -47,6 +51,7 @@ namespace wauvio {
                 recipe.use_fm = false; recipe.percussive = false; recipe.envelope = wauvio::env::DAHDSR{0.0, 0.0008, 0.0, 0.0, 1.0, 0.06};
                 recipe.modes = { {1.0, 1.0, 4.5}, {2.756, 0.35, 2.0}, {5.404, 0.1, 0.8} };
                 recipe.filter_cutoff = 7000.0; recipe.vibrato_rate_hz = 0.0; recipe.gain = 1.0;
+                recipe.nuance.split_cents = 3.0;
             }
         };
 
@@ -56,6 +61,7 @@ namespace wauvio {
                 recipe.use_fm = false; recipe.percussive = false; recipe.envelope = wauvio::env::DAHDSR{0.0, 0.0008, 0.0, 0.0, 1.0, 0.06};
                 recipe.modes = { {1.0, 1.0, 2.0}, {2.04, 0.55, 1.2}, {2.87, 0.4, 0.7}, {4.13, 0.22, 0.35} };
                 recipe.filter_cutoff = 9000.0; recipe.gain = 1.0;
+                recipe.nuance.split_cents = 2.0;
             }
         };
 
@@ -65,6 +71,7 @@ namespace wauvio {
                 recipe.use_fm = false; recipe.percussive = false; recipe.envelope = wauvio::env::DAHDSR{0.0, 0.0008, 0.0, 0.0, 1.0, 0.06};
                 recipe.modes = { {1.0, 1.0, 2.5}, {2.04, 0.5, 1.5}, {2.87, 0.35, 0.8}, {4.13, 0.2, 0.4} };
                 recipe.filter_cutoff = 6000.0; recipe.gain = 1.0;
+                recipe.nuance.split_cents = 2.5;
             }
         };
 
@@ -74,6 +81,7 @@ namespace wauvio {
                 recipe.use_fm = false; recipe.percussive = false; recipe.envelope = wauvio::env::DAHDSR{0.0, 0.0008, 0.0, 0.0, 1.0, 0.06};
                 recipe.modes = { {1.0, 1.0, 5.0}, {2.04, 0.5, 3.0}, {2.87, 0.35, 1.8}, {4.13, 0.2, 0.9}, {5.36, 0.1, 0.5} };
                 recipe.filter_cutoff = 5000.0; recipe.gain = 1.0;
+                recipe.nuance.split_cents = 5.0;
             }
         };
 
@@ -83,6 +91,7 @@ namespace wauvio {
                 recipe.use_fm = false; recipe.percussive = false; recipe.envelope = wauvio::env::DAHDSR{0.0, 0.0008, 0.0, 0.0, 1.0, 0.06};
                 recipe.modes = { {1.0, 1.0, 8.0}, {2.04, 0.55, 5.0}, {2.87, 0.4, 3.0}, {4.13, 0.25, 1.8}, {5.36, 0.12, 1.0} };
                 recipe.filter_cutoff = 4500.0; recipe.stereo_width = 0.4; recipe.gain = 1.0;
+                recipe.nuance.split_cents = 9.0;
             }
         };
 
@@ -92,6 +101,7 @@ namespace wauvio {
                 recipe.use_fm = false; recipe.percussive = false; recipe.envelope = wauvio::env::DAHDSR{0.0, 0.0008, 0.0, 0.0, 1.0, 0.06};
                 recipe.modes = { {0.5, 0.7, 12.0}, {1.0, 1.0, 9.0}, {1.2, 0.6, 6.0}, {1.5, 0.45, 5.0}, {2.0, 0.9, 4.0}, {2.5, 0.25, 3.0}, {3.0, 0.3, 2.5}, {4.0, 0.2, 1.5} };
                 recipe.filter_cutoff = 9000.0; recipe.stereo_width = 0.3; recipe.mode_decay_pitch_exp = 0.4; recipe.gain = 1.0;
+                recipe.nuance.split_cents = 3.0;
             }
         };
 
@@ -101,6 +111,7 @@ namespace wauvio {
                 recipe.use_fm = false; recipe.percussive = false; recipe.envelope = wauvio::env::DAHDSR{0.0, 0.0008, 0.0, 0.0, 1.0, 0.06};
                 recipe.modes = { {0.5, 0.7, 4.2}, {1.0, 1.0, 3.15}, {1.2, 0.6, 2.1}, {1.5, 0.45, 1.75}, {2.0, 0.9, 1.4}, {2.5, 0.25, 1.05}, {3.0, 0.3, 0.875}, {4.0, 0.2, 0.525} };
                 recipe.filter_cutoff = 10000.0; recipe.stereo_width = 0.3; recipe.gain = 1.0;
+                recipe.nuance.split_cents = 2.0;
             }
         };
 
@@ -110,6 +121,7 @@ namespace wauvio {
                 recipe.use_fm = false; recipe.percussive = false; recipe.envelope = wauvio::env::DAHDSR{0.0, 0.0008, 0.0, 0.0, 1.0, 0.06};
                 recipe.modes = { {1.0, 1.0, 10.0}, {1.004, 0.5, 9.0}, {2.71, 0.45, 6.0}, {5.15, 0.2, 3.5} };
                 recipe.filter_cutoff = 8000.0; recipe.gain = 1.0;
+                recipe.nuance.split_cents = 4.0;
             }
         };
 

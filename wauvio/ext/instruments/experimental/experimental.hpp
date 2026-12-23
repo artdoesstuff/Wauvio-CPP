@@ -5,14 +5,17 @@ namespace wauvio {
     namespace instruments {
         using namespace wauvio::music;
 
+        // A bowed blade: nearly a sine, slides into its notes, wide vibrato from the player's knee.
         class MusicalSaw : public ExperimentalInstrument {
         public:
             MusicalSaw() : ExperimentalInstrument("Musical Saw") {
-                recipe.osc1_shape = wauvio::osc::WaveShape::Sine; recipe.osc2_shape = wauvio::osc::WaveShape::Triangle;
-                recipe.osc_mix = 0.15; recipe.vibrato_rate_hz = 4.5; recipe.vibrato_depth_cents = 35.0;
-                recipe.vibrato_delay_sec = 0.0; recipe.pitch_instability = 10.0;
-                recipe.envelope = wauvio::env::DAHDSR{0.0, 0.4, 0.0, 0.3, 0.85, 0.6};
-                recipe.filter_cutoff = 4000.0; recipe.stereo_width = 0.3;
+                auto& s = recipe.bowed; s.kind = TimbreRecipe::Bowed::Kind::Bowed;
+                s.tilt_soft = 3.1; s.tilt_loud = 2.6; s.cutoff_hz = 7000.0; s.onset_tilt = 0.4; s.scrape_db = -60.0; s.bow_noise_db = -56.0;
+                s.bow_noise_center_hz = 1500.0; s.attack_ms = 140.0; s.attack_shape = 1.3; s.release_ms = 600.0;
+                s.scoop_cents = 70.0; s.scoop_ms = 130.0; s.vib_depth_cents = 35.0; s.vib_rate_hz = 4.8; s.vib_delay_s = 0.1; s.vib_am = 0.1;
+                recipe.filter_cutoff = 16000.0; recipe.noise_mix = 0.0; recipe.stereo_width = 0.3;
+                auto& u = recipe.nuance; u.motion_db = 1.4; u.motion_hz = 3.0; u.vary = 1.0; u.carry = true; u.ring_s = 0.0;
+                recipe.gain *= 1.47;
             }
         };
 
@@ -48,13 +51,17 @@ namespace wauvio {
             }
         };
 
+        // A wet finger on the rim of a wine glass.
         class SingingGlass : public ExperimentalInstrument {
         public:
             SingingGlass() : ExperimentalInstrument("Singing Glass") {
-                recipe.osc1_shape = wauvio::osc::WaveShape::Sine; recipe.osc_mix = 0.05;
-                recipe.filter_cutoff = 6500.0; recipe.filter_q = 3.5;
-                recipe.envelope = wauvio::env::DAHDSR{0.0, 0.5, 0.0, 0.3, 0.9, 1.2};
-                recipe.pitch_instability = 4.0; recipe.stereo_width = 0.3;
+                auto& s = recipe.bowed; s.kind = TimbreRecipe::Bowed::Kind::Bowed;
+                s.tilt_soft = 3.1; s.tilt_loud = 2.6; s.cutoff_hz = 7000.0; s.onset_tilt = 0.4; s.scrape_db = -60.0; s.bow_noise_db = -56.0;
+                s.bow_noise_center_hz = 1500.0; s.attack_ms = 380.0; s.attack_shape = 1.3; s.release_ms = 900.0;
+                s.scoop_cents = 0.0; s.vib_depth_cents = 2.0; s.vib_rate_hz = 3.5; s.vib_am = 0.18;
+                recipe.filter_cutoff = 16000.0; recipe.noise_mix = 0.0; recipe.stereo_width = 0.3;
+                auto& u = recipe.nuance; u.motion_db = 1.4; u.motion_hz = 3.0; u.vary = 1.0; u.carry = true; u.ring_s = 0.0;
+                recipe.gain *= 1.25;
             }
         };
 
