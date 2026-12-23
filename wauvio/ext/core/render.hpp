@@ -2,7 +2,7 @@
 
 #include "core.hpp"
 #include "../samples/sampling.hpp"
-#include "../watermark.hpp"
+#include "../../core/watermark.hpp"
 
 #include <atomic>
 #include <cstdio>

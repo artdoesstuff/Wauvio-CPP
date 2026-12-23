@@ -1,7 +1,7 @@
 #pragma once
 
 #include "file_types.hpp"
-#include "../watermark.hpp"
+#include "../../core/watermark.hpp"
 
 #include <array>
 #include <cerrno>

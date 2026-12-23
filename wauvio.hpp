@@ -1,5 +1,5 @@
 // =============================================================================
-//  W A U V I O . H P P  -  Advanced Music Synthesis Engine  v2.16.1
+//  W A U V I O . H P P  -  Advanced Music Synthesis Engine  v2.16.2
 //  Header-only C++ music synthesis library
 //
 //  Refer to https://github.com/artdoesstuff-ex/Wauvio-Graveyard if examples are needed.
@@ -19,6 +19,7 @@
 //    core/theory.hpp    wauvio::theory     notes, midi_to_freq
 //    core/seq.hpp       wauvio::seq        Note, Instrument, Track, DrumSequencer, MasterBus
 //    core/io.hpp        wauvio::           save_wav / save_wav_stereo, play / play_async, PlaybackHandle
+//    core/watermark.hpp wauvio::watermark  marks every export and reads marks back: verify, known_mark
 //
 //  Rich instrument / arrangement types live in wauvio::music (wauvio/ext.hpp), not in wauvio::seq.
 //
