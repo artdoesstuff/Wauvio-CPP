@@ -4,10 +4,10 @@
 <script>try{var t=localStorage.getItem("wauvio-docs:theme");if(t)document.documentElement.setAttribute("data-theme",t)}catch(e){}</script>
 <link rel="stylesheet" href="style.css"></head><body>
 <div class="layout">
-<nav class="side" id="sidebar" aria-label="Documentation"><noscript><a href="index.html">Documentation index</a></noscript></nav>
+<nav class="side" id="sidebar" aria-label="Documentation"><noscript><a href="./">Documentation index</a></noscript></nav>
 <main><div class="content"><div class="crumbs">Core engine (wauvio/core)</div><h1>fx_basic.hpp — basic effects</h1>
 
-<p>Namespace <code>wauvio::fx::basic</code>. Lightweight effects bundled with the core, now unified with <a href="fx-core.html"><code>wauvio::fx::Effect</code></a> and <code>wauvio::fx::Chain</code> (defined in <code>wauvio/core/fx_effect.hpp</code>). All stateful effects support both the original mono <code>init()</code> → <code>tick(x)</code> / <code>process(Buffer&amp;)</code> flow and stereo streaming <code>process(float* L, float* R, size_t n)</code> / <code>process(StereoBuffer&amp;)</code> inside any <code>fx::Chain</code> or <code>fx::Mixer</code>. Convenience aliases <code>wauvio::fx::BasicDistortion</code>, <code>BasicParametricEQ</code>, <code>BasicDelay</code>, <code>BasicReverb</code>, <code>BasicChorus</code>, <code>BasicFlanger</code>, and <code>BasicPhaser</code> are also exported directly in <code>wauvio::fx</code>.</p><div class="tryit"><strong>See it in action:</strong> <a href="guide-core.html#core_07_basic_fx">Delay and reverb</a></div><table><thead><tr><th>Effect</th><th>Parameters (defaults)</th><th>Notes</th></tr></thead><tbody><tr><td><code>distortion::*</code> / <code>Distortion</code></td><td>drive 2.0 / threshold 0.5 / knee 0.7 / <code>mix</code> 1.0</td><td>Free functions plus <code>apply_*</code> buffer versions, and unified <code>Distortion</code> (<code>fx::BasicDistortion</code>) <code>Effect</code> class.</td></tr><tr><td><code>ParametricEQEffect</code></td><td>wraps <code>wauvio::filter::ParametricEQ</code></td><td>Unified stereo <code>Effect</code> adapter (<code>fx::BasicParametricEQ</code>) for using core 3-band EQ inside <code>fx::Chain</code>.</td></tr><tr><td><code>DelayLine</code></td><td><code>time_ms</code> 250, <code>feedback</code> 0.4, <code>wet</code> 0.5, <code>dry</code> 1.0</td><td>Feedback delay (<code>fx::BasicDelay</code>); independent L/R state in stereo mode and automatic <code>tail_seconds()</code>.</td></tr><tr><td><code>Reverb</code></td><td><code>room_size</code> 0.8, <code>damping</code> 0.5, <code>wet</code> 0.3, <code>dry</code> 1.0</td><td>Schroeder reverb (<code>fx::BasicReverb</code>): 4 parallel combs into 2 series all-passes with stereo spread and <code>tail_seconds()</code>.</td></tr><tr><td><code>Chorus</code></td><td><code>rate_hz</code> 0.5, <code>depth_ms</code> 1.5, <code>delay_ms</code> 8, <code>wet</code> 0.5</td><td>LFO-modulated delay (<code>fx::BasicChorus</code>) with quadrature stereo LFO in stereo mode.</td></tr><tr><td><code>Flanger</code></td><td><code>rate_hz</code> 0.25, <code>depth_ms</code> 2, <code>delay_ms</code> 3, <code>feedback</code> 0.5</td><td>Negative feedback gives through-zero character (<code>fx::BasicFlanger</code>).</td></tr><tr><td><code>Phaser</code></td><td><code>stages</code> 4, <code>rate_hz</code> 0.5, <code>depth</code> 0.9, <code>base_hz</code> 400, <code>range_hz</code> 1600, <code>feedback</code> 0.4</td><td>All-pass chain swept by an LFO (<code>fx::BasicPhaser</code>).</td></tr><tr><td><code>SidechainCompressor</code></td><td><code>attack_ms</code> 1, <code>release_ms</code> 100, <code>strength</code> 0.9, <code>threshold</code> 0.05</td><td><code>apply(target, trigger)</code>: ducks <em>target</em> using the envelope of <em>trigger</em>; buffers must be equal length. Stereo target overload exists.</td></tr></tbody></table><h2>Full API listing</h2><section class="file" id="wauvio-core-fx-basic-hpp"><h3><code>wauvio/core/fx_basic.hpp</code></h3>
+<p>Namespace <code>wauvio::fx::basic</code>. Lightweight effects bundled with the core, now unified with <a href="fx-core"><code>wauvio::fx::Effect</code></a> and <code>wauvio::fx::Chain</code> (defined in <code>wauvio/core/fx_effect.hpp</code>). All stateful effects support both the original mono <code>init()</code> → <code>tick(x)</code> / <code>process(Buffer&amp;)</code> flow and stereo streaming <code>process(float* L, float* R, size_t n)</code> / <code>process(StereoBuffer&amp;)</code> inside any <code>fx::Chain</code> or <code>fx::Mixer</code>. Convenience aliases <code>wauvio::fx::BasicDistortion</code>, <code>BasicParametricEQ</code>, <code>BasicDelay</code>, <code>BasicReverb</code>, <code>BasicChorus</code>, <code>BasicFlanger</code>, and <code>BasicPhaser</code> are also exported directly in <code>wauvio::fx</code>.</p><div class="tryit"><strong>See it in action:</strong> <a href="guide-core#core_07_basic_fx">Delay and reverb</a></div><table><thead><tr><th>Effect</th><th>Parameters (defaults)</th><th>Notes</th></tr></thead><tbody><tr><td><code>distortion::*</code> / <code>Distortion</code></td><td>drive 2.0 / threshold 0.5 / knee 0.7 / <code>mix</code> 1.0</td><td>Free functions plus <code>apply_*</code> buffer versions, and unified <code>Distortion</code> (<code>fx::BasicDistortion</code>) <code>Effect</code> class.</td></tr><tr><td><code>ParametricEQEffect</code></td><td>wraps <code>wauvio::filter::ParametricEQ</code></td><td>Unified stereo <code>Effect</code> adapter (<code>fx::BasicParametricEQ</code>) for using core 3-band EQ inside <code>fx::Chain</code>.</td></tr><tr><td><code>DelayLine</code></td><td><code>time_ms</code> 250, <code>feedback</code> 0.4, <code>wet</code> 0.5, <code>dry</code> 1.0</td><td>Feedback delay (<code>fx::BasicDelay</code>); independent L/R state in stereo mode and automatic <code>tail_seconds()</code>.</td></tr><tr><td><code>Reverb</code></td><td><code>room_size</code> 0.8, <code>damping</code> 0.5, <code>wet</code> 0.3, <code>dry</code> 1.0</td><td>Schroeder reverb (<code>fx::BasicReverb</code>): 4 parallel combs into 2 series all-passes with stereo spread and <code>tail_seconds()</code>.</td></tr><tr><td><code>Chorus</code></td><td><code>rate_hz</code> 0.5, <code>depth_ms</code> 1.5, <code>delay_ms</code> 8, <code>wet</code> 0.5</td><td>LFO-modulated delay (<code>fx::BasicChorus</code>) with quadrature stereo LFO in stereo mode.</td></tr><tr><td><code>Flanger</code></td><td><code>rate_hz</code> 0.25, <code>depth_ms</code> 2, <code>delay_ms</code> 3, <code>feedback</code> 0.5</td><td>Negative feedback gives through-zero character (<code>fx::BasicFlanger</code>).</td></tr><tr><td><code>Phaser</code></td><td><code>stages</code> 4, <code>rate_hz</code> 0.5, <code>depth</code> 0.9, <code>base_hz</code> 400, <code>range_hz</code> 1600, <code>feedback</code> 0.4</td><td>All-pass chain swept by an LFO (<code>fx::BasicPhaser</code>).</td></tr><tr><td><code>SidechainCompressor</code></td><td><code>attack_ms</code> 1, <code>release_ms</code> 100, <code>strength</code> 0.9, <code>threshold</code> 0.05</td><td><code>apply(target, trigger)</code>: ducks <em>target</em> using the envelope of <em>trigger</em>; buffers must be equal length. Stereo target overload exists.</td></tr></tbody></table><h2>Full API listing</h2><section class="file" id="wauvio-core-fx-basic-hpp"><h3><code>wauvio/core/fx_basic.hpp</code></h3>
 <h4 id="wauvio-core-fx-basic-hpp-wauvio-fx-basic-free-functions-constants-and-aliases"><span class="ns">wauvio::fx::basic::</span>Free functions, constants and aliases</h4>
 <pre><code>//  §16  DISTORTION
     /// Soft clip via hyperbolic tangent.  drive &gt; 1 = more distortion.
@@ -32,7 +32,7 @@ public:
     float  dry      = 1.0f;   ///&lt; Dry level
     void init(int sample_rate = 0)
     float tick(float x) noexcept
-    void process(Buffer&amp; buf)
+    void process(Buffer&amp; buf, int sample_rate = 0)
     void reset() noexcept { std::fill(buf_.begin(), buf_.end(), 0.0f); head_ = 0; }</code></pre>
 <h4 id="wauvio-core-fx-basic-hpp-wauvio-fx-basic-reverb"><span class="ns">wauvio::fx::basic::</span>class Reverb</h4>
 <pre><code>//  §18  REVERB  - Schroeder structure
@@ -46,7 +46,7 @@ public:
     float dry       = 1.0f;
     void init(int sample_rate = 0)
     float tick(float x) noexcept
-    void process(Buffer&amp; buf)
+    void process(Buffer&amp; buf, int sample_rate = 0)
     void reset() noexcept</code></pre>
 <h4 id="wauvio-core-fx-basic-hpp-wauvio-fx-basic-chorus"><span class="ns">wauvio::fx::basic::</span>class Chorus</h4>
 <pre><code>//  §19  CHORUS
@@ -61,7 +61,7 @@ public:
     float  dry        = 1.0f;
     void init(int sample_rate = 0)
     float tick(float x) noexcept
-    void process(Buffer&amp; buf)</code></pre>
+    void process(Buffer&amp; buf, int sample_rate = 0)</code></pre>
 <h4 id="wauvio-core-fx-basic-hpp-wauvio-fx-basic-flanger"><span class="ns">wauvio::fx::basic::</span>class Flanger</h4>
 <pre><code>//  §19b  FLANGER
 //  Short modulated delay (0.1–10 ms) mixed with the dry signal, creating
@@ -77,7 +77,7 @@ public:
     float  dry       = 1.0f;
     void init(int sample_rate = 0)
     float tick(float x) noexcept
-    void process(Buffer&amp; buf)
+    void process(Buffer&amp; buf, int sample_rate = 0)
     void reset() noexcept</code></pre>
 <h4 id="wauvio-core-fx-basic-hpp-wauvio-fx-basic-phaser"><span class="ns">wauvio::fx::basic::</span>class Phaser</h4>
 <pre><code>//  §19c  PHASER
@@ -97,7 +97,7 @@ public:
     float  dry      = 1.0f;
     void init(int sample_rate = 0)
     float tick(float x) noexcept
-    void process(Buffer&amp; buf)
+    void process(Buffer&amp; buf, int sample_rate = 0)
     void reset() noexcept</code></pre>
 <h4 id="wauvio-core-fx-basic-hpp-wauvio-fx-basic-sidechaincompressor"><span class="ns">wauvio::fx::basic::</span>class SidechainCompressor</h4>
 <pre><code>//  §21  SIDECHAIN COMPRESSOR
@@ -115,6 +115,6 @@ public:
     /// Stereo version - applies same gain reduction to both channels.
     void apply(StereoBuffer&amp; target, const Buffer&amp; trigger, int sample_rate = 0) const</code></pre>
 </section>
-<div class="pager"><a href="core-synth.html"><small>Previous</small>synth.hpp — FM and polyphony</a><a class="r" href="core-theory.html"><small>Next</small>theory.hpp — notes and frequencies</a></div></div><aside class="toc" id="toc" aria-label="On this page"></aside></main>
+<div class="pager"><a href="core-synth"><small>Previous</small>synth.hpp — FM and polyphony</a><a class="r" href="core-theory"><small>Next</small>theory.hpp — notes and frequencies</a></div></div><aside class="toc" id="toc" aria-label="On this page"></aside></main>
 </div>
 <script src="nav.js?v=2.16.2"></script></body></html>

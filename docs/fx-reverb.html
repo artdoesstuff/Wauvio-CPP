@@ -4,9 +4,9 @@
 <script>try{var t=localStorage.getItem("wauvio-docs:theme");if(t)document.documentElement.setAttribute("data-theme",t)}catch(e){}</script>
 <link rel="stylesheet" href="style.css"></head><body>
 <div class="layout">
-<nav class="side" id="sidebar" aria-label="Documentation"><noscript><a href="index.html">Documentation index</a></noscript></nav>
+<nav class="side" id="sidebar" aria-label="Documentation"><noscript><a href="./">Documentation index</a></noscript></nav>
 <main><div class="content"><div class="crumbs">FX suite (wauvio/fx)</div><h1>Reverb</h1>
-<div class="tryit"><strong>See it in action:</strong> <a href="guide-fx.html#fx_04_reverb_spaces">Reverb: algorithmic and convolution</a></div>
+<div class="tryit"><strong>See it in action:</strong> <a href="guide-fx#fx_04_reverb_spaces">Reverb: algorithmic and convolution</a></div>
 <h2>FdnReverb</h2>
 <p>An 8-line feedback delay network reverb.</p><table><thead><tr><th>Field</th><th>Default</th><th>Meaning</th></tr></thead><tbody><tr><td><code>decay_s</code></td><td>2.5</td><td>Low-frequency RT60, 0.1–30 s</td></tr><tr><td><code>predelay_ms</code></td><td>15</td><td></td></tr><tr><td><code>size</code></td><td>1.0</td><td>Scales delay lengths (0.4 small room … 2.5 huge hall)</td></tr><tr><td><code>damping_hz</code></td><td>6000</td><td>High frequencies decay faster above this; 0 = none</td></tr><tr><td><code>diffusion</code></td><td>0.6</td><td>0..1 input smearing</td></tr><tr><td><code>mod_depth_ms</code>, <code>mod_rate_hz</code></td><td>0.25, 0.35</td><td>Delay-length wobble against metallic ringing</td></tr><tr><td><code>width</code></td><td>1.0</td><td>Wet stereo width</td></tr><tr><td><code>lowcut_hz</code>, <code>highcut_hz</code></td><td>80, 12000</td><td>Wet filtering</td></tr><tr><td><code>mix</code></td><td>0.3</td><td></td></tr></tbody></table>
 <h2>Procedural impulse responses — <code>ir::</code></h2>
@@ -73,6 +73,6 @@ public:
 </section>
 <div class="note"><strong>v2.9.0 updates:</strong> <code>FdnReverb::process()</code> uses coupled-form quadrature oscillators (replacing 8× per-sample <code>std::sin()</code>), integer <code>FracDelay::read_int()</code> for pre-delay and allpasses, and <code>ScopedFlushDenormals</code> (4.6× faster). <code>ConvolutionReverb</code> reuses pre-allocated FFT scratch buffers across blocks.</div>
 <div class="note"><strong>v2.10.0 updates:</strong> <code>ConvolutionReverb::latency_samples()</code> returns <code>0</code> when no IR is loaded, and <code>ir::make()</code> writes directly into stereo buffers using multiplicative decay recurrences.</div>
-<div class="pager"><a href="fx-modulation-delay-stereo.html"><small>Previous</small>Modulation, delay and stereo</a><a class="r" href="fx-mastering.html"><small>Next</small>Loudness and mastering</a></div></div><aside class="toc" id="toc" aria-label="On this page"></aside></main>
+<div class="pager"><a href="fx-modulation-delay-stereo"><small>Previous</small>Modulation, delay and stereo</a><a class="r" href="fx-mastering"><small>Next</small>Loudness and mastering</a></div></div><aside class="toc" id="toc" aria-label="On this page"></aside></main>
 </div>
 <script src="nav.js?v=2.16.2"></script></body></html>

@@ -1,0 +1,10 @@
+// Stand-in for <fstream>, which the WebAssembly library lacks. The page never opens files by path.
+#pragma once
+#include <istream>
+#include <string>
+namespace std {
+template <> class basic_ifstream<char> : public istream {
+public:
+    basic_ifstream(const string&, ios::openmode) : istream(nullptr) {}
+};
+}

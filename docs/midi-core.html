@@ -4,10 +4,10 @@
 <script>try{var t=localStorage.getItem("wauvio-docs:theme");if(t)document.documentElement.setAttribute("data-theme",t)}catch(e){}</script>
 <link rel="stylesheet" href="style.css"></head><body>
 <div class="layout">
-<nav class="side" id="sidebar" aria-label="Documentation"><noscript><a href="index.html">Documentation index</a></noscript></nav>
+<nav class="side" id="sidebar" aria-label="Documentation"><noscript><a href="./">Documentation index</a></noscript></nav>
 <main><div class="content"><div class="crumbs">MIDI layer (wauvio/midi)</div><h1>MIDI file model</h1>
 
-<p>Headers in <code>wauvio/midi/core/</code>, namespace <code>wauvio::midi</code>.</p><div class="tryit"><strong>See it in action:</strong> <a href="guide-midi.html#midi_01_load_and_render">Load and render a MIDI file</a></div>
+<p>Headers in <code>wauvio/midi/core/</code>, namespace <code>wauvio::midi</code>.</p><div class="tryit"><strong>See it in action:</strong> <a href="guide-midi#midi_01_load_and_render">Load and render a MIDI file</a></div>
 <ul>
 <li><code>ByteReader</code> — bounds-checked big-endian reader over a byte array: <code>u8</code>, <code>u16be</code>, <code>u32be</code>, <code>read_vlq</code> (variable-length quantity), <code>skip</code>, <code>seek</code>, <code>eof</code>, <code>remaining</code>, <code>position</code>, <code>ptr</code>. Reading past the end throws <code>MidiParseError</code> (derives <code>std::runtime_error</code>).</li>
 <li><code>MidiEventType</code> — <code>NoteOff, NoteOn, PolyAftertouch, ControlChange, ProgramChange, ChannelAftertouch, PitchBend, Meta, SysEx, Other</code>.</li>
@@ -108,6 +108,6 @@ public:
 </section>
 <div class="note"><strong>v2.9.0 updates:</strong> <code>parse_midi_bytes()</code> uses a track-bounded <code>ByteReader</code> per <code>MTrk</code> (preventing cross-track VLQ/data overruns) and counts <code>MTrk</code> chunks independently from unknown chunks. <code>TempoMap</code> supports accurate 29.97 fps SMPTE (<code>30000/1001</code>) and clamps negative times in <code>seconds_to_ticks()</code>.</div>
 <div class="note"><strong>v2.10.0 updates:</strong> <code>midi_writer.hpp</code> clamps VLQ values to the 28-bit SMF limit, clamps velocities to <code>[1, 127]</code> so 128 cannot wrap to <code>NoteOff</code>, clamps <code>ppq</code> to <code>[1, 32767]</code>, and avoids channel 9 drum collisions on high track indices. <code>TempoMap</code> guards zero tempo values and compiles standalone.</div>
-<div class="pager"><a href="midi.html"><small>Previous</small>MIDI layer overview</a><a class="r" href="midi-resolution.html"><small>Next</small>Instrument resolution and General MIDI map</a></div></div><aside class="toc" id="toc" aria-label="On this page"></aside></main>
+<div class="pager"><a href="midi"><small>Previous</small>MIDI layer overview</a><a class="r" href="midi-resolution"><small>Next</small>Instrument resolution and General MIDI map</a></div></div><aside class="toc" id="toc" aria-label="On this page"></aside></main>
 </div>
 <script src="nav.js?v=2.16.2"></script></body></html>

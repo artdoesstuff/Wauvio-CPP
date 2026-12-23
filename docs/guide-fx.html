@@ -4,7 +4,7 @@
 <script>try{var t=localStorage.getItem("wauvio-docs:theme");if(t)document.documentElement.setAttribute("data-theme",t)}catch(e){}</script>
 <link rel="stylesheet" href="style.css"></head><body>
 <div class="layout">
-<nav class="side" id="sidebar" aria-label="Documentation"><noscript><a href="index.html">Documentation index</a></noscript></nav>
+<nav class="side" id="sidebar" aria-label="Documentation"><noscript><a href="./">Documentation index</a></noscript></nav>
 <main><div class="content"><div class="crumbs">Guides &amp; examples</div><h1>FX guide</h1>
 <p>The FX suite processes finished audio. The core idea is the <code>Chain</code>: add effects in order, then <code>process()</code> a stereo buffer. Include <code>wauvio/fx/ext.hpp</code> (this also gives you the music layer, so you can process instrument output directly).</p><pre><code>g++ -std=c++17 -O2 -I/path/to/wauvio-repo NAME.cpp -o NAME &amp;&amp; ./NAME</code></pre><h2 id="fx_01_effect_chain">1. An effect chain</h2><p><code>chain.add&lt;Effect&gt;()</code> creates the effect in place and returns a reference, so you can set parameters right away. The chain removes latency (e.g. limiter lookahead) so audio stays in time, and extends the buffer to keep reverb tails.</p><pre><code>// Build an effect chain: effects run in the order you add them.
 #include &quot;wauvio/fx/ext.hpp&quot;
@@ -134,7 +134,7 @@ int main() {
 
     c.process(audio, 44100);
     fx::write_wav(audio, &quot;fx_05_creative.wav&quot;);
-}</code></pre><p class="muted"><a href="examples/fx_05_creative.cpp" download>Download fx_05_creative.cpp</a></p><p><strong>Try this:</strong> set the bitcrusher to 6 bits for a lo-fi sound.</p><h2>Next</h2><p>See every effect’s parameters in the <a href="fx.html">FX reference</a>.</p>
-<div class="pager"><a href="guide-music.html"><small>Previous</small>Music layer guide</a><a class="r" href="guide-midi.html"><small>Next</small>MIDI &amp; SoundFont guide</a></div></div><aside class="toc" id="toc" aria-label="On this page"></aside></main>
+}</code></pre><p class="muted"><a href="examples/fx_05_creative.cpp" download>Download fx_05_creative.cpp</a></p><p><strong>Try this:</strong> set the bitcrusher to 6 bits for a lo-fi sound.</p><h2>Next</h2><p>See every effect’s parameters in the <a href="fx">FX reference</a>.</p>
+<div class="pager"><a href="guide-music"><small>Previous</small>Music layer guide</a><a class="r" href="guide-midi"><small>Next</small>MIDI &amp; SoundFont guide</a></div></div><aside class="toc" id="toc" aria-label="On this page"></aside></main>
 </div>
 <script src="nav.js?v=2.16.2"></script></body></html>

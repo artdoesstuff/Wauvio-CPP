@@ -4,7 +4,7 @@
 <script>try{var t=localStorage.getItem("wauvio-docs:theme");if(t)document.documentElement.setAttribute("data-theme",t)}catch(e){}</script>
 <link rel="stylesheet" href="style.css"></head><body>
 <div class="layout">
-<nav class="side" id="sidebar" aria-label="Documentation"><noscript><a href="index.html">Documentation index</a></noscript></nav>
+<nav class="side" id="sidebar" aria-label="Documentation"><noscript><a href="./">Documentation index</a></noscript></nav>
 <main><div class="content"><div class="crumbs">Real-Time Streaming (wauvio/stream)</div><h1>Real-Time Streaming &amp; Stem Export (<code>wauvio/stream.hpp</code>)</h1>
 
 <p>Header <code>"wauvio/stream.hpp"</code>, namespace <code>wauvio::stream</code>. Provides a DAW-style block-streaming audio engine designed for interactive applications like Melovio Studio, paired with a one-pass watermarked stem exporter.</p>
@@ -53,6 +53,6 @@ int main() {
 auto files = wauvio::stream::save_stems_wav(pack, "out_stems", 44100, "track");
 // Writes track_01_*.wav, track_02_*.wav, ..., track_master.wav (all sample-aligned &amp; watermarked)</code></pre>
 
-<div class="pager"><a href="analyze.html"><small>Previous</small>Audio Analysis &amp; MIR</a><a class="r" href="melovio.html"><small>Next</small>Melovio (.mvp &amp; .mvc)</a></div></div><aside class="toc" id="toc" aria-label="On this page"></aside></main>
+<div class="pager"><a href="analyze"><small>Previous</small>Audio Analysis &amp; MIR</a><a class="r" href="vocal"><small>Next</small>Vocal engine overview</a></div></div><aside class="toc" id="toc" aria-label="On this page"></aside></main>
 </div>
 <script src="nav.js?v=2.16.2"></script></body></html>

@@ -4,14 +4,14 @@
 <script>try{var t=localStorage.getItem("wauvio-docs:theme");if(t)document.documentElement.setAttribute("data-theme",t)}catch(e){}</script>
 <link rel="stylesheet" href="style.css"></head><body>
 <div class="layout">
-<nav class="side" id="sidebar" aria-label="Documentation"><noscript><a href="index.html">Documentation index</a></noscript></nav>
+<nav class="side" id="sidebar" aria-label="Documentation"><noscript><a href="./">Documentation index</a></noscript></nav>
 <main><div class="content"><div class="crumbs">Core engine (wauvio/core)</div><h1>seq.hpp — notes, tracks, sequencing</h1>
 
-<p>Namespace <code>wauvio::seq</code>. A minimal, monophonic-per-track sequencing layer. (Richer instruments and arrangements are in <a href="ext.html"><code>wauvio::music</code></a>.)</p><div class="tryit"><strong>See it in action:</strong> <a href="guide-core.html#core_05_melody_track">Melodies, chords and arpeggios</a> &middot; <a href="guide-core.html#core_06_drums">A drum loop</a></div>
+<p>Namespace <code>wauvio::seq</code>. A minimal, monophonic-per-track sequencing layer. (Richer instruments and arrangements are in <a href="ext"><code>wauvio::music</code></a>.)</p><div class="tryit"><strong>See it in action:</strong> <a href="guide-core#core_05_melody_track">Melodies, chords and arpeggios</a> &middot; <a href="guide-core#core_06_drums">A drum loop</a></div>
 <h2>Note, Instrument, Track</h2>
 <ul>
 <li><code>Note{frequency, duration, amplitude}</code> (440 Hz, 0.25 s, 0.8), plus <code>Note::from_midi(midi, dur, amp)</code> and <code>is_rest()</code>.</li>
-<li><code>Instrument</code>: <code>shape</code>, <code>envelope</code> (ADSR 0.01/0.05/0.7/0.08), <code>gain</code>, <code>detune</code> (Hz added to the note), <code>use_lpf</code> + <code>lpf_cutoff</code> (one-pole low-pass), <code>duty</code>. <code>render_note(note)</code> synthesises one note; frequencies below 1 Hz yield silence of the note's duration. Wrap in <code>music::BasicSynthInstrument</code> to use directly inside <a href="ext-core.html"><code>wauvio::music</code></a> tracks and arrangements.</li>
+<li><code>Instrument</code>: <code>shape</code>, <code>envelope</code> (ADSR 0.01/0.05/0.7/0.08), <code>gain</code>, <code>detune</code> (Hz added to the note), <code>use_lpf</code> + <code>lpf_cutoff</code> (one-pole low-pass), <code>duty</code>. <code>render_note(note)</code> synthesises one note; frequencies below 1 Hz yield silence of the note's duration. Wrap in <code>music::BasicSynthInstrument</code> to use directly inside <a href="ext-core"><code>wauvio::music</code></a> tracks and arrangements.</li>
 <li><code>Track</code> holds an <code>Instrument</code> and a note list (<code>notes()</code>). Chainable <code>add(f, d, a)</code>, <code>add_midi(midi, d, a)</code>, <code>add(Note)</code>, <code>rest(d)</code>; <code>total_duration()</code>; <code>render()</code> places notes back-to-back. Can be passed straight to <code>music::Track::from_seq()</code> or <code>music::Arrangement::add(seq::Track)</code>.</li>
 <li>Helpers <code>render_chord(freqs, duration, instr)</code> and <code>render_arpeggio(freqs, step_dur, cycles, instr)</code>.</li>
 </ul>
@@ -91,6 +91,6 @@ public:
     Buffer mix() const
     void reset() { mono_slots_.clear(); stereo_slots_.clear(); cursor_ = 0.0; }</code></pre>
 </section>
-<div class="pager"><a href="core-theory.html"><small>Previous</small>theory.hpp — notes and frequencies</a><a class="r" href="core-io.html"><small>Next</small>io.hpp — WAV export and playback</a></div></div><aside class="toc" id="toc" aria-label="On this page"></aside></main>
+<div class="pager"><a href="core-theory"><small>Previous</small>theory.hpp — notes and frequencies</a><a class="r" href="core-io"><small>Next</small>io.hpp — WAV export and playback</a></div></div><aside class="toc" id="toc" aria-label="On this page"></aside></main>
 </div>
 <script src="nav.js?v=2.16.2"></script></body></html>

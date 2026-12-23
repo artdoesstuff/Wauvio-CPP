@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Checks the whole library. Run it from anywhere; needs a C++17 compiler (set CXX to choose one).
 #   tests/run.sh            versions, headers, programs, regression tests and vocal self-checks
-#   tests/run.sh versions   the banner, the docs and the watermark state the same version
+#   tests/run.sh versions   the banner, the docs and the watermark state the same version, and the web verifier is up to date
 #   tests/run.sh headers    every header compiles on its own
 #   tests/run.sh programs   the README example, all examples and all tools compile
 #   tests/run.sh tests      build and run the regression tests
@@ -32,10 +32,11 @@ docs/nav.js|View v@ changelog">v@</a>
 docs/index.html|<title>Wauvio @ documentation
 docs/index.html|documentation for Wauvio @:
 docs/index.html|<span class="ver-pill">Wauvio v@</span>
-docs/index.html|class="btn" href="changelog.html">What’s new in @</a>
-docs/index.html|<li><a href="changelog.html">What’s new in @</a>
+docs/index.html|class="btn" href="changelog">What’s new in @</a>
+docs/index.html|<li><a href="changelog">What’s new in @</a>
 docs/index.html|compiled against <strong>Wauvio @</strong>
 docs/getting-started.html|<strong>Wauvio @ note:</strong>
+docs/verify.html|verifier.js?v=@"
 docs/changelog.html|<title>What’s new (v@)
 docs/changelog.html|<h1>What’s new in Wauvio @</h1>
 END
@@ -43,6 +44,8 @@ END
     for file in docs/*.html; do
         grep -qF "nav.js?v=$v\"" "$file" || { echo "FAILED $file: expected \"nav.js?v=$v\""; bad=1; }
     done
+    grep -qF "Built from: $(tools/verifier/stamp.sh)" docs/assets/verifier/worker.js ||
+        { echo "FAILED docs/assets/verifier/worker.js is out of date: run tools/verifier/build.sh"; bad=1; }
     return $bad
 }
 

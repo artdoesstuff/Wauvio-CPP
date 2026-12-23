@@ -4,9 +4,9 @@
 <script>try{var t=localStorage.getItem("wauvio-docs:theme");if(t)document.documentElement.setAttribute("data-theme",t)}catch(e){}</script>
 <link rel="stylesheet" href="style.css"></head><body>
 <div class="layout">
-<nav class="side" id="sidebar" aria-label="Documentation"><noscript><a href="index.html">Documentation index</a></noscript></nav>
+<nav class="side" id="sidebar" aria-label="Documentation"><noscript><a href="./">Documentation index</a></noscript></nav>
 <main><div class="content"><div class="crumbs">FX suite (wauvio/fx)</div><h1>Mixer and bridges</h1>
-<div class="tryit"><strong>See it in action:</strong> <a href="guide-fx.html#fx_02_mixer_sidechain">Mixing: inserts, buses, sends, sidechain, mastering</a></div>
+<div class="tryit"><strong>See it in action:</strong> <a href="guide-fx#fx_02_mixer_sidechain">Mixing: inserts, buses, sends, sidechain, mastering</a></div>
 <h2>Mixer</h2>
 <p>Header <code>fx/mixer/mixer.hpp</code>. <code>Mixer(sample_rate)</code> combines audio <code>Source</code>s (<code>name</code>, <code>audio</code>, <code>start_sec</code>, linear <code>gain</code>).</p>
 <ul>
@@ -82,6 +82,6 @@ inline void write_wav(const StereoBuffer&amp; in, const std::string&amp; path, c
 /// rendered by the same instruments / genre settings as the normal MIDI render.
 inline Mixer mixer_from_midi(const midi::track::MidiMusic&amp; music, const RenderOptions&amp; opts = RenderOptions())</code></pre>
 </section>
-<div class="pager"><a href="fx-mastering.html"><small>Previous</small>Loudness and mastering</a><a class="r" href="midi.html"><small>Next</small>MIDI layer overview</a></div></div><aside class="toc" id="toc" aria-label="On this page"></aside></main>
+<div class="pager"><a href="fx-mastering"><small>Previous</small>Loudness and mastering</a><a class="r" href="midi"><small>Next</small>MIDI layer overview</a></div></div><aside class="toc" id="toc" aria-label="On this page"></aside></main>
 </div>
 <script src="nav.js?v=2.16.2"></script></body></html>

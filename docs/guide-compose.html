@@ -4,9 +4,9 @@
 <script>try{var t=localStorage.getItem("wauvio-docs:theme");if(t)document.documentElement.setAttribute("data-theme",t)}catch(e){}</script>
 <link rel="stylesheet" href="style.css"></head><body>
 <div class="layout">
-<nav class="side" id="sidebar" aria-label="Documentation"><noscript><a href="index.html">Documentation index</a></noscript></nav>
+<nav class="side" id="sidebar" aria-label="Documentation"><noscript><a href="./">Documentation index</a></noscript></nav>
 <main><div class="content"><div class="crumbs">Guides &amp; examples</div><h1>Compose guide</h1>
-<p>The compose engine writes music for you. You choose a key, tempo, mood and (optionally) a genre, progression and motif; it generates chords, a melody, bass and drums, plays them with instruments from the music layer, and gives you a <code>ComposedSong</code> you can save as WAV or MIDI. The same seed always gives the same song. Include <code>wauvio/compose.hpp</code> (and <code>compose/midi.hpp</code> or <code>compose/fx.hpp</code> for MIDI export or mastering). Reference: <a href="compose.html">Compose engine</a>.</p><pre><code>g++ -std=c++17 -O2 -I/path/to/wauvio-repo NAME.cpp -o NAME &amp;&amp; ./NAME</code></pre><h2 id="compose_01_quick_draft">1. A quick draft</h2><p>One call produces a short multi-part draft. <code>summary()</code> prints what was generated, which is useful for learning how the pieces fit.</p><pre><code>// The fastest path to music: pick a key, tempo and mood, and Wauvio composes a short draft with
+<p>The compose engine writes music for you. You choose a key, tempo, mood and (optionally) a genre, progression and motif; it generates chords, a melody, bass and drums, plays them with instruments from the music layer, and gives you a <code>ComposedSong</code> you can save as WAV or MIDI. The same seed always gives the same song. Include <code>wauvio/compose.hpp</code> (and <code>compose/midi.hpp</code> or <code>compose/fx.hpp</code> for MIDI export or mastering). Reference: <a href="compose">Compose engine</a>.</p><pre><code>g++ -std=c++17 -O2 -I/path/to/wauvio-repo NAME.cpp -o NAME &amp;&amp; ./NAME</code></pre><h2 id="compose_01_quick_draft">1. A quick draft</h2><p>One call produces a short multi-part draft. <code>summary()</code> prints what was generated, which is useful for learning how the pieces fit.</p><pre><code>// The fastest path to music: pick a key, tempo and mood, and Wauvio composes a short draft with
 // melody, chords, bass and drums, using a palette of instruments chosen for the mood.
 #include &quot;wauvio/compose.hpp&quot;
 #include &lt;iostream&gt;
@@ -18,7 +18,7 @@ int main() {
 
     draft.save(&quot;compose_01_quick_draft.wav&quot;);        // render + write WAV
     std::cout &lt;&lt; draft.summary() &lt;&lt; &quot;\n&quot;;           // what was generated (sections, chords, ...)
-}</code></pre><p class="muted"><a href="examples/compose_01_quick_draft.cpp" download>Download compose_01_quick_draft.cpp</a></p><p><strong>Try this:</strong> change the <code>Mood</code> (Bright, Melancholic, Epic, Chill, Energetic, Jazzy, Ambient, Retro) and the seed.</p><h2 id="compose_02_composer">2. The Composer</h2><p>Chain settings, then <code>compose()</code>. Choosing a mood also chooses instruments and drums; a genre restyles them. <code>save_midi</code> exports the notes and <code>save_mastered</code> renders through the <a href="fx-mastering.html">mastering</a> chain.</p><pre><code>// The Composer: describe the song you want with chained settings, then compose().
+}</code></pre><p class="muted"><a href="examples/compose_01_quick_draft.cpp" download>Download compose_01_quick_draft.cpp</a></p><p><strong>Try this:</strong> change the <code>Mood</code> (Bright, Melancholic, Epic, Chill, Energetic, Jazzy, Ambient, Retro) and the seed.</p><h2 id="compose_02_composer">2. The Composer</h2><p>Chain settings, then <code>compose()</code>. Choosing a mood also chooses instruments and drums; a genre restyles them. <code>save_midi</code> exports the notes and <code>save_mastered</code> renders through the <a href="fx-mastering">mastering</a> chain.</p><pre><code>// The Composer: describe the song you want with chained settings, then compose().
 // The same seed always produces the same song; change it for a different one.
 #include &quot;wauvio/compose/midi.hpp&quot;       // compose::save_midi
 #include &quot;wauvio/compose/fx.hpp&quot;         // compose::save_mastered
@@ -72,7 +72,7 @@ int main() {
     c.add_section(outro);
 
     c.compose().save(&quot;compose_03_sections.wav&quot;);
-}</code></pre><p class="muted"><a href="examples/compose_03_sections.cpp" download>Download compose_03_sections.cpp</a></p><p><strong>Try this:</strong> add a Bridge with <code>enable_counter = true</code>.</p><h2 id="compose_04_wcp">4. Your own chords and motifs (.wcp)</h2><p>A <code>.wcp</code> file is a small text format for progressions (Roman numerals) and motifs (scale steps), so you can reuse your musical ideas. Ten example packs ship in <code>wauvio/compose/wcp/presets/</code>. Format: <a href="compose-wcp.html">WCP format</a>.</p><pre><code>// Bring your own harmony and motifs with a .wcp (Wauvio Compose Preset) text file.
+}</code></pre><p class="muted"><a href="examples/compose_03_sections.cpp" download>Download compose_03_sections.cpp</a></p><p><strong>Try this:</strong> add a Bridge with <code>enable_counter = true</code>.</p><h2 id="compose_04_wcp">4. Your own chords and motifs (.wcp)</h2><p>A <code>.wcp</code> file is a small text format for progressions (Roman numerals) and motifs (scale steps), so you can reuse your musical ideas. Ten example packs ship in <code>wauvio/compose/wcp/presets/</code>. Format: <a href="compose-wcp">WCP format</a>.</p><pre><code>// Bring your own harmony and motifs with a .wcp (Wauvio Compose Preset) text file.
 #include &quot;wauvio/compose.hpp&quot;
 #include &lt;fstream&gt;
 #include &lt;iostream&gt;
@@ -145,7 +145,7 @@ int main() {
     a.limiter();
     render(a, &quot;compose_05_building_blocks.wav&quot;);
     (void)answer;
-}</code></pre><p class="muted"><a href="examples/compose_05_building_blocks.cpp" download>Download compose_05_building_blocks.cpp</a></p><p><strong>Try this:</strong> use <code>retrograde(hook)</code> or <code>scale_rhythm(hook, 0.5)</code> to develop the motif further.</p><h2>Next</h2><p>Polish the result with the <a href="guide-fx.html">FX guide</a>, or restyle it with <a href="ext-genre.html">genres</a>.</p>
-<div class="pager"><a href="guide-midi.html"><small>Previous</small>MIDI &amp; SoundFont guide</a><a class="r" href="guide-sfx.html"><small>Next</small>SFX guide</a></div></div><aside class="toc" id="toc" aria-label="On this page"></aside></main>
+}</code></pre><p class="muted"><a href="examples/compose_05_building_blocks.cpp" download>Download compose_05_building_blocks.cpp</a></p><p><strong>Try this:</strong> use <code>retrograde(hook)</code> or <code>scale_rhythm(hook, 0.5)</code> to develop the motif further.</p><h2>Next</h2><p>Polish the result with the <a href="guide-fx">FX guide</a>, or restyle it with <a href="ext-genre">genres</a>.</p>
+<div class="pager"><a href="guide-midi"><small>Previous</small>MIDI &amp; SoundFont guide</a><a class="r" href="guide-sfx"><small>Next</small>SFX guide</a></div></div><aside class="toc" id="toc" aria-label="On this page"></aside></main>
 </div>
 <script src="nav.js?v=2.16.2"></script></body></html>

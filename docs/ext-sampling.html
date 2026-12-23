@@ -4,10 +4,10 @@
 <script>try{var t=localStorage.getItem("wauvio-docs:theme");if(t)document.documentElement.setAttribute("data-theme",t)}catch(e){}</script>
 <link rel="stylesheet" href="style.css"></head><body>
 <div class="layout">
-<nav class="side" id="sidebar" aria-label="Documentation"><noscript><a href="index.html">Documentation index</a></noscript></nav>
+<nav class="side" id="sidebar" aria-label="Documentation"><noscript><a href="./">Documentation index</a></noscript></nav>
 <main><div class="content"><div class="crumbs">Music layer (wauvio/ext)</div><h1>Sampling</h1>
 
-<p>Header <code>wauvio/ext/samples/sampling.hpp</code>, namespace <code>wauvio::music</code>.</p><div class="tryit"><strong>See it in action:</strong> <a href="guide-music.html#music_06_sampled">Your own samples</a></div>
+<p>Header <code>wauvio/ext/samples/sampling.hpp</code>, namespace <code>wauvio::music</code>.</p><div class="tryit"><strong>See it in action:</strong> <a href="guide-music#music_06_sampled">Your own samples</a></div>
 <ul>
 <li><code>load_wav(path)</code> → <code>WavData {audio, was_mono, sample_rate}</code> (stereo buffer; mono files are duplicated).</li>
 <li><code>InterpolationQuality { Nearest, Linear, Cubic }</code>; <code>default_interpolation_quality()</code> returns a mutable global used by <code>SampledInstrument</code>.</li>
@@ -98,6 +98,6 @@ public:
 <div class="note"><strong>v2.9.0 updates:</strong> <code>MultiSample::find_zone()</code> uses lazy thread-safe atomic round-robin counters; <code>SamplePlayer::render()</code> hoists loop-invariant pitch ratios, clamps interpolation to <code>[zone.start, zone.end - 1]</code>, and terminates cleanly at zone end in non-looping mode instead of holding DC. <code>SampledInstrument</code> exposes a protected virtual <code>render_fallback()</code> hook.</div>
 <div class="note"><strong>v2.10.0 updates:</strong> <code>default_interpolation_quality()</code> is now <code>thread_local</code> for safe concurrent rendering, and <code>MultiSample</code> eagerly initializes atomic round-robin counters on construction.</div>
 <div class="note"><strong>SamplerInstrument &amp; Loop Slicer (<code>wauvio/ext/samples/sampler.hpp</code>):</strong> Built on <code>SampledInstrument</code>, <code>SamplerInstrument</code> (alias <code>SampleInstrument</code>) adds single-call <code>from_wav()</code> / <code>from_buffer()</code>, <code>reverse()</code>, <code>set_loop()</code>, <code>set_envelope()</code>, <code>set_filter()</code>, equal-division slicing (<code>slice_equal()</code>), manual slicing (<code>slice_at_times()</code>), and automatic transient onset slicing via <code>wauvio::analyze::detect_onsets()</code> (<code>slice_by_onsets()</code>). Also configurable via <code>sample.*</code> keys in <code>.winst</code> presets.</div>
-<div class="pager"><a href="ext-modeling.html"><small>Previous</small>Modeled instruments</a><a class="r" href="ext-render.html"><small>Next</small>Rendering and WAV output</a></div></div><aside class="toc" id="toc" aria-label="On this page"></aside></main>
+<div class="pager"><a href="ext-modeling"><small>Previous</small>Modeled instruments</a><a class="r" href="ext-render"><small>Next</small>Rendering and WAV output</a></div></div><aside class="toc" id="toc" aria-label="On this page"></aside></main>
 </div>
 <script src="nav.js?v=2.16.2"></script></body></html>

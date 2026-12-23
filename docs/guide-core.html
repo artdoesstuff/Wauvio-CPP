@@ -4,9 +4,9 @@
 <script>try{var t=localStorage.getItem("wauvio-docs:theme");if(t)document.documentElement.setAttribute("data-theme",t)}catch(e){}</script>
 <link rel="stylesheet" href="style.css"></head><body>
 <div class="layout">
-<nav class="side" id="sidebar" aria-label="Documentation"><noscript><a href="index.html">Documentation index</a></noscript></nav>
+<nav class="side" id="sidebar" aria-label="Documentation"><noscript><a href="./">Documentation index</a></noscript></nav>
 <main><div class="content"><div class="crumbs">Guides &amp; examples</div><h1>Core guide</h1>
-<p>The core is the lowest layer: you build sound from oscillators, shape it with envelopes and filters, and write it to a WAV file. These examples start with a single beep and work up to a drum loop. New to audio terms? Read <a href="guide-concepts.html">Concepts</a> first.</p><p><strong>Build and run any example:</strong></p><pre><code>g++ -std=c++17 -O2 -I/path/to/wauvio-repo NAME.cpp -o NAME &amp;&amp; ./NAME</code></pre><p class="muted">Each example writes a <code>.wav</code> file into the current folder.</p><h2 id="core_01_first_tone">1. Your first tone</h2><p>An oscillator generates a waveform; an ADSR envelope turns it into a note with a start and an end; <code>save_wav</code> writes the file. Almost every other example is a variation on these three steps.</p><pre><code>// Your first sound: one sine note with a volume envelope, saved as a WAV file.
+<p>The core is the lowest layer: you build sound from oscillators, shape it with envelopes and filters, and write it to a WAV file. These examples start with a single beep and work up to a drum loop. New to audio terms? Read <a href="guide-concepts">Concepts</a> first.</p><p><strong>Build and run any example:</strong></p><pre><code>g++ -std=c++17 -O2 -I/path/to/wauvio-repo NAME.cpp -o NAME &amp;&amp; ./NAME</code></pre><p class="muted">Each example writes a <code>.wav</code> file into the current folder.</p><h2 id="core_01_first_tone">1. Your first tone</h2><p>An oscillator generates a waveform; an ADSR envelope turns it into a note with a start and an end; <code>save_wav</code> writes the file. Almost every other example is a variation on these three steps.</p><pre><code>// Your first sound: one sine note with a volume envelope, saved as a WAV file.
 #include &quot;wauvio.hpp&quot;
 using namespace wauvio;
 
@@ -181,7 +181,7 @@ int main() {
 
     normalize(dry);
     save_wav(dry, &quot;core_07_basic_fx.wav&quot;);
-}</code></pre><p class="muted"><a href="examples/core_07_basic_fx.cpp" download>Download core_07_basic_fx.cpp</a></p><p><strong>Try this:</strong> increase <code>feedback</code> toward 0.8 for long repeating echoes. For a fuller effects toolkit see the <a href="guide-fx.html">FX guide</a>.</p><h2 id="core_08_sample_by_sample">8. Under the hood: sample by sample</h2><p>Everything above renders whole buffers. Underneath, oscillators, LFOs and filters work one sample at a time with <code>tick()</code>. Use this when you want to modulate one thing with another, like vibrato.</p><pre><code>// Under the hood: generate audio one sample at a time with tick().
+}</code></pre><p class="muted"><a href="examples/core_07_basic_fx.cpp" download>Download core_07_basic_fx.cpp</a></p><p><strong>Try this:</strong> increase <code>feedback</code> toward 0.8 for long repeating echoes. For a fuller effects toolkit see the <a href="guide-fx">FX guide</a>.</p><h2 id="core_08_sample_by_sample">8. Under the hood: sample by sample</h2><p>Everything above renders whole buffers. Underneath, oscillators, LFOs and filters work one sample at a time with <code>tick()</code>. Use this when you want to modulate one thing with another, like vibrato.</p><pre><code>// Under the hood: generate audio one sample at a time with tick().
 // Here an LFO wobbles the pitch of an oscillator (vibrato) and a filter smooths it.
 #include &quot;wauvio.hpp&quot;
 using namespace wauvio;
@@ -200,9 +200,9 @@ int main() {
         out[i] = lp.tick(o.tick(sr) * 0.5f, sr);
     }
     save_wav(out, &quot;core_08_sample_by_sample.wav&quot;, sr);
-}</code></pre><p class="muted"><a href="examples/core_08_sample_by_sample.cpp" download>Download core_08_sample_by_sample.cpp</a></p><p><strong>Try this:</strong> change the LFO shape to <code>Triangle</code> or raise the depth to 0.03 for a wider wobble.</p><h2>Playing sound instead of saving it</h2><p><code>play(buffer)</code> plays and blocks until finished; <code>play_async(buffer)</code> returns a <a href="core-io.html"><code>PlaybackHandle</code></a> you can pause, stop, or seek. On Linux this needs FFmpeg installed.</p><pre><code>auto handle = play_async(sound, 44100);
+}</code></pre><p class="muted"><a href="examples/core_08_sample_by_sample.cpp" download>Download core_08_sample_by_sample.cpp</a></p><p><strong>Try this:</strong> change the LFO shape to <code>Triangle</code> or raise the depth to 0.03 for a wider wobble.</p><h2>Playing sound instead of saving it</h2><p><code>play(buffer)</code> plays and blocks until finished; <code>play_async(buffer)</code> returns a <a href="core-io"><code>PlaybackHandle</code></a> you can pause, stop, or seek. On Linux this needs FFmpeg installed.</p><pre><code>auto handle = play_async(sound, 44100);
 handle.set_volume(0.5f);
-handle.wait();          // or handle.stop();</code></pre><h2>Next</h2><p>Ready for real instrument sounds? Continue to the <a href="guide-music.html">Music layer guide</a>.</p>
-<div class="pager"><a href="guide-concepts.html"><small>Previous</small>Concepts for beginners</a><a class="r" href="guide-music.html"><small>Next</small>Music layer guide</a></div></div><aside class="toc" id="toc" aria-label="On this page"></aside></main>
+handle.wait();          // or handle.stop();</code></pre><h2>Next</h2><p>Ready for real instrument sounds? Continue to the <a href="guide-music">Music layer guide</a>.</p>
+<div class="pager"><a href="guide-concepts"><small>Previous</small>Concepts for beginners</a><a class="r" href="guide-music"><small>Next</small>Music layer guide</a></div></div><aside class="toc" id="toc" aria-label="On this page"></aside></main>
 </div>
 <script src="nav.js?v=2.16.2"></script></body></html>

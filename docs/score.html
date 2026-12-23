@@ -4,7 +4,7 @@
 <script>try{var t=localStorage.getItem("wauvio-docs:theme");if(t)document.documentElement.setAttribute("data-theme",t)}catch(e){}</script>
 <link rel="stylesheet" href="style.css"></head><body>
 <div class="layout">
-<nav class="side" id="sidebar" aria-label="Documentation"><noscript><a href="index.html">Documentation index</a></noscript></nav>
+<nav class="side" id="sidebar" aria-label="Documentation"><noscript><a href="./">Documentation index</a></noscript></nav>
 <main><div class="content"><div class="crumbs">Score DSL (wauvio/score)</div><h1>Score DSL (<code>.wscore</code>)</h1>
 
 <p>Header <code>"wauvio/score.hpp"</code>, namespace <code>wauvio::score</code>. A compact, human-readable text-score and pattern DSL for sketching complete multi-track Wauvio pieces—combining modeled instruments, custom <code>.winst</code> presets, step-grid &amp; Euclidean drums, Yune V3 Japanese vocals, <code>wauvio::fx</code> chains, mastering, and timeline SFX triggers in one file.</p>
@@ -97,7 +97,7 @@ sfx door : "🚪" at=16 gain=0.8</code></pre>
 <tr><td>As an <code>sfx</code> preset</td><td>At <code>at=</code>, with the usual options.</td></tr>
 </tbody></table>
 <p>Emojis are leveled to sit a little under a voice, follow the swing of their track, are muted with it, and share one stem called <code>emoji</code>. Skin tones and variants count as the plain emoji. Text symbols (♪ ♡ ★ 〜) are left in the lyric as before. An emoji without a sound is silent and listed in <code>Score::warnings</code>.</p>
-<p>Animals, weather, water, tools and vehicles aim for the real thing: they are built from <a href="presets.html#natural">natural sources, rooms and movement</a>, all synthesized, with no recordings inside. The sounds are <code>.wsfx</code> files in <code>wauvio/sfx/emoji/sounds</code>, built into the library by <code>gen_emoji_pack.py</code>. A <code>.wsfx</code> of your own with an <code>emoji 🥑</code> line plays for that emoji in every score once it is registered with <code>wsfx::register_file()</code>. Example: <code>wauvio/score/examples/emoji_demo.wscore</code>.</p>
+<p>Animals, weather, water, tools and vehicles aim for the real thing: they are built from <a href="presets#natural">natural sources, rooms and movement</a>, all synthesized, with no recordings inside. The sounds are <code>.wsfx</code> files in <code>wauvio/sfx/emoji/sounds</code>, built into the library by <code>gen_emoji_pack.py</code>. A <code>.wsfx</code> of your own with an <code>emoji 🥑</code> line plays for that emoji in every score once it is registered with <code>wsfx::register_file()</code>. Example: <code>wauvio/score/examples/emoji_demo.wscore</code>.</p>
 <table><thead><tr><th>Kind</th><th>Emojis</th></tr></thead><tbody>
 <tr><td>Action</td><td>💥 🤯&nbsp;Explosion · 💣 🧨&nbsp;Bomb · 🏹&nbsp;Bow and Arrow · 🎆 🎇&nbsp;Fireworks · 👊 🤜 🤛 🥊&nbsp;Punch · 🛡&nbsp;Shield · 🗡 🥷&nbsp;Drawing a Blade · ⚔ 🤺&nbsp;Sword Clash</td></tr>
 <tr><td>Cartoon</td><td>📢 📣 📯&nbsp;Air Horn · 🎈&nbsp;Balloon Pop · 💀 ☠ 🦴 🩻&nbsp;Rattling Bones · 💡&nbsp;Bright Idea · 💨 🏃‍➡ 🛹 🛼&nbsp;Dash · 💔&nbsp;Heartbreak · 🤡&nbsp;Clown Horn · 💋 😘 😚 😽&nbsp;Kiss · 🐭 🐁 🐹 🐀&nbsp;Squeak · 🎉 🎊 🥳&nbsp;Party Popper · 🦆 🪿&nbsp;Quack · 📉 😞&nbsp;Sad Trombone · 📈 🎢&nbsp;Slide Whistle Up · 🍜 🍝 🍲 😋&nbsp;Slurp · 😴 💤 🥱 🛌&nbsp;Snoring · 🔫&nbsp;Water Pistol</td></tr>
@@ -148,9 +148,9 @@ g++ -std=c++17 -O2 -I. wauvio/score/tools/wauvio_score.cpp -o wauvio_score -pthr
 <li><code>#define WAUVIO_SCORE_NO_SFX</code> — omit SFX headers; emojis are still taken out of the lyrics, but stay silent.</li>
 <li><code>#define WAUVIO_SCORE_NO_SF2</code> — omit SoundFont (<code>.sf2</code>) headers.</li>
 <li><code>#define WAUVIO_SCORE_NO_MELOVIO</code> — omit Melovio (<code>.mvp</code>) interoperability header.</li>
-<li>Combines with the preset diet switches documented on <a href="presets.html">Preset formats &amp; compile-time diet</a>.</li>
+<li>Combines with the preset diet switches documented on <a href="presets">Preset formats &amp; compile-time diet</a>.</li>
 </ul>
 
-<div class="pager"><a href="sfx-examples.html"><small>Previous</small>SFX examples</a><a class="r" href="analyze.html"><small>Next</small>Audio Analysis &amp; MIR</a></div></div><aside class="toc" id="toc" aria-label="On this page"></aside></main>
+<div class="pager"><a href="sfx-examples"><small>Previous</small>SFX examples</a><a class="r" href="analyze"><small>Next</small>Audio Analysis &amp; MIR</a></div></div><aside class="toc" id="toc" aria-label="On this page"></aside></main>
 </div>
 <script src="nav.js?v=2.16.2"></script></body></html>

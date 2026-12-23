@@ -4,9 +4,9 @@
 <script>try{var t=localStorage.getItem("wauvio-docs:theme");if(t)document.documentElement.setAttribute("data-theme",t)}catch(e){}</script>
 <link rel="stylesheet" href="style.css"></head><body>
 <div class="layout">
-<nav class="side" id="sidebar" aria-label="Documentation"><noscript><a href="index.html">Documentation index</a></noscript></nav>
+<nav class="side" id="sidebar" aria-label="Documentation"><noscript><a href="./">Documentation index</a></noscript></nav>
 <main><div class="content"><div class="crumbs">SFX engine (wauvio/sfx)</div><h1>Render engine</h1>
-<div class="tryit"><strong>See it in action:</strong> <a href="guide-sfx.html#sfx_01_find_and_tweak">Find a preset and tweak it</a></div>
+<div class="tryit"><strong>See it in action:</strong> <a href="guide-sfx#sfx_01_find_and_tweak">Find a preset and tweak it</a></div>
 <h2>Rendering</h2>
 <p><code>render(const Recipe&amp;, uint64_t seed = 1, const RenderSettings&amp; = {})</code> validates the recipe and settings (<code>validate_recipe</code>, <code>validate_settings</code>), renders every layer with a seed derived from the master seed, mixes, applies the recipe's <code>pass</code>, <code>room</code> and <code>punch</code> if it has them (<code>render/space.hpp</code>), optionally reverses the whole mix, applies fades and a DC blocker, and normalises.</p>
 <h3>RenderSettings</h3><table><thead><tr><th>Field</th><th>Default</th><th>Meaning</th></tr></thead><tbody><tr><td><code>sample_rate</code></td><td>44100</td><td>8000–192000</td></tr><tr><td><code>channels</code></td><td>2</td><td>1 or 2</td></tr><tr><td><code>normalize</code></td><td>true</td><td>Scale so the peak equals <code>peak_db</code></td></tr><tr><td><code>peak_db</code></td><td>−1.0</td><td>≤ 0 dBFS</td></tr><tr><td><code>max_seconds</code></td><td>120</td><td>Refuse longer renders (memory guard)</td></tr><tr><td><code>dc_cutoff_hz</code></td><td>12</td><td>DC blocker; 0 = off</td></tr></tbody></table>
@@ -47,13 +47,13 @@
 inline void validate_settings(const RenderSettings&amp; st)
 inline void validate_recipe(const Recipe&amp; r)
     struct LayerCtx { double sr; double bpm; double duration; };
-    inline Buffer render_layer(const LayerSpec&amp; L, const LayerCtx&amp; c, uint64_t seed)
+    inline Buffer render_layer(const LayerSpec&amp; L, const LayerCtx&amp; c, uint64_t seed, Buffer* right = nullptr)
 /// Render a recipe. `seed` makes every random decision reproducible; the same recipe, seed and
 /// settings give the same audio (floating-point results can differ across platforms).
 inline Rendered render(const Recipe&amp; r, uint64_t seed = 1, const RenderSettings&amp; st = RenderSettings())</code></pre>
 </section>
 <div class="note"><strong>v2.9.0 updates:</strong> <code>clampd()</code> safely returns <code>lo</code> on <code>NaN</code>; all processor time parameters and fades are validated/clamped before <code>size_t</code> casts; <code>Layered::render()</code> enforces <code>max_seconds</code> before resampling; <code>Traj::at()</code> fast-paths constant trajectories; <code>gen_osc()</code> computes unison detune ratios at 16-sample block rate.</div>
 <div class="note"><strong>v2.10.0 updates:</strong> <code>Interp::Step</code> now reaches the final keyframe at <code>t = 1.0</code>, render/processor chains sanitize non-finite samples, <code>proc_filter</code> updates coefficients at 16-sample control rate, and <code>pistol_shot</code>/<code>rifle_shot</code>/<code>shotgun_blast</code>/<code>glass_break</code> use Hz trajectories instead of MIDI notes.</div>
-<div class="pager"><a href="sfx-recipes.html"><small>Previous</small>Recipes, trajectories and modulators</a><a class="r" href="sfx-presets.html"><small>Next</small>Presets, Effect and Layered</a></div></div><aside class="toc" id="toc" aria-label="On this page"></aside></main>
+<div class="pager"><a href="sfx-recipes"><small>Previous</small>Recipes, trajectories and modulators</a><a class="r" href="sfx-presets"><small>Next</small>Presets, Effect and Layered</a></div></div><aside class="toc" id="toc" aria-label="On this page"></aside></main>
 </div>
 <script src="nav.js?v=2.16.2"></script></body></html>

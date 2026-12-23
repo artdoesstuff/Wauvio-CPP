@@ -4,10 +4,10 @@
 <script>try{var t=localStorage.getItem("wauvio-docs:theme");if(t)document.documentElement.setAttribute("data-theme",t)}catch(e){}</script>
 <link rel="stylesheet" href="style.css"></head><body>
 <div class="layout">
-<nav class="side" id="sidebar" aria-label="Documentation"><noscript><a href="index.html">Documentation index</a></noscript></nav>
+<nav class="side" id="sidebar" aria-label="Documentation"><noscript><a href="./">Documentation index</a></noscript></nav>
 <main><div class="content"><div class="crumbs">SoundFont (wauvio/sf2)</div><h1>SoundFont (SF2) support</h1>
 
-<p><code>wauvio/sf2.hpp</code> (directory <code>wauvio/sf2/</code>, namespace <code>wauvio::sf2</code>) loads SoundFont 2 files and exposes their presets as Wauvio instruments. It includes <code>ext.hpp</code> because it produces <code>music::SampledInstrument</code>s.</p><div class="tryit"><strong>See it in action:</strong> <a href="guide-midi.html#midi_05_soundfont">Use a SoundFont</a></div>
+<p><code>wauvio/sf2.hpp</code> (directory <code>wauvio/sf2/</code>, namespace <code>wauvio::sf2</code>) loads SoundFont 2 files and exposes their presets as Wauvio instruments. It includes <code>ext.hpp</code> because it produces <code>music::SampledInstrument</code>s.</p><div class="tryit"><strong>See it in action:</strong> <a href="guide-midi#midi_05_soundfont">Use a SoundFont</a></div>
 <h2>Loading and using a SoundFont</h2>
 <pre><code>#include "wauvio/sf2.hpp"
 #include "wauvio/midi.hpp"
@@ -19,7 +19,7 @@ for (auto&amp; p : sf-&gt;list_presets()) { /* p.name, p.bank, p.program */ }
 midi::track::LoadOptions opts;
 opts.resolver.set_bank_provider(sf);     // SF2 presets win over built-in GM instruments
 auto music = midi::track::load_midi("song.mid", opts);</code></pre>
-<p><code>SoundFont</code> implements <code>music::IBankProvider</code>, so it plugs directly into the <a href="midi-resolution.html">MIDI instrument resolver</a>.</p>
+<p><code>SoundFont</code> implements <code>music::IBankProvider</code>, so it plugs directly into the <a href="midi-resolution">MIDI instrument resolver</a>.</p>
 <h2>SoundFont class</h2>
 <ul>
 <li><code>SoundFont(path)</code> — parses the file; throws <code>Sf2ParseError</code> (a <code>std::runtime_error</code>) on malformed data or if the file has no sample audio.</li>
@@ -211,6 +211,6 @@ public:
 </section>
 <div class="note"><strong>v2.9.0 updates:</strong> <code>GenAmount</code> now uses a portable <code>uint16_t raw</code> field with <code>w_amount()</code>, <code>sh_amount()</code>, <code>lo()</code>, and <code>hi()</code> accessors (eliminating union type-punning UB). The RIFF/SF2 parser validates chunk overflow, <code>LIST &gt;= 4</code>, odd-chunk padding, terminal <code>EOI</code>/<code>EOS</code> sentinels, and <code>sample_rate &gt; 0</code>. <code>SoundFont</code> frees duplicate <code>raw_.sample_data</code> immediately after constructing <code>shared_buffer_</code> and guards percussion kit caching with a mutex.</div>
 <div class="note"><strong>v2.10.0 updates:</strong> Sample loop bounds are clamped to <code>[zone.start, zone.end]</code>, unpitched samples (<code>original_pitch == 255</code>) map cleanly to MIDI 60, and percussion kit lookups return independent instrument instances.</div>
-<div class="pager"><a href="midi-genre.html"><small>Previous</small>MIDI genre system</a><a class="r" href="compose.html"><small>Next</small>Compose engine overview</a></div></div><aside class="toc" id="toc" aria-label="On this page"></aside></main>
+<div class="pager"><a href="midi-genre"><small>Previous</small>MIDI genre system</a><a class="r" href="compose"><small>Next</small>Compose engine overview</a></div></div><aside class="toc" id="toc" aria-label="On this page"></aside></main>
 </div>
 <script src="nav.js?v=2.16.2"></script></body></html>

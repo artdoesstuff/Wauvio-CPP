@@ -4,9 +4,9 @@
 <script>try{var t=localStorage.getItem("wauvio-docs:theme");if(t)document.documentElement.setAttribute("data-theme",t)}catch(e){}</script>
 <link rel="stylesheet" href="style.css"></head><body>
 <div class="layout">
-<nav class="side" id="sidebar" aria-label="Documentation"><noscript><a href="index.html">Documentation index</a></noscript></nav>
+<nav class="side" id="sidebar" aria-label="Documentation"><noscript><a href="./">Documentation index</a></noscript></nav>
 <main><div class="content"><div class="crumbs">FX suite (wauvio/fx)</div><h1>Effect, Chain and DSP utilities</h1>
-<div class="tryit"><strong>See it in action:</strong> <a href="guide-fx.html#fx_01_effect_chain">An effect chain</a></div>
+<div class="tryit"><strong>See it in action:</strong> <a href="guide-fx#fx_01_effect_chain">An effect chain</a></div>
 <h2>Effect (abstract base)</h2>
 <p>Header <code>fx/core/fx_effect.hpp</code>. Pure virtuals: <code>name()</code>, <code>reset()</code>, <code>process(float* L, float* R, size_t n)</code> (in place, streaming). Overridable: <code>tail_seconds()</code> (how long the output rings after silence), <code>latency_samples()</code> (lookahead delay), <code>on_prepare()</code>.</p>
 <ul>
@@ -19,7 +19,7 @@
 <h2>DSP utilities (<code>fx_common.hpp</code>)</h2><table><thead><tr><th>Item</th><th>Description</th></tr></thead><tbody><tr><td><code>db_to_lin</code>, <code>lin_to_db</code>, <code>flush_denormal</code></td><td>Level conversion (floor 1e-12) and denormal flush</td></tr><tr><td><code>div::whole … sixteenth</code>, <code>dotted()</code>, <code>triplet()</code></td><td>Beat-length constants (quarter = 1.0) and modifiers</td></tr><tr><td><code>beats_to_seconds(bpm, beats)</code></td><td>Tempo helper</td></tr><tr><td><code>Rng</code></td><td>Deterministic xorshift-style PRNG: <code>reseed</code>, <code>next_u64</code>, <code>uniform</code> [0,1), <code>bipolar</code>, <code>gaussian</code></td></tr><tr><td><code>FilterType</code>, <code>BiquadCoef</code>, <code>design_biquad</code>, <code>biquad_magnitude</code>, <code>Biquad</code></td><td>LowPass, HighPass, BandPass, Notch, Peak, LowShelf, HighShelf, AllPass designs; magnitude response; processing section</td></tr><tr><td><code>DCBlocker</code></td><td>One-pole DC removal</td></tr><tr><td><code>time_coef</code></td><td>Time-constant to smoothing coefficient</td></tr><tr><td><code>LfoShape</code>, <code>lfo_eval</code></td><td>Sine, Triangle, Square, SoftSquare</td></tr><tr><td><code>is_pow2</code>, <code>next_pow2</code>, <code>fft</code></td><td>FFT helpers (in-place complex FFT/IFFT)</td></tr></tbody></table>
 <h2>Audio file input (<code>fx_io.hpp</code>)</h2>
 <p><code>read_wav(path)</code> → <code>AudioData {sample_rate, channels (vector of vectors), frames()}</code>; <code>resample_linear(in, from_sr, to_sr)</code>. Used by <code>ConvolutionReverb::load_ir</code>.</p>
-<h2>Full API listing</h2><section class="file" id="wauvio-fx-core-fx-effect-hpp"><h3><code>wauvio/fx/core/fx_effect.hpp</code></h3>
+<h2>Full API listing</h2><section class="file" id="wauvio-fx-core-fx-effect-hpp"><h3><code>wauvio/core/fx_effect.hpp</code></h3>
 <h4 id="wauvio-fx-core-fx-effect-hpp-wauvio-fx-effect"><span class="ns">wauvio::fx::</span>class Effect</h4>
 <pre><code>/// Base class for every wauvio::fx processor.
 ///
@@ -124,10 +124,15 @@ inline void fft(std::vector&lt;std::complex&lt;float&gt;&gt;&amp; a, bool invers
 <pre><code>struct AudioData
     int sample_rate = 44100;
     std::vector&lt;std::vector&lt;float&gt;&gt; channels;
+    uint8_t provenance  = PROVENANCE_NONE;   // origin, parts and singers, if the file says so
+    bool    watermarked = false;
+    uint8_t sub_flags   = SUB_NONE;
+    std::vector&lt;SingerTag&gt; singers;
     size_t frames() const { return channels.empty() ? 0 : channels[0].size(); }
+    StereoBuffer to_stereo(int target_sr = 0) const
 inline AudioData read_wav(const std::string&amp; path)
 inline std::vector&lt;float&gt; resample_linear(const std::vector&lt;float&gt;&amp; in, int from_sr, int to_sr)</code></pre>
 </section>
-<div class="pager"><a href="fx.html"><small>Previous</small>FX suite overview</a><a class="r" href="fx-eq-dynamics.html"><small>Next</small>EQ and dynamics</a></div></div><aside class="toc" id="toc" aria-label="On this page"></aside></main>
+<div class="pager"><a href="fx"><small>Previous</small>FX suite overview</a><a class="r" href="fx-eq-dynamics"><small>Next</small>EQ and dynamics</a></div></div><aside class="toc" id="toc" aria-label="On this page"></aside></main>
 </div>
 <script src="nav.js?v=2.16.2"></script></body></html>

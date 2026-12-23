@@ -4,10 +4,10 @@
 <script>try{var t=localStorage.getItem("wauvio-docs:theme");if(t)document.documentElement.setAttribute("data-theme",t)}catch(e){}</script>
 <link rel="stylesheet" href="style.css"></head><body>
 <div class="layout">
-<nav class="side" id="sidebar" aria-label="Documentation"><noscript><a href="index.html">Documentation index</a></noscript></nav>
+<nav class="side" id="sidebar" aria-label="Documentation"><noscript><a href="./">Documentation index</a></noscript></nav>
 <main><div class="content"><div class="crumbs">Core engine (wauvio/core)</div><h1>synth.hpp — FM and polyphony</h1>
 
-<p>Namespace <code>wauvio::synth</code>.</p><div class="tryit"><strong>See it in action:</strong> <a href="guide-core.html#core_03_fm_bell">FM synthesis</a> &middot; <a href="guide-core.html#core_04_chord_voices">Chords with VoiceManager</a></div>
+<p>Namespace <code>wauvio::synth</code>.</p><div class="tryit"><strong>See it in action:</strong> <a href="guide-core#core_03_fm_bell">FM synthesis</a> &middot; <a href="guide-core#core_04_chord_voices">Chords with VoiceManager</a></div>
 <h2>FMSynth</h2>
 <p>Two-operator FM. Fields <code>carrier_freq</code>, <code>modulator_freq</code>, <code>mod_index</code>, <code>amplitude</code>; <code>render(seconds)</code> returns a mono buffer.</p>
 <h2>Voice</h2>
@@ -63,6 +63,6 @@ public:
     int active_voices() const</code></pre>
 </section>
 <div class="note"><strong>v2.10.0 updates:</strong> <code>VoiceManager::note_on()</code> calls <code>update_coeffs()</code> on each voice’s filter so runtime edits to <code>filter_proto</code> take effect immediately.</div>
-<div class="pager"><a href="core-filter.html"><small>Previous</small>filter.hpp — filters and EQ</a><a class="r" href="core-fx-basic.html"><small>Next</small>fx_basic.hpp — basic effects</a></div></div><aside class="toc" id="toc" aria-label="On this page"></aside></main>
+<div class="pager"><a href="core-filter"><small>Previous</small>filter.hpp — filters and EQ</a><a class="r" href="core-fx-basic"><small>Next</small>fx_basic.hpp — basic effects</a></div></div><aside class="toc" id="toc" aria-label="On this page"></aside></main>
 </div>
 <script src="nav.js?v=2.16.2"></script></body></html>

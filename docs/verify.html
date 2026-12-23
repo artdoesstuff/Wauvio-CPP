@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Verify audio · Wauvio Docs</title><meta name="description" content="Check whether a song or clip carries Wauvio’s watermark, right in your browser.">
+<script>try{var t=localStorage.getItem("wauvio-docs:theme");if(t)document.documentElement.setAttribute("data-theme",t)}catch(e){}</script>
+<link rel="stylesheet" href="style.css">
+<style>
+.v-drop{border:2px dashed color-mix(in srgb,var(--accent) 45%,var(--line));border-radius:18px;padding:18px;background:var(--surface);box-shadow:var(--shadow)}
+.v-drop.over{background:var(--accent-soft);border-style:solid}
+#v-wave{display:block;width:100%;height:clamp(110px,20vw,160px);color:color-mix(in srgb,var(--accent) 35%,transparent)}#v-wave.has{color:var(--accent)}
+#v-name{font-weight:600;overflow-wrap:anywhere;margin:10px 0 14px}#v-file{position:absolute;opacity:0;width:1px;height:1px}
+.vrow{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.vbtn{min-height:44px;padding:0 18px;border-radius:11px;border:1px solid var(--accent);background:var(--accent);color:var(--accent-fg);font:600 14.5px var(--sans);cursor:pointer}
+.vbtn.l{background:var(--surface);color:var(--fg);border-color:var(--line)}.vbtn:hover{box-shadow:0 0 0 3px var(--accent-soft)}
+.vbtn:focus-visible,.vin:focus-visible,.vsave input:focus-visible{outline:3px solid var(--accent-glow);outline-offset:1px}
+[hidden]{display:none!important}
+#v-verdict{display:flex;gap:12px;align-items:center;font:700 clamp(1.45rem,4vw,1.95rem)/1.15 var(--display);letter-spacing:-.02em;margin:1.5em 0 .35em}
+#v-verdict i{flex:none;width:20px;height:20px;border-radius:50%;background:var(--line)}
+#v-verdict.yes i{background:#10b981}#v-verdict.part i{background:#f59e0b}#v-verdict.no i{background:var(--muted)}
+#v-prog{height:8px;border-radius:4px;background:var(--line);overflow:hidden;margin:6px 0 16px}#v-prog i{display:block;height:100%;width:0;background:var(--accent);transition:width .3s}
+.vmark{border:1px solid var(--line);border-radius:var(--radius);background:var(--surface);box-shadow:var(--shadow);padding:18px 20px 8px;margin:16px 0}
+.vmark dl{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:12px 20px;margin:0 0 16px}
+.vmark dt{color:var(--muted);font-size:13px}.vmark dd{margin:0;font-weight:600;overflow-wrap:anywhere}.vmark .big{font:700 1.45rem/1.2 var(--display)}
+.vsave{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px}.vsave input{flex:1 1 180px}
+.vin,.vsave input{min-height:44px;width:100%;padding:8px 12px;border:1px solid var(--line);border-radius:10px;background:var(--surface);color:var(--fg);font:16px var(--sans)}
+.vsave input{width:auto}.vmuted{color:var(--muted);font-size:14px}.vmuted code{overflow-wrap:anywhere}
+#v-list{list-style:none;margin:0 0 14px;padding:0}#v-list li{display:flex;gap:12px;align-items:center;border-top:1px solid var(--line);padding:6px 0;margin:0}
+#v-list span{flex:1;overflow-wrap:anywhere}#v-list button{border:0;background:none;color:var(--accent);font:600 14px var(--sans);min-height:40px;cursor:pointer}
+.vmore summary{cursor:pointer;font-weight:600;color:var(--accent);padding:8px 0}.vmore label{display:block;font-weight:600;margin:6px 0}
+</style></head><body>
+<div class="layout">
+<nav class="side" id="sidebar" aria-label="Documentation"><noscript><a href="./">Documentation index</a></noscript></nav>
+<main><div class="content"><h1>Is this Wauvio audio?</h1>
+
+<p>Choose a song or clip and this page looks for Wauvio’s hidden watermark. Your file stays on this device.</p>
+<div class="v-drop" id="v-drop"><canvas id="v-wave" aria-hidden="true"></canvas><p id="v-name">Drop an audio file here</p>
+<div class="vrow"><button class="vbtn" id="v-pick" type="button">Choose a file</button><button class="vbtn l" id="v-sample" type="button">Try a sample</button><input type="file" id="v-file" accept="audio/*,video/mp4,video/webm,.wav,.mp3,.m4a,.flac,.ogg,.opus,.aac" tabindex="-1" aria-label="Audio file"></div></div>
+
+<section aria-live="polite"><div id="v-verdict"><i></i><span>Ready when you are</span></div>
+<p id="v-why">It reads marks from every Wauvio version that has them, even after MP3 or streaming compression.</p>
+<div id="v-prog" hidden><i></i></div><div id="v-marks"></div>
+<div class="vrow" id="v-more" hidden><button class="vbtn" id="v-search" type="button">Look for changed speed</button><button class="vbtn l" id="v-deep" type="button">Tempo and pitch separately</button><button class="vbtn l" id="v-stop" type="button" hidden>Stop</button></div></section>
+
+<h2 id="known-tracks">Your known tracks</h2>
+<p>If a clip is too damaged to read, it can still be matched to a track on this list. Check an original export above, then save it here. The list is kept only in this browser.</p>
+<ul id="v-list"></ul>
+<details class="vmore"><summary>Add many at once</summary><label for="v-paste">One track per line: mark, flags, name</label><textarea class="vin" id="v-paste" rows="4" placeholder="5709021000001267 10 My song"></textarea>
+<p>Your program can print these lines when it exports:</p>
+<pre><code>auto m = wauvio::watermark::known_mark(cfg);
+std::printf("%016llx %d My song\n",
+            (unsigned long long)m.payload, m.flags4);</code></pre>
+<div class="vrow"><button class="vbtn" id="v-add" type="button">Add tracks</button><button class="vbtn l" id="v-copy" type="button">Copy my list</button></div><p class="vmuted" id="v-addmsg" role="status"></p></details>
+
+<h2 id="private-key">Private key</h2>
+<p>Only needed for audio exported with your own watermark key. It’s used on this page and never saved.</p>
+<input class="vin" type="password" id="v-wkey" autocomplete="off" aria-label="Private watermark key" placeholder="Number, or hex starting with 0x" style="max-width:420px"><p class="vmuted" id="v-keymsg" role="status"></p>
+
+<h2 id="results">What a result means</h2>
+<p><strong>A mark was read:</strong> the audio was very likely exported by Wauvio with that ID. Anyone can write marks with Wauvio’s default public key, so it isn’t proof of who made it. A mark made with your private key is much stronger evidence.</p>
+<p><strong>No mark found:</strong> this doesn’t prove the audio isn’t from Wauvio. Marking can be turned off, and very noisy recordings, strong echo or short clips can hide a mark.</p>
+</div><aside class="toc" id="toc" aria-label="On this page"></aside></main>
+</div>
+<script src="nav.js?v=2.16.2"></script><script src="assets/verifier/verifier.js?v=2.16.2"></script></body></html>

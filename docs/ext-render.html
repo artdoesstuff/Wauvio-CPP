@@ -4,10 +4,10 @@
 <script>try{var t=localStorage.getItem("wauvio-docs:theme");if(t)document.documentElement.setAttribute("data-theme",t)}catch(e){}</script>
 <link rel="stylesheet" href="style.css"></head><body>
 <div class="layout">
-<nav class="side" id="sidebar" aria-label="Documentation"><noscript><a href="index.html">Documentation index</a></noscript></nav>
+<nav class="side" id="sidebar" aria-label="Documentation"><noscript><a href="./">Documentation index</a></noscript></nav>
 <main><div class="content"><div class="crumbs">Music layer (wauvio/ext)</div><h1>Rendering and WAV output</h1>
 
-<p>Header <code>wauvio/ext/core/render.hpp</code>, namespace <code>wauvio</code>.</p><div class="tryit"><strong>See it in action:</strong> <a href="guide-music.html#music_08_render_options">Output options</a></div>
+<p>Header <code>wauvio/ext/core/render.hpp</code>, namespace <code>wauvio</code>.</p><div class="tryit"><strong>See it in action:</strong> <a href="guide-music#music_08_render_options">Output options</a></div>
 <h2>RenderOptions</h2><table><thead><tr><th>Field</th><th>Default</th><th>Meaning</th></tr></thead><tbody><tr><td><code>sample_rate</code></td><td>44100</td><td>Output rate written to the file</td></tr><tr><td><code>channels</code></td><td>2</td><td>Channel count</td></tr><tr><td><code>bit_depth</code></td><td>16</td><td>16, 24 or 32 (32 is IEEE float). Other values throw <code>std::runtime_error</code></td></tr><tr><td><code>normalize</code>, <code>normalize_peak</code></td><td>true, 0.95</td><td>Peak-normalise the final mix</td></tr><tr><td><code>dither</code></td><td><code>DitherType::None</code></td><td><code>None</code> or <code>Triangular</code> (TPDF scaled to 16-bit or 24-bit LSB; bypassed for 32-bit float)</td></tr><tr><td><code>render_tail_sec</code></td><td>0</td><td>Silence appended before <code>master_reverb</code> so reverb tails decay naturally instead of being truncated</td></tr><tr><td><code>loop_count</code></td><td>1</td><td>Repeat the rendered audio N times</td></tr><tr><td><code>interpolation</code></td><td>Linear</td><td>Sample-playback interpolation</td></tr><tr><td><code>worker_threads</code></td><td>0</td><td>0 = auto-resolve worker count</td></tr><tr><td><code>deterministic_seed_enabled</code>, <code>seed</code></td><td>false, 0</td><td>Seed dither noise for reproducible output</td></tr></tbody></table>
 <h2>Functions</h2>
 <ul>
@@ -32,20 +32,24 @@
     unsigned worker_threads = 0;
     bool     deterministic_seed_enabled = false;
     uint64_t seed = 0;
+    bool     watermark_enabled = true;
+    uint64_t watermark_creator_id = 0;       // 0 = use global_config().watermark_creator_id
+    uint8_t  watermark_origin_override = 0;  // 0 = auto, 1 = USER, 2 = COMPOSE, 3 = USER+COMPOSE
     inline unsigned resolve_worker_count(unsigned requested)
     inline void write_u32le(std::vector&lt;unsigned char&gt;&amp; out, uint32_t v)
     inline void write_u16le(std::vector&lt;unsigned char&gt;&amp; out, uint16_t v)
     inline float dither_sample(float s, DitherType dither, std::mt19937&amp; rng, int bit_depth = 16)
     inline void write_wav_custom(const StereoBuffer&amp; buf, const std::string&amp; path, int sample_rate,
-                                  int bit_depth, DitherType dither, uint64_t seed, bool use_seed)
+                                  int bit_depth, DitherType dither, uint64_t seed, bool use_seed,
+                                  const std::vector&lt;uint8_t&gt;* meta_chunks = nullptr, int channels = 2)
 
-inline void apply_render_options(StereoBuffer&amp; buf, const RenderOptions&amp; opts)
+inline void apply_render_options(StereoBuffer&amp; buf, const RenderOptions&amp; opts, size_t loop_len = 0)
 inline void render(const StereoBuffer&amp; buf_in, const std::string&amp; path, const RenderOptions&amp; opts = RenderOptions())
     inline StereoBuffer render_to_buffer(const Arrangement&amp; arr, const RenderOptions&amp; opts = RenderOptions())
 inline void render(const wauvio::music::Arrangement&amp; arr, const std::string&amp; path, const RenderOptions&amp; opts = RenderOptions())</code></pre>
 </section>
-<div class="note"><strong>Need MP3, FLAC, AAC/M4A, Ogg, or Opus?</strong> Render to WAV first, then convert with <a href="ext-files.html"><code>wauvio::files</code></a> (<code>wauvio/ext/files.hpp</code>). Worker pools restore <code>default_interpolation_quality()</code> via RAII and propagate worker exceptions cleanly.</div>
+<div class="note"><strong>Need MP3, FLAC, AAC/M4A, Ogg, or Opus?</strong> Render to WAV first, then convert with <a href="ext-files"><code>wauvio::files</code></a> (<code>wauvio/ext/files.hpp</code>). Worker pools restore <code>default_interpolation_quality()</code> via RAII and propagate worker exceptions cleanly.</div>
 <div class="note"><strong>v2.10.0 updates:</strong> 24-bit and 32-bit WAV output now applies bit-depth-matched dithering, <code>master_reverb</code> no longer double-pads the render tail, and <code>ext/core/render.hpp</code> compiles standalone.</div>
-<div class="pager"><a href="ext-sampling.html"><small>Previous</small>Sampling</a><a class="r" href="ext-files.html"><small>Next</small>File conversion (wauvio/ext/files)</a></div></div><aside class="toc" id="toc" aria-label="On this page"></aside></main>
+<div class="pager"><a href="ext-sampling"><small>Previous</small>Sampling</a><a class="r" href="ext-files"><small>Next</small>File conversion (wauvio/ext/files)</a></div></div><aside class="toc" id="toc" aria-label="On this page"></aside></main>
 </div>
 <script src="nav.js?v=2.16.2"></script></body></html>

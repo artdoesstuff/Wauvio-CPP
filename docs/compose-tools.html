@@ -4,14 +4,14 @@
 <script>try{var t=localStorage.getItem("wauvio-docs:theme");if(t)document.documentElement.setAttribute("data-theme",t)}catch(e){}</script>
 <link rel="stylesheet" href="style.css"></head><body>
 <div class="layout">
-<nav class="side" id="sidebar" aria-label="Documentation"><noscript><a href="index.html">Documentation index</a></noscript></nav>
+<nav class="side" id="sidebar" aria-label="Documentation"><noscript><a href="./">Documentation index</a></noscript></nav>
 <main><div class="content"><div class="crumbs">Compose engine (wauvio/compose)</div><h1>MIDI export, mastering and the example</h1>
-<div class="tryit"><strong>See it in action:</strong> <a href="guide-compose.html#compose_02_composer">The Composer</a></div>
+<div class="tryit"><strong>See it in action:</strong> <a href="guide-compose#compose_02_composer">The Composer</a></div>
 <h2>MIDI export — <code>compose/midi.hpp</code></h2>
-<p><code>save_midi(song, path, ppq = 480)</code> writes the song as a Standard MIDI File: a tempo track, then one track per arrangement track, with names. The first four tracks use channels 0–3 with General MIDI programs piano (0), 4 (electric piano), 33 (fingered bass) and 48 (string ensemble); tracks five to eight go to channel 9 (the drum channel). Rests are skipped; chords become simultaneous notes. The instruments you used are not stored, so a MIDI player will use its own sounds, or use Wauvio’s <a href="midi.html">MIDI layer</a>.</p>
+<p><code>save_midi(song, path, ppq = 480)</code> writes the song as a Standard MIDI File: a tempo track, then one track per arrangement track, with names. The first four tracks use channels 0–3 with General MIDI programs piano (0), 4 (electric piano), 33 (fingered bass) and 48 (string ensemble); tracks five to eight go to channel 9 (the drum channel). Rests are skipped; chords become simultaneous notes. The instruments you used are not stored, so a MIDI player will use its own sounds, or use Wauvio’s <a href="midi">MIDI layer</a>.</p>
 <h2>Mastered render — <code>compose/fx.hpp</code></h2>
 <ul>
-<li><code>render_mastered(song, MasterSettings, MasterReport* report = nullptr, RenderOptions)</code> — builds a <a href="fx-mixer.html">mixer</a> from the arrangement, applies <a href="fx-mastering.html">mastering</a> and returns the stereo buffer.</li>
+<li><code>render_mastered(song, MasterSettings, MasterReport* report = nullptr, RenderOptions)</code> — builds a <a href="fx-mixer">mixer</a> from the arrangement, applies <a href="fx-mastering">mastering</a> and returns the stereo buffer.</li>
 <li><code>save_mastered(song, wav_path, MasterSettings, RenderOptions)</code> — the same, written to WAV with the level preserved (not renormalised).</li>
 <li>Pair with <code>fx::master_for_genre("jazz")</code> to get genre-appropriate loudness and tone.</li>
 </ul>
@@ -34,6 +34,6 @@ inline void save_mastered(const ComposedSong&amp; song, const std::string&amp; w
                          const RenderOptions&amp; opts = RenderOptions())
 </code></pre>
 </section>
-<div class="pager"><a href="compose-songs.html"><small>Previous</small>Composer, sections and songs</a><a class="r" href="sfx.html"><small>Next</small>SFX engine overview</a></div></div><aside class="toc" id="toc" aria-label="On this page"></aside></main>
+<div class="pager"><a href="compose-songs"><small>Previous</small>Composer, sections and songs</a><a class="r" href="sfx"><small>Next</small>SFX engine overview</a></div></div><aside class="toc" id="toc" aria-label="On this page"></aside></main>
 </div>
 <script src="nav.js?v=2.16.2"></script></body></html>
