@@ -9,8 +9,11 @@ namespace wauvio {
         public:
             Kick() : PercussionModelInstrument("Kick") {
                 auto& p = recipe.perc;
-                p.click_db = -14.0; p.click_hz = 2500.0; p.click_ms = 3.0; p.mode_vel = 0.4; p.cutoff_vel_gain = 0.5; p.f_ref = 92.0; p.modes[0] = { 0.628, 1.0, 286.0 }; p.modes[1] = { 1.0, 0.5, 260.0 }; p.modes[2] = { 1.34, 0.2, 204.4 }; p.modes[3] = { 1.441, 0.2, 192.2 }; p.modes[4] = { 1.665, 0.12, 169.7 }; p.modes[5] = { 1.831, 0.08, 156.2 }; p.modes[6] = { 1.98, 0.05, 145.7 }; p.modes[7] = { 2.197, 0.03, 132.8 };
-                p.pitch_drop = 0.35; p.drop_ms = 35.0; p.cutoff_hz = 2500.0; recipe.stereo_width = 0.05; p.level = 0.09;
+                p.f_ref = 61.4; p.pitch_drop = 0.425; p.drop_ms = 11.0; p.mode_vel = 0.4;
+                p.modes[0] = { 1.0, 1.6, 57.0 };
+                p.wash_db = 0.0;
+                p.wash[0] = { -13.0, 33.0, -27.7, 204.0 }; p.wash[1] = { -13.0, 9.7, -24.0, 94.0 }; p.wash[2] = { -14.0, 12.5, -22.4, 50.0 }; p.wash[3] = { -16.8, 12.8, -29.7, 56.0 }; p.wash[4] = { -21.5, 27.0, -36.8, 40.0 }; p.wash[5] = { -25.9, 14.1, -43.1, 122.0 }; p.wash[6] = { -34.9, 6.8, -49.8, 50.0 }; p.wash[7] = { -44.9, 5.3, -50.8, 50.0 }; p.wash[8] = { -56.0, 3.8, -47.2, 50.0 };
+                recipe.stereo_width = 0.12; p.level = 0.0773;
             }
         };
 
@@ -19,8 +22,11 @@ namespace wauvio {
         public:
             ConcertBassDrum() : PercussionModelInstrument("Concert Bass Drum") {
                 auto& p = recipe.perc;
-                p.click_db = -24.0; p.click_hz = 1200.0; p.click_ms = 4.0; p.mode_vel = 0.4; p.cutoff_vel_gain = 0.5; p.f_ref = 66.0; p.modes[0] = { 0.628, 1.0, 990.0 }; p.modes[1] = { 1.0, 0.6, 900.0 }; p.modes[2] = { 1.34, 0.3, 707.5 }; p.modes[3] = { 1.441, 0.25, 665.3 }; p.modes[4] = { 1.665, 0.15, 587.5 }; p.modes[5] = { 1.831, 0.1, 540.6 }; p.modes[6] = { 1.98, 0.06, 504.5 }; p.modes[7] = { 2.197, 0.04, 459.7 };
-                p.pitch_drop = 0.04; p.drop_ms = 80.0; p.cutoff_hz = 1500.0; recipe.stereo_width = 0.2; p.level = 0.09;
+                p.f_ref = 48.0; p.mode_vel = 0.4;
+                p.modes[0] = { 1.0, 0.543, 600.0 }; p.modes[1] = { 3.04, 0.271, 239.0 }; p.modes[2] = { 4.9, 0.045, 344.0 }; p.modes[3] = { 6.6, 0.031, 220.0 };
+                p.wash_db = 0.0;
+                p.wash[0] = { -13.0, 2.0, -27.4, 599.0 }; p.wash[1] = { -13.0, 120.0, -21.0, 480.0 }; p.wash[2] = { -36.4, 90.0, -14.8, 271.0 }; p.wash[3] = { -60.0, 17.0, -14.6, 121.0 }; p.wash[4] = { -60.0, 3.8, -20.4, 66.0 }; p.wash[5] = { -43.2, 2.0, -40.3, 40.0 }; p.wash[6] = { -26.6, 13.0, -60.0, 50.0 }; p.wash[7] = { -32.8, 4.6, -60.0, 275.0 }; p.wash[8] = { -39.5, 2.0, -60.0, 50.0 };
+                recipe.stereo_width = 0.3; p.level = 0.0658;
             }
         };
 
@@ -28,10 +34,11 @@ namespace wauvio {
         public:
             Snare() : PercussionModelInstrument("Snare") {
                 auto& p = recipe.perc;
-                p.click_db = -16.0; p.click_hz = 4000.0; p.click_ms = 1.5; p.mode_vel = 0.4; p.cutoff_vel_gain = 0.5; p.f_ref = 190.0; p.modes[0] = { 0.628, 0.2, 176.0 }; p.modes[1] = { 1.0, 1.0, 160.0 }; p.modes[2] = { 1.34, 0.6, 122.5 }; p.modes[3] = { 1.441, 0.45, 114.5 }; p.modes[4] = { 1.665, 0.35, 100.1 }; p.modes[5] = { 1.831, 0.3, 91.5 }; p.modes[6] = { 1.98, 0.2, 85.0 }; p.modes[7] = { 2.197, 0.15, 77.0 };
-                p.cutoff_hz = 9000.0; p.rim_noise_gain = 1.4; p.noise[0] = { 5500.0, 0.5, -4.0, 140, 0.5, 0.0 };
-                p.noise[1] = { 2200.0, 0.8, -12.0, 112.0, 0.5, 0.0 };
-                p.level = 0.0793;
+                p.f_ref = 190.0; p.pitch_drop = 0.025; p.drop_ms = 15.0; p.mode_vel = 0.4;
+                p.modes[0] = { 1.0, 1.151, 36.0 }; p.modes[1] = { 1.48, 0.249, 60.0 }; p.modes[2] = { 2.05, 0.042, 86.0 }; p.modes[3] = { 4.4, 0.206, 61.0 };
+                p.wash_db = 0.0;
+                p.wash[0] = { -22.5, 13.7, -47.9, 60.0 }; p.wash[1] = { -17.4, 28.2, -35.1, 50.0 }; p.wash[2] = { -13.0, 23.0, -21.7, 101.0 }; p.wash[3] = { -9.6, 37.2, -22.0, 102.0 }; p.wash[4] = { -12.6, 49.0, -21.8, 84.0 }; p.wash[5] = { -13.5, 50.9, -17.4, 68.0 }; p.wash[6] = { -13.0, 61.3, -29.9, 62.0 }; p.wash[7] = { -33.5, 114.1, -40.8, 60.0 }; p.wash[8] = { -55.2, 90.0, -41.2, 94.0 };
+                recipe.stereo_width = 0.18; p.level = 0.081;
             }
         };
 
@@ -39,10 +46,11 @@ namespace wauvio {
         public:
             ConcertSnare() : PercussionModelInstrument("Concert Snare") {
                 auto& p = recipe.perc;
-                p.click_db = -20.0; p.click_hz = 4000.0; p.click_ms = 1.5; p.mode_vel = 0.4; p.cutoff_vel_gain = 0.5; p.f_ref = 220.0; p.modes[0] = { 0.628, 0.2, 330.0 }; p.modes[1] = { 1.0, 1.0, 300.0 }; p.modes[2] = { 1.34, 0.6, 229.7 }; p.modes[3] = { 1.441, 0.45, 214.8 }; p.modes[4] = { 1.665, 0.35, 187.7 }; p.modes[5] = { 1.831, 0.3, 171.6 }; p.modes[6] = { 1.98, 0.2, 159.4 }; p.modes[7] = { 2.197, 0.15, 144.4 };
-                p.cutoff_hz = 10000.0; p.rim_noise_gain = 1.4; p.noise[0] = { 6000.0, 0.5, -6.0, 220, 0.5, 0.0 };
-                p.noise[1] = { 2200.0, 0.8, -14.0, 176.0, 0.5, 0.0 };
-                recipe.stereo_width = 0.2; p.level = 0.09;
+                p.f_ref = 183.0; p.pitch_drop = 0.018; p.drop_ms = 15.0; p.mode_vel = 0.4;
+                p.modes[0] = { 1.0, 0.256, 51.0 }; p.modes[1] = { 1.48, 0.6, 73.0 }; p.modes[2] = { 2.05, 0.142, 101.0 }; p.modes[3] = { 2.6, 0.237, 86.0 }; p.modes[4] = { 3.5, 0.088, 55.0 }; p.modes[5] = { 4.4, 0.037, 104.0 };
+                p.wash_db = 0.0;
+                p.wash[0] = { -29.8, 11.9, -49.5, 60.0 }; p.wash[1] = { -24.1, 21.6, -39.4, 45.0 }; p.wash[2] = { -19.4, 54.6, -29.5, 359.0 }; p.wash[3] = { -18.1, 46.6, -27.1, 85.0 }; p.wash[4] = { -15.5, 58.6, -26.1, 127.0 }; p.wash[5] = { -11.5, 52.8, -24.8, 170.0 }; p.wash[6] = { -10.1, 61.9, -32.4, 177.0 }; p.wash[7] = { -9.9, 58.1, -43.0, 245.0 }; p.wash[8] = { -14.2, 60.9, -56.4, 296.0 };
+                recipe.stereo_width = 0.25; p.level = 0.0755;
             }
         };
 
@@ -50,10 +58,11 @@ namespace wauvio {
         public:
             MarchingSnare() : PercussionModelInstrument("Marching Snare") {
                 auto& p = recipe.perc;
-                p.click_db = -14.0; p.click_hz = 4000.0; p.click_ms = 1.5; p.mode_vel = 0.4; p.cutoff_vel_gain = 0.5; p.f_ref = 320.0; p.modes[0] = { 0.628, 0.2, 110.0 }; p.modes[1] = { 1.0, 1.0, 100.0 }; p.modes[2] = { 1.34, 0.6, 76.6 }; p.modes[3] = { 1.441, 0.45, 71.6 }; p.modes[4] = { 1.665, 0.35, 62.6 }; p.modes[5] = { 1.831, 0.3, 57.2 }; p.modes[6] = { 1.98, 0.2, 53.1 }; p.modes[7] = { 2.197, 0.15, 48.1 };
-                p.cutoff_hz = 9000.0; p.rim_noise_gain = 1.4; p.noise[0] = { 6500.0, 0.5, -3.0, 90, 0.5, 0.0 };
-                p.noise[1] = { 2200.0, 0.8, -11.0, 72.0, 0.5, 0.0 };
-                p.level = 0.0775;
+                p.f_ref = 250.0; p.mode_vel = 0.4;
+                p.modes[0] = { 0.59, 0.024, 80.0 }; p.modes[1] = { 0.82, 0.107, 5.0 }; p.modes[2] = { 1.86, 0.212, 20.0 }; p.modes[3] = { 2.0, 0.429, 20.0 }; p.modes[4] = { 2.24, 0.133, 53.0 }; p.modes[5] = { 3.1, 0.184, 34.0 };
+                p.wash_db = 0.0;
+                p.wash[0] = { -16.3, 5.2, -50.2, 134.0 }; p.wash[1] = { -15.4, 2.0, -43.6, 95.0 }; p.wash[2] = { -13.0, 3.0, -39.7, 67.0 }; p.wash[3] = { 13.0, 4.3, -30.1, 103.0 }; p.wash[4] = { 9.9, 4.6, -22.6, 58.0 }; p.wash[5] = { -0.5, 9.0, -22.3, 55.0 }; p.wash[6] = { -8.2, 15.8, -23.6, 50.0 }; p.wash[7] = { -16.0, 17.3, -35.5, 40.0 }; p.wash[8] = { -28.6, 36.5, -48.0, 40.0 };
+                recipe.stereo_width = 0.18; p.level = 0.0655;
             }
         };
 
@@ -61,10 +70,11 @@ namespace wauvio {
         public:
             FieldDrum() : PercussionModelInstrument("Field Drum") {
                 auto& p = recipe.perc;
-                p.click_db = -16.0; p.click_hz = 4000.0; p.click_ms = 1.5; p.mode_vel = 0.4; p.cutoff_vel_gain = 0.5; p.f_ref = 200.0; p.modes[0] = { 0.628, 0.2, 440.0 }; p.modes[1] = { 1.0, 1.0, 400.0 }; p.modes[2] = { 1.34, 0.6, 306.3 }; p.modes[3] = { 1.441, 0.45, 286.3 }; p.modes[4] = { 1.665, 0.35, 250.2 }; p.modes[5] = { 1.831, 0.3, 228.8 }; p.modes[6] = { 1.98, 0.2, 212.5 }; p.modes[7] = { 2.197, 0.15, 192.6 };
-                p.cutoff_hz = 6000.0; p.rim_noise_gain = 1.4; p.noise[0] = { 4500.0, 0.5, -12.0, 300, 0.5, 0.0 };
-                p.noise[1] = { 2200.0, 0.8, -20.0, 240.0, 0.5, 0.0 };
-                p.level = 0.09;
+                p.mode_vel = 0.4; p.cutoff_vel_gain = 0.5; p.f_ref = 200.0; p.modes[0] = { 0.628, 0.2, 176.0 }; p.modes[1] = { 1.0, 1.0, 160.0 }; p.modes[2] = { 1.34, 0.301, 123.0 }; p.modes[3] = { 1.441, 0.226, 115.0 }; p.modes[4] = { 1.665, 0.175, 100.0 }; p.modes[5] = { 1.831, 0.15, 92.0 }; p.modes[6] = { 1.98, 0.1, 85.0 }; p.modes[7] = { 2.197, 0.075, 77.0 };
+                p.cutoff_hz = 16000.0;
+                p.wash_db = 0.0;
+                p.wash[0] = { -31.1, 14.8, -49.5, 78.0 }; p.wash[1] = { -25.7, 31.5, -39.4, 195.0 }; p.wash[2] = { -22.0, 52.2, -31.8, 388.0 }; p.wash[3] = { -20.3, 50.2, -29.8, 137.0 }; p.wash[4] = { -17.3, 56.8, -28.7, 196.0 }; p.wash[5] = { -14.1, 55.6, -30.1, 241.0 }; p.wash[6] = { -13.1, 60.8, -38.6, 277.0 }; p.wash[7] = { -14.2, 58.9, -50.0, 365.0 }; p.wash[8] = { -17.2, 60.9, -59.4, 415.0 };
+                recipe.stereo_width = 0.2; p.level = 0.0749;
             }
         };
 
@@ -72,8 +82,11 @@ namespace wauvio {
         public:
             TenorDrum() : PercussionModelInstrument("Tenor Drum") {
                 auto& p = recipe.perc;
-                p.click_db = -18.0; p.click_hz = 3000.0; p.click_ms = 2.0; p.mode_vel = 0.4; p.cutoff_vel_gain = 0.5; p.f_ref = 260.0; p.modes[0] = { 0.628, 0.45, 330.0 }; p.modes[1] = { 1.0, 1.0, 300.0 }; p.modes[2] = { 1.34, 0.6, 229.7 }; p.modes[3] = { 1.441, 0.45, 214.8 }; p.modes[4] = { 1.665, 0.35, 187.7 }; p.modes[5] = { 1.831, 0.3, 171.6 }; p.modes[6] = { 1.98, 0.2, 159.4 }; p.modes[7] = { 2.197, 0.15, 144.4 };
-                p.cutoff_hz = 5000.0; p.level = 0.09;
+                p.mode_vel = 0.4; p.cutoff_vel_gain = 0.5; p.f_ref = 260.0; p.modes[0] = { 0.628, 0.45, 182.0 }; p.modes[1] = { 1.0, 1.0, 165.0 }; p.modes[2] = { 1.34, 0.239, 126.0 }; p.modes[3] = { 1.441, 0.179, 118.0 }; p.modes[4] = { 1.665, 0.139, 103.0 }; p.modes[5] = { 1.831, 0.119, 94.0 }; p.modes[6] = { 1.98, 0.08, 88.0 }; p.modes[7] = { 2.197, 0.06, 79.0 };
+                p.cutoff_hz = 16000.0;
+                p.wash_db = 0.0;
+                p.wash[0] = { -16.0, 44.2, -30.1, 491.0 }; p.wash[1] = { -15.0, 33.1, -26.2, 444.0 }; p.wash[2] = { -12.4, 13.4, -22.9, 291.0 }; p.wash[3] = { -10.0, 16.1, -25.3, 154.0 }; p.wash[4] = { -8.1, 24.8, -23.8, 101.0 }; p.wash[5] = { -9.3, 17.6, -25.1, 54.0 }; p.wash[6] = { -14.1, 8.5, -29.0, 57.0 }; p.wash[7] = { -18.3, 3.5, -37.6, 54.0 }; p.wash[8] = { -21.8, 2.0, -50.1, 50.0 };
+                recipe.stereo_width = 0.2; p.level = 0.0768;
             }
         };
 
@@ -81,8 +94,11 @@ namespace wauvio {
         public:
             Rimshot() : PercussionModelInstrument("Rimshot") {
                 auto& p = recipe.perc;
-                p.click_db = -4.0; p.click_hz = 4500.0; p.click_ms = 3.0; p.mode_vel = 0.4; p.cutoff_vel_gain = 0.5; p.f_ref = 900.0; p.modes[0] = { 1.0, 1.0, 18.0 }; p.modes[1] = { 1.8, 0.7, 12.0 }; p.modes[2] = { 2.9, 0.5, 9.0 }; p.modes[3] = { 0.21, 0.5, 70.0 }; p.modes[4] = { 0.33, 0.35, 55.0 };
-                p.cutoff_hz = 9000.0; p.level = 0.0715;
+                p.f_ref = 900.0; p.mode_vel = 0.4;
+                p.modes[0] = { 0.21, 0.087, 60.0 }; p.modes[1] = { 0.48, 0.204, 45.0 }; p.modes[2] = { 0.8, 0.455, 22.0 }; p.modes[3] = { 1.0, 0.222, 31.0 }; p.modes[4] = { 1.35, 0.33, 39.0 }; p.modes[5] = { 2.3, 0.331, 22.0 };
+                p.wash_db = 0.0;
+                p.wash[0] = { -14.8, 17.0, -40.4, 40.0 }; p.wash[1] = { 0.6, 8.4, -33.6, 176.0 }; p.wash[2] = { 9.4, 7.8, -32.1, 179.0 }; p.wash[3] = { -4.0, 13.9, -30.9, 69.0 }; p.wash[4] = { -16.7, 71.2, -28.8, 98.0 }; p.wash[5] = { -8.1, 43.4, -60.0, 73.0 }; p.wash[6] = { 6.7, 6.6, -13.7, 50.0 }; p.wash[7] = { -6.8, 2.5, -34.1, 40.0 }; p.wash[8] = { -20.4, 26.2, -53.6, 50.0 };
+                recipe.stereo_width = 0.15; p.level = 0.0512;
             }
         };
 
@@ -90,8 +106,11 @@ namespace wauvio {
         public:
             Tom() : PercussionModelInstrument("Tom") {
                 auto& p = recipe.perc;
-                p.click_db = -20.0; p.click_hz = 3000.0; p.click_ms = 2.0; p.mode_vel = 0.4; p.cutoff_vel_gain = 0.5; p.f_ref = 150.0; p.modes[0] = { 0.628, 0.45, 385.0 }; p.modes[1] = { 1.0, 1.0, 350.0 }; p.modes[2] = { 1.34, 0.6, 282.7 }; p.modes[3] = { 1.441, 0.45, 267.4 }; p.modes[4] = { 1.665, 0.35, 238.8 }; p.modes[5] = { 1.831, 0.3, 221.3 }; p.modes[6] = { 1.98, 0.2, 207.6 }; p.modes[7] = { 2.197, 0.15, 190.4 };
-                p.pitch_drop = 0.06; p.drop_ms = 45.0; p.cutoff_hz = 4500.0; p.level = 0.09;
+                p.f_ref = 108.0; p.pitch_drop = 0.086; p.drop_ms = 37.0; p.mode_vel = 0.4;
+                p.modes[0] = { 1.0, 1.0, 145.0 }; p.modes[1] = { 1.55, 0.035, 344.0 }; p.modes[2] = { 2.0, 0.111, 110.0 }; p.modes[3] = { 2.4, 0.724, 17.0 }; p.modes[4] = { 3.4, 0.111, 96.0 };
+                p.wash_db = 0.0;
+                p.wash[0] = { -18.0, 44.2, -32.1, 491.0 }; p.wash[1] = { -15.4, 16.4, -22.4, 374.0 }; p.wash[2] = { -13.0, 9.0, -28.6, 167.0 }; p.wash[3] = { -10.6, 26.8, -25.5, 134.0 }; p.wash[4] = { -9.4, 21.8, -26.2, 52.0 }; p.wash[5] = { -14.1, 11.1, -28.5, 57.0 }; p.wash[6] = { -18.9, 4.5, -34.7, 56.0 }; p.wash[7] = { -22.5, 2.1, -46.9, 50.0 }; p.wash[8] = { -25.7, 2.0, -60.0, 50.0 };
+                recipe.stereo_width = 0.15; p.level = 0.0754;
             }
         };
 
@@ -100,8 +119,11 @@ namespace wauvio {
         public:
             FloorTom() : PercussionModelInstrument("Floor Tom") {
                 auto& p = recipe.perc;
-                p.click_db = -20.0; p.click_hz = 3000.0; p.click_ms = 2.0; p.mode_vel = 0.4; p.cutoff_vel_gain = 0.5; p.f_ref = 90.0; p.modes[0] = { 0.628, 0.45, 495.0 }; p.modes[1] = { 1.0, 1.0, 450.0 }; p.modes[2] = { 1.34, 0.6, 363.5 }; p.modes[3] = { 1.441, 0.45, 343.9 }; p.modes[4] = { 1.665, 0.35, 307.1 }; p.modes[5] = { 1.831, 0.3, 284.5 }; p.modes[6] = { 1.98, 0.2, 266.9 }; p.modes[7] = { 2.197, 0.15, 244.8 };
-                p.pitch_drop = 0.08; p.drop_ms = 55.0; p.cutoff_hz = 3000.0; p.level = 0.09;
+                p.f_ref = 67.6; p.pitch_drop = 0.033; p.drop_ms = 60.0; p.mode_vel = 0.4;
+                p.modes[0] = { 1.0, 1.0, 226.0 }; p.modes[1] = { 1.6, 0.105, 430.0 }; p.modes[2] = { 2.25, 0.64, 90.0 }; p.modes[3] = { 2.6, 0.15, 50.0 }; p.modes[4] = { 3.4, 0.084, 172.0 }; p.modes[5] = { 4.8, 0.133, 165.0 };
+                p.wash_db = 0.0;
+                p.wash[0] = { -34.4, 26.8, -34.6, 268.0 }; p.wash[1] = { -19.4, 29.0, -25.8, 551.0 }; p.wash[2] = { -5.8, 30.6, -19.4, 234.0 }; p.wash[3] = { -8.5, 67.3, -19.8, 97.0 }; p.wash[4] = { -9.5, 27.6, -19.5, 58.0 }; p.wash[5] = { -9.6, 8.5, -22.4, 61.0 }; p.wash[6] = { -15.2, 3.5, -37.3, 50.0 }; p.wash[7] = { -22.7, 2.2, -47.2, 56.0 }; p.wash[8] = { -30.1, 2.0, -57.6, 50.0 };
+                recipe.stereo_width = 0.15; p.level = 0.0808;
             }
         };
 
@@ -109,9 +131,10 @@ namespace wauvio {
         public:
             ClosedHiHat() : PercussionModelInstrument("Closed Hi-Hat") {
                 auto& p = recipe.perc;
-                p.dense_n = 40; p.dense_lo_hz = 3000; p.dense_hi_hz = 14000; p.dense_tilt = 0.0; p.dense_tau_ms = 55; p.dense_tau_hf = 0.2;
-                p.dense_seed = 3; p.bloom_ms = 0.0; p.dense_jitter = 0.9; p.dense_level = 1.0; p.f_ref = 3000.0; p.click_db = -10.0; p.click_hz = 8000.0;
-                p.click_ms = 1.0; recipe.stereo_width = 0.15; p.mode_vel = 0.6; p.level = 0.0715;
+                p.dense_n = 70; p.dense_lo_hz = 300; p.dense_hi_hz = 9000; p.dense_jitter = 1.0; p.dense_seed = 3;
+                p.wash_db = 0.0; p.wash_tone_db = 0.0;
+                p.wash[0] = { -51.0, 20.9, -56.0, 95.0 }; p.wash[1] = { -33.9, 8.7, -40.8, 66.0 }; p.wash[2] = { -16.1, 4.5, -25.9, 65.0 }; p.wash[3] = { -7.3, 9.5, -39.7, 40.0 }; p.wash[4] = { -14.2, 41.5, -50.0, 41.0 }; p.wash[5] = { -15.7, 51.7, -38.8, 40.0 }; p.wash[6] = { -13.2, 61.5, -27.5, 54.0 }; p.wash[7] = { -5.5, 50.2, -42.1, 72.0 }; p.wash[8] = { 4.1, 39.4, -58.0, 96.0 };
+                recipe.stereo_width = 0.2; p.level = 0.0677;
             }
         };
 
@@ -120,9 +143,10 @@ namespace wauvio {
         public:
             OpenHiHat() : PercussionModelInstrument("Open Hi-Hat") {
                 auto& p = recipe.perc;
-                p.dense_n = 40; p.dense_lo_hz = 3000; p.dense_hi_hz = 14000; p.dense_tilt = 0.0; p.dense_tau_ms = 450; p.dense_tau_hf = 0.3;
-                p.dense_seed = 3; p.bloom_ms = 20.0; p.dense_jitter = 0.9; p.dense_level = 1.0; p.f_ref = 3000.0; p.click_db = -12.0; p.click_hz = 8000.0;
-                p.click_ms = 1.0; recipe.stereo_width = 0.3; p.mode_vel = 0.6; p.level = 0.09;
+                p.dense_n = 90; p.dense_lo_hz = 300; p.dense_hi_hz = 11000; p.dense_jitter = 1.0; p.dense_seed = 3;
+                p.wash_db = 0.0; p.wash_tone_db = -4.5; p.wash_rise_ms = 18.0;
+                p.wash[0] = { -6.8, 9.1, -44.3, 43.0 }; p.wash[1] = { -30.7, 48.3, -40.3, 359.0 }; p.wash[2] = { -27.0, 120.0, -36.2, 232.0 }; p.wash[3] = { -9.0, 9.7, -11.6, 202.0 }; p.wash[4] = { -34.6, 2.0, -12.8, 172.0 }; p.wash[5] = { -60.0, 2.0, -14.8, 204.0 }; p.wash[6] = { -60.0, 2.4, -7.8, 202.0 }; p.wash[7] = { -26.4, 7.3, -5.8, 161.0 }; p.wash[8] = { 7.3, 19.1, 1.6, 154.0 };
+                recipe.stereo_width = 0.3; p.level = 0.0819;
             }
         };
 
@@ -130,9 +154,10 @@ namespace wauvio {
         public:
             SuspendedCymbal() : PercussionModelInstrument("Suspended Cymbal") {
                 auto& p = recipe.perc;
-                p.dense_n = 64; p.dense_lo_hz = 600; p.dense_hi_hz = 14000; p.dense_tilt = 0.4; p.dense_tau_ms = 2200; p.dense_tau_hf = 0.55;
-                p.dense_seed = 5; p.bloom_ms = 250.0; p.dense_jitter = 0.7; p.dense_level = 1.0; p.f_ref = 1000.0; p.click_db = -16.0; p.click_hz = 6000.0;
-                p.click_ms = 2.0; recipe.stereo_width = 0.45; p.mode_vel = 0.6; p.level = 0.09;
+                p.dense_n = 90; p.dense_lo_hz = 200; p.dense_hi_hz = 9000; p.dense_jitter = 1.0; p.dense_seed = 5;
+                p.wash_db = 0.0; p.wash_tone_db = -17.1; p.wash_rise_ms = 44.0;
+                p.wash[0] = { -41.1, 3.7, -54.1, 856.0 }; p.wash[1] = { -39.6, 5.7, -48.0, 428.0 }; p.wash[2] = { -46.2, 6.7, -27.4, 131.0 }; p.wash[3] = { -53.6, 7.9, -19.6, 194.0 }; p.wash[4] = { -60.0, 4.5, -26.9, 754.0 }; p.wash[5] = { -60.0, 3.0, -22.1, 706.0 }; p.wash[6] = { -60.0, 2.0, -16.5, 527.0 }; p.wash[7] = { -60.0, 2.0, -11.9, 239.0 }; p.wash[8] = { -60.0, 2.0, 0.4, 51.0 };
+                recipe.stereo_width = 0.45; p.level = 0.0669;
             }
         };
 
@@ -140,9 +165,10 @@ namespace wauvio {
         public:
             CymbalRoll() : PercussionModelInstrument("Cymbal Roll") {
                 auto& p = recipe.perc;
-                p.dense_n = 64; p.dense_lo_hz = 600; p.dense_hi_hz = 14000; p.dense_tilt = 0.4; p.dense_tau_ms = 1800; p.dense_tau_hf = 0.5;
-                p.dense_seed = 5; p.bloom_ms = 250.0; p.dense_jitter = 0.7; p.dense_level = 1.0; p.f_ref = 1000.0; p.roll = true; recipe.stereo_width = 0.45;
-                p.mode_vel = 0.6; p.level = 0.09;
+                p.roll = true; p.dense_n = 90; p.dense_lo_hz = 200; p.dense_hi_hz = 9000; p.dense_jitter = 1.0; p.dense_seed = 5;
+                p.wash_db = 0.0; p.wash_tone_db = -10.0;
+                p.wash[0] = { -60.0, 20.0, -45.0, 2567.0 }; p.wash[1] = { -60.0, 20.0, -45.0, 1500.0 }; p.wash[2] = { -60.0, 20.0, -27.4, 1500.0 }; p.wash[3] = { -60.0, 20.0, -19.6, 1500.0 }; p.wash[4] = { -60.0, 20.0, -26.9, 2262.0 }; p.wash[5] = { -60.0, 20.0, -22.1, 2118.0 }; p.wash[6] = { -60.0, 20.0, -16.5, 1580.0 }; p.wash[7] = { -60.0, 20.0, -11.9, 1500.0 }; p.wash[8] = { -60.0, 20.0, -10.0, 1500.0 };
+                recipe.stereo_width = 0.45; p.level = 0.0783;
             }
         };
 
@@ -150,9 +176,10 @@ namespace wauvio {
         public:
             CrashCymbal() : PercussionModelInstrument("Crash Cymbal") {
                 auto& p = recipe.perc;
-                p.dense_n = 56; p.dense_lo_hz = 500; p.dense_hi_hz = 14000; p.dense_tilt = 0.4; p.dense_tau_ms = 1600; p.dense_tau_hf = 0.6;
-                p.dense_seed = 7; p.bloom_ms = 120.0; p.dense_jitter = 0.7; p.dense_level = 1.0; p.f_ref = 1000.0; p.click_db = -10.0; p.click_hz = 7000.0;
-                p.click_ms = 2.0; recipe.stereo_width = 0.4; p.mode_vel = 0.6; p.level = 0.09;
+                p.dense_n = 90; p.dense_lo_hz = 250; p.dense_hi_hz = 9000; p.dense_jitter = 1.0; p.dense_seed = 7;
+                p.wash_db = 0.0; p.wash_tone_db = -3.0; p.wash_rise_ms = 15.0;
+                p.wash[0] = { -44.5, 51.8, -47.0, 1174.0 }; p.wash[1] = { -33.9, 60.0, -39.8, 2153.0 }; p.wash[2] = { -24.9, 90.0, -30.8, 407.0 }; p.wash[3] = { -4.9, 120.0, -23.5, 809.0 }; p.wash[4] = { -27.4, 15.4, -21.2, 651.0 }; p.wash[5] = { -49.6, 2.0, -17.7, 687.0 }; p.wash[6] = { -60.0, 2.0, -9.4, 703.0 }; p.wash[7] = { -36.8, 7.3, -16.1, 315.0 }; p.wash[8] = { -12.5, 27.9, -23.5, 189.0 };
+                recipe.stereo_width = 0.4; p.level = 0.0744;
             }
         };
 
@@ -160,9 +187,10 @@ namespace wauvio {
         public:
             RideCymbal() : PercussionModelInstrument("Ride Cymbal") {
                 auto& p = recipe.perc;
-                p.dense_n = 40; p.dense_lo_hz = 900; p.dense_hi_hz = 12000; p.dense_tilt = 0.4; p.dense_tau_ms = 1100; p.dense_tau_hf = 0.6;
-                p.dense_seed = 11; p.bloom_ms = 60.0; p.dense_jitter = 0.7; p.dense_level = 0.6; p.f_ref = 2000.0; p.modes[0] = { 1.0, 1.0, 300.0 }; p.modes[1] = { 1.9, 0.6, 250.0 }; p.modes[2] = { 3.1, 0.4, 200.0 };
-                p.click_db = -8.0; p.click_hz = 5500.0; p.click_ms = 2.0; recipe.stereo_width = 0.35; p.mode_vel = 0.5; p.level = 0.09;
+                p.dense_n = 90; p.dense_lo_hz = 300; p.dense_hi_hz = 11000; p.dense_jitter = 1.0; p.dense_seed = 11;
+                p.wash_db = 0.0; p.wash_tone_db = 9.6;
+                p.wash[0] = { -27.7, 36.2, -42.5, 206.0 }; p.wash[1] = { -11.2, 5.7, -37.0, 183.0 }; p.wash[2] = { -21.5, 13.0, -32.2, 205.0 }; p.wash[3] = { -22.7, 35.6, -29.9, 791.0 }; p.wash[4] = { -19.4, 32.7, -35.0, 568.0 }; p.wash[5] = { -14.6, 49.1, -33.6, 809.0 }; p.wash[6] = { -10.1, 29.0, -24.2, 578.0 }; p.wash[7] = { -7.2, 36.9, -10.8, 217.0 }; p.wash[8] = { 13.5, 11.5, -9.4, 66.0 };
+                recipe.stereo_width = 0.35; p.level = 0.0682;
             }
         };
 
@@ -170,9 +198,12 @@ namespace wauvio {
         public:
             RideBell() : PercussionModelInstrument("Ride Bell") {
                 auto& p = recipe.perc;
-                p.dense_n = 20; p.dense_lo_hz = 1500; p.dense_hi_hz = 9000; p.dense_tilt = 0.5; p.dense_tau_ms = 500; p.dense_tau_hf = 0.5;
-                p.dense_seed = 13; p.bloom_ms = 0.0; p.dense_jitter = 0.7; p.dense_level = 0.15; p.f_ref = 2600.0; p.modes[0] = { 1.0, 1.0, 700.0 }; p.modes[1] = { 1.5, 0.8, 600.0 }; p.modes[2] = { 2.2, 0.5, 450.0 }; p.modes[3] = { 3.4, 0.3, 300.0 };
-                p.click_db = -10.0; p.click_hz = 5000.0; p.click_ms = 2.0; recipe.stereo_width = 0.3; p.level = 0.09;
+                p.dense_n = 40; p.dense_lo_hz = 600; p.dense_hi_hz = 11000; p.dense_jitter = 1.0; p.dense_seed = 13;
+                p.f_ref = 458.0; p.mode_vel = 0.4;
+                p.modes[0] = { 1.0, 0.759, 138.0 }; p.modes[1] = { 1.14, 1.236, 20.0 }; p.modes[2] = { 2.8, 0.123, 500.0 }; p.modes[3] = { 3.77, 0.047, 500.0 }; p.modes[4] = { 4.44, 0.149, 765.0 }; p.modes[5] = { 7.6, 0.111, 450.0 }; p.modes[6] = { 7.75, 0.222, 392.0 }; p.modes[7] = { 8.4, 0.885, 300.0 }; p.modes[8] = { 10.4, 0.572, 220.0 }; p.modes[9] = { 12.6, 0.316, 200.0 };
+                p.wash_db = 0.0; p.wash_tone_db = 3.3;
+                p.wash[0] = { -19.1, 18.5, -60.0, 41.0 }; p.wash[1] = { -20.4, 17.9, -49.3, 55.0 }; p.wash[2] = { -21.5, 37.7, -37.5, 70.0 }; p.wash[3] = { -23.4, 26.8, -24.2, 762.0 }; p.wash[4] = { -15.8, 28.6, -24.9, 371.0 }; p.wash[5] = { -3.1, 31.3, -21.9, 849.0 }; p.wash[6] = { 10.0, 33.1, -17.6, 683.0 }; p.wash[7] = { 7.3, 41.9, -23.3, 348.0 }; p.wash[8] = { 9.1, 10.5, -31.2, 202.0 };
+                recipe.stereo_width = 0.3; p.level = 0.0755;
             }
         };
 
@@ -180,10 +211,10 @@ namespace wauvio {
         public:
             ChinaCymbal() : PercussionModelInstrument("China Cymbal") {
                 auto& p = recipe.perc;
-                p.dense_n = 48; p.dense_lo_hz = 700; p.dense_hi_hz = 13000; p.dense_tilt = 0.1; p.dense_tau_ms = 1000; p.dense_tau_hf = 0.4;
-                p.dense_seed = 17; p.bloom_ms = 0.0; p.dense_jitter = 1.0; p.dense_level = 1.0; p.f_ref = 1000.0; p.click_db = -10.0; p.click_hz = 6500.0;
-                recipe.stereo_width = 0.35; p.mode_vel = 0.6; p.noise[0] = { 7000.0, 0.5, -14.0, 400.0, 0.5, 0.0 };
-                p.level = 0.09;
+                p.dense_n = 90; p.dense_lo_hz = 250; p.dense_hi_hz = 9000; p.dense_jitter = 1.0; p.dense_seed = 17;
+                p.wash_db = 0.0; p.wash_tone_db = -5.4; p.wash_rise_ms = 13.0;
+                p.wash[0] = { -34.4, 2.0, -38.3, 1196.0 }; p.wash[1] = { -26.9, 9.5, -32.5, 674.0 }; p.wash[2] = { -22.7, 47.0, -28.3, 607.0 }; p.wash[3] = { -21.9, 57.9, -30.4, 722.0 }; p.wash[4] = { -33.2, 73.5, -20.7, 500.0 }; p.wash[5] = { -43.9, 40.0, -9.4, 293.0 }; p.wash[6] = { -53.6, 12.9, -4.5, 247.0 }; p.wash[7] = { -58.0, 3.8, -11.8, 148.0 }; p.wash[8] = { -60.0, 2.0, -19.8, 58.0 };
+                recipe.stereo_width = 0.35; p.level = 0.0728;
             }
         };
 
@@ -191,9 +222,10 @@ namespace wauvio {
         public:
             SplashCymbal() : PercussionModelInstrument("Splash Cymbal") {
                 auto& p = recipe.perc;
-                p.dense_n = 40; p.dense_lo_hz = 1200; p.dense_hi_hz = 14000; p.dense_tilt = 0.3; p.dense_tau_ms = 500; p.dense_tau_hf = 0.5;
-                p.dense_seed = 19; p.bloom_ms = 30.0; p.dense_jitter = 0.8; p.dense_level = 1.0; p.f_ref = 1500.0; p.click_db = -10.0; p.click_hz = 8000.0;
-                recipe.stereo_width = 0.3; p.mode_vel = 0.6; p.level = 0.09;
+                p.dense_n = 90; p.dense_lo_hz = 350; p.dense_hi_hz = 9000; p.dense_jitter = 1.0; p.dense_seed = 19;
+                p.wash_db = 0.0; p.wash_tone_db = -3.0; p.wash_rise_ms = 15.0;
+                p.wash[0] = { -37.0, 51.9, -46.6, 913.0 }; p.wash[1] = { -34.1, 41.8, -43.0, 554.0 }; p.wash[2] = { -32.4, 53.1, -36.3, 791.0 }; p.wash[3] = { -21.6, 71.0, -29.9, 376.0 }; p.wash[4] = { -9.5, 90.0, -21.5, 487.0 }; p.wash[5] = { -32.1, 90.0, -15.3, 367.0 }; p.wash[6] = { -53.6, 17.2, -9.4, 299.0 }; p.wash[7] = { -58.0, 3.8, -8.3, 254.0 }; p.wash[8] = { -60.0, 2.0, -10.1, 255.0 };
+                recipe.stereo_width = 0.3; p.level = 0.0834;
             }
         };
 
@@ -201,9 +233,10 @@ namespace wauvio {
         public:
             Gong() : PercussionModelInstrument("Gong") {
                 auto& p = recipe.perc;
-                p.dense_n = 48; p.dense_lo_hz = 150; p.dense_hi_hz = 7000; p.dense_tilt = 0.6; p.dense_tau_ms = 3500; p.dense_tau_hf = 0.6;
-                p.dense_seed = 23; p.bloom_ms = 350.0; p.dense_jitter = 0.7; p.dense_level = 0.8; p.f_ref = 110.0; p.modes[0] = { 1.0, 1.0, 3500.0 }; p.modes[1] = { 1.52, 0.7, 3000.0 }; p.modes[2] = { 2.24, 0.55, 2500.0 }; p.modes[3] = { 2.76, 0.5, 2200.0 }; p.modes[4] = { 3.61, 0.35, 1800.0 };
-                p.pitch_wobble_cents = 6.0; p.click_db = -22.0; p.click_hz = 700.0; p.click_ms = 8.0; recipe.stereo_width = 0.4; p.level = 0.09;
+                p.dense_n = 70; p.dense_lo_hz = 150; p.dense_hi_hz = 7000; p.dense_seed = 23; p.dense_jitter = 1.0; p.f_ref = 110.0; p.modes[0] = { 1.0, 1.0, 3500.0 }; p.modes[1] = { 1.52, 0.7, 3000.0 }; p.modes[2] = { 2.24, 0.55, 2500.0 }; p.modes[3] = { 2.76, 0.5, 2200.0 }; p.modes[4] = { 3.61, 0.35, 1800.0 };
+                p.pitch_wobble_cents = 6.0; p.click_db = -22.0; p.click_hz = 700.0; p.click_ms = 8.0; recipe.stereo_width = 0.4; p.level = 0.0909;
+                p.wash_db = 0.0; p.wash_tone_db = 0.0; p.wash_rise_ms = 300.0;
+                p.wash[0] = { -53.7, 7.0, -42.0, 900.0 }; p.wash[1] = { -60.0, 7.2, -42.0, 900.0 }; p.wash[2] = { -60.0, 4.2, -30.9, 1638.0 }; p.wash[3] = { -60.0, 2.8, -26.0, 1474.0 }; p.wash[4] = { -60.0, 2.0, -20.6, 1032.0 }; p.wash[5] = { -60.0, 2.0, -14.4, 900.0 }; p.wash[6] = { -60.0, 2.0, -4.6, 900.0 }; p.wash[7] = { -60.0, 2.0, -4.6, 900.0 }; p.wash[8] = { -60.0, 2.0, -4.6, 900.0 };
             }
         };
 
@@ -212,8 +245,11 @@ namespace wauvio {
         public:
             BrakeDrum() : PercussionModelInstrument("Brake Drum") {
                 auto& p = recipe.perc;
-                p.click_db = -12.0; p.click_hz = 5000.0; p.click_ms = 2.0; p.mode_vel = 0.4; p.cutoff_vel_gain = 0.5; p.f_ref = 1200.0; p.modes[0] = { 1.0, 1.0, 900.0 }; p.modes[1] = { 2.32, 0.7, 600.0 }; p.modes[2] = { 4.15, 0.5, 400.0 }; p.modes[3] = { 6.2, 0.3, 250.0 };
-                p.cutoff_hz = 9000.0; p.level = 0.09;
+                p.mode_vel = 0.4; p.cutoff_vel_gain = 0.5; p.f_ref = 1200.0; p.modes[0] = { 1.0, 1.0, 450.0 }; p.modes[1] = { 2.32, 0.7, 300.0 }; p.modes[2] = { 4.15, 0.5, 200.0 }; p.modes[3] = { 6.2, 0.3, 125.0 };
+                p.cutoff_hz = 16000.0;
+                p.wash_db = 0.0;
+                p.wash[0] = { -15.1, 21.8, -60.0, 200.0 }; p.wash[1] = { -14.0, 3.9, -55.4, 200.0 }; p.wash[2] = { -14.3, 12.4, -56.0, 207.0 }; p.wash[3] = { -21.0, 36.8, -60.0, 200.0 }; p.wash[4] = { -27.5, 27.1, -60.0, 209.0 }; p.wash[5] = { -14.6, 37.9, -35.5, 200.0 }; p.wash[6] = { -7.1, 12.5, -28.4, 200.0 }; p.wash[7] = { -4.2, 4.3, -32.5, 163.0 }; p.wash[8] = { -3.8, 5.1, -21.9, 200.0 };
+                recipe.stereo_width = 0.15; p.level = 0.0798;
             }
         };
 
@@ -221,8 +257,11 @@ namespace wauvio {
         public:
             Anvil() : PercussionModelInstrument("Anvil") {
                 auto& p = recipe.perc;
-                p.click_db = -6.0; p.click_hz = 6000.0; p.click_ms = 2.0; p.mode_vel = 0.4; p.cutoff_vel_gain = 0.5; p.f_ref = 1800.0; p.modes[0] = { 1.0, 1.0, 550.0 }; p.modes[1] = { 2.4, 0.8, 380.0 }; p.modes[2] = { 4.1, 0.5, 260.0 }; p.modes[3] = { 6.4, 0.3, 160.0 }; p.modes[4] = { 8.9, 0.2, 100.0 };
-                p.cutoff_hz = 10000.0; p.level = 0.09;
+                p.mode_vel = 0.4; p.cutoff_vel_gain = 0.5; p.f_ref = 1800.0; p.modes[0] = { 1.0, 1.0, 385.0 }; p.modes[1] = { 2.4, 0.8, 266.0 }; p.modes[2] = { 4.1, 0.5, 182.0 }; p.modes[3] = { 6.4, 0.3, 112.0 }; p.modes[4] = { 8.9, 0.2, 70.0 };
+                p.cutoff_hz = 16000.0;
+                p.wash_db = 0.0;
+                p.wash[0] = { -15.1, 21.8, -60.0, 200.0 }; p.wash[1] = { -14.3, 9.3, -58.6, 200.0 }; p.wash[2] = { -14.2, 9.9, -55.8, 205.0 }; p.wash[3] = { -19.0, 29.5, -60.0, 202.0 }; p.wash[4] = { -25.6, 30.0, -60.0, 206.0 }; p.wash[5] = { -18.5, 34.6, -44.6, 203.0 }; p.wash[6] = { -9.3, 20.1, -30.5, 200.0 }; p.wash[7] = { -5.1, 6.8, -31.3, 174.0 }; p.wash[8] = { -3.9, 4.9, -25.1, 189.0 };
+                recipe.stereo_width = 0.15; p.level = 0.0806;
             }
         };
 
@@ -249,8 +288,11 @@ namespace wauvio {
         public:
             TempleBlocks() : PercussionModelInstrument("Temple Blocks") {
                 auto& p = recipe.perc;
-                p.click_db = -18.0; p.click_hz = 3500.0; p.click_ms = 1.5; p.mode_vel = 0.4; p.cutoff_vel_gain = 0.5; p.f_ref = 1100.0; p.modes[0] = { 1.0, 1.0, 110.0 }; p.modes[1] = { 2.2, 0.45, 70.0 }; p.modes[2] = { 3.8, 0.2, 45.0 };
-                p.cutoff_hz = 6000.0; p.level = 0.09;
+                p.mode_vel = 0.4; p.cutoff_vel_gain = 0.5; p.f_ref = 1100.0; p.modes[0] = { 1.0, 1.0, 66.0 }; p.modes[1] = { 2.2, 0.357, 42.0 }; p.modes[2] = { 3.8, 0.159, 27.0 };
+                p.cutoff_hz = 16000.0;
+                p.wash_db = 0.0;
+                p.wash[0] = { -18.0, 6.8, -60.0, 50.0 }; p.wash[1] = { -18.9, 6.9, -60.0, 50.0 }; p.wash[2] = { -15.5, 6.9, -45.8, 64.0 }; p.wash[3] = { -6.6, 8.6, -35.5, 132.0 }; p.wash[4] = { 0.1, 9.1, -47.7, 137.0 }; p.wash[5] = { 2.8, 2.3, -43.0, 47.0 }; p.wash[6] = { -2.9, 2.1, -30.4, 54.0 }; p.wash[7] = { -16.5, 2.7, -49.0, 50.0 }; p.wash[8] = { -24.5, 3.7, -58.6, 50.0 };
+                recipe.stereo_width = 0.15; p.level = 0.088;
             }
         };
 
@@ -258,8 +300,11 @@ namespace wauvio {
         public:
             Woodblock() : PercussionModelInstrument("Woodblock") {
                 auto& p = recipe.perc;
-                p.click_db = -16.0; p.click_hz = 4000.0; p.click_ms = 1.5; p.mode_vel = 0.4; p.cutoff_vel_gain = 0.5; p.f_ref = 1400.0; p.modes[0] = { 1.0, 1.0, 60.0 }; p.modes[1] = { 2.3, 0.4, 40.0 }; p.modes[2] = { 3.9, 0.2, 25.0 };
-                p.cutoff_hz = 6500.0; p.level = 0.0775;
+                p.f_ref = 850.0; p.mode_vel = 0.4;
+                p.modes[0] = { 1.0, 1.6, 13.0 }; p.modes[1] = { 0.95, 1.061, 26.0 }; p.modes[2] = { 2.2, 0.089, 45.0 }; p.modes[3] = { 4.85, 0.029, 18.0 };
+                p.wash_db = 0.0;
+                p.wash[0] = { -13.5, 7.1, -60.0, 50.0 }; p.wash[1] = { -14.7, 6.3, -60.0, 50.0 }; p.wash[2] = { -15.2, 7.9, -55.3, 50.0 }; p.wash[3] = { -5.8, 5.3, -31.4, 84.0 }; p.wash[4] = { 2.2, 13.5, -41.7, 202.0 }; p.wash[5] = { 7.0, 2.4, -56.8, 40.0 }; p.wash[6] = { 6.5, 2.2, -22.2, 57.0 }; p.wash[7] = { -7.1, 2.0, -42.5, 50.0 }; p.wash[8] = { -20.5, 3.7, -58.6, 50.0 };
+                recipe.stereo_width = 0.12; p.level = 0.0646;
             }
         };
 
@@ -267,8 +312,11 @@ namespace wauvio {
         public:
             Castanets() : PercussionModelInstrument("Castanets") {
                 auto& p = recipe.perc;
-                p.click_db = -6.0; p.click_hz = 4500.0; p.click_ms = 2.0; p.mode_vel = 0.4; p.cutoff_vel_gain = 0.5; p.f_ref = 2200.0; p.modes[0] = { 1.0, 1.0, 30.0 }; p.modes[1] = { 2.1, 0.5, 20.0 }; p.modes[2] = { 3.4, 0.3, 12.0 };
-                p.click_double_ms = 9.0; p.cutoff_hz = 8000.0; p.level = 0.0715;
+                p.f_ref = 1800.0; p.mode_vel = 0.4;
+                p.modes[0] = { 1.0, 1.6, 10.0 }; p.modes[1] = { 0.84, 0.737, 10.0 }; p.modes[2] = { 1.03, 1.398, 8.0 }; p.modes[3] = { 1.1, 0.025, 8.0 }; p.modes[4] = { 1.31, 0.026, 8.0 };
+                p.wash_db = 0.0;
+                p.wash[0] = { -0.2, 3.6, -60.0, 50.0 }; p.wash[1] = { -10.9, 2.0, -60.0, 50.0 }; p.wash[2] = { -21.1, 4.5, -60.0, 50.0 }; p.wash[3] = { -27.5, 7.1, -60.0, 50.0 }; p.wash[4] = { -20.3, 5.8, -60.0, 50.0 }; p.wash[5] = { -1.3, 10.5, -60.0, 50.0 }; p.wash[6] = { -3.5, 12.6, -60.0, 50.0 }; p.wash[7] = { -6.4, 13.6, -60.0, 41.0 }; p.wash[8] = { -21.3, 3.3, -57.4, 40.0 };
+                recipe.stereo_width = 0.12; p.level = 0.0683;
             }
         };
 
@@ -326,10 +374,12 @@ namespace wauvio {
         public:
             Tambourine() : PercussionModelInstrument("Tambourine") {
                 auto& p = recipe.perc;
-                p.grain_n = 22; p.grain_span_ms = 120; p.grain_shape = 1; p.grain_ms = 10.0; p.grain_hz = 7000.0; p.grain_q = 0.7; p.grain_db = -8.0;
-                p.grain_ring_hz = 4500.0; p.grain_ring_hz2 = 9000.0; p.grain_ring_rand = 1.0; p.grain_ring_db = -10.0; p.grain_ring_tau_ms = 160.0;
-                p.f_ref = 300.0; p.modes[0] = { 1.0, 1.0, 60.0 }; p.modes[1] = { 1.6, 0.6, 40.0 };
-                p.click_db = -14.0; p.click_hz = 5000.0; p.level = 0.09;
+                p.f_ref = 300.0;
+                p.modes[0] = { 1.0, 1.0, 60.0 }; p.modes[1] = { 1.6, 0.6, 40.0 };
+                p.grain_n = 22; p.grain_span_ms = 63.9; p.grain_shape = 1; p.grain_ms = 9.7; p.grain_hz = 10500.0; p.grain_q = 1.4; p.grain_db = -5.3; p.grain_ring_hz = 4500.0; p.grain_ring_hz2 = 9000.0; p.grain_ring_rand = 1.0; p.grain_ring_db = -5.2; p.grain_ring_tau_ms = 53.2;
+                p.wash_db = 0.0;
+                p.wash[0] = { -25.4, 9.7, -60.0, 400.0 }; p.wash[1] = { -28.1, 10.5, -60.0, 50.0 }; p.wash[2] = { -31.3, 15.7, -60.0, 66.0 }; p.wash[3] = { -33.6, 12.8, -60.0, 281.0 }; p.wash[4] = { -34.1, 9.5, -60.0, 400.0 }; p.wash[5] = { -25.0, 8.2, -36.0, 400.0 }; p.wash[6] = { -16.0, 24.0, -26.4, 290.0 }; p.wash[7] = { -10.0, 120.0, -18.0, 161.0 }; p.wash[8] = { -10.0, 120.0, -18.0, 88.0 };
+                recipe.stereo_width = 0.15; p.level = 0.0752;
             }
         };
 
@@ -337,8 +387,10 @@ namespace wauvio {
         public:
             Shaker() : PercussionModelInstrument("Shaker") {
                 auto& p = recipe.perc;
-                p.grain_n = 36; p.grain_span_ms = 100; p.grain_shape = 2; p.grain_ms = 7.0; p.grain_hz = 7000.0; p.grain_q = 0.6; p.grain_db = -2.0;
-                p.f_ref = 200.0; p.level = 0.0715;
+                p.grain_n = 36; p.grain_span_ms = 135.0; p.grain_shape = 2; p.grain_ms = 11.3; p.grain_hz = 10500.0; p.grain_q = 1.4; p.grain_db = -2.0;
+                p.wash_db = 0.0;
+                p.wash[0] = { -59.8, 2.0, -60.0, 40.0 }; p.wash[1] = { -60.0, 2.0, -60.0, 40.0 }; p.wash[2] = { -60.0, 2.0, -60.0, 61.0 }; p.wash[3] = { -60.0, 2.0, -60.0, 108.0 }; p.wash[4] = { -60.0, 3.0, -60.0, 290.0 }; p.wash[5] = { -60.0, 14.0, -38.9, 400.0 }; p.wash[6] = { -60.0, 60.0, -32.8, 157.0 }; p.wash[7] = { -60.0, 12.9, -18.0, 214.0 }; p.wash[8] = { -60.0, 2.0, -19.2, 400.0 };
+                recipe.stereo_width = 0.12; p.level = 0.0688;
             }
         };
 
@@ -346,8 +398,10 @@ namespace wauvio {
         public:
             Maracas() : PercussionModelInstrument("Maracas") {
                 auto& p = recipe.perc;
-                p.grain_n = 28; p.grain_span_ms = 80; p.grain_shape = 2; p.grain_ms = 6.0; p.grain_hz = 6000.0; p.grain_q = 0.6; p.grain_db = -2.0;
-                p.f_ref = 200.0; p.level = 0.0715;
+                p.grain_n = 28; p.grain_span_ms = 59.3; p.grain_shape = 2; p.grain_ms = 11.3; p.grain_hz = 10500.0; p.grain_q = 1.4; p.grain_db = -2.0;
+                p.wash_db = 0.0;
+                p.wash[0] = { -32.2, 58.2, -60.0, 52.0 }; p.wash[1] = { -42.5, 70.0, -60.0, 50.0 }; p.wash[2] = { -51.6, 34.6, -60.0, 50.0 }; p.wash[3] = { -43.7, 120.0, -60.0, 50.0 }; p.wash[4] = { -38.9, 120.0, -60.0, 50.0 }; p.wash[5] = { -39.4, 120.0, -60.0, 50.0 }; p.wash[6] = { -28.2, 61.5, -60.0, 50.0 }; p.wash[7] = { -20.4, 46.0, -60.0, 50.0 }; p.wash[8] = { -10.0, 38.8, -60.0, 50.0 };
+                recipe.stereo_width = 0.12; p.level = 0.0681;
             }
         };
 
@@ -355,8 +409,11 @@ namespace wauvio {
         public:
             Cowbell() : PercussionModelInstrument("Cowbell") {
                 auto& p = recipe.perc;
-                p.click_db = -14.0; p.click_hz = 2500.0; p.click_ms = 2.0; p.mode_vel = 0.4; p.cutoff_vel_gain = 0.5; p.f_ref = 560.0; p.modes[0] = { 1.0, 1.0, 220.0 }; p.modes[1] = { 1.51, 0.8, 120.0 }; p.modes[2] = { 2.6, 0.3, 60.0 }; p.modes[3] = { 3.9, 0.15, 40.0 };
-                p.cutoff_hz = 6000.0; p.level = 0.09;
+                p.f_ref = 540.0; p.mode_vel = 0.4;
+                p.modes[0] = { 1.0, 0.569, 30.0 }; p.modes[1] = { 0.91, 1.6, 45.0 }; p.modes[2] = { 2.1, 0.104, 76.0 }; p.modes[3] = { 2.5, 0.08, 27.0 }; p.modes[4] = { 4.2, 0.134, 45.0 };
+                p.wash_db = 0.0;
+                p.wash[0] = { -15.1, 21.8, -60.0, 50.0 }; p.wash[1] = { -14.0, 3.9, -60.0, 50.0 }; p.wash[2] = { -14.3, 12.4, -60.0, 52.0 }; p.wash[3] = { -21.0, 36.8, -60.0, 50.0 }; p.wash[4] = { -27.5, 27.1, -60.0, 52.0 }; p.wash[5] = { -14.6, 37.9, -41.5, 50.0 }; p.wash[6] = { -7.1, 12.5, -34.4, 50.0 }; p.wash[7] = { -4.2, 4.3, -38.5, 41.0 }; p.wash[8] = { -3.8, 5.1, -27.9, 50.0 };
+                recipe.stereo_width = 0.12; p.level = 0.0828;
             }
         };
 
@@ -364,8 +421,11 @@ namespace wauvio {
         public:
             Triangle() : PercussionModelInstrument("Triangle") {
                 auto& p = recipe.perc;
-                p.click_db = -16.0; p.click_hz = 8000.0; p.click_ms = 1.0; p.mode_vel = 0.4; p.cutoff_vel_gain = 0.5; p.f_ref = 2600.0; p.modes[0] = { 1.0, 1.0, 1800.0 }; p.modes[1] = { 1.005, 0.9, 1700.0 }; p.modes[2] = { 2.73, 0.7, 1300.0 }; p.modes[3] = { 2.74, 0.6, 1200.0 }; p.modes[4] = { 5.35, 0.5, 900.0 }; p.modes[5] = { 8.8, 0.4, 600.0 }; p.modes[6] = { 13.1, 0.25, 400.0 }; p.modes[7] = { 18.4, 0.15, 250.0 };
-                p.cutoff_hz = 14000.0; p.level = 0.09;
+                p.f_ref = 2165.0; p.mode_vel = 0.4;
+                p.modes[0] = { 1.0, 0.01, 1000.0 }; p.modes[1] = { 1.003, 0.107, 417.0 }; p.modes[2] = { 1.82, 0.013, 800.0 }; p.modes[3] = { 2.04, 0.064, 604.0 }; p.modes[4] = { 2.2, 0.01, 1200.0 }; p.modes[5] = { 2.75, 0.068, 355.0 }; p.modes[6] = { 3.63, 0.066, 217.0 }; p.modes[7] = { 4.86, 0.955, 145.0 }; p.modes[8] = { 5.18, 0.019, 209.0 }; p.modes[9] = { 7.17, 0.088, 150.0 };
+                p.wash_db = 0.0;
+                p.wash[0] = { -60.0, 2.0, -60.0, 50.0 }; p.wash[1] = { -60.0, 3.0, -60.0, 50.0 }; p.wash[2] = { -60.0, 3.8, -60.0, 50.0 }; p.wash[3] = { -56.9, 2.8, -60.0, 233.0 }; p.wash[4] = { -50.6, 2.0, -43.3, 1287.0 }; p.wash[5] = { -42.4, 4.5, -44.5, 238.0 }; p.wash[6] = { -33.8, 9.3, -43.5, 216.0 }; p.wash[7] = { -24.4, 6.7, -42.9, 40.0 }; p.wash[8] = { -16.3, 3.8, 1.6, 40.0 };
+                recipe.stereo_width = 0.2; p.level = 0.0564;
             }
         };
 
@@ -373,8 +433,10 @@ namespace wauvio {
         public:
             Cabasa() : PercussionModelInstrument("Cabasa") {
                 auto& p = recipe.perc;
-                p.grain_n = 70; p.grain_span_ms = 150; p.grain_shape = 2; p.grain_ms = 4.0; p.grain_hz = 6500.0; p.grain_q = 0.5; p.grain_db = -2.0;
-                p.f_ref = 200.0; p.level = 0.074;
+                p.grain_n = 70; p.grain_span_ms = 57.4; p.grain_shape = 2; p.grain_ms = 10.5; p.grain_hz = 10500.0; p.grain_q = 1.4; p.grain_db = -6.8;
+                p.wash_db = 0.0;
+                p.wash[0] = { -25.3, 7.6, -33.9, 80.0 }; p.wash[1] = { -28.9, 18.0, -60.0, 50.0 }; p.wash[2] = { -40.5, 30.2, -60.0, 50.0 }; p.wash[3] = { -47.0, 43.9, -60.0, 50.0 }; p.wash[4] = { -36.2, 43.4, -60.0, 50.0 }; p.wash[5] = { -27.5, 35.6, -60.0, 50.0 }; p.wash[6] = { -18.4, 40.1, -60.0, 50.0 }; p.wash[7] = { -16.4, 28.3, -60.0, 50.0 }; p.wash[8] = { -21.2, 69.0, -60.0, 50.0 };
+                recipe.stereo_width = 0.12; p.level = 0.0714;
             }
         };
 
@@ -382,8 +444,11 @@ namespace wauvio {
         public:
             Guiro() : PercussionModelInstrument("Guiro") {
                 auto& p = recipe.perc;
-                p.grain_n = 16; p.grain_span_ms = 300; p.grain_shape = 3; p.grain_ms = 4.0; p.grain_hz = 2500.0; p.grain_q = 1.5; p.grain_db = -2.0;
-                p.f_ref = 200.0; p.res[0] = { 1700.0, 5.0, 2.0 }; p.level = 0.0715;
+                p.grain_n = 16; p.grain_span_ms = 300.0; p.grain_shape = 3; p.grain_ms = 5.9; p.grain_hz = 2500.0; p.grain_q = 6.9; p.grain_db = -6.8;
+                p.res[0] = { 1700.0, 5.0, 2.0 };
+                p.wash_db = 0.0;
+                p.wash[0] = { -44.1, 76.1, -49.6, 185.0 }; p.wash[1] = { -33.5, 25.3, -49.6, 323.0 }; p.wash[2] = { -27.0, 20.8, -49.4, 3247.0 }; p.wash[3] = { -19.8, 7.7, -46.7, 179.0 }; p.wash[4] = { -8.6, 3.0, -29.9, 268.0 }; p.wash[5] = { 10.7, 17.6, -28.1, 243.0 }; p.wash[6] = { 8.7, 21.3, -20.1, 198.0 }; p.wash[7] = { -2.4, 13.3, -36.3, 311.0 }; p.wash[8] = { -13.8, 7.5, -53.2, 452.0 };
+                recipe.stereo_width = 0.12; p.level = 0.0541;
             }
         };
 

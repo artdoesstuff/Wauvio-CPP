@@ -90,6 +90,49 @@ namespace {
         }
     }
 
+    /// How much a hit lingers: loudness from 0.25 to 0.4 s against the first 50 ms.
+    double boom(const music::Instrument& drum) {
+        const Buffer b = drum.render_note(Note(36, 0.4), sr).L;
+        return level(b, 0.25, 0.4) / level(b, 0.0, 0.05);
+    }
+
+    void acoustic_drums_are_not_drum_machines() {
+        using namespace instruments;
+        const auto washed = [](const music::DrumKit& kit, int note) {
+            return std::dynamic_pointer_cast<music::ModeledInstrument>(kit.get(note))->recipe.perc.wash_db > -90.0;
+        };
+        for (int note : { 36, 38, 42, 46, 49, 51 }) {
+            CHECK(washed(JazzKit(), note));
+            CHECK(washed(RockKit(), note));
+            CHECK(washed(StudioKit(), note));
+            CHECK(!washed(Kit909(), note));
+            CHECK(!washed(VintageKit(), note));
+        }
+        for (int note : { 36, 38, 42, 46 }) {
+            CHECK(!washed(Kit808(), note));
+            CHECK(!washed(TrapKit(), note));
+            CHECK(!washed(ElectronicKit(), note));
+            CHECK(!washed(LoFiKit(), note));
+        }
+        CHECK(boom(Kick()) < 0.5 * boom(*machine::kick()));
+
+        // a crash is loud at once, instead of swelling up
+        const Buffer crash = play("CrashCymbal", Note(60, 0.4)).L;
+        CHECK(level(crash, 0.0, 0.03) > 0.6 * peak(crash));
+    }
+
+    void paired_drums_are_high_and_low() {
+        const instruments::LatinKit latin; const instruments::RockKit rock;
+        const auto pitch = [](const music::DrumKit& kit, int note) {
+            return std::dynamic_pointer_cast<music::ModeledInstrument>(kit.get(note))->recipe.perc.f_ref;
+        };
+        CHECK(pitch(latin, 60) > pitch(latin, 61));   // bongos
+        CHECK(pitch(latin, 63) > pitch(latin, 64));   // congas
+        CHECK(pitch(latin, 65) > pitch(latin, 66));   // timbales
+        CHECK(pitch(latin, 67) > pitch(latin, 68));   // agogos
+        CHECK(pitch(rock, 47) > pitch(rock, 45) && pitch(rock, 45) > pitch(rock, 43) && pitch(rock, 43) > pitch(rock, 41));   // toms
+    }
+
     void every_instrument_sounds() {
         auto& registry = instruments::ensure_builtin_instruments_registered();
         std::vector<std::string> names;
@@ -124,6 +167,8 @@ int main() {
     blown_notes_reach_their_written_end();
     chords_keep_their_tails();
     world_instruments_play_in_tune();
+    acoustic_drums_are_not_drum_machines();
+    paired_drums_are_high_and_low();
     every_instrument_sounds();
     return finish();
 }

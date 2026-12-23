@@ -193,6 +193,12 @@ namespace wauvio {
                 double click_db = -100.0, click_ms = 1.5, click_hz = 4000.0, click_double_ms = 0.0, rim_click_gain = 2.5, rim_level = 1.5;
                 Wind::Res res[4]; double cutoff_hz = 16000.0, cutoff_order = 1.5, cutoff_vel_gain = 0.0, mode_vel = 0.3;
                 double vel_sens = 1.0, level = 0.09;
+                // Wash: the broadband part of a real drum (wires, the shimmer of a cymbal, shell and room), one entry per octave from 63 Hz to 16 kHz.
+                // db/tau_ms is the hit itself, tail_db/tail_ms what lingers after it; levels are relative to a mode of level 1.
+                struct Wash { double db = -100.0, tau_ms = 30.0, tail_db = -100.0, tail_ms = 200.0; };
+                Wash wash[9]; double wash_db = -100.0;                               // wash_db: overall level; -100 = no wash
+                double wash_attack_ms = 0.3, wash_rise_ms = 0.0, wash_vel = 0.15;    // rise: the tail builds up after the hit (crash); vel: hard hits are brighter
+                double wash_tone_db = -100.0;                                        // dense modes follow the wash curve at this level instead of dense_tilt/tau
             } perc;
 
             // Vocal model: glottal harmonic source through an all-pole formant tract (vowel table x vocal-tract scale), singer's formant, F1 tuning,
@@ -1270,7 +1276,31 @@ namespace wauvio {
                     modes.push_back({ m.ratio, shape(f, A), std::max(0.002, tau), 0.0 });
                 }
                 const int n_explicit = static_cast<int>(modes.size());
-                if (p.dense_n > 0) {
+                const bool washed = p.wash_db > -90.0;
+                // wash curve at frequency f, straight lines between the octaves
+                auto wash_at = [&](double f) {
+                    const double x = std::max(0.0, std::min(7.999, std::log2(f / 62.5))); const int i = static_cast<int>(x); const double u = x - i;
+                    const auto& a = p.wash[i]; const auto& b = p.wash[i + 1];
+                    TimbreRecipe::Perc::Wash w;
+                    w.db = a.db + (b.db - a.db) * u + p.wash_db; w.tail_db = a.tail_db + (b.tail_db - a.tail_db) * u + p.wash_db;
+                    w.tau_ms = std::max(0.5, a.tau_ms * std::pow(b.tau_ms / a.tau_ms, u)); w.tail_ms = std::max(0.5, a.tail_ms * std::pow(b.tail_ms / a.tail_ms, u));
+                    const double hit = 20.0 * p.wash_vel * std::log2(std::max(125.0, f) / 1000.0) * std::log10(vrel * take.bright);
+                    w.db += hit; w.tail_db += hit;
+                    if (rim) { const double edge = std::max(0.0, std::min(8.0, 3.0 * std::log2(f / 500.0))); w.db += edge; w.tail_db += 0.5 * edge; }   // stick on the hoop: more crack
+                    return w;
+                };
+                if (washed && p.wash_tone_db > -90.0 && p.dense_n > 0) {
+                    Lcg g(static_cast<uint32_t>(p.dense_seed + 17));
+                    const double lo = std::log2(std::max(50.0, p.dense_lo_hz)), hi = std::log2(std::max(100.0, p.dense_hi_hz)), per_octave = p.dense_n / std::max(0.1, hi - lo);
+                    for (int i = 0; i < p.dense_n; ++i) {
+                        const double f = std::exp2(lo + (hi - lo) * std::max(0.0, std::min(1.0, (i + 0.5 + p.dense_jitter * (g.next() - 0.5)) / p.dense_n)));
+                        const double spread = 0.3 + 1.4 * g.next(), life = 0.7 + 0.8 * g.next();
+                        if (f > 0.45 * sr) continue;
+                        const auto w = wash_at(f);
+                        modes.push_back({ f / std::max(1.0, f_ref), shape(f, std::pow(10.0, (w.tail_db + p.wash_tone_db) / 20.0) * spread * std::sqrt(2.0 / per_octave)),
+                                          std::max(0.004, w.tail_ms * 0.001 * life), 0.0 });
+                    }
+                } else if (p.dense_n > 0) {
                     Lcg g(static_cast<uint32_t>(p.dense_seed + 17));
                     const double dlo = std::max(50.0, p.dense_lo_hz);
                     const double llo = std::log(dlo), lhi = std::log(std::max(dlo * 1.1, p.dense_hi_hz));
@@ -1292,11 +1322,13 @@ namespace wauvio {
                 double slowest = 0.0;
                 for (const auto& m : modes) slowest = std::max(slowest, m.delay + 7.0 * m.tau);
                 for (const auto& nb : p.noise) if (nb.hz > 0.0 && nb.db > -90.0) slowest = std::max(slowest, (nb.rise_ms + 7.0 * nb.tau_ms) * 0.001);
+                auto fades = [&](double db, double tau_ms) { return 0.001 * tau_ms * std::max(0.0, std::min(7.0, (db + p.wash_db + 65.0) / 8.686)); };   // until it is 65 dB down
+                if (washed) for (const auto& w : p.wash) slowest = std::max({ slowest, fades(w.db, w.tau_ms), fades(w.tail_db, w.tail_ms) });
                 if (p.grain_n > 0) slowest = std::max(slowest, (p.grain_span_ms + std::max(4.0 * p.grain_ms, p.grain_ring_hz > 0.0 ? 7.0 * p.grain_ring_tau_ms : 0.0)) * 0.001);
                 const detail_nuance::Tail tail(r.nuance, duration, 1.0, std::max(0.0, slowest - duration));
                 const size_t n = static_cast<size_t>((duration + tail.length) * sample_rate);
                 if (n == 0) return StereoBuffer();
-                const bool two = (p.dense_n > 0 && r.stereo_width > 0.25);
+                const bool two = (p.dense_n > 0 && r.stereo_width > 0.25) || (washed && r.stereo_width > 0.0);
                 const int nch = two ? 2 : 1;
 
                 // ---- event trains: grains (shakers, jingles, scrapers, chimes) ----------------------------------------------
@@ -1324,6 +1356,7 @@ namespace wauvio {
                     }
                 }
 
+                const double gone = washed ? 1e-3 : 1e-6;   // the wash covers a tone long before it is silent
                 double loudest = 0.0; for (const auto& m : modes) loudest = std::max(loudest, m.A);
                 const uint32_t seed0 = static_cast<uint32_t>(note.midi_note * 2131u + 5u) ^ take.seed;
                 auto synth = [&](int ch) -> std::vector<double> {
@@ -1349,7 +1382,7 @@ namespace wauvio {
                                     if (!primed) cur[k] = env;
                                     del[k] = (env - cur[k]) / BLK;
                                 }
-                                if (t > duration) live.erase(std::remove_if(live.begin(), live.end(), [&](int k) { return modes[k].delay < t && std::fabs(cur[k]) < 1e-6 * loudest; }), live.end());
+                                if (washed || t > duration) live.erase(std::remove_if(live.begin(), live.end(), [&](int k) { return modes[k].delay < t && std::fabs(cur[k]) < gone * loudest; }), live.end());
                                 primed = true;
                             }
                             double v = 0.0;
@@ -1359,6 +1392,31 @@ namespace wauvio {
                             }
                             if ((i & 2047) == 0) for (int k = 0; k < K; ++k) { const double m = std::sqrt(xs[k] * xs[k] + ys[k] * ys[k]); if (m > 1e-12) { xs[k] /= m; ys[k] /= m; } }
                             out[i] = v;
+                        }
+                    }
+                    // wash: half-octave noise bands, each with its own level and fade
+                    if (washed) {
+                        wauvio::osc::NoiseGenerator ng(seed0 + 333u + 7919u * ch), shared(seed0 + 333u);
+                        const double own = ch == 0 ? 0.0 : std::min(1.0, 2.0 * r.stereo_width), same = std::sqrt(1.0 - own * own);   // the room arrives a little differently at each ear
+                        std::vector<float> noise(n);
+                        for (size_t i = 0; i < n; ++i) { const double a = shared.tick_white(), b = ch == 0 ? a : ng.tick_white(); noise[i] = static_cast<float>(a * same + b * own); }
+                        const double att = std::max(0.00005, p.wash_attack_ms * 0.001), rise = p.wash_rise_ms * 0.001;
+                        for (double f = 62.5; f < std::min(18000.0, 0.42 * sr); f *= std::sqrt(2.0)) {
+                            const auto w = wash_at(f); double env[2] = { std::pow(10.0, w.db / 20.0), std::pow(10.0, w.tail_db / 20.0) };
+                            const double gain = shape(f, 1.0);
+                            const double quiet = 4e-4;
+                            if (gain * std::max(env[0], env[1]) < quiet) continue;
+                            // two band-passes in a row; the constant brings white noise in the band to rms 1
+                            Biquad a = Biquad::bandpass(f, 2.0, sr), b = a; const double cal = gain * std::sqrt(0.5 * sr / f) * 2.0;
+                            const double fall0 = std::exp(-1.0 / (w.tau_ms * 0.001 * sr)), fall1 = std::exp(-1.0 / (w.tail_ms * 0.001 * sr));
+                            double e0 = env[0] * cal, e1 = env[1] * cal;
+                            for (size_t i = 0; i < n; ++i) {
+                                const double t = static_cast<double>(i) / sr;
+                                const double open = p.roll ? (1.0 - std::exp(-t / 0.25)) * (1.0 + 0.25 * std::sin(TWO_PI * 14.0 * t)) : std::min(1.0, t / att);
+                                out[i] += b.tick(a.tick(noise[i])) * open * (e0 + (rise > 0.0 ? e1 * smooth01(t / rise) : e1));
+                                e0 *= fall0; e1 *= fall1;
+                                if ((i & 255) == 255 && e0 + e1 < quiet * cal) break;
+                            }
                         }
                     }
                     // noise bands (snare wires, brush, friction, rumble)
@@ -1415,7 +1473,12 @@ namespace wauvio {
                 // loudness: two-pass. Measure the first 1.5 s (what the audit uses), then scale to `level` so decay shape and mode count do not move C4 level.
                 const size_t nm = std::min({ n, static_cast<size_t>(duration * sr), static_cast<size_t>(1.5 * sr) }); double ss = 0.0;
                 for (size_t i = 0; i < nm; ++i) ss += chans[0][i] * chans[0][i];
-                const double rms = std::sqrt(std::max(1e-18, ss / std::max<size_t>(1, nm)));
+                double rms = std::sqrt(std::max(1e-18, ss / std::max<size_t>(1, nm)));
+                if (washed) {                                                        // loudness of the hit itself, whatever length the note is written with
+                    const size_t hit = static_cast<size_t>(0.4 * sr); ss = 0.0;
+                    for (size_t i = 0; i < std::min(n, hit); ++i) ss += chans[0][i] * chans[0][i];
+                    rms = std::sqrt(std::max(1e-18, ss / static_cast<double>(hit)));
+                }
                 const double scale = p.level * std::pow(vrel, p.vel_sens) / rms * r.gain * take.gain * (rim ? p.rim_level : 1.0);
 
                 StereoBuffer out; out.L.resize(n); out.R.resize(n);
