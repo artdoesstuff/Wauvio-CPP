@@ -1,0 +1,9 @@
+name "Alarm Clock Ring"
+id alarm_ring
+emoji ⏰
+category machines
+behavior sustained
+description "An alarm clock going off."
+tags emoji, machines
+extends alarm_clock
+param duration 1.5

@@ -157,6 +157,8 @@ namespace wauvio {
                 Singer& coart_bursts(float amount = 0.65f)     { style_.coart_bursts     = clamp01(amount); return *this; }
                 Singer& head_bloom(float amount = 0.65f)       { style_.head_bloom       = clamp01(amount); return *this; }
                 Singer& micro_prosody(float amount = 0.60f)    { style_.micro_prosody    = clamp01(amount); return *this; }
+                // V3.10: takes the buzz off held notes by turning part of the sound above ~2.5 kHz into breath noise (0 = off, the default).
+                Singer& noise_blend(float amount = 0.70f)       { style_.noise_blend      = clamp01(amount); return *this; }
                 Singer& phrasing_preset(const std::string& name, float amount = 1.f) {
                     apply_singer_phrasing_preset(style_, name, amount); return *this;
                 }

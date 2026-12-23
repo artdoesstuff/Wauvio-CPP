@@ -23,6 +23,7 @@
 #include <memory>
 #include <stdexcept>
 #include <string>
+#include <tuple>
 #include <unordered_map>
 #include <vector>
 
@@ -46,14 +47,7 @@ namespace wauvio {
                 return p;
             }
 
-            inline double apply_swing_beat(double beat, double swing) noexcept {
-                if (swing <= 0.0) return beat;
-                const double pos = std::fmod(beat, 1.0);
-                if (pos > 0.35 && pos < 0.65) {
-                    return beat + swing * (1.0 / 6.0);
-                }
-                return beat;
-            }
+            using detail::apply_swing_beat;
 
             /// Knows the names listed in the parser's is_known_fx(); others are skipped.
             inline void append_fx_specs(wauvio::fx::Chain& chain, const std::vector<FxSpec>& specs, double score_bpm = 120.0) {
@@ -338,8 +332,10 @@ namespace wauvio {
                 const double sw = (tr.swing >= 0.0) ? tr.swing : sc.swing;
                 wauvio::seq::MasterBus bus(sr);
 
+                uint32_t take = 0;
                 for (const auto& ev : tr.events) {
                     if (ev.is_rest() || ev.duration_beats <= 0.0) continue;
+                    ++take;
                     const double b0        = apply_swing_beat(ev.start_beat, sw);
                     const double onset_sec = sc.beat_to_seconds(b0);
                     const double end_sec   = sc.beat_to_seconds(b0 + ev.duration_beats);
@@ -347,6 +343,7 @@ namespace wauvio {
 
                     if (ev.is_chord()) {
                         wauvio::music::Chord ch(ev.midi_notes, dur_sec, ev.dynamics, ev.articulation);
+                        ch.take = take;
                         StereoBuffer nb = inst->play_chord(ch, sr).audio;
                         if (ev.expression != 1.0) apply_gain(nb, static_cast<float>(ev.expression));
                         bus.schedule(std::move(nb), onset_sec, 1.0f);
@@ -357,6 +354,7 @@ namespace wauvio {
                             n.glide_from_midi = ev.glide_from_midi;
                             n.glide_time      = ev.glide_time_sec;
                         }
+                        n.take = take;
                         StereoBuffer nb = inst->play(n, sr).audio;
                         bus.schedule(std::move(nb), onset_sec, 1.0f);
                     }
@@ -383,14 +381,16 @@ namespace wauvio {
                 const double sw = (tr.swing >= 0.0) ? tr.swing : sc.swing;
                 wauvio::seq::MasterBus bus(sr);
 
+                uint32_t take = 0;
                 for (const auto& ev : tr.events) {
                     if (ev.is_rest() || ev.duration_beats <= 0.0) continue;
+                    ++take;
                     const double b0        = apply_swing_beat(ev.start_beat, sw);
                     const double onset_sec = sc.beat_to_seconds(b0);
                     const double end_sec   = sc.beat_to_seconds(b0 + ev.duration_beats);
                     const double hit_dur   = std::max(0.35, end_sec - onset_sec);
                     for (int m : ev.midi_notes) {
-                        StereoBuffer nb = kit->play(m, ev.dynamics, hit_dur, sr).audio;
+                        StereoBuffer nb = kit->play(m, ev.dynamics, hit_dur, sr, take).audio;
                         if (ev.expression != 1.0) apply_gain(nb, static_cast<float>(ev.expression));
                         bus.schedule(std::move(nb), onset_sec, 1.0f);
                     }
@@ -491,13 +491,86 @@ namespace wauvio {
 #endif
 
 #ifndef WAUVIO_SCORE_NO_SFX
+            inline StereoBuffer render_sfx_event(const SfxEvent& ev, const Score& sc, int sr);
+
+            /// Emojis sit a little under a voice: loud ones are turned down to the same loudness, clicks keep a lower peak.
+            inline void level_emoji(StereoBuffer& b, int sr) {
+                constexpr double kLoudness = -20.0;   // LUFS over the loudest 400 ms
+                constexpr double kPeak = 0.45;
+                float peak = 0.0f;
+                for (size_t i = 0; i < b.size(); ++i) peak = std::max({ peak, std::fabs(b.L[i]), std::fabs(b.R[i]) });
+                if (peak < 1e-6f) return;
+                StereoBuffer padded = b;                  // the meter needs at least 400 ms
+                const size_t least = b.size() + static_cast<size_t>(sr / 2);
+                padded.L.resize(least, 0.0f);
+                padded.R.resize(least, 0.0f);
+                const double lufs = wauvio::fx::measure_loudness(padded, sr).momentary_max_lufs;
+                apply_gain(b, static_cast<float>(std::min(std::pow(10.0, (kLoudness - lufs) / 20.0), kPeak / peak)));
+            }
+
+            inline StereoBuffer render_emoji(const SfxEvent& ev, const Score& sc, int sr) {
+                StereoBuffer out;
+                const auto rule = sc.emoji_rules.find(ev.preset);
+                if (rule != sc.emoji_rules.end() && !wauvio::emoji::starts_with_emoji(rule->second.preset)) {   // the score names its own sound
+                    if (rule->second.preset.empty()) return out;
+                    SfxEvent own = rule->second;
+                    if (ev.duration > 0.0) own.duration = ev.duration;
+                    own.pan = 0.0f;
+                    out = render_sfx_event(own, sc, sr);
+                } else {
+                    const std::string& emoji = rule != sc.emoji_rules.end() ? rule->second.preset : ev.preset;
+                    const wauvio::sfx::Preset* preset = wauvio::sfx::wsfx::find_emoji(emoji, wauvio::sfx::builtin_registry());
+                    if (!preset) throw ScoreError("wscore: emoji " + emoji + " has no sound");
+                    wauvio::sfx::Effect fx = wauvio::sfx::make(*preset);
+                    fx.tempo(std::clamp(sc.tempo, 20.0, 400.0));
+                    if (ev.seed != 1) fx.seed(ev.seed);
+                    const auto set = [&](const std::string& name, double v) {
+                        if (const auto* spec = preset->find_param(name)) fx.set(name, std::clamp(v, spec->min, spec->max));
+                    };
+                    if (rule != sc.emoji_rules.end()) {
+                        for (const auto& [k, v] : rule->second.params) set(k, v);
+                        if (rule->second.duration > 0.0) set("duration", rule->second.duration);
+                    }
+                    if (rule != sc.emoji_rules.end() && rule->second.seed != 1 && ev.seed == 1) fx.seed(rule->second.seed);
+                    for (const auto& [k, v] : ev.params) set(k, v);
+                    // Rain can fall for a whole bar, but a shutter click cannot be stretched.
+                    if (ev.duration > 0.0 && preset->behavior != wauvio::sfx::Behavior::OneShot) set("duration", ev.duration);
+                    wauvio::sfx::RenderSettings rs;
+                    rs.sample_rate = sr;
+                    out = fx.render(rs).to_stereo();
+                }
+                level_emoji(out, sr);
+                if (rule != sc.emoji_rules.end()) {
+                    apply_gain(out, rule->second.gain);
+                    apply_pan_inplace(out, rule->second.pan);
+                }
+                apply_pan_inplace(out, ev.pan);
+                out.provenance = static_cast<uint8_t>(out.provenance | PROVENANCE_USER);
+                out.sub_flags  = static_cast<uint8_t>(out.sub_flags | SUB_SFX);
+                return out;
+            }
+
             inline StereoBuffer render_sfx_event(const SfxEvent& ev, const Score& sc, int sr) {
+                if (wauvio::emoji::starts_with_emoji(ev.preset)) return render_emoji(ev, sc, sr);
                 const auto& builtin_reg = wauvio::sfx::builtin_registry();
                 const std::string resolved = resolve_relative_path(ev.preset, sc.base_dir);
                 if (wauvio::sfx::wsfx::is_wsfx_path(resolved)) {
                     wauvio::sfx::RenderSettings rs;
                     rs.sample_rate = sr;
-                    StereoBuffer out = wauvio::sfx::wsfx::render_file(resolved, rs, &builtin_reg, sc.tempo).to_stereo();
+                    StereoBuffer out;
+                    if (ev.duration > 0.0 || ev.seed != 1 || !ev.params.empty()) {
+                        wauvio::sfx::wsfx::WsfxPreset wp;
+                        std::string err;
+                        if (!wauvio::sfx::wsfx::load(resolved, wp, &err)) throw ScoreError("wscore: '" + ev.preset + "': " + err);
+                        wauvio::sfx::Effect fx = wauvio::sfx::make(wauvio::sfx::wsfx::to_preset(wp, &builtin_reg));
+                        fx.tempo(sc.tempo);
+                        if (ev.seed != 1) fx.seed(ev.seed);
+                        if (ev.duration > 0.0) fx.set("duration", ev.duration);
+                        for (const auto& [k, v] : ev.params) if (fx.has(k)) fx.set(k, v);
+                        out = fx.render(rs).to_stereo();
+                    } else {
+                        out = wauvio::sfx::wsfx::render_file(resolved, rs, &builtin_reg, sc.tempo).to_stereo();
+                    }
                     apply_pan_inplace(out, ev.pan);
                     out.provenance = static_cast<uint8_t>(out.provenance | PROVENANCE_USER);
                     out.sub_flags  = static_cast<uint8_t>(out.sub_flags | SUB_SFX);
@@ -585,7 +658,20 @@ namespace wauvio {
                 }
 
 #ifndef WAUVIO_SCORE_NO_SFX
+                // All emojis share one stem; the same emoji is rendered once.
+                wauvio::seq::MasterBus emoji_bus(sr);
+                bool any_emoji = false;
+                std::map<std::tuple<std::string, double, float, uint64_t, std::map<std::string, double>>, StereoBuffer> emoji_audio;
                 for (const auto& ev : sc.sfx_events) {
+                    if (!sc.is_audible(ev)) continue;
+                    if (wauvio::emoji::starts_with_emoji(ev.preset)) {
+                        StereoBuffer& audio = emoji_audio[{ ev.preset, ev.duration, ev.pan, ev.seed, ev.params }];
+                        if (audio.empty()) audio = render_sfx_event(ev, sc, sr);
+                        if (audio.empty()) continue;
+                        emoji_bus.schedule(audio, ev.start_in_seconds ? ev.start_sec : sc.beat_to_seconds(ev.start_beat), ev.gain);
+                        any_emoji = true;
+                        continue;
+                    }
                     StereoBuffer audio = render_sfx_event(ev, sc, sr);
                     if (audio.empty()) continue;
                     wauvio::fx::Source src;
@@ -593,6 +679,14 @@ namespace wauvio {
                     src.audio     = std::move(audio);
                     src.start_sec = ev.start_in_seconds ? ev.start_sec : sc.beat_to_seconds(ev.start_beat);
                     src.gain      = ev.gain;
+                    mixer.add_source(std::move(src));
+                }
+                if (any_emoji) {
+                    wauvio::fx::Source src;
+                    src.name  = "emoji";
+                    src.audio = emoji_bus.mix_stereo();
+                    src.audio.provenance = static_cast<uint8_t>(src.audio.provenance | PROVENANCE_USER);
+                    src.audio.sub_flags  = static_cast<uint8_t>(src.audio.sub_flags | SUB_SFX);
                     mixer.add_source(std::move(src));
                 }
 #endif

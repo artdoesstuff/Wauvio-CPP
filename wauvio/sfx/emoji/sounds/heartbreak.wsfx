@@ -1,0 +1,26 @@
+name "Heartbreak"
+id heartbreak
+emoji 💔
+category cartoon
+behavior one-shot
+description "A crack, and pieces falling."
+tags emoji, cartoon
+duration 1
+tail 0.3
+
+layer crack {
+    source noise color=dust density=keys(0:3500, 0.3:900, 1:60:exp)
+    bp 2600 q=0.7
+    env ar(0.03,1,0.004)
+    len 0.25
+    gain 0.8
+}
+
+layer pieces {
+    source modal modes="1:0.35:1, 2.32:0.25:0.5, 4.25:0.15:0.35" pitch=93 hits=0.14,0.26,0.4,0.56,0.74
+    hit_notes 0 -2 -5 -7 -12
+    jitter 0.01 0.4
+    ring 0.3
+    gain 0.6
+    place 0 0.4
+}

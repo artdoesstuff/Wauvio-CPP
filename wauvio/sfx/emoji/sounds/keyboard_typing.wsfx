@@ -1,0 +1,9 @@
+name "Typing"
+id keyboard_typing
+emoji ⌨ 💻 🧑‍💻 👩‍💻 👨‍💻
+category foley
+behavior evolving
+description "Fast typing on a keyboard."
+tags emoji, foley
+extends typing_keys
+param duration 1.4

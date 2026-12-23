@@ -1,0 +1,23 @@
+name "Slurp"
+id slurp
+emoji 🍜 🍝 🍲 😋
+category cartoon
+behavior one-shot
+description "Noodles disappearing."
+tags emoji, cartoon
+duration 0.75
+
+layer suck {
+    source noise color=white
+    bp keys(0:700, 0.7:1900:exp, 1:3600:exp) q=3.5
+    trem keys(0:26, 1:48) 0.75
+    env keys(0:0.05, 0.25:0.7:smooth, 0.9:1, 1:0.001:exp)
+}
+
+layer lips {
+    source osc wave=sine pitch=pitch_hz(420,1100,exp)
+    env ar(0.2,1,0.001)
+    at 0.7
+    len 0.04
+    gain 0.5
+}

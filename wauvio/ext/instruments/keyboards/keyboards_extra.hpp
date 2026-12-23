@@ -31,11 +31,12 @@ namespace wauvio {
         public:
             Fortepiano() : StringKeyboardInstrument("Fortepiano") {
                 auto& p = recipe.plucked;
-                p.inharm_B = 0.00012; p.inharm_B_oct = 0.5; p.tau_s = 0.3; p.tau_reg_exp = 0.6; p.hf_damp = 0.6; p.stage2_mix = 0.15; p.stage2_tau_mult = 5.0;
-                p.pluck_pos = 0.125; p.comb_depth = 0.85; p.exc_tilt = 0.9; p.exc_tilt_soft = 1.6; p.cutoff_hz = 5200.0; p.cutoff_vel_gain = 1.0;
+                p.inharm_B = 0.00012; p.inharm_B_oct = 0.5; p.tau_s = 0.3; p.tau_reg_exp = 0.6; p.hf_damp = 0.45; p.stage2_mix = 0.15; p.stage2_tau_mult = 5.0;
+                p.pluck_pos = 0.125; p.comb_depth = 0.55; p.exc_tilt = 0.8; p.exc_tilt_soft = 1.6; p.cutoff_hz = 3380.0; p.cutoff_vel_gain = 1.0;
                 p.extra_strings = 1; p.course_ratio = 1.0; p.course_mix = 0.9; p.course_detune_cents = 0.8; p.course_stagger_ms = 0.0; p.res[0] = { 90.0, 3.0, 2.0 };
                 p.res[1] = { 250.0, 3.0, 1.5 }; p.res[2] = { 700.0, 2.0, 1.2 }; p.res[3] = { 3200.0, 2.0, 1.0 }; p.pick_db = -20.0; p.pick_hz = 2500.0;
                 p.pick_ms = 4.0; p.thump_db = -22.0; p.thump_hz = 80.0; p.thump_ms = 25.0; p.attack_ms = 2.0; p.level = 0.0851;
+                p.cutoff_order = 2.2;
             }
         };
 

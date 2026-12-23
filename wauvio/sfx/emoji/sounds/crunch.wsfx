@@ -1,0 +1,30 @@
+name "Crunchy Bite"
+id crunch
+emoji 🍎 🍏 🍪 🥕 🍟 🥨 🍘 🥒
+category foley
+behavior one-shot
+description "One crisp bite, and a second crunch."
+tags emoji, foley
+duration 0.6
+
+layer bite {
+    source noise color=dust density=keys(0:2600, 0.4:1400, 1:200:exp)
+    bp 2100 q=0.7
+    env keys(0:0.4, 0.12:1, 1:0.01:exp)
+    len 0.2
+}
+
+layer jaw {
+    source noise color=brown
+    lp 600
+    env ar(0.1,1,0.01)
+    len 0.12
+    gain 0.5
+}
+
+layer chew : bite {
+    bp 1500 q=0.8
+    at 0.33
+    len 0.24
+    gain 0.55
+}

@@ -1,0 +1,21 @@
+name "Gallop"
+id gallop
+emoji 🐴 🐎 🏇 🦄
+category nature
+behavior evolving
+description "Hooves on hard ground."
+tags emoji, nature
+duration 1.35
+
+layer hooves {
+    source modal modes="1:0.06:1, 2.2:0.04:0.6, 3.9:0.025:0.35" pitch=67 hits=0,0.09,0.18,0.333,0.423,0.513,0.667,0.757,0.847
+    hit_notes 0 4 -2
+    strike 3
+    jitter 0.004 0.25
+}
+
+layer ground {
+    source modal modes="1:0.07:1, 1.6:0.04:0.5" pitch=40 hits=0,0.09,0.18,0.333,0.423,0.513,0.667,0.757,0.847
+    jitter 0.004 0.25
+    gain 0.45
+}

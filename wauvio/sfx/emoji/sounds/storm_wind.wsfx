@@ -1,0 +1,9 @@
+name "Tornado"
+id storm_wind
+emoji 🌪
+category nature
+behavior sustained
+description "Howling wind."
+tags emoji, nature
+extends howling_wind
+param duration 3

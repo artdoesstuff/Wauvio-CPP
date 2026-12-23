@@ -1,0 +1,20 @@
+name "Clown Horn"
+id honk
+emoji 🤡
+category cartoon
+behavior one-shot
+description "Honk honk."
+tags emoji, cartoon
+duration 0.62
+
+layer honk {
+    source osc wave=pulse pitch=keys(0:55, 0.15:58:smooth, 0.8:57.5, 1:53) pw=0.22
+    bp 950 q=1.6
+    env keys(0:0.02, 0.1:1:smooth, 0.75:0.8, 1:0.001:exp)
+    len 0.2
+}
+
+layer honk_2 : honk {
+    at 0.29
+    len 0.3
+}

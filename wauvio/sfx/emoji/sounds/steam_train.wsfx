@@ -1,0 +1,45 @@
+name "Steam Train"
+id steam_train
+emoji 🚂
+category machines
+behavior one-shot
+description "Choo choo."
+tags emoji, machines
+duration 1.9
+tail 0.5
+
+layer whistle {
+    source additive pitch=keys(0:67, 0.08:69:smooth, 0.9:69, 1:67) notes=0,3,6,9 harmonics=4 rolloff=1.6
+    env keys(0:0.02, 0.1:1:smooth, 0.8:0.9, 1:0.002:exp)
+    reverb t60=1 mix=0.15
+    len 0.42
+    ring 0.3
+    gain 0.6
+}
+
+layer steam {
+    source noise color=white
+    bp 2600 q=0.7
+    env keys(0:0.02, 0.1:1:smooth, 0.8:0.9, 1:0.002:exp)
+    len 0.42
+    gain 0.22
+}
+
+layer whistle_2 : whistle {
+    at 0.55
+    len 0.75
+}
+
+layer steam_2 : steam {
+    at 0.55
+    len 0.75
+}
+
+layer chuff {
+    source noise color=pink
+    bp 750 q=0.7
+    pulses times=0,0.25,0.5,0.75 decay=150 attack=8
+    at 1.1
+    len 0.95
+    gain 0.4
+}

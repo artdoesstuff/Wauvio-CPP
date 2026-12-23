@@ -1,0 +1,9 @@
+name "Race Car"
+id engine_roar
+emoji 🏎 🏍 🏁
+category machines
+behavior one-shot
+description "An engine being revved."
+tags emoji, machines
+extends engine_rev
+param duration 2

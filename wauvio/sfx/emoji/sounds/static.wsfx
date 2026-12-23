@@ -1,0 +1,9 @@
+name "Static"
+id static
+emoji 📺 📻 📡
+category glitch
+behavior sustained
+description "A set looking for a signal."
+tags emoji, glitch
+extends transmission_static
+param duration 1.2

@@ -1,0 +1,17 @@
+name "Air Horn"
+id air_horn
+emoji 📢 📣 📯
+category cartoon
+behavior one-shot
+description "Bwa, bwa, bwaaaa."
+tags emoji, cartoon
+duration 1.35
+
+layer horn {
+    source osc wave=saw pitch=keys(0:68, 0.03:70.2:smooth, 0.93:70, 1:68.5)
+    stack 1 1.007 1.255 1.496
+    gate_sec steps=1,1,0,1,1,0,1,1,1,1,1,1,1,1,1,1,1,1,1,1 sec=0.075 smooth=5
+    drive 2.4 tanh
+    bp 1500 q=0.5
+    gain 0.8
+}

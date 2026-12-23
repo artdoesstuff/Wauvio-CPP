@@ -10,10 +10,11 @@ namespace wauvio {
         public:
             SoloViolin() : BowedModelInstrument("Solo Violin") {
                 auto& s = recipe.bowed;
-                s.res[0] = { 275.0, 5.0, 8.0 }; s.res[1] = { 470.0, 5.0, 7.0 }; s.res[2] = { 560.0, 5.0, 7.0 }; s.res[3] = { 1000.0, 2.5, 2.0 };
-                s.res[4] = { 2800.0, 5.0, 1.2 }; s.cutoff_hz = 9000.0; s.attack_ms = 55.0; s.onset_ms = 30.0; s.vib_rate_hz = 5.6; s.vib_depth_cents = 20.0;
+                s.res[0] = { 275.0, 8.0, 8.0 }; s.res[1] = { 470.0, 5.0, 7.0 }; s.res[2] = { 560.0, 5.0, 7.0 }; s.res[3] = { 1000.0, 5.5, 2.0 };
+                s.res[4] = { 2800.0, 5.0, 1.2 }; s.cutoff_hz = 7740.0; s.attack_ms = 55.0; s.onset_ms = 30.0; s.vib_rate_hz = 5.6; s.vib_depth_cents = 20.0;
                 s.bow_noise_center_hz = 3500.0; s.scrape_ms = 25.0; s.scoop_cents = 8.0; s.pluck_tau_s = 0.22; s.pluck_pos = 0.13; s.pluck_hf_damp = 0.3;
                 s.pluck_gain = 0.75; s.pluck_thump_hz = 450.0;
+                s.cutoff_order = 2.0; s.tilt_per_octave = -0.1;
             }
         };
 
@@ -21,10 +22,11 @@ namespace wauvio {
         public:
             SoloViola() : BowedModelInstrument("Solo Viola") {
                 auto& s = recipe.bowed;
-                s.res[0] = { 225.0, 5.0, 8.0 }; s.res[1] = { 390.0, 4.0, 7.0 }; s.res[2] = { 460.0, 4.0, 7.0 }; s.res[3] = { 850.0, 2.5, 2.0 };
-                s.res[4] = { 2200.0, 4.0, 1.2 }; s.cutoff_hz = 6500.0; s.attack_ms = 65.0; s.onset_ms = 38.0; s.vib_rate_hz = 5.3; s.vib_depth_cents = 18.0;
+                s.res[0] = { 225.0, 8.0, 8.0 }; s.res[1] = { 390.0, 4.0, 7.0 }; s.res[2] = { 460.0, 4.0, 7.0 }; s.res[3] = { 850.0, 5.5, 2.0 };
+                s.res[4] = { 2200.0, 4.0, 1.2 }; s.cutoff_hz = 5590.0; s.attack_ms = 81.2; s.onset_ms = 38.0; s.vib_rate_hz = 5.3; s.vib_depth_cents = 18.0;
                 s.bow_noise_center_hz = 3000.0; s.scrape_ms = 30.0; s.scoop_cents = 9.0; s.pluck_tau_s = 0.3; s.pluck_pos = 0.13; s.pluck_hf_damp = 0.28;
                 s.pluck_gain = 0.75; s.pluck_thump_hz = 380.0;
+                s.cutoff_order = 2.0; s.tilt_per_octave = -0.1;
             }
         };
         using Viola = SoloViola;
@@ -33,10 +35,11 @@ namespace wauvio {
         public:
             SoloCello() : BowedModelInstrument("Solo Cello") {
                 auto& s = recipe.bowed;
-                s.res[0] = { 105.0, 6.0, 8.0 }; s.res[1] = { 170.0, 5.0, 7.0 }; s.res[2] = { 210.0, 5.0, 7.0 }; s.res[3] = { 600.0, 2.5, 2.0 };
-                s.res[4] = { 1200.0, 3.0, 1.2 }; s.cutoff_hz = 5000.0; s.attack_ms = 80.0; s.onset_ms = 50.0; s.vib_rate_hz = 4.9; s.vib_depth_cents = 20.0;
+                s.res[0] = { 105.0, 5.0, 8.0 }; s.res[1] = { 170.0, 5.0, 7.0 }; s.res[2] = { 210.0, 5.0, 7.0 }; s.res[3] = { 600.0, 2.5, 2.0 };
+                s.res[4] = { 1200.0, 7.0, 1.2 }; s.cutoff_hz = 4300.0; s.attack_ms = 100.0; s.onset_ms = 50.0; s.vib_rate_hz = 4.9; s.vib_depth_cents = 20.0;
                 s.vib_delay_s = 0.25; s.bow_noise_db = -33.0; s.bow_noise_center_hz = 2200.0; s.scrape_ms = 40.0; s.scrape_center_hz = 1800.0;
                 s.scoop_cents = 10.0; s.pluck_tau_s = 0.45; s.pluck_pos = 0.12; s.pluck_hf_damp = 0.22; s.pluck_gain = 0.8; s.pluck_thump_hz = 200.0;
+                s.cutoff_order = 1.65; s.tilt_soft = 1.4; s.tilt_loud = 1.0; s.tilt_per_octave = -0.15;
             }
         };
         using Cello = SoloCello;
@@ -45,8 +48,8 @@ namespace wauvio {
         public:
             DoubleBass() : BowedModelInstrument("Double Bass") {
                 auto& s = recipe.bowed;
-                s.res[0] = { 62.0, 6.0, 8.0 }; s.res[1] = { 95.0, 5.0, 7.0 }; s.res[2] = { 120.0, 4.0, 7.0 }; s.res[3] = { 350.0, 2.5, 2.0 };
-                s.res[4] = { 700.0, 3.0, 1.2 }; s.cutoff_hz = 3000.0; s.attack_ms = 110.0; s.onset_ms = 80.0; s.vib_rate_hz = 4.2; s.vib_depth_cents = 14.0;
+                s.res[0] = { 62.0, 9.0, 8.0 }; s.res[1] = { 95.0, 5.0, 7.0 }; s.res[2] = { 120.0, 4.0, 7.0 }; s.res[3] = { 350.0, 1.0, 2.0 };
+                s.res[4] = { 700.0, 5.0, 1.2 }; s.cutoff_hz = 2160.0; s.attack_ms = 138.0; s.onset_ms = 80.0; s.vib_rate_hz = 4.2; s.vib_depth_cents = 14.0;
                 s.vib_delay_s = 0.3; s.bow_noise_db = -31.0; s.bow_noise_center_hz = 1200.0; s.scrape_ms = 60.0; s.scrape_center_hz = 900.0;
                 s.scoop_cents = 12.0; s.release_ms = 160.0; s.pluck_tau_s = 0.7; s.pluck_pos = 0.18; s.pluck_hf_damp = 0.2; s.pluck_gain = 0.9;
                 s.pluck_thump_hz = 100.0;
@@ -58,8 +61,8 @@ namespace wauvio {
         public:
             UprightBass() : BowedModelInstrument("Upright Bass") {
                 auto& s = recipe.bowed;
-                s.res[0] = { 62.0, 6.0, 8.0 }; s.res[1] = { 95.0, 5.0, 7.0 }; s.res[2] = { 120.0, 4.0, 7.0 }; s.res[3] = { 350.0, 2.5, 2.0 };
-                s.res[4] = { 700.0, 3.0, 1.2 }; s.cutoff_hz = 2600.0; s.attack_ms = 100.0; s.onset_ms = 80.0; s.vib_rate_hz = 4.2; s.vib_depth_cents = 10.0;
+                s.res[0] = { 62.0, 9.0, 8.0 }; s.res[1] = { 95.0, 5.0, 7.0 }; s.res[2] = { 120.0, 4.0, 7.0 }; s.res[3] = { 350.0, 1.0, 2.0 };
+                s.res[4] = { 700.0, 5.0, 1.2 }; s.cutoff_hz = 1870.0; s.attack_ms = 100.0; s.onset_ms = 80.0; s.vib_rate_hz = 4.2; s.vib_depth_cents = 10.0;
                 s.vib_delay_s = 0.3; s.bow_noise_db = -29.0; s.bow_noise_center_hz = 1200.0; s.scrape_ms = 60.0; s.scrape_center_hz = 900.0;
                 s.scoop_cents = 12.0; s.release_ms = 160.0; s.pluck_tau_s = 0.55; s.pluck_pos = 0.2; s.pluck_hf_damp = 0.2; s.pluck_gain = 0.9;
                 s.pluck_thump_hz = 100.0;
@@ -71,11 +74,12 @@ namespace wauvio {
         public:
             StringEnsemble() : BowedModelInstrument("String Ensemble") {
                 auto& s = recipe.bowed;
-                s.res[0] = { 275.0, 5.0, 8.0 }; s.res[1] = { 470.0, 5.0, 7.0 }; s.res[2] = { 560.0, 5.0, 7.0 }; s.res[3] = { 1000.0, 2.5, 2.0 };
-                s.res[4] = { 2800.0, 5.0, 1.2 }; s.cutoff_hz = 7000.0; s.attack_ms = 95.0; s.onset_ms = 60.0; s.vib_rate_hz = 5.6; s.vib_depth_cents = 12.0;
+                s.res[0] = { 275.0, 8.0, 8.0 }; s.res[1] = { 470.0, 5.0, 7.0 }; s.res[2] = { 560.0, 5.0, 7.0 }; s.res[3] = { 1000.0, 5.5, 2.0 };
+                s.res[4] = { 2800.0, 5.0, 1.2 }; s.cutoff_hz = 6020.0; s.attack_ms = 95.0; s.onset_ms = 60.0; s.vib_rate_hz = 5.6; s.vib_depth_cents = 12.0;
                 s.bow_noise_center_hz = 3500.0; s.scrape_ms = 25.0; s.scoop_cents = 8.0; s.pluck_tau_s = 0.22; s.pluck_pos = 0.13; s.pluck_hf_damp = 0.3;
                 s.pluck_gain = 0.75; s.pluck_thump_hz = 450.0; s.ensemble_voices = 6; s.ensemble_cents = 22.0; s.ensemble_stagger_ms = 35.0;
                 s.ensemble_drift_cents = 4.0; recipe.stereo_width = 0.4; s.ensemble_vib_spread = 0.15;
+                s.cutoff_order = 2.0; s.tilt_per_octave = -0.1;
             }
         };
 
@@ -83,11 +87,13 @@ namespace wauvio {
         public:
             ChamberStrings() : BowedModelInstrument("Chamber Strings") {
                 auto& s = recipe.bowed;
-                s.res[0] = { 275.0, 5.0, 8.0 }; s.res[1] = { 470.0, 5.0, 7.0 }; s.res[2] = { 560.0, 5.0, 7.0 }; s.res[3] = { 1000.0, 2.5, 2.0 };
-                s.res[4] = { 2800.0, 5.0, 1.2 }; s.cutoff_hz = 8000.0; s.attack_ms = 70.0; s.onset_ms = 30.0; s.vib_rate_hz = 5.6; s.vib_depth_cents = 14.0;
+                s.res[0] = { 275.0, 8.0, 8.0 }; s.res[1] = { 470.0, 5.0, 7.0 }; s.res[2] = { 560.0, 5.0, 7.0 }; s.res[3] = { 1000.0, 5.5, 2.0 };
+                s.res[4] = { 2800.0, 5.0, 1.2 }; s.cutoff_hz = 6880.0; s.attack_ms = 70.0; s.onset_ms = 30.0; s.vib_rate_hz = 5.6; s.vib_depth_cents = 14.0;
                 s.bow_noise_center_hz = 3500.0; s.scrape_ms = 25.0; s.scoop_cents = 8.0; s.pluck_tau_s = 0.22; s.pluck_pos = 0.13; s.pluck_hf_damp = 0.3;
                 s.pluck_gain = 0.75; s.pluck_thump_hz = 450.0; s.ensemble_voices = 4; s.ensemble_cents = 12.0; s.ensemble_stagger_ms = 18.0;
                 s.ensemble_drift_cents = 3.0; recipe.stereo_width = 0.3;
+                s.cutoff_order = 2.0; s.tilt_per_octave = -0.1;
+                recipe.gain *= 0.86;
             }
         };
 
@@ -95,11 +101,12 @@ namespace wauvio {
         public:
             FullStringSection() : BowedModelInstrument("Full String Section") {
                 auto& s = recipe.bowed;
-                s.res[0] = { 275.0, 5.0, 8.0 }; s.res[1] = { 470.0, 5.0, 7.0 }; s.res[2] = { 560.0, 5.0, 7.0 }; s.res[3] = { 1000.0, 2.5, 2.0 };
-                s.res[4] = { 2800.0, 5.0, 1.2 }; s.cutoff_hz = 7500.0; s.attack_ms = 110.0; s.onset_ms = 70.0; s.vib_rate_hz = 5.6; s.vib_depth_cents = 12.0;
+                s.res[0] = { 275.0, 8.0, 8.0 }; s.res[1] = { 470.0, 5.0, 7.0 }; s.res[2] = { 560.0, 5.0, 7.0 }; s.res[3] = { 1000.0, 5.5, 2.0 };
+                s.res[4] = { 2800.0, 5.0, 1.2 }; s.cutoff_hz = 6450.0; s.attack_ms = 110.0; s.onset_ms = 70.0; s.vib_rate_hz = 5.6; s.vib_depth_cents = 12.0;
                 s.bow_noise_center_hz = 3500.0; s.scrape_ms = 25.0; s.scoop_cents = 8.0; s.pluck_tau_s = 0.22; s.pluck_pos = 0.13; s.pluck_hf_damp = 0.3;
                 s.pluck_gain = 0.75; s.pluck_thump_hz = 450.0; s.ensemble_voices = 10; s.ensemble_cents = 28.0; s.ensemble_stagger_ms = 55.0;
                 s.ensemble_drift_cents = 5.0; recipe.stereo_width = 0.5;
+                s.cutoff_order = 2.0; s.tilt_per_octave = -0.1;
             }
         };
         using FullStringEnsemble = FullStringSection;
@@ -108,11 +115,12 @@ namespace wauvio {
         public:
             SymphonicStrings() : BowedModelInstrument("Symphonic Strings") {
                 auto& s = recipe.bowed;
-                s.res[0] = { 275.0, 5.0, 8.0 }; s.res[1] = { 470.0, 5.0, 7.0 }; s.res[2] = { 560.0, 5.0, 7.0 }; s.res[3] = { 1000.0, 2.5, 2.0 };
-                s.res[4] = { 2800.0, 5.0, 1.2 }; s.cutoff_hz = 7500.0; s.attack_ms = 125.0; s.onset_ms = 75.0; s.vib_rate_hz = 5.6; s.vib_depth_cents = 11.0;
+                s.res[0] = { 275.0, 8.0, 8.0 }; s.res[1] = { 470.0, 5.0, 7.0 }; s.res[2] = { 560.0, 5.0, 7.0 }; s.res[3] = { 1000.0, 5.5, 2.0 };
+                s.res[4] = { 2800.0, 5.0, 1.2 }; s.cutoff_hz = 6450.0; s.attack_ms = 125.0; s.onset_ms = 75.0; s.vib_rate_hz = 5.6; s.vib_depth_cents = 11.0;
                 s.bow_noise_center_hz = 3500.0; s.scrape_ms = 25.0; s.scoop_cents = 8.0; s.pluck_tau_s = 0.22; s.pluck_pos = 0.13; s.pluck_hf_damp = 0.3;
                 s.pluck_gain = 0.75; s.pluck_thump_hz = 450.0; s.ensemble_voices = 12; s.ensemble_cents = 34.0; s.ensemble_stagger_ms = 65.0;
                 s.ensemble_drift_cents = 6.0; recipe.stereo_width = 0.6;
+                s.cutoff_order = 2.0; s.tilt_per_octave = -0.1;
             }
         };
 
@@ -120,11 +128,12 @@ namespace wauvio {
         public:
             StringQuartet() : BowedModelInstrument("String Quartet") {
                 auto& s = recipe.bowed;
-                s.res[0] = { 275.0, 5.0, 8.0 }; s.res[1] = { 470.0, 5.0, 7.0 }; s.res[2] = { 560.0, 5.0, 7.0 }; s.res[3] = { 1000.0, 2.5, 2.0 };
-                s.res[4] = { 2800.0, 5.0, 1.2 }; s.cutoff_hz = 8500.0; s.attack_ms = 55.0; s.onset_ms = 30.0; s.vib_rate_hz = 5.6; s.vib_depth_cents = 17.0;
+                s.res[0] = { 275.0, 8.0, 8.0 }; s.res[1] = { 470.0, 5.0, 7.0 }; s.res[2] = { 560.0, 5.0, 7.0 }; s.res[3] = { 1000.0, 5.5, 2.0 };
+                s.res[4] = { 2800.0, 5.0, 1.2 }; s.cutoff_hz = 7310.0; s.attack_ms = 55.0; s.onset_ms = 30.0; s.vib_rate_hz = 5.6; s.vib_depth_cents = 17.0;
                 s.bow_noise_center_hz = 3500.0; s.scrape_ms = 25.0; s.scoop_cents = 8.0; s.pluck_tau_s = 0.22; s.pluck_pos = 0.13; s.pluck_hf_damp = 0.3;
                 s.pluck_gain = 0.75; s.pluck_thump_hz = 450.0; s.ensemble_voices = 4; s.ensemble_cents = 8.0; s.ensemble_stagger_ms = 10.0;
                 s.ensemble_drift_cents = 2.0; recipe.stereo_width = 0.28;
+                s.cutoff_order = 2.0; s.tilt_per_octave = -0.1;
             }
         };
 
@@ -143,10 +152,11 @@ namespace wauvio {
         public:
             CelloDaSpalla() : BowedModelInstrument("Cello da Spalla") {
                 auto& s = recipe.bowed;
-                s.res[0] = { 136.5, 6.0, 8.0 }; s.res[1] = { 221.0, 5.0, 7.0 }; s.res[2] = { 273.0, 5.0, 7.0 }; s.res[3] = { 780.0, 2.5, 2.0 };
-                s.res[4] = { 1560.0, 3.0, 1.2 }; s.cutoff_hz = 4300.0; s.attack_ms = 65.0; s.onset_ms = 50.0; s.vib_rate_hz = 4.9; s.vib_depth_cents = 8.0;
+                s.res[0] = { 136.5, 5.0, 8.0 }; s.res[1] = { 221.0, 5.0, 7.0 }; s.res[2] = { 273.0, 5.0, 7.0 }; s.res[3] = { 780.0, 2.5, 2.0 };
+                s.res[4] = { 1560.0, 7.0, 1.2 }; s.cutoff_hz = 3700.0; s.attack_ms = 65.0; s.onset_ms = 50.0; s.vib_rate_hz = 4.9; s.vib_depth_cents = 8.0;
                 s.vib_delay_s = 0.25; s.bow_noise_db = -33.0; s.bow_noise_center_hz = 2200.0; s.scrape_ms = 40.0; s.scrape_center_hz = 1800.0;
                 s.scoop_cents = 10.0; s.pluck_tau_s = 0.45; s.pluck_pos = 0.12; s.pluck_hf_damp = 0.22; s.pluck_gain = 0.8; s.pluck_thump_hz = 200.0;
+                s.cutoff_order = 1.65; s.tilt_soft = 1.4; s.tilt_loud = 1.0; s.tilt_per_octave = -0.15;
             }
         };
 
@@ -155,11 +165,12 @@ namespace wauvio {
         public:
             HardangerFiddle() : BowedModelInstrument("Hardanger Fiddle") {
                 auto& s = recipe.bowed;
-                s.res[0] = { 275.0, 5.0, 8.0 }; s.res[1] = { 470.0, 5.0, 7.0 }; s.res[2] = { 560.0, 5.0, 7.0 }; s.res[3] = { 1000.0, 2.5, 2.0 };
-                s.res[4] = { 3000.0, 6.0, 1.2 }; s.cutoff_hz = 9500.0; s.attack_ms = 45.0; s.onset_ms = 30.0; s.vib_rate_hz = 5.6; s.vib_depth_cents = 6.0;
+                s.res[0] = { 275.0, 8.0, 8.0 }; s.res[1] = { 470.0, 5.0, 7.0 }; s.res[2] = { 560.0, 5.0, 7.0 }; s.res[3] = { 1000.0, 5.5, 2.0 };
+                s.res[4] = { 3000.0, 6.0, 1.2 }; s.cutoff_hz = 8170.0; s.attack_ms = 45.0; s.onset_ms = 30.0; s.vib_rate_hz = 5.6; s.vib_depth_cents = 6.0;
                 s.bow_noise_center_hz = 3500.0; s.scrape_ms = 25.0; s.scoop_cents = 8.0; s.pluck_tau_s = 0.22; s.pluck_pos = 0.13; s.pluck_hf_damp = 0.3;
                 s.pluck_gain = 0.75; s.pluck_thump_hz = 450.0; s.bow_noise_db = -32.0; s.ensemble_voices = 2; s.ensemble_cents = 10.0; s.ensemble_drift_cents = 2.0;
                 recipe.stereo_width = 0.3;
+                s.cutoff_order = 2.0; s.tilt_per_octave = -0.1;
             }
         };
 
@@ -168,11 +179,12 @@ namespace wauvio {
         public:
             Nyckelharpa() : BowedModelInstrument("Nyckelharpa") {
                 auto& s = recipe.bowed;
-                s.res[0] = { 225.0, 5.0, 8.0 }; s.res[1] = { 390.0, 4.0, 7.0 }; s.res[2] = { 460.0, 4.0, 7.0 }; s.res[3] = { 850.0, 2.5, 2.0 };
-                s.res[4] = { 1200.0, 5.0, 3.0 }; s.cutoff_hz = 7500.0; s.attack_ms = 70.0; s.onset_ms = 38.0; s.vib_rate_hz = 5.3; s.vib_depth_cents = 4.0;
+                s.res[0] = { 225.0, 8.0, 8.0 }; s.res[1] = { 390.0, 4.0, 7.0 }; s.res[2] = { 460.0, 4.0, 7.0 }; s.res[3] = { 850.0, 5.5, 2.0 };
+                s.res[4] = { 1200.0, 5.0, 3.0 }; s.cutoff_hz = 6450.0; s.attack_ms = 70.0; s.onset_ms = 38.0; s.vib_rate_hz = 5.3; s.vib_depth_cents = 4.0;
                 s.bow_noise_center_hz = 3000.0; s.scrape_ms = 30.0; s.scoop_cents = 9.0; s.pluck_tau_s = 0.3; s.pluck_pos = 0.13; s.pluck_hf_damp = 0.28;
                 s.pluck_gain = 0.75; s.pluck_thump_hz = 380.0; s.bow_noise_db = -31.0; s.ensemble_voices = 2; s.ensemble_cents = 12.0; s.ensemble_drift_cents = 2.0;
                 recipe.stereo_width = 0.32;
+                s.cutoff_order = 2.0; s.tilt_per_octave = -0.1;
             }
         };
 
@@ -191,10 +203,11 @@ namespace wauvio {
         public:
             BaroqueViolin() : BowedModelInstrument("Baroque Violin") {
                 auto& s = recipe.bowed;
-                s.res[0] = { 275.0, 5.0, 8.0 }; s.res[1] = { 470.0, 5.0, 7.0 }; s.res[2] = { 560.0, 5.0, 7.0 }; s.res[3] = { 1000.0, 2.5, 2.0 };
-                s.res[4] = { 2600.0, 3.0, 1.2 }; s.cutoff_hz = 6500.0; s.attack_ms = 65.0; s.onset_ms = 30.0; s.vib_rate_hz = 5.6; s.vib_depth_cents = 6.0;
+                s.res[0] = { 275.0, 8.0, 8.0 }; s.res[1] = { 470.0, 5.0, 7.0 }; s.res[2] = { 560.0, 5.0, 7.0 }; s.res[3] = { 1000.0, 5.5, 2.0 };
+                s.res[4] = { 2600.0, 3.0, 1.2 }; s.cutoff_hz = 5590.0; s.attack_ms = 65.0; s.onset_ms = 30.0; s.vib_rate_hz = 5.6; s.vib_depth_cents = 6.0;
                 s.bow_noise_center_hz = 3500.0; s.scrape_ms = 25.0; s.scoop_cents = 8.0; s.pluck_tau_s = 0.22; s.pluck_pos = 0.13; s.pluck_hf_damp = 0.3;
                 s.pluck_gain = 0.75; s.pluck_thump_hz = 450.0; s.tilt_soft = 1.5; s.tilt_loud = 1.1; s.bow_noise_db = -31.0;
+                s.cutoff_order = 2.0; s.tilt_per_octave = -0.1;
             }
         };
 

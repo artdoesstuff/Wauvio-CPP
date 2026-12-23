@@ -1,0 +1,32 @@
+name "Bow and Arrow"
+id bow
+emoji 🏹
+category action
+behavior one-shot
+description "An arrow let loose, and landing."
+tags emoji, action
+duration 0.75
+
+layer string {
+    source pluck pitch=48 damping=0.75
+    len 0.3
+    gain 0.7
+}
+
+layer flight {
+    source noise color=white
+    bp exp(4200,1800) q=2
+    env keys(0:0.05, 0.3:1:smooth, 1:0.05:exp)
+    at 0.03
+    len 0.35
+    gain 0.3
+}
+
+layer hit {
+    source modal modes=wood pitch=57
+    strike 4
+    decay_scale 0.6
+    at 0.4
+    len 0.3
+    gain 0.85
+}

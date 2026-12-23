@@ -7,7 +7,8 @@
 //    wauvio_sfx_tool categories
 //    wauvio_sfx_tool search TEXT
 //    wauvio_sfx_tool info ID
-//    wauvio_sfx_tool render ID            [options]
+//    wauvio_sfx_tool render ID            [options]   (ID can also be an emoji or a .wsfx file)
+//    wauvio_sfx_tool emojis               (prints which emoji plays what in a .wscore)
 //    wauvio_sfx_tool render-category CAT  [options]
 //    wauvio_sfx_tool render-all           [options]
 //    wauvio_sfx_tool catalog              (prints the catalog as Markdown)
@@ -46,7 +47,8 @@ namespace {
                     "  categories                            list categories with counts\n"
                     "  search TEXT                           search ids, names, tags and descriptions\n"
                     "  info ID                               description, parameters and defaults of one preset\n"
-                    "  render ID                             render one preset\n"
+                    "  render ID                             render one preset, emoji or .wsfx file\n"
+                    "  emojis                                list the emojis that make a sound in scores\n"
                     "  render-category CAT                   render every preset of a category\n"
                     "  render-all                            render the whole catalog\n"
                     "  catalog                               print the catalog as Markdown\n\n"
@@ -199,8 +201,20 @@ int main(int argc, char** argv) {
         if (cmd == "render") {
             if (a.size() < 2) { usage_error("render needs a preset id"); }
             const Preset* p = R.find(a[1]);
+            if (!p && wauvio::emoji::starts_with_emoji(a[1])) p = wsfx::find_emoji(a[1], R);
+            Preset from_file;
+            if (!p && wsfx::is_wsfx_path(a[1])) {
+                wsfx::WsfxPreset wp; std::string err;
+                if (!wsfx::load(a[1], wp, &err)) throw Error(err);
+                for (const auto& w : wp.warnings) std::fprintf(stderr, "warning: %s: %s\n", a[1].c_str(), w.c_str());
+                from_file = wsfx::to_preset(wp, &R); p = &from_file;
+            }
             if (!p) { try { make(a[1]); } catch (const Error& e) { std::fprintf(stderr, "error: %s\n", e.what()); } return 1; }
             return render_many({ p }, parse_options(a, 2), true);
+        }
+        if (cmd == "emojis") {
+            for (const auto& e : emoji_sounds::kPack) { wsfx::WsfxPreset wp; if (wsfx::parse(e.text, wp)) std::printf("  %-20s %s  %s\n", e.id, e.emojis, wp.description.c_str()); }
+            return 0;
         }
         if (cmd == "render-category") {
             if (a.size() < 2) { usage_error("render-category needs a category"); }

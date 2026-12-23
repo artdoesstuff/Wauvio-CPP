@@ -1,0 +1,17 @@
+name "Church Bell"
+id church_bell
+emoji ⛪ 💒
+category ambience
+behavior one-shot
+description "A church bell from across the square."
+tags emoji, ambience
+duration 2.5
+tail 1.5
+
+layer bell {
+    source modal modes="0.5:3.6:0.6, 1:2.8:1, 1.19:2.2:0.7, 1.5:1.8:0.5, 2:1.5:0.7, 2.51:0.9:0.35, 3:0.7:0.3, 4.1:0.4:0.2" pitch=64
+    strike 2
+    lp 4200
+    reverb t60=2 damp=0.5 mix=0.2
+    ring 1.5
+}

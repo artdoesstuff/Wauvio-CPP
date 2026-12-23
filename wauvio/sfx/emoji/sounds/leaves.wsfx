@@ -1,0 +1,9 @@
+name "Leaves"
+id leaves
+emoji 🍃 🍂 🍁 🌿
+category nature
+behavior sustained
+description "Leaves in the wind."
+tags emoji, nature
+extends rustling_leaves
+param duration 2

@@ -1,0 +1,50 @@
+name "Fanfare"
+id fanfare
+emoji 🎺 👑 🎖
+category game
+behavior one-shot
+description "Ta-ta-ta-taaa, in C."
+tags emoji, game
+duration 1.35
+tail 0.4
+
+layer ta {
+    source osc wave=saw pitch=67
+    unison 3 7
+    lp keys(0:900, 0.2:4200:exp, 1:1600:exp) q=0.9
+    env keys(0:0.02, 0.1:1:smooth, 0.75:0.8, 1:0.001:exp)
+    len 0.13
+    gain 0.6
+}
+
+layer ta_2 : ta {
+    at 0.16
+}
+
+layer ta_3 : ta {
+    at 0.32
+}
+
+layer taa {
+    source osc wave=saw pitch=72
+    unison 3 8
+    lp keys(0:900, 0.08:4800:exp, 1:1500:exp) q=0.9
+    env keys(0:0.02, 0.04:1:smooth, 0.7:0.8, 1:0.001:exp)
+    reverb t60=0.9 mix=0.15
+    at 0.48
+    len 0.85
+    ring 0.4
+    gain 0.6
+}
+
+layer taa_low : taa {
+    source osc wave=saw pitch=64
+    unison 3 8
+    gain 0.4
+}
+
+layer taa_mid : taa {
+    source osc wave=saw pitch=67
+    unison 3 8
+    gain 0.4
+}

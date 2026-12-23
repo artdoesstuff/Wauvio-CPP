@@ -1,0 +1,24 @@
+name "UFO"
+id ufo
+emoji 🛸 👽
+category scifi
+behavior sustained
+description "A flying saucer hovering."
+tags emoji, scifi
+duration 1.8
+
+layer hover {
+    source osc wave=sine pitch=76
+    fm index=1.1 ratio=0.5
+    trem 6.5 0.35
+    env keys(0:0.02, 0.2:1:smooth, 0.75:0.9, 1:0.005:exp)
+    gain 0.5
+    comb 330 0.6 0.35
+}
+
+layer wobble {
+    source osc wave=sine pitch=keys(0:81, 0.0625:85:smooth, 0.125:81:smooth, 0.1875:85:smooth, 0.25:81:smooth, 0.3125:85:smooth, 0.375:81:smooth, 0.4375:85:smooth, 0.5:81:smooth, 0.5625:85:smooth, 0.625:81:smooth, 0.6875:85:smooth, 0.75:81:smooth, 0.8125:85:smooth, 0.875:81:smooth, 0.9375:85:smooth, 1:81:smooth)
+    env keys(0:0.02, 0.2:1:smooth, 0.75:0.9, 1:0.005:exp)
+    gain 0.6
+    place 0 0.2
+}

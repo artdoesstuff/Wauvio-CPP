@@ -1,0 +1,9 @@
+name "Frogs"
+id frog
+emoji 🐸
+category nature
+behavior sustained
+description "Frogs by a pond."
+tags emoji, nature
+extends frogs
+param duration 2

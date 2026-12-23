@@ -1,0 +1,8 @@
+name "Gasp"
+id gasp
+emoji 😮 😲 😯 🫢
+category vocal
+behavior one-shot
+description "A sharp breath in."
+tags emoji, vocal
+extends synthetic_gasp

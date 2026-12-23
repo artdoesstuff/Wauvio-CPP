@@ -1,0 +1,32 @@
+name "Bright Idea"
+id bright_idea
+emoji 💡
+category cartoon
+behavior one-shot
+description "A light switch, then the ding of an idea."
+tags emoji, cartoon
+duration 0.9
+tail 0.6
+
+layer switch {
+    source noise color=white
+    bp 2800 q=1.4
+    env ar(0.02,1,0.001)
+    len 0.02
+    gain 0.45
+}
+
+layer ding {
+    source modal modes="1:1:1, 2:0.7:0.35, 3.01:0.4:0.2" pitch=88 hits=0
+    strike 0.3
+    at 0.1
+    ring 0.6
+    gain 0.7
+}
+
+layer ding_top : ding {
+    source modal modes="1:0.9:1, 2:0.5:0.3" pitch=93
+    strike 0.3
+    at 0.2
+    gain 0.6
+}

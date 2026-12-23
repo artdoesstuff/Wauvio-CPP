@@ -60,6 +60,7 @@ namespace wauvio {
                 s.res[0] = { 260.0, 5.0, 6.0 }; s.res[1] = { 1300.0, 6.0, 3.0 }; s.res[2] = { 2600.0, 3.0, 1.5 }; s.tilt_soft = 1.2; s.tilt_loud = 0.9;
                 s.cutoff_hz = 5200.0; s.attack_ms = 55.0; s.vib_depth_cents = 16.0; s.bow_noise_db = -28.0; s.ensemble_voices = 3; s.ensemble_cents = 14.0;
                 s.ensemble_drift_cents = 2.0; recipe.stereo_width = 0.3;
+                recipe.gain *= 0.86;
             }
         };
 
@@ -99,6 +100,7 @@ namespace wauvio {
                 auto& s = recipe.bowed;
                 s.res[0] = { 500.0, 4.0, 6.0 }; s.res[1] = { 1400.0, 5.0, 2.0 }; s.cutoff_hz = 5500.0; s.attack_ms = 45.0; s.vib_depth_cents = 5.0;
                 s.bow_noise_db = -29.0;
+                recipe.gain *= 0.80;
             }
         };
 
@@ -132,6 +134,7 @@ namespace wauvio {
                 s.bow_noise_center_hz = 3000.0; s.scrape_ms = 30.0; s.scoop_cents = 9.0; s.pluck_tau_s = 0.3; s.pluck_pos = 0.13; s.pluck_hf_damp = 0.28;
                 s.pluck_gain = 0.75; s.pluck_thump_hz = 380.0; s.ensemble_voices = 8; s.ensemble_cents = 24.0; s.ensemble_stagger_ms = 40.0;
                 s.ensemble_drift_cents = 4.0; recipe.stereo_width = 0.45;
+                recipe.gain *= 0.81;
             }
         };
 
@@ -157,6 +160,7 @@ namespace wauvio {
                 s.scoop_cents = 12.0; s.release_ms = 160.0; s.pluck_tau_s = 0.7; s.pluck_pos = 0.18; s.pluck_hf_damp = 0.2; s.pluck_gain = 0.9;
                 s.pluck_thump_hz = 100.0; s.ensemble_voices = 6; s.ensemble_cents = 18.0; s.ensemble_stagger_ms = 55.0; s.ensemble_drift_cents = 3.0;
                 recipe.stereo_width = 0.4;
+                recipe.gain *= 0.83;
             }
         };
 

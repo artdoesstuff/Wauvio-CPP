@@ -1,0 +1,40 @@
+name "Heartbeat"
+id heart_beat
+emoji ❤ 💓 💗 💖 💕 💞 💘 🧡 💛 💚 💙 💜 🩷 🩵 🖤 🤍 🤎 🥰 😍 🫀
+category cinematic
+behavior one-shot
+description "Two heartbeats, lub-dub, lub-dub."
+tags emoji, cinematic
+duration 1.25
+
+layer lub {
+    source osc wave=sine pitch=pitch_hz(105,48,exp)
+    env ar(0.08,1,0.001)
+    drive 1.6
+    len 0.16
+    gain 1
+}
+
+layer dub {
+    source osc wave=sine pitch=pitch_hz(125,62,exp)
+    env ar(0.08,1,0.001)
+    drive 1.6
+    at 0.2
+    len 0.13
+    gain 0.7
+}
+
+layer lub_2 : lub {
+    at 0.75
+}
+
+layer dub_2 : dub {
+    at 0.95
+}
+
+layer skin {
+    source noise color=brown
+    bp 240 q=1
+    pulses times=0,0.16,0.6,0.76 decay=55 attack=6
+    gain 0.35
+}

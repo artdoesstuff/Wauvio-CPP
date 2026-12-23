@@ -1,0 +1,10 @@
+name "Horror Sting"
+id scream_sting
+emoji 😱 🧟 🧛
+category cinematic
+behavior one-shot
+description "A shock from the strings."
+tags emoji, cinematic
+extends horror_stinger
+param duration 1
+param tail 0.8

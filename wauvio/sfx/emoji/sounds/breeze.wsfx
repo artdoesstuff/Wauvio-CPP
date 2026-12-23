@@ -1,0 +1,10 @@
+name "Breeze"
+id breeze
+emoji 🌬 🎏 🪁
+category nature
+behavior one-shot
+description "A gust of wind."
+tags emoji, nature
+extends wind_gust
+param duration 1.8
+param tail 0.6

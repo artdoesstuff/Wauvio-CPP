@@ -1,0 +1,17 @@
+name "Howl"
+id wolf_howl
+emoji 🐺
+category nature
+behavior one-shot
+description "A wolf, far away."
+tags emoji, nature
+duration 2.3
+tail 1
+
+layer voice {
+    source formant vowel=keys(0:4, 0.35:3:smooth, 1:4) pitch=keys(0:56, 0.22:68:smooth, 0.6:67.4:smooth, 0.75:65, 1:58:smooth) breath=0.1
+    lp 2200
+    env keys(0:0.02, 0.2:1:smooth, 0.7:0.8, 1:0.003:exp)
+    reverb t60=1.8 mix=0.3
+    ring 1
+}

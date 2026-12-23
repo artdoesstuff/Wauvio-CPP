@@ -1,0 +1,9 @@
+name "Police Siren"
+id siren
+emoji 🚨 🚓 🚔 👮
+category machines
+behavior sustained
+description "A police siren."
+tags emoji, machines
+extends police_siren
+param duration 2.6

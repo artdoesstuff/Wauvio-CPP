@@ -1,0 +1,17 @@
+name "Hand Bell"
+id hand_bell
+emoji 🔔
+category foley
+behavior one-shot
+description "A bright hand bell swung twice."
+tags emoji, foley
+duration 1.2
+tail 0.8
+
+layer bell {
+    source modal modes="1:1.1:1, 2:0.9:0.7, 2.76:0.6:0.45, 5.4:0.3:0.3, 8.1:0.15:0.15" pitch=91 hits=0,0.24
+    jitter 0 0.25
+    strike 0.8
+    ring 0.8
+    gain 0.9
+}

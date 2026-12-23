@@ -225,18 +225,21 @@ namespace wauvio {
                 const wauvio::music::InstrumentPtr inst = kit ? nullptr : find_midi_instrument(mt);
 
                 wauvio::seq::MasterBus bus(sr);
+                uint32_t take = 0;
                 for (const auto& n : mt.notes) {
+                    ++take;
                     if (n.duration_sec <= 0.0 || n.velocity <= 0.0f || n.midi_note < 0 || n.midi_note > 127) continue;
                     const double velocity = std::min(1.0, static_cast<double>(n.velocity));
                     const auto   dynamics = wauvio::music::velocity_to_dynamics(velocity);
                     const double level    = velocity / wauvio::music::dynamics_to_velocity(dynamics);
                     StereoBuffer audio;
                     if (kit) {
-                        audio = kit->play(n.midi_note, dynamics, std::max(0.35, n.duration_sec), sr).audio;
+                        audio = kit->play(n.midi_note, dynamics, std::max(0.35, n.duration_sec), sr, take).audio;
                         apply_gain(audio, static_cast<float>(level));
                     } else {
                         wauvio::music::Note note(n.midi_note, n.duration_sec, dynamics);
                         note.expression = level;
+                        note.take = take;
                         audio = inst->play(note, sr).audio;
                     }
                     if (!audio.empty()) bus.schedule(std::move(audio), n.start_sec);

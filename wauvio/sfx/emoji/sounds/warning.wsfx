@@ -1,0 +1,15 @@
+name "Warning"
+id warning
+emoji ⚠ ☢ ☣
+category scifi
+behavior one-shot
+description "Three warning beeps."
+tags emoji, scifi
+duration 0.75
+
+layer beep {
+    source osc wave=square pitch=83
+    gate_sec steps=1,0 sec=0.125 smooth=2
+    lp 4200
+    gain 0.6
+}

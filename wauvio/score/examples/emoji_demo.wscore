@@ -1,0 +1,29 @@
+# Emojis play sound effects where they stand: at the end of a lyric, between notes, in speech or as a drum lane.
+title "Offshot"
+tempo 112
+key C major
+master clean
+
+track keys : RhodesMarkI gain=0.4 pan=-0.15 fx=reverb(decay=1.8,mix=0.25) {
+    oct 3
+    Fmaj7/1 | G/1 | Em7/1 | Am7/1 | Fmaj7/1 | G/1 | Cmaj7/1 | Cmaj7/1
+}
+
+drums kit : Kit808 gain=0.45 {
+    step 8
+    kick  x...x...x...x...x...x...x...x...x...x...x...x...
+    hat   .g.g.g.g.g.g.g.g.g.g.g.g.g.g.g.g.g.g.g.g.g.g.g.g
+    🫰    ..o...o...o...o...o...o...o...o...o...o...o...o.
+}
+
+vocal lead : yune gain=1.0 chain=pop {
+    # 『毒味チェック』のオフショット、
+    @mf G4:ど/8 A4:く/8 C5:み/4 D5:チェッ/4 C5:ク/8 A4:の/8
+    B4:オ/8 A4:フ/8 G4:ショッ/4 D4:ト📸/4 r/4
+    # 勝手に撮っといたよ〜📸
+    G4:かっ/4 A4:て/8 B4:に/8 C5:とっ/4 D5:と/8 E5:い/8
+    D5:た/4 C5:よ〜📸/2 r/4
+    A4:ひ/8 C5:み/8 D5:つ/4 E5:だ/8 D5:よ🤫/4.
+    D5:で/8 C5:も/8 B4:ね💡/4 G4:み/8 A4:せ/8 B4:ちゃ/8 C5:う/8
+    C5:ね✨/1
+}

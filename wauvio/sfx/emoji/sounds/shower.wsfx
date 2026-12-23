@@ -1,0 +1,24 @@
+name "Shower"
+id shower
+emoji 🚿 🛁 🧼
+category foley
+behavior sustained
+description "Water from a shower head."
+tags emoji, foley
+duration 2
+
+layer spray {
+    source noise color=white
+    bp 3900 q=0.5
+    lfo smooth 7 0.15
+    env keys(0:0.02, 0.1:1:smooth, 0.88:0.9, 1:0.01:exp)
+    place 0 0.8
+}
+
+layer patter {
+    source noise color=dust density=350
+    bp 1500 q=0.9
+    env keys(0:0.02, 0.15:1:smooth, 0.88:0.9, 1:0.01:exp)
+    place 0 0.8
+    gain 0.4
+}

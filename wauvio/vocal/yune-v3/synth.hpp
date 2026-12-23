@@ -179,6 +179,7 @@ namespace wauvio {
                         SREAL,                    // V3.9: tracheal pole-zero, Rd jitter/drift & formant-fused aspiration
                         CBURST,                   // V3.9: vowel-coarticulated bursts & breathy adduction onsets
                         HBLOOM,                   // V3.9: open high-register head-mix bloom (> D5-F5)
+                        NBLEND,                   // V3.10: part of the voiced sound above ~2.5 kHz becomes pulse-shaped breath noise
                         N_P };
 
             struct PV {
@@ -488,6 +489,7 @@ namespace wauvio {
                     p[SREAL]  = clamp01(s.source_realism);
                     p[CBURST] = clamp01(s.coart_bursts);
                     p[HBLOOM] = clamp01(s.head_bloom);
+                    p[NBLEND] = clamp01(s.noise_blend);
                     const float loud = (e.vel - 0.5f) * s.dynamic_timbre;
                     // V3.8: effort-coupled jaw opening (F1) and formant focus (B1/B2) on loud sung vowels
                     // (quiet notes rely on V3's soft_bw alone to avoid double-damping B1/B2 into a nasal/congested tone)
@@ -1321,7 +1323,7 @@ namespace wauvio {
                 VoiceStream(const VoiceModel& vm, int sr, KeyTrack kt, PitchTrack pt, ExprTrack ex, bool has_ex,
                             double total_sec, uint32_t seed = 0xA17E5u)
                     : vm_(vm), sr_(sr), kt_(std::move(kt)), pt_(std::move(pt)), ex_(std::move(ex)), has_ex_(has_ex), seed_(seed),
-                      nz_asp_(seed), nz_fric_(seed ^ 0x5bd1e995u), nz_irr_(seed ^ 0x9e3779b9u)
+                      nz_asp_(seed), nz_fric_(seed ^ 0x5bd1e995u), nz_irr_(seed ^ 0x9e3779b9u), nz_blend_(seed ^ 0x27d4eb2du)
                 {
                     if (sr_ <= 0) sr_ = global_config().sample_rate;
                     const double safe_sec = (std::isfinite(total_sec) && total_sec > 0.0) ? total_sec : 0.0;
@@ -1330,6 +1332,8 @@ namespace wauvio {
                     npole_.set_params(vm_.nasal_pole_hz, 4.0f, sr_);
                     ms_a_ = 1.f - std::exp(-1.f / (0.030f * static_cast<float>(sr_)));
                     air_a_ = 1.f - std::exp(-6.2831853f * 3200.f / static_cast<float>(sr_));
+                    nb_a_ = 1.f - std::exp(-6.2831853f * 2500.f / static_cast<float>(sr_));
+                    nb_env_a_ = 1.f - std::exp(-1.f / (0.0006f * static_cast<float>(sr_)));
                     asp_a_ = 1.f - std::exp(-6.2831853f * 2400.f / static_cast<float>(sr_));
                     fric_lp_a_ = 1.f - std::exp(-6.2831853f * 11500.f / static_cast<float>(sr_));
                     fric_att_a_ = std::exp(-1.f / std::max(1.f, 0.002f * static_cast<float>(sr_)));
@@ -1372,6 +1376,8 @@ namespace wauvio {
                 Notch nzn_;
                 WarmthBiquad eq_body_, eq_honk_, eq_pres_, eq_air_;
                 Notch sg_zero_;
+                VoiceNoise nz_blend_;
+                float nb_l1_ = 0.f, nb_l2_ = 0.f, nb_n1_ = 0.f, nb_n2_ = 0.f, nb_env_ = 0.f, nb_a_ = 0.f, nb_env_a_ = 0.f;
                 float sreal_cached_ = -1.f, sg_fsc_cached_ = -1.f;
                 float bwarm_cached_ = -1.f, body_scale_cached_ = -1.f, pres_boost_cached_ = -1.f;
                 float fric_lp_ = 0.f, fric_lp_a_ = 0.8f, fric_env_ = 0.f, fric_att_a_ = 0.99f, fric_rel_a_ = 0.999f;
@@ -1553,6 +1559,7 @@ namespace wauvio {
                         sg_fsc_cached_ = fsc;
                     }
                     main_c_.set(vm_, p, f1, f2, f3, sr_, fsc);
+                    const float nblend = clamp01(p[NBLEND]);
                     {   // reference chain: the vowel's own formants, fixed brightness
                         float g1 = p[RF1], g2 = p[RF2], g3 = p[RF3];
                         if (p[RTRK] > 0.f) { const float want = 1.04f * static_cast<float>(f0_mid); if (want > g1) g1 += p[RTRK] * (want - g1); }
@@ -1667,6 +1674,13 @@ namespace wauvio {
                             hsrc += sreal * voice * 0.03f * (tz - hsrc);
                         } else if (k == 0 && sreal <= 0.01f) {
                             sg_zero_.z1 = sg_zero_.z2 = 0.f;
+                        }
+                        if (nblend > 0.f) {
+                            nb_l1_ += nb_a_ * (hsrc - nb_l1_); nb_l2_ += nb_a_ * (nb_l1_ - nb_l2_);
+                            const float top = hsrc - nb_l2_, nw = nz_blend_.tick_white();
+                            nb_n1_ += nb_a_ * (nw - nb_n1_); nb_n2_ += nb_a_ * (nb_n1_ - nb_n2_);          // band around 2.5 kHz, falling like the pulse does
+                            nb_env_ += nb_env_a_ * (std::fabs(top) - nb_env_);
+                            hsrc += nblend * (nb_env_ * (nb_n1_ - nb_n2_) - 0.5f * top);
                         }
                         const float src = hsrc + warm_wn * asp * tn.asp_gain * pm * 0.9f;
                         float y = main_c_.tick(src, hsrc, hi, sing, sr_, tn, otract);

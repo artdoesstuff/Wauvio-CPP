@@ -79,7 +79,7 @@
     X(guitars, Zither, PluckedModelInstrument) \
     X(guitars, Lyre, PluckedModelInstrument) \
     X(guitars, AppalachianDulcimer, PluckedModelInstrument) \
-    X(guitars, HammeredDulcimer, MalletInstrument) \
+    X(guitars, HammeredDulcimer, PluckedModelInstrument) \
     X(guitars, BassGuitar, PluckedModelInstrument) \
     X(guitars, PickBass, PluckedModelInstrument) \
     X(guitars, SlapBass, PluckedModelInstrument) \
@@ -88,7 +88,7 @@
     X(guitars, UprightBassPluck, PluckedModelInstrument) \
     X(guitars, ResonatorGuitar, PluckedModelInstrument) \
     X(guitars, Sarod, PluckedModelInstrument) \
-    X(guitars, Santur, MalletInstrument) \
+    X(guitars, Santur, PluckedModelInstrument) \
     X(guitars, Kantele, PluckedModelInstrument) \
     X(guitars, PedalSteelGuitar, PluckedModelInstrument) \
     X(guitars, LapSteelGuitar, PluckedModelInstrument) \
@@ -389,58 +389,58 @@
     X(woodwinds, Chalumeau, SingleReedInstrument) \
     X(woodwinds, Kazoo, SingleReedInstrument) \
     X(woodwinds, Gemshorn, AirJetInstrument) \
-    X(world, Erhu, BowedStringInstrument) \
-    X(world, Guzheng, GuitarInstrument) \
-    X(world, Sitar, GuitarInstrument) \
-    X(world, Koto, GuitarInstrument) \
-    X(world, Shamisen, GuitarInstrument) \
-    X(world, Biwa, GuitarInstrument) \
-    X(world, Pipa, GuitarInstrument) \
-    X(world, Sanxian, GuitarInstrument) \
-    X(world, Guqin, GuitarInstrument) \
-    X(world, Gayageum, GuitarInstrument) \
-    X(world, Bansuri, WoodwindInstrument) \
-    X(world, Duduk, WoodwindInstrument) \
-    X(world, Ney, WoodwindInstrument) \
-    X(world, Shakuhachi, WoodwindInstrument) \
-    X(world, Xiao, WoodwindInstrument) \
-    X(world, Hulusi, WoodwindInstrument) \
-    X(world, Sheng, WoodwindInstrument) \
-    X(world, Suona, WoodwindInstrument) \
-    X(world, Dizi, WoodwindInstrument) \
-    X(world, Zurna, WoodwindInstrument) \
-    X(world, Raita, WoodwindInstrument) \
-    X(world, Shehnai, WoodwindInstrument) \
-    X(world, NativeAmericanFlute, WoodwindInstrument) \
+    X(world, Erhu, BowedModelInstrument) \
+    X(world, Guzheng, PluckedModelInstrument) \
+    X(world, Sitar, PluckedModelInstrument) \
+    X(world, Koto, PluckedModelInstrument) \
+    X(world, Shamisen, PluckedModelInstrument) \
+    X(world, Biwa, PluckedModelInstrument) \
+    X(world, Pipa, PluckedModelInstrument) \
+    X(world, Sanxian, PluckedModelInstrument) \
+    X(world, Guqin, PluckedModelInstrument) \
+    X(world, Gayageum, PluckedModelInstrument) \
+    X(world, Bansuri, AirJetInstrument) \
+    X(world, Duduk, DoubleReedInstrument) \
+    X(world, Ney, AirJetInstrument) \
+    X(world, Shakuhachi, AirJetInstrument) \
+    X(world, Xiao, AirJetInstrument) \
+    X(world, Hulusi, SingleReedInstrument) \
+    X(world, Sheng, OrganKeyboardInstrument) \
+    X(world, Suona, DoubleReedInstrument) \
+    X(world, Dizi, AirJetInstrument) \
+    X(world, Zurna, DoubleReedInstrument) \
+    X(world, Raita, DoubleReedInstrument) \
+    X(world, Shehnai, DoubleReedInstrument) \
+    X(world, NativeAmericanFlute, AirJetInstrument) \
     X(world, Mbira, MalletInstrument) \
     X(world, Balafon, MalletInstrument) \
     X(world, Kalimba, MalletInstrument) \
     X(world, SteelPan, MalletInstrument) \
     X(world, SteelTongueDrum, MalletInstrument) \
     X(world, Handpan, MalletInstrument) \
-    X(world, Didgeridoo, WorldInstrument) \
-    X(world, Bagpipes, WorldInstrument) \
-    X(world, GreatHighlandBagpipe, WorldInstrument) \
-    X(world, UilleannPipes, WorldInstrument) \
-    X(world, HurdyGurdy, WorldInstrument) \
-    X(world, Concertina, KeyboardInstrument) \
-    X(world, Bandoneon, KeyboardInstrument) \
-    X(world, Saz, GuitarInstrument) \
-    X(world, Qanun, GuitarInstrument) \
-    X(world, Cimbalom, GuitarInstrument) \
-    X(world, Yangqin, GuitarInstrument) \
-    X(world, Ruan, GuitarInstrument) \
-    X(world, Liuqin, GuitarInstrument) \
-    X(world, Kora, GuitarInstrument) \
-    X(world, Ngoni, GuitarInstrument) \
-    X(world, Veena, GuitarInstrument) \
-    X(world, Tanpura, GuitarInstrument) \
-    X(world, Tar, GuitarInstrument) \
-    X(world, Setar, GuitarInstrument) \
-    X(world, Dutar, GuitarInstrument) \
-    X(world, Hichiriki, WorldInstrument) \
-    X(world, Ryuteki, WorldInstrument) \
-    X(world, Sho, WorldInstrument) \
-    X(world, Nadaswaram, WorldInstrument) \
-    X(world, Pungi, WorldInstrument) \
-    X(world, ShrutiBox, WorldInstrument)
+    X(world, Didgeridoo, LipReedInstrument) \
+    X(world, Bagpipes, DoubleReedInstrument) \
+    X(world, GreatHighlandBagpipe, DoubleReedInstrument) \
+    X(world, UilleannPipes, DoubleReedInstrument) \
+    X(world, HurdyGurdy, BowedModelInstrument) \
+    X(world, Concertina, OrganKeyboardInstrument) \
+    X(world, Bandoneon, OrganKeyboardInstrument) \
+    X(world, Saz, PluckedModelInstrument) \
+    X(world, Qanun, PluckedModelInstrument) \
+    X(world, Cimbalom, PluckedModelInstrument) \
+    X(world, Yangqin, PluckedModelInstrument) \
+    X(world, Ruan, PluckedModelInstrument) \
+    X(world, Liuqin, PluckedModelInstrument) \
+    X(world, Kora, PluckedModelInstrument) \
+    X(world, Ngoni, PluckedModelInstrument) \
+    X(world, Veena, PluckedModelInstrument) \
+    X(world, Tanpura, PluckedModelInstrument) \
+    X(world, Tar, PluckedModelInstrument) \
+    X(world, Setar, PluckedModelInstrument) \
+    X(world, Dutar, PluckedModelInstrument) \
+    X(world, Hichiriki, DoubleReedInstrument) \
+    X(world, Ryuteki, AirJetInstrument) \
+    X(world, Sho, OrganKeyboardInstrument) \
+    X(world, Nadaswaram, DoubleReedInstrument) \
+    X(world, Pungi, SingleReedInstrument) \
+    X(world, ShrutiBox, OrganKeyboardInstrument)

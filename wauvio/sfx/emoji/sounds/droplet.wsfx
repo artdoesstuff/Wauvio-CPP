@@ -1,0 +1,8 @@
+name "Water Drop"
+id droplet
+emoji 💧 🩸
+category nature
+behavior one-shot
+description "A single drop."
+tags emoji, nature
+extends water_drop

@@ -1,0 +1,9 @@
+name "Train"
+id train_passing
+emoji 🚃 🚄 🚅 🚆 🚇 🚊
+category machines
+behavior one-shot
+description "A train going by."
+tags emoji, machines
+extends train_pass
+param duration 4

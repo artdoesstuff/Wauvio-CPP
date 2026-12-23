@@ -1,0 +1,8 @@
+name "Trophy"
+id trophy
+emoji 🏆 🥇 🏅
+category game
+behavior one-shot
+description "Achievement unlocked."
+tags emoji, game
+extends achievement

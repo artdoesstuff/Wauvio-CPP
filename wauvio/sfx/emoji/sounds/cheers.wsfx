@@ -1,0 +1,8 @@
+name "Cheers"
+id cheers
+emoji 🥂 🍻 🍷 🍸 🍹
+category foley
+behavior one-shot
+description "Glasses touching."
+tags emoji, foley
+extends glass_clink

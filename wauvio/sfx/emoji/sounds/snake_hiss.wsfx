@@ -1,0 +1,15 @@
+name "Hiss"
+id snake_hiss
+emoji 🐍
+category nature
+behavior one-shot
+description "A snake."
+tags emoji, nature
+duration 0.9
+
+layer hiss {
+    source noise color=white
+    bp 6300 q=0.9 poles=4
+    trem 38 0.25
+    env keys(0:0.01, 0.15:1:smooth, 0.6:0.7, 1:0.001:exp)
+}

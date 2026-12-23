@@ -1,0 +1,8 @@
+name "Squeak"
+id mouse_squeak
+emoji 🐭 🐁 🐹 🐀
+category cartoon
+behavior one-shot
+description "A mouse."
+tags emoji, cartoon
+extends squeak

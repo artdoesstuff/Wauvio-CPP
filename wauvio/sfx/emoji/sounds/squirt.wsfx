@@ -1,0 +1,23 @@
+name "Water Pistol"
+id squirt
+emoji 🔫
+category cartoon
+behavior one-shot
+description "A squirt of water."
+tags emoji, cartoon
+duration 0.4
+
+layer jet {
+    source noise color=white
+    bp exp(5200,2100) q=1.6
+    trem 44 0.35
+    env keys(0:0.05, 0.08:1:smooth, 0.6:0.6, 1:0.001:exp)
+}
+
+layer trigger {
+    source noise color=white
+    bp 1800 q=2
+    env ar(0.05,1,0.001)
+    len 0.02
+    gain 0.6
+}

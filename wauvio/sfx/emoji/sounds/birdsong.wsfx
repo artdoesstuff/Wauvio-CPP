@@ -1,0 +1,28 @@
+name "Birdsong"
+id birdsong
+emoji 🐦 🐤 🐥 🐣 🕊 🦜
+category nature
+behavior evolving
+description "A small bird."
+tags emoji, nature
+duration 1
+
+layer tweet {
+    source osc wave=sine pitch=keys(0:101, 0.5:106:smooth, 1:98:smooth)
+    env ar(0.25,1,0.002)
+    len 0.09
+}
+
+layer tweet_2 : tweet {
+    at 0.15
+    gain 0.8
+}
+
+layer trill {
+    source osc wave=sine pitch=keys(0:103, 0.12:108, 0.13:103:step, 0.25:108, 0.26:103:step, 0.38:108, 0.39:103:step, 0.51:107, 0.52:102:step, 0.64:106, 0.65:101:step, 1:96:smooth)
+    trem 20 0.8
+    env keys(0:0.1, 0.2:1:smooth, 1:0.003:exp)
+    at 0.36
+    len 0.5
+    gain 0.9
+}

@@ -1,0 +1,9 @@
+name "Unwrapping"
+id gift_wrap
+emoji 🎁 📦
+category foley
+behavior one-shot
+description "Wrapping paper being torn off."
+tags emoji, foley
+extends paper_rustle
+param duration 0.9

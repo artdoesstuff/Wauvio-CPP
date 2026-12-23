@@ -1,0 +1,23 @@
+name "Wave"
+id sea_wave
+emoji 🌊 🏖 🏄
+category nature
+behavior evolving
+description "One wave rolling in and drawing back."
+tags emoji, nature
+duration 4
+
+layer body {
+    source noise color=pink
+    lp keys(0:350, 0.45:3200:exp, 1:500:exp)
+    env keys(0:0.03, 0.42:1:smooth, 0.6:0.6, 1:0.02:exp)
+    place 0 0.9
+}
+
+layer foam {
+    source noise color=white
+    hp 3500
+    env keys(0:0.001, 0.38:0.05:exp, 0.5:1:smooth, 1:0.01:exp)
+    place 0 1
+    gain 0.22
+}

@@ -1,0 +1,33 @@
+name "Cluck"
+id chicken_cluck
+emoji 🐔 🐓
+category nature
+behavior one-shot
+description "Buk, buk, buk-baaw."
+tags emoji, nature
+duration 1.05
+
+layer buk {
+    source formant vowel=lin(4,1) pitch=lin(66,71) breath=0.12
+    shift 5
+    env ar(0.15,1,0.001)
+    len 0.075
+    gain 0.6
+}
+
+layer buk_2 : buk {
+    at 0.18
+}
+
+layer buk_3 : buk {
+    at 0.36
+}
+
+layer bawk {
+    source formant vowel=keys(0:4, 0.2:0:smooth, 1:1) pitch=keys(0:67, 0.25:79:smooth, 1:71:smooth) breath=0.15
+    shift 5
+    drive 1.6
+    env keys(0:0.02, 0.2:1:smooth, 1:0.002:exp)
+    at 0.52
+    len 0.45
+}

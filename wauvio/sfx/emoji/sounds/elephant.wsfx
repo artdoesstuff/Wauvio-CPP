@@ -1,0 +1,17 @@
+name "Elephant"
+id elephant
+emoji 🐘
+category nature
+behavior one-shot
+description "A trumpet from the trunk."
+tags emoji, nature
+duration 1.1
+
+layer trumpet {
+    source osc wave=saw pitch=keys(0:60, 0.18:72:smooth, 0.5:74:smooth, 1:66:smooth)
+    unison 3 30
+    trem 29 0.5
+    drive 3
+    bp keys(0:900, 0.3:2200:smooth, 1:1100) q=0.8
+    env keys(0:0.02, 0.15:1:smooth, 0.7:0.8, 1:0.003:exp)
+}

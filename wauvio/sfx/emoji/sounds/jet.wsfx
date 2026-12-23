@@ -1,0 +1,10 @@
+name "Plane"
+id jet
+emoji ✈ 🛫 🛬 🛩
+category machines
+behavior one-shot
+description "A jet overhead."
+tags emoji, machines
+extends jet_flyby
+param duration 3
+param tail 1

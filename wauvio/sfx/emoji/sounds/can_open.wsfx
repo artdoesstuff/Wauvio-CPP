@@ -1,0 +1,31 @@
+name "Opening a Can"
+id can_open
+emoji 🍺 🥤 🥫 🧃
+category foley
+behavior one-shot
+description "A ring pull, the crack of the lid and the gas escaping."
+tags emoji, foley
+duration 0.9
+
+layer tab {
+    source modal modes="1:0.03:1, 1.9:0.02:0.7, 3.2:0.015:0.5" pitch=92
+    strike 0.8
+    len 0.06
+    gain 0.5
+}
+
+layer crack {
+    source noise color=white
+    bp 2400 q=0.8
+    env ar(0.03,1,0.002)
+    at 0.13
+    len 0.06
+}
+
+layer gas {
+    source noise color=white
+    hp exp(3000,6500)
+    env keys(0:0.05, 0.06:1:smooth, 0.25:0.4:exp, 1:0.002:exp)
+    at 0.14
+    gain 0.5
+}

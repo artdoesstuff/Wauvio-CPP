@@ -1,0 +1,8 @@
+name "Arcade"
+id arcade
+emoji 🎮 🕹 👾
+category game
+behavior one-shot
+description "Power up!"
+tags emoji, game
+extends arcade_power_up

@@ -1,0 +1,22 @@
+name "Bouncing Ball"
+id ball_bounce
+emoji 🏀 ⚽ 🏐 ⛹
+category game
+behavior one-shot
+description "A ball bouncing to a stop."
+tags emoji, game
+duration 1.35
+
+layer thump {
+    source modal modes="1:0.11:1, 1.58:0.07:0.5, 2.9:0.04:0.25" pitch=45 hits=0,0.3,0.52,0.68,0.8,0.88,0.94
+    strike 3
+    jitter 0 0.05
+    post exp(1,0.08)
+}
+
+layer ring {
+    source modal modes="1:0.06:1, 1.7:0.05:0.6" pitch=74 hits=0,0.3,0.52,0.68,0.8,0.88,0.94
+    jitter 0 0.05
+    post exp(1,0.08)
+    gain 0.25
+}

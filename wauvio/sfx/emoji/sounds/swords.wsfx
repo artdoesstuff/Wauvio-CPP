@@ -1,0 +1,8 @@
+name "Sword Clash"
+id swords
+emoji ⚔ 🤺
+category action
+behavior one-shot
+description "Blades meeting."
+tags emoji, action
+extends sword_clash

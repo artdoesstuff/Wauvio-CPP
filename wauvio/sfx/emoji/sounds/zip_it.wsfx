@@ -1,0 +1,9 @@
+name "Zip"
+id zip_it
+emoji 🤐
+category foley
+behavior one-shot
+description "Lips sealed."
+tags emoji, foley
+extends zipper
+param duration 0.5

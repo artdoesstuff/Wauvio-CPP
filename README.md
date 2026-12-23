@@ -15,8 +15,8 @@ A header-only C++17 audio engine: synthesis, a large instrument library, effects
 | SoundFont | `wauvio/sf2.hpp` | Use `.sf2` files as instrument banks |
 | Compose | `wauvio/compose.hpp` | Generate chords, melodies and full songs from a key, tempo and mood (`.wcp`) |
 | SFX | `wauvio/sfx.hpp` | Sound-effect engine with a 369-preset catalog, `.wsfx` recipes/presets and CLI |
-| Score | `wauvio/score.hpp` | Compact `.wscore` text-score & pattern DSL (chords, glides, Euclidean drums, inline Yune lyrics, FX & SFX) |
-| Vocal | `wauvio/vocal/v3.hpp` (recommended), `wauvio/vocal/v4.hpp` (optional) | Japanese singing and speech synthesis (Yune v3.9 formant + vocal elision, phrase shaping, fast-passage clarity, warmth & phrasing shortcuts; v1–v2 legacy; v4 optional hybrid spectral `.wvb`), kanji lyrics |
+| Score | `wauvio/score.hpp` | Compact `.wscore` text-score & pattern DSL (chords, glides, Euclidean drums, inline Yune lyrics, FX & SFX, emoji sound effects) |
+| Vocal | `wauvio/vocal/v3.hpp` (recommended), `wauvio/vocal/v4.hpp` (optional) | Japanese singing and speech synthesis (Yune v3.10 formant + vocal elision, phrase shaping, fast-passage clarity, warmth & phrasing shortcuts; v1–v2 legacy; v4 optional hybrid spectral `.wvb`), kanji lyrics |
 | Melovio | `wauvio/melovio.hpp` | Load, render, and export Melovio Studio `.mvp` projects and `.mvc` derived voicebanks |
 
 ## Quick start

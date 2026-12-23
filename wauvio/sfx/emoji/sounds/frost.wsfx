@@ -1,0 +1,10 @@
+name "Frost"
+id frost
+emoji ❄ 🧊 ⛄ ☃ 🥶
+category magic
+behavior one-shot
+description "Ice forming."
+tags emoji, magic
+extends ice_crystal
+param duration 1
+param tail 0.8

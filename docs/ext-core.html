@@ -83,6 +83,7 @@ constexpr int REST_NOTE = -1;</code></pre>
     std::vector&lt;std::pair&lt;double,double&gt;&gt; pitch_bend_curve;
     double       mod_wheel   = 0.0;
     double       aftertouch  = 0.0;
+    uint32_t     take        = 0;
     Note() = default;
     Note(int midi, double dur, Dynamics dyn = Dynamics::mf,
          Articulation art = Articulation::Sustain, double p = 0.0)
@@ -90,6 +91,7 @@ constexpr int REST_NOTE = -1;</code></pre>
     bool is_rest() const noexcept { return midi_note &lt; 0; }
     double bend_at(double t) const
 inline Note rest(double duration) { return Note(REST_NOTE, duration); }</code></pre>
+<p><code>take</code> says which playing of the note this is. Modeled instruments play every take a little differently, and the same take always sounds the same; 0 means no variation. Tracks, scores, MIDI files and drum patterns number the takes for you.</p>
 <h4 id="wauvio-ext-core-core-hpp-wauvio-music-modsource"><span class="ns">wauvio::music::</span>enum class ModSource</h4>
 <pre><code>enum class ModSource
     Velocity,
@@ -119,6 +121,7 @@ inline Note rest(double duration) { return Note(REST_NOTE, duration); }</code></
     double           duration    = 0.5;
     Dynamics         dynamics    = Dynamics::mf;
     Articulation     articulation = Articulation::Sustain;
+    uint32_t         take        = 0;
     Chord() = default;
     Chord(std::vector&lt;int&gt; notes, double dur, Dynamics dyn = Dynamics::mf,
           Articulation art = Articulation::Sustain)
@@ -217,4 +220,4 @@ public:
 </section>
 <div class="pager"><a href="ext.html"><small>Previous</small>Music layer overview</a><a class="r" href="ext-modeling.html"><small>Next</small>Modeled instruments</a></div></div><aside class="toc" id="toc" aria-label="On this page"></aside></main>
 </div>
-<script src="nav.js"></script></body></html>
+<script src="nav.js?v=2.16.0"></script></body></html>

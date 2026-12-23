@@ -1,0 +1,25 @@
+name "Pouring a Drink"
+id pouring
+emoji ☕ 🍵 🫖 🍶 🥛
+category foley
+behavior evolving
+description "A cup filling up; the gurgle rises as it gets full."
+tags emoji, foley
+duration 1.7
+
+layer gurgle {
+    source grain grain=tone density=48 size=lin(48,30) pitch=71
+    grain_pitch lin(-5,7)
+    scatter 7 1
+    env keys(0:0.05, 0.1:1:smooth, 0.88:0.9, 1:0.01:exp)
+    gain 0.6
+    place 0 0.3
+}
+
+layer water {
+    source noise color=pink
+    bp exp(700,1900) q=1.3
+    lfo smooth 13 0.35
+    env keys(0:0.05, 0.1:1:smooth, 0.88:0.9, 1:0.01:exp)
+    gain 0.4
+}

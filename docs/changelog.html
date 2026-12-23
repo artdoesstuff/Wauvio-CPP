@@ -1,15 +1,25 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>What’s new (v2.15.1) · Wauvio Docs</title><meta name="description" content="Changes in Wauvio 2.15.1 (sing a hummed tune with Yune), 2.15.0 (bug fixes and performance), 2.14.0–2.14.2 (audio analysis &amp; MIR, real-time streaming engine, sidechain/tempo-sync FX, WAV sampler/slicer, .wscore expressive upgrades, and .wscore &lt;-&gt; .mvp/.mid interoperability) and earlier updates.">
+<title>What’s new (v2.16.0) · Wauvio Docs</title><meta name="description" content="Changes in Wauvio 2.16.0 (more realistic instruments, emoji sound effects in scores, Yune 3.10), 2.15.1 (sing a hummed tune with Yune), 2.15.0 (bug fixes and performance), 2.14.0–2.14.2 (audio analysis &amp; MIR, real-time streaming engine, sidechain/tempo-sync FX, WAV sampler/slicer, .wscore expressive upgrades, and .wscore &lt;-&gt; .mvp/.mid interoperability) and earlier updates.">
 <script>try{var t=localStorage.getItem("wauvio-docs:theme");if(t)document.documentElement.setAttribute("data-theme",t)}catch(e){}</script>
 <link rel="stylesheet" href="style.css"></head><body>
 <div class="layout">
 <nav class="side" id="sidebar" aria-label="Documentation"><noscript><a href="index.html">Documentation index</a></noscript></nav>
-<main><div class="content"><div class="crumbs">Overview</div><h1>What’s new in Wauvio 2.15.1</h1>
+<main><div class="content"><div class="crumbs">Overview</div><h1>What’s new in Wauvio 2.16.0</h1>
 
+<p><strong>Wauvio 2.16.0</strong> makes the instruments more realistic, plays sound effects for emojis in scores, and gives Yune an optional way to soften her buzz.</p>
+
+<h2 id="v2-16-0">New in 2.16.0</h2>
+<table><thead><tr><th>Area</th><th>Change</th><th>Docs</th></tr></thead><tbody>
+<tr><td><strong>More realistic instruments</strong></td><td>Harmonics move on their own, strings, bells and cymbals ring on after the written end, and a repeated note is never an identical copy (<code>recipe.nuance</code>, <code>Note::take</code>). 66 world and mallet instruments moved to physical models, and the main families were retuned against real recordings. <strong>Existing songs that use modeled instruments sound different.</strong></td><td><a href="ext-modeling.html">Modeling</a>, <a href="ext-instruments.html">Instruments</a></td></tr>
+<tr><td><strong>Emojis in <code>.wscore</code></strong></td><td>An emoji plays a matching sound effect where it stands: in a lyric (<code>C4:た📸/4</code>), between notes, inside <code>say "..."</code> or as a drum lane. 127 sounds cover 380 emojis, and the <code>emoji</code> line changes or silences them.</td><td><a href="score.html">Score DSL (.wscore)</a></td></tr>
+<tr><td><strong><code>.wsfx</code></strong></td><td>Layers can use nearly everything the C++ recipes can (<code>gate</code>, <code>pulses</code>, <code>stutter</code>, <code>lfo</code>, custom <code>modes</code>, layer copies and more). Lines that are not understood are listed in <code>WsfxPreset::warnings</code>, quoted values with spaces work, and <code>dur=</code>, <code>seed=</code> and parameters apply to <code>sfx</code> lines that name a <code>.wsfx</code> file.</td><td><a href="presets.html">Presets</a></td></tr>
+<tr><td><strong><code>wauvio_sfx_tool</code></strong></td><td><code>render</code> also takes an emoji or a <code>.wsfx</code> file, and <code>emojis</code> lists them all.</td><td><a href="sfx-tool.html">SFX tool</a></td></tr>
+<tr><td><strong>Yune 3.10</strong></td><td>Added <code>noise_blend</code>, which takes some of the buzz off low and held notes by turning part of it into breath noise. It is off by default, so existing songs sound the same; <code>0.7</code> is a good start.</td><td><a href="vocal-v3-style.html">Style</a>, <a href="vocal-v3-voices.html">Voices</a></td></tr>
+</tbody></table>
+
+<h2 id="v2-15-1">Wauvio 2.15.1</h2>
 <p><strong>Wauvio 2.15.1</strong> lets you hum a tune, type the Japanese lyrics, and have Yune sing them. <strong>Wauvio 2.15.0</strong> fixes a long list of bugs across the library.</p>
-
-<h2 id="v2-15-1">New in 2.15.1</h2>
 <table><thead><tr><th>Area</th><th>Change</th><th>Docs</th></tr></thead><tbody>
 <tr><td><strong>Listening to a hum (<code>wauvio/analyze/humming.hpp</code>)</strong></td><td>Added <code>transcribe_hum()</code>: turns a recording of one humming voice into notes, phrases, and exact pitch and level curves. Vibrato and slides stay inside a note, repeated “la la la” notes are separated, the hummer’s own tuning is measured, and steady background noise is removed first.</td><td><a href="analyze.html">Audio analysis</a></td></tr>
 <tr><td><strong>Sing it to Yune (<code>yune-v3/hum.hpp</code>)</strong></td><td>Added <code>sing_hum()</code> for the v3 and v4 <code>Singer</code>: Yune sings Japanese lyrics (kana, kanji or romaji) on a hummed tune, with the hum’s timing, slides, vibrato and dynamics. <code>Singer::note_at()</code> also accepts syllables that are already parsed.</td><td><a href="guide-vocal.html#vocal_10_sing_a_hum">Vocal guide</a></td></tr>
@@ -171,4 +181,4 @@
 
 <div class="pager"><a href="tools.html"><small>Previous</small>Tools</a><a class="r" href="guide-concepts.html"><small>Next</small>Concepts for beginners</a></div></div><aside class="toc" id="toc" aria-label="On this page"></aside></main>
 </div>
-<script src="nav.js"></script></body></html>
+<script src="nav.js?v=2.16.0"></script></body></html>

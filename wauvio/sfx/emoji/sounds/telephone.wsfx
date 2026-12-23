@@ -1,0 +1,9 @@
+name "Telephone"
+id telephone
+emoji ☎ 📞
+category machines
+behavior sustained
+description "A telephone ringing."
+tags emoji, machines
+extends phone_ring
+param duration 2

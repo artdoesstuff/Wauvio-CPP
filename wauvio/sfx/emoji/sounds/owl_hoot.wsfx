@@ -1,0 +1,35 @@
+name "Hoot"
+id owl_hoot
+emoji 🦉
+category nature
+behavior one-shot
+description "Hoo, hoo-hoo."
+tags emoji, nature
+duration 1.6
+tail 0.4
+
+layer hoo {
+    source osc wave=sine pitch=keys(0:62, 0.2:65:smooth, 1:63.5)
+    env keys(0:0.02, 0.2:1:smooth, 0.7:0.8, 1:0.001:exp)
+    reverb t60=0.8 mix=0.15
+    len 0.42
+    ring 0.3
+}
+
+layer breath {
+    source noise color=pink
+    bp 380 q=3
+    pulses times=0,0.42,0.6 decay=260 attack=50
+    gain 0.12
+}
+
+layer hoo_2 : hoo {
+    at 0.7
+    len 0.2
+    gain 0.75
+}
+
+layer hoo_3 : hoo {
+    at 0.98
+    len 0.5
+}

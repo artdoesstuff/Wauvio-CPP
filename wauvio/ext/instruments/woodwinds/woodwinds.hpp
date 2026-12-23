@@ -17,8 +17,8 @@ namespace wauvio {
         public:
             Piccolo() : AirJetInstrument("Piccolo") {
                 auto& w = recipe.wind;
-                w.g_soft = 0.2; w.g_loud = 0.42; w.tilt_per_octave = 0.5; w.cutoff_hz = 8500.0; w.breath_center_hz = 4500.0; w.breath_center_mult = 8.0;
-                w.chiff_center_hz = 3800.0; w.attack_ms = 32.0; w.release_ms = 60.0; w.vib_depth_cents = 9.0; w.vib_am = 0.12; w.scoop_cents = 6.0;
+                w.g_soft = 0.424; w.g_loud = 0.756; w.tilt_per_octave = 0.5; w.cutoff_hz = 5270.0; w.breath_center_hz = 4500.0; w.breath_center_mult = 8.0;
+                w.chiff_center_hz = 3800.0; w.attack_ms = 38.4; w.release_ms = 60.0; w.vib_depth_cents = 9.0; w.vib_am = 0.12; w.scoop_cents = 6.0;
             }
         };
 
@@ -27,7 +27,7 @@ namespace wauvio {
         public:
             AltoFlute() : AirJetInstrument("Alto Flute") {
                 auto& w = recipe.wind;
-                w.g_soft = 0.22; w.g_loud = 0.42; w.cutoff_hz = 3200.0; w.breath_db = -28.0; w.breath_center_hz = 2000.0; w.attack_ms = 75.0;
+                w.g_soft = 0.438; w.g_loud = 0.756; w.cutoff_hz = 1980.0; w.breath_db = -28.0; w.breath_center_hz = 2000.0; w.attack_ms = 90.0;
                 w.release_ms = 110.0; w.vib_depth_cents = 14.0; w.vib_rate_hz = 5.0; w.chiff_ms = 36.0;
             }
         };
@@ -36,7 +36,7 @@ namespace wauvio {
         public:
             BassFlute() : AirJetInstrument("Bass Flute") {
                 auto& w = recipe.wind;
-                w.g_soft = 0.18; w.g_loud = 0.36; w.cutoff_hz = 2400.0; w.breath_db = -25.0; w.breath_center_hz = 1500.0; w.attack_ms = 95.0;
+                w.g_soft = 0.41; w.g_loud = 0.731; w.cutoff_hz = 1490.0; w.breath_db = -25.0; w.breath_center_hz = 1500.0; w.attack_ms = 114.0;
                 w.release_ms = 130.0; w.vib_depth_cents = 12.0; w.vib_rate_hz = 4.8; w.chiff_ms = 45.0; w.chiff_center_hz = 1800.0;
             }
         };
@@ -45,7 +45,7 @@ namespace wauvio {
         public:
             ContrabassFlute() : AirJetInstrument("Contrabass Flute") {
                 auto& w = recipe.wind;
-                w.g_soft = 0.14; w.g_loud = 0.3; w.cutoff_hz = 1500.0; w.breath_db = -22.0; w.breath_center_hz = 900.0; w.attack_ms = 140.0;
+                w.g_soft = 0.381; w.g_loud = 0.706; w.cutoff_hz = 930.0; w.breath_db = -22.0; w.breath_center_hz = 900.0; w.attack_ms = 168.0;
                 w.release_ms = 180.0; w.vib_depth_cents = 8.0; w.vib_rate_hz = 4.5; w.chiff_ms = 70.0; w.chiff_center_hz = 1200.0;
             }
         };
@@ -61,7 +61,7 @@ namespace wauvio {
         public:
             BassOboe() : DoubleReedInstrument("Bass Oboe") {
                 auto& w = recipe.wind;
-                w.res[0] = { 600.0, 7.0, 1.4 }; w.res[1] = { 1600.0, 3.0, 2.0 }; w.cutoff_hz = 1900.0; w.attack_ms = 38.0; w.breath_center_hz = 1800.0;
+                w.res[0] = { 600.0, 7.0, 1.4 }; w.res[1] = { 1600.0, 3.0, 2.0 }; w.cutoff_hz = 1900.0; w.attack_ms = 45.6; w.breath_center_hz = 1800.0;
                 w.vib_depth_cents = 10.0; w.vib_rate_hz = 5.0; w.release_ms = 90.0;
             }
         };
@@ -71,7 +71,7 @@ namespace wauvio {
         public:
             EnglishHorn() : DoubleReedInstrument("English Horn") {
                 auto& w = recipe.wind;
-                w.res[0] = { 800.0, 8.0, 2.2 }; w.res[1] = { 2000.0, 2.0, 2.0 }; w.cutoff_hz = 2400.0; w.attack_ms = 32.0; w.vib_depth_cents = 12.0;
+                w.res[0] = { 800.0, 8.0, 2.2 }; w.res[1] = { 2000.0, 2.0, 2.0 }; w.cutoff_hz = 2400.0; w.attack_ms = 38.4; w.vib_depth_cents = 12.0;
                 w.vib_rate_hz = 5.4; w.breath_center_hz = 2200.0;
             }
         };
@@ -80,7 +80,7 @@ namespace wauvio {
         public:
             Heckelphone() : DoubleReedInstrument("Heckelphone") {
                 auto& w = recipe.wind;
-                w.res[0] = { 520.0, 7.0, 1.5 }; w.res[1] = { 1400.0, 3.0, 2.0 }; w.cutoff_hz = 1700.0; w.attack_ms = 42.0; w.vib_depth_cents = 10.0;
+                w.res[0] = { 520.0, 7.0, 1.5 }; w.res[1] = { 1400.0, 3.0, 2.0 }; w.cutoff_hz = 1700.0; w.attack_ms = 50.4; w.vib_depth_cents = 10.0;
                 w.release_ms = 90.0; w.breath_center_hz = 1600.0;
             }
         };
@@ -96,7 +96,7 @@ namespace wauvio {
         public:
             EbClarinet() : SingleReedInstrument("E-flat Clarinet") {
                 auto& w = recipe.wind;
-                w.cutoff_hz = 2800.0; w.even_open_hz = 2400.0; w.attack_ms = 22.0; w.breath_center_hz = 2800.0; w.chiff_center_hz = 1200.0;
+                w.cutoff_hz = 2800.0; w.even_open_hz = 2400.0; w.attack_ms = 26.4; w.breath_center_hz = 2800.0; w.chiff_center_hz = 1200.0;
             }
         };
 
@@ -104,7 +104,7 @@ namespace wauvio {
         public:
             BassClarinet() : SingleReedInstrument("Bass Clarinet") {
                 auto& w = recipe.wind;
-                w.cutoff_hz = 1300.0; w.even_open_hz = 900.0; w.attack_ms = 42.0; w.breath_db = -36.0; w.breath_center_hz = 1400.0; w.chiff_center_hz = 500.0;
+                w.cutoff_hz = 1300.0; w.even_open_hz = 900.0; w.attack_ms = 50.4; w.breath_db = -36.0; w.breath_center_hz = 1400.0; w.chiff_center_hz = 500.0;
                 w.chiff_ms = 22.0; w.vib_depth_cents = 8.0; w.vib_rate_hz = 4.8; w.fund_drop_db = 3.0; w.release_ms = 80.0;
             }
         };
@@ -113,7 +113,7 @@ namespace wauvio {
         public:
             ContrabassClarinet() : SingleReedInstrument("Contrabass Clarinet") {
                 auto& w = recipe.wind;
-                w.cutoff_hz = 800.0; w.even_open_hz = 550.0; w.attack_ms = 70.0; w.breath_db = -34.0; w.breath_center_hz = 900.0; w.chiff_center_hz = 350.0;
+                w.cutoff_hz = 800.0; w.even_open_hz = 550.0; w.attack_ms = 84.0; w.breath_db = -34.0; w.breath_center_hz = 900.0; w.chiff_center_hz = 350.0;
                 w.chiff_ms = 30.0; w.vib_depth_cents = 6.0; w.vib_rate_hz = 4.5; w.fund_drop_db = 3.0; w.release_ms = 110.0;
             }
         };
@@ -123,9 +123,10 @@ namespace wauvio {
         public:
             Bassoon() : DoubleReedInstrument("Bassoon") {
                 auto& w = recipe.wind;
-                w.res[0] = { 460.0, 9.0, 1.5 }; w.res[1] = { 1150.0, 4.0, 1.5 }; w.cutoff_hz = 1900.0; w.attack_ms = 38.0; w.breath_db = -36.0;
+                w.res[0] = { 437.0, 10.5, 1.5 }; w.res[1] = { 1150.0, 4.0, 1.5 }; w.cutoff_hz = 1370.0; w.attack_ms = 45.6; w.breath_db = -36.0;
                 w.breath_center_hz = 1500.0; w.chiff_center_hz = 700.0; w.chiff_ms = 18.0; w.vib_depth_cents = 10.0; w.vib_rate_hz = 5.2;
                 w.vib_delay_s = 0.4; w.vib_am = 0.06; w.release_ms = 90.0;
+                w.tilt_soft = 1.4; w.tilt_loud = 1.05; w.tilt_per_octave = 0.2; w.g_loud = 0.92;
             }
         };
 
@@ -133,8 +134,9 @@ namespace wauvio {
         public:
             Contrabassoon() : DoubleReedInstrument("Contrabassoon") {
                 auto& w = recipe.wind;
-                w.res[0] = { 230.0, 8.0, 1.3 }; w.res[1] = { 600.0, 3.0, 1.5 }; w.cutoff_hz = 1000.0; w.attack_ms = 85.0; w.release_ms = 110.0;
+                w.res[0] = { 218.0, 9.5, 1.3 }; w.res[1] = { 600.0, 3.0, 1.5 }; w.cutoff_hz = 850.0; w.attack_ms = 102.0; w.release_ms = 110.0;
                 w.breath_db = -32.0; w.breath_center_hz = 700.0; w.chiff_center_hz = 400.0; w.chiff_ms = 30.0; w.vib_depth_cents = 6.0; w.vib_rate_hz = 4.5;
+                w.tilt_soft = 1.1; w.tilt_loud = 0.75; w.tilt_per_octave = 0.2;
             }
         };
 
@@ -143,9 +145,9 @@ namespace wauvio {
         public:
             SopranoRecorder() : AirJetInstrument("Soprano Recorder") {
                 auto& w = recipe.wind;
-                w.tilt_soft = 1.2; w.tilt_loud = 1.2; w.g_soft = 0.25; w.g_loud = 0.4; w.cutoff_hz = 4600.0; w.breath_db = -38.0; w.breath_follow = 0.3;
+                w.tilt_soft = 1.2; w.tilt_loud = 1.2; w.g_soft = 0.363; w.g_loud = 0.55; w.cutoff_hz = 3680.0; w.breath_db = -38.0; w.breath_follow = 0.3;
                 w.breath_tone_mod = 0.1; w.breath_center_hz = 3200.0; w.chiff_db = -20.0; w.chiff_ms = 22.0; w.chiff_center_hz = 3000.0;
-                w.attack_ms = 28.0; w.attack_shape = 1.0; w.attack_vel_exp = 0.25; w.pressure_pitch_cents = 12.0; w.scoop_cents = 4.0; w.vib_depth_cents = 0.0;
+                w.attack_ms = 33.6; w.attack_shape = 1.0; w.attack_vel_exp = 0.25; w.pressure_pitch_cents = 12.0; w.scoop_cents = 4.0; w.vib_depth_cents = 0.0;
                 w.vib_am = 0.0;
             }
         };
@@ -155,9 +157,9 @@ namespace wauvio {
         public:
             AltoRecorder() : AirJetInstrument("Alto Recorder") {
                 auto& w = recipe.wind;
-                w.tilt_soft = 1.2; w.tilt_loud = 1.2; w.g_soft = 0.25; w.g_loud = 0.4; w.cutoff_hz = 3800.0; w.breath_db = -38.0; w.breath_follow = 0.3;
+                w.tilt_soft = 1.2; w.tilt_loud = 1.2; w.g_soft = 0.363; w.g_loud = 0.55; w.cutoff_hz = 3040.0; w.breath_db = -38.0; w.breath_follow = 0.3;
                 w.breath_tone_mod = 0.1; w.breath_center_hz = 2800.0; w.chiff_db = -20.0; w.chiff_ms = 24.0; w.chiff_center_hz = 2600.0;
-                w.attack_ms = 32.0; w.attack_shape = 1.0; w.attack_vel_exp = 0.25; w.pressure_pitch_cents = 12.0; w.scoop_cents = 4.0; w.vib_depth_cents = 0.0;
+                w.attack_ms = 38.4; w.attack_shape = 1.0; w.attack_vel_exp = 0.25; w.pressure_pitch_cents = 12.0; w.scoop_cents = 4.0; w.vib_depth_cents = 0.0;
                 w.vib_am = 0.0;
             }
         };
@@ -166,9 +168,9 @@ namespace wauvio {
         public:
             TenorRecorder() : AirJetInstrument("Tenor Recorder") {
                 auto& w = recipe.wind;
-                w.tilt_soft = 1.2; w.tilt_loud = 1.2; w.g_soft = 0.22; w.g_loud = 0.38; w.cutoff_hz = 3000.0; w.breath_db = -37.0; w.breath_follow = 0.3;
+                w.tilt_soft = 1.2; w.tilt_loud = 1.2; w.g_soft = 0.337; w.g_loud = 0.535; w.cutoff_hz = 2400.0; w.breath_db = -37.0; w.breath_follow = 0.3;
                 w.breath_tone_mod = 0.1; w.breath_center_hz = 2200.0; w.chiff_db = -20.0; w.chiff_ms = 28.0; w.chiff_center_hz = 2200.0;
-                w.attack_ms = 38.0; w.attack_shape = 1.0; w.attack_vel_exp = 0.25; w.pressure_pitch_cents = 12.0; w.scoop_cents = 4.0; w.vib_depth_cents = 0.0;
+                w.attack_ms = 45.6; w.attack_shape = 1.0; w.attack_vel_exp = 0.25; w.pressure_pitch_cents = 12.0; w.scoop_cents = 4.0; w.vib_depth_cents = 0.0;
                 w.vib_am = 0.0;
             }
         };
@@ -177,9 +179,9 @@ namespace wauvio {
         public:
             BassRecorder() : AirJetInstrument("Bass Recorder") {
                 auto& w = recipe.wind;
-                w.tilt_soft = 1.3; w.tilt_loud = 1.3; w.g_soft = 0.2; w.g_loud = 0.34; w.cutoff_hz = 2000.0; w.breath_db = -35.0; w.breath_follow = 0.3;
+                w.tilt_soft = 1.3; w.tilt_loud = 1.3; w.g_soft = 0.32; w.g_loud = 0.505; w.cutoff_hz = 1600.0; w.breath_db = -35.0; w.breath_follow = 0.3;
                 w.breath_tone_mod = 0.1; w.breath_center_hz = 1400.0; w.chiff_db = -20.0; w.chiff_ms = 36.0; w.chiff_center_hz = 1600.0;
-                w.attack_ms = 55.0; w.attack_shape = 1.1; w.attack_vel_exp = 0.25; w.pressure_pitch_cents = 12.0; w.scoop_cents = 4.0; w.vib_depth_cents = 0.0;
+                w.attack_ms = 66.0; w.attack_shape = 1.1; w.attack_vel_exp = 0.25; w.pressure_pitch_cents = 12.0; w.scoop_cents = 4.0; w.vib_depth_cents = 0.0;
                 w.vib_am = 0.0; w.release_ms = 100.0;
             }
         };
@@ -188,8 +190,8 @@ namespace wauvio {
         public:
             ContrabassRecorder() : AirJetInstrument("Contrabass Recorder") {
                 auto& w = recipe.wind;
-                w.tilt_soft = 1.3; w.tilt_loud = 1.3; w.g_soft = 0.18; w.g_loud = 0.3; w.cutoff_hz = 1200.0; w.breath_db = -33.0; w.breath_follow = 0.3;
-                w.breath_tone_mod = 0.1; w.breath_center_hz = 900.0; w.chiff_db = -20.0; w.chiff_ms = 50.0; w.chiff_center_hz = 1100.0; w.attack_ms = 90.0;
+                w.tilt_soft = 1.3; w.tilt_loud = 1.3; w.g_soft = 0.303; w.g_loud = 0.475; w.cutoff_hz = 960.0; w.breath_db = -33.0; w.breath_follow = 0.3;
+                w.breath_tone_mod = 0.1; w.breath_center_hz = 900.0; w.chiff_db = -20.0; w.chiff_ms = 50.0; w.chiff_center_hz = 1100.0; w.attack_ms = 108.0;
                 w.attack_shape = 1.2; w.attack_vel_exp = 0.25; w.pressure_pitch_cents = 12.0; w.scoop_cents = 4.0; w.vib_depth_cents = 0.0;
                 w.vib_am = 0.0; w.release_ms = 140.0;
             }
@@ -200,8 +202,8 @@ namespace wauvio {
         public:
             PanFlute() : AirJetInstrument("Pan Flute") {
                 auto& w = recipe.wind;
-                w.even_low = 0.12; w.even_open_hz = 3500.0; w.g_soft = 0.3; w.g_loud = 0.5; w.tilt_soft = 1.0; w.tilt_loud = 1.0; w.cutoff_hz = 4200.0;
-                w.breath_db = -22.0; w.breath_follow = 0.3; w.breath_tone_mod = 0.5; w.chiff_db = -18.0; w.chiff_ms = 35.0; w.attack_ms = 70.0;
+                w.even_low = 0.12; w.even_open_hz = 3500.0; w.g_soft = 0.496; w.g_loud = 0.79; w.tilt_soft = 1.0; w.tilt_loud = 1.0; w.cutoff_hz = 2600.0;
+                w.breath_db = -22.0; w.breath_follow = 0.3; w.breath_tone_mod = 0.5; w.chiff_db = -18.0; w.chiff_ms = 35.0; w.attack_ms = 84.0;
                 w.vib_depth_cents = 4.0; w.vib_delay_s = 0.6;
             }
         };
@@ -211,8 +213,8 @@ namespace wauvio {
         public:
             Ocarina() : AirJetInstrument("Ocarina") {
                 auto& w = recipe.wind;
-                w.tilt_soft = 1.6; w.tilt_loud = 1.6; w.g_soft = 0.08; w.g_loud = 0.14; w.cutoff_hz = 3000.0; w.breath_db = -38.0; w.breath_center_hz = 2500.0;
-                w.chiff_db = -30.0; w.chiff_ms = 20.0; w.attack_ms = 45.0; w.vib_depth_cents = 8.0; w.vib_am = 0.05; w.pressure_pitch_cents = 10.0;
+                w.tilt_soft = 1.6; w.tilt_loud = 1.6; w.g_soft = 0.218; w.g_loud = 0.355; w.cutoff_hz = 2400.0; w.breath_db = -38.0; w.breath_center_hz = 2500.0;
+                w.chiff_db = -30.0; w.chiff_ms = 20.0; w.attack_ms = 54.0; w.vib_depth_cents = 8.0; w.vib_am = 0.05; w.pressure_pitch_cents = 10.0;
             }
         };
 
@@ -223,7 +225,7 @@ namespace wauvio {
                 auto& w = recipe.wind;
                 w.tilt_soft = 1.0; w.tilt_loud = 0.6; w.g_soft = 0.85; w.g_loud = 0.97; w.fund_drop_db = 0.0; w.even_low = 1.0; w.cutoff_hz = 4500.0;
                 w.res[0] = { 2200.0, 4.0, 1.5 }; w.breath_db = -30.0; w.breath_center_hz = 2600.0; w.breath_follow = 1.0; w.chiff_db = -26.0;
-                w.chiff_ms = 20.0; w.chiff_center_hz = 1500.0; w.attack_ms = 30.0; w.vib_depth_cents = 2.0; w.vib_rate_hz = 5.5; w.vib_delay_s = 0.3;
+                w.chiff_ms = 20.0; w.chiff_center_hz = 1500.0; w.attack_ms = 36.0; w.vib_depth_cents = 2.0; w.vib_rate_hz = 5.5; w.vib_delay_s = 0.3;
                 w.vib_am = 0.12; w.jitter_cents = 0.5;
             }
         };
@@ -233,8 +235,8 @@ namespace wauvio {
         public:
             IrishWhistle() : AirJetInstrument("Irish Whistle") {
                 auto& w = recipe.wind;
-                w.g_soft = 0.3; w.g_loud = 0.5; w.tilt_soft = 1.0; w.tilt_loud = 1.0; w.cutoff_hz = 6200.0; w.breath_db = -28.0; w.breath_center_hz = 3500.0;
-                w.breath_tone_mod = 0.25; w.chiff_db = -18.0; w.chiff_ms = 16.0; w.chiff_center_hz = 3500.0; w.attack_ms = 24.0; w.attack_vel_exp = 0.25;
+                w.g_soft = 0.496; w.g_loud = 0.79; w.tilt_soft = 1.0; w.tilt_loud = 1.0; w.cutoff_hz = 3840.0; w.breath_db = -28.0; w.breath_center_hz = 3500.0;
+                w.breath_tone_mod = 0.25; w.chiff_db = -18.0; w.chiff_ms = 16.0; w.chiff_center_hz = 3500.0; w.attack_ms = 28.8; w.attack_vel_exp = 0.25;
                 w.vib_depth_cents = 3.0; w.vib_delay_s = 0.6; w.vib_am = 0.05; w.pressure_pitch_cents = 20.0; w.scoop_cents = 6.0;
             }
         };
@@ -244,8 +246,8 @@ namespace wauvio {
         public:
             LowWhistle() : AirJetInstrument("Low Whistle") {
                 auto& w = recipe.wind;
-                w.g_soft = 0.22; w.g_loud = 0.4; w.cutoff_hz = 3400.0; w.breath_db = -24.0; w.breath_center_hz = 1800.0; w.chiff_db = -20.0;
-                w.chiff_ms = 35.0; w.chiff_center_hz = 1800.0; w.attack_ms = 55.0; w.vib_depth_cents = 10.0; w.vib_rate_hz = 5.0; w.pressure_pitch_cents = 18.0;
+                w.g_soft = 0.438; w.g_loud = 0.748; w.cutoff_hz = 2110.0; w.breath_db = -24.0; w.breath_center_hz = 1800.0; w.chiff_db = -20.0;
+                w.chiff_ms = 35.0; w.chiff_center_hz = 1800.0; w.attack_ms = 66.0; w.vib_depth_cents = 10.0; w.vib_rate_hz = 5.0; w.pressure_pitch_cents = 18.0;
             }
         };
 

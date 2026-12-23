@@ -150,6 +150,7 @@ namespace wauvio {
                 double vel_sens = 1.0;                                               // amplitude ~ (velocity/0.66)^vel_sens
                 struct Mode { double ratio = 0.0, level = 0.0, tau_mult = 1.0; };
                 Mode modes[6];                                                       // if modes[0].ratio > 0 these replace the harmonic series (tines, bars)
+                double buzz_db = 0.0, buzz_hz = 4000.0, buzz_tau_s = 0.5;             // curved bridge (sitar, tanpura) or sawari: a bright band that sweeps down through the partials
                 double pickup_asym = 0.0;                                            // electromagnetic / electrostatic pickup: y = x + a x^2 (adds 2f, fades as the note decays)
                 double level = 0.13;
             } plucked;
@@ -218,7 +219,104 @@ namespace wauvio {
                 double ensemble_cents = 0.0, ensemble_stagger_ms = 0.0, ensemble_vib_spread = 0.1, ensemble_formant_scatter = 0.03, ensemble_drift_cents = 0.0;
                 double power_comp = 0.5, level = 0.3;
             } vocal;
+
+            // What keeps a modeled note from sounding synthetic. Every field is off by default; the family classes below switch them on.
+            struct Nuance {
+                double   ripple_db = 0.0, ripple_hz = 90.0;      // uneven body / bore response: rms depth, and spacing of the peaks at low frequencies
+                double   motion_db = 0.0, motion_hz = 4.0;       // every partial drifts in level on its own: rms depth and speed
+                double   noise_lp = 0.0;                         // extra low-pass on breath and bow noise, as a multiple of its centre frequency
+                double   vary = 0.0;                             // how much repeated notes differ (needs Note::take, which the renderers set); 1 = a good player
+                bool     carry = false;                          // blown, bowed and sung notes: the release follows the written end, so phrases connect
+                double   ring_s = 0.0, damp_s = 0.0;             // struck and plucked notes: ring on for up to ring_s; damp_s = damper time (1/e), 0 = undamped
+                double   split_cents = 0.0;                      // bells, gongs: each mode is a close pair that beats
+                double   trem_hz = 0.0, trem_depth = 0.0;        // amplitude tremolo (vibraphone motor)
+                uint32_t seed = 1;                               // picks the ripple pattern; set from the instrument name
+            } nuance;
         };
+
+        namespace detail_nuance {
+            using Nuance = TimbreRecipe::Nuance;
+
+            /// Repeatable random number in -1..1 for three keys.
+            inline double hash11(uint32_t a, uint32_t b, uint32_t c) {
+                uint32_t h = a * 0x9E3779B1u ^ (b + 0x7F4A7C15u) * 0x85EBCA6Bu ^ (c + 0x165667B1u) * 0xC2B2AE35u;
+                h ^= h >> 15; h *= 0x2C1B3C6Du; h ^= h >> 12; h *= 0x297A2D39u; h ^= h >> 15;
+                return static_cast<double>(h) * (2.0 / 4294967295.0) - 1.0;
+            }
+
+            /// Uneven response of a body or bore, as a gain at frequency f. Peaks are ripple_hz apart at low frequencies and about a
+            /// quarter tone apart higher up, so neighbouring harmonics differ and vibrato moves each of them its own way.
+            inline double ripple(const Nuance& u, uint32_t voice, double f) {
+                if (u.ripple_db == 0.0) return 1.0;
+                const double knee = 22.0 * std::max(5.0, u.ripple_hz);
+                const double x = 22.0 * std::log1p(std::max(0.0, f) / knee) + 0.37 * voice, i = std::floor(x), t = x - i;
+                const uint32_t n = static_cast<uint32_t>(i), sd = u.seed + 7919u * voice;
+                const double a = hash11(sd, n, 1), b = hash11(sd, n + 1, 1), w = t * t * (3.0 - 2.0 * t);
+                return std::pow(10.0, u.ripple_db * 2.0 * (a + (b - a) * w) / 20.0);
+            }
+
+            /// A response sampled once per note, so that the per-partial work stays a lookup.
+            struct Table {
+                std::vector<double> v; double per_unit = 1.0;
+                template <class F> Table(double range, double step, F fn) : per_unit(1.0 / step) {
+                    v.resize(static_cast<size_t>(range / step) + 2);
+                    for (size_t i = 0; i < v.size(); ++i) v[i] = fn(static_cast<double>(i) * step);
+                }
+                double operator()(double x) const {
+                    const double p = std::max(0.0, x) * per_unit; const size_t i = static_cast<size_t>(p);
+                    if (i + 1 >= v.size()) return v.back();
+                    const double t = p - static_cast<double>(i); return v[i] + (v[i + 1] - v[i]) * t;
+                }
+            };
+
+            /// Slow independent level drift for each partial. The fundamental is the steadiest.
+            class Motion {
+            public:
+                Motion(const Nuance& u, size_t partials, uint32_t seed, double updates_per_s) : depth_(u.motion_db * 0.11513), rng_(seed) {
+                    if (depth_ == 0.0) return;
+                    a_ = std::min(0.9, TWO_PI * u.motion_hz / updates_per_s); g_ = std::sqrt(3.0 * (1.0 - (1.0 - a_) * (1.0 - a_)));
+                    x_.assign(partials + 1, 0.0); y_ = x_;
+                }
+                bool on() const { return depth_ != 0.0; }
+                void step() {
+                    if (!on()) return;
+                    for (size_t k = 0; k < x_.size(); ++k) { x_[k] += (g_ * rng_.tick_white() - a_ * x_[k]); y_[k] += (x_[k] - y_[k]) * 0.25; }
+                }
+                double gain(int k) const { return on() ? std::exp(depth_ * (0.5 + 0.5 * std::min(1.0, (k - 1) / 5.0)) * std::max(-2.5, std::min(2.5, y_[static_cast<size_t>(k)]))) : 1.0; }
+            private:
+                double depth_, a_ = 0.0, g_ = 0.0; wauvio::osc::NoiseGenerator rng_; std::vector<double> x_, y_;
+            };
+
+            /// How this playing of a note differs from the last one. Take 0 (a note played on its own) is always the same.
+            struct Take {
+                double gain = 1.0, cents = 0.0, bright = 1.0, time = 1.0, place = 1.0; uint32_t seed = 0; double amount = 0.0;
+                Take(const Nuance& u, const Note& n) {
+                    if (n.take == 0 || u.vary <= 0.0) return;
+                    amount = u.vary; seed = n.take * 0x9E3779B1u;
+                    const auto h = [&](uint32_t c) { return hash11(u.seed ^ n.take * 2654435761u, static_cast<uint32_t>(n.midi_note + 128), c) * amount; };
+                    gain = std::pow(10.0, 0.8 * h(1) / 20.0); cents = 2.5 * h(2); bright = 1.0 + 0.06 * h(3); time = std::exp2(0.25 * h(4)); place = 1.0 + 0.10 * h(5);
+                }
+            };
+
+            /// The part of a struck or plucked note after its written end.
+            struct Tail {
+                double start, length, damp;
+                Tail(const Nuance& u, double duration, double damp_mult = 1.0, double longest = 1e9) : start(duration), damp(u.damp_s * damp_mult) {
+                    length = std::max(0.0, std::min(longest, damp > 0.0 ? std::min(u.ring_s, 7.0 * damp) : u.ring_s));
+                }
+                double gain(double t) const {
+                    const double d = t - start; if (d <= 0.0 || length <= 0.0) return 1.0;
+                    const double open = 0.5 * length, g = damp > 0.0 ? std::exp(-d / damp) : 1.0;
+                    return d <= open ? g : g * (0.5 + 0.5 * std::cos(wauvio::PI * std::min(1.0, (d - open) / (length - open))));
+                }
+            };
+
+            /// Drops the silent end of a buffer, but never the written length of the note.
+            inline void trim(StereoBuffer& b, size_t keep) {
+                size_t n = b.size(); while (n > keep && std::fabs(b.L[n - 1]) < 1e-5f && std::fabs(b.R[n - 1]) < 1e-5f) --n;
+                if (n < b.size()) { b.L.resize(n); b.R.resize(n); }
+            }
+        }
 
         namespace detail_wind {
             struct Biquad {
@@ -261,9 +359,8 @@ namespace wauvio {
                 using W = TimbreRecipe::Wind;
                 const W& w = r.wind;
                 const double duration = std::max(0.02, note.duration);
-                const size_t n = static_cast<size_t>(duration * sample_rate);
-                if (n == 0) return StereoBuffer();
                 const double sr = static_cast<double>(sample_rate);
+                const detail_nuance::Take take(r.nuance, note);
 
                 const Articulation art = note.articulation;
                 auto get = [](const std::map<Articulation, double>& m, Articulation a, double def) { auto it = m.find(a); return it != m.end() ? it->second : def; };
@@ -289,7 +386,7 @@ namespace wauvio {
                 if (art == Articulation::Hard) filter_scale *= 1.3;
                 if (art == Articulation::Soft) filter_scale *= 0.7;
 
-                const double base_freq = wauvio::theory::midi_to_freq(note.midi_note) * std::pow(2.0, pitch_shift_semi / 12.0);
+                const double base_freq = (r.fixed_pitch_hz > 0.0 ? r.fixed_pitch_hz : wauvio::theory::midi_to_freq(note.midi_note)) * std::pow(2.0, pitch_shift_semi / 12.0);
                 const double velocity = dynamics_to_velocity(note.dynamics) * std::max(0.0, std::min(1.0, note.expression));
                 const bool has_glide = (note.glide_from_midi >= 0);
                 const double glide_start_cents = has_glide ? 1200.0 * std::log2(wauvio::theory::midi_to_freq(note.glide_from_midi) / std::max(1.0, base_freq)) : 0.0;
@@ -321,6 +418,17 @@ namespace wauvio {
                 const double cutoff_base = w.cutoff_hz * (muted ? w.mute_cutoff_mult : 1.0);
                 const double global_fc = std::max(60.0, r.filter_cutoff * filter_scale);   // recipe.filter_cutoff stays a live tone control (genre presets use it)
                 const double fund_lin = std::pow(10.0, -w.fund_drop_db / 20.0);
+                const detail_nuance::Table cut(48.0, 1.0 / 64.0, [&](double x) { return 1.0 / std::sqrt(1.0 + std::pow(x, 2.0 * w.cutoff_order)); });
+                const detail_nuance::Table bore(0.46 * sr, 4.0, [&](double f) {
+                    double a = detail_nuance::ripple(r.nuance, 0, f);
+                    if (w.bell_depth > 0.0 && w.bell_hz > 0.0) {
+                        const double x = f / w.bell_hz, rad = x / std::sqrt(1.0 + x * x);
+                        a *= (1.0 - w.bell_depth) + w.bell_depth * rad;
+                    }
+                    for (int j = 0; j < 4; ++j) a *= res_mag(f, w.res[j]);
+                    if (muted) a *= res_mag(f, w.mute_res);
+                    return a / std::sqrt(1.0 + std::pow(f / global_fc, 4.0));
+                });
                 auto spectrum = [&](double f0, double qb, double* A) -> double {
                     const double qs = std::max(0.0, std::min(1.0, qb));
                     double tilt = lerp(w.tilt_soft, w.tilt_loud, qs) + w.tilt_per_octave * std::log2(std::max(20.0, f0) / 261.6256) + tilt_add;
@@ -339,14 +447,7 @@ namespace wauvio {
                             const double x = smooth01((f / std::max(1.0, w.even_open_hz) - 0.3) / 0.7);
                             a *= w.even_low + (1.0 - w.even_low) * x;
                         }
-                        a /= std::sqrt(1.0 + std::pow(f / fc, 2.0 * w.cutoff_order));
-                        if (w.bell_depth > 0.0 && w.bell_hz > 0.0) {
-                            const double x = f / w.bell_hz, rad = x / std::sqrt(1.0 + x * x);
-                            a *= (1.0 - w.bell_depth) + w.bell_depth * rad;
-                        }
-                        for (int j = 0; j < 4; ++j) a *= res_mag(f, w.res[j]);
-                        if (muted) a *= res_mag(f, w.mute_res);
-                        a /= std::sqrt(1.0 + std::pow(f / global_fc, 4.0));
+                        a *= cut(f / fc) * bore(f);
                         A[k] = a; power += a * a;
                     }
                     return power;
@@ -356,10 +457,13 @@ namespace wauvio {
                 const double norm = 1.0 / std::sqrt(0.5 * P_ref);
 
                 // ---- envelope timing ----------------------------------------------------------------------------------------
-                const double rel_s = std::max(0.004, std::min(0.45 * duration, w.release_ms * 0.001 * rel_mult));
-                const double gate_end = std::min(gate_len, duration - rel_s);
+                const bool carry = r.nuance.carry;
+                const double rel_s = std::max(0.004, carry ? w.release_ms * 0.001 * rel_mult : std::min(0.45 * duration, w.release_ms * 0.001 * rel_mult));
+                const double gate_end = std::min(gate_len, carry ? duration - 0.35 * std::min(rel_s, duration) : duration - rel_s);
+                const size_t n = static_cast<size_t>((carry ? std::max(duration, gate_end + rel_s + (w.ensemble_voices > 1 ? w.ensemble_stagger_ms * 0.001 : 0.0)) : duration) * sample_rate);
+                if (n == 0) return StereoBuffer();
                 const double attack_s = std::max(0.003, std::min(0.6 * std::max(0.01, gate_end),
-                                        w.attack_ms * 0.001 * att_mult * std::pow(0.66 / std::max(0.1, velocity), w.attack_vel_exp)));
+                                        w.attack_ms * 0.001 * att_mult * take.time * std::pow(0.66 / std::max(0.1, velocity), w.attack_vel_exp)));
                 const double over = w.overshoot + over_add, over_tau = std::max(0.01, w.overshoot_ms * 0.001);
                 const double scoop_s = std::max(0.005, w.scoop_ms * 0.001);
 
@@ -370,14 +474,17 @@ namespace wauvio {
                 std::fill(mono.begin(), mono.end(), 0.0f);
                 for (int v = 0; v < nv; ++v) {
                     const double vpos = (nv == 1) ? 0.0 : (static_cast<double>(v) / (nv - 1) - 0.5);          // -0.5 .. +0.5
-                    const double v_detune = vpos * w.ensemble_cents;
-                    const uint32_t seed = static_cast<uint32_t>(note.midi_note * 7919u + 17u + static_cast<uint32_t>(v) * 1013u);
+                    const double v_detune = vpos * w.ensemble_cents + take.cents;
+                    const uint32_t seed = static_cast<uint32_t>(note.midi_note * 7919u + 17u + static_cast<uint32_t>(v) * 1013u) ^ take.seed;
                     const double stagger = (nv == 1) ? 0.0 : w.ensemble_stagger_ms * 0.001 * (0.5 + 0.5 * std::sin(1.7 * v + 0.9));
                     wauvio::osc::NoiseGenerator noise(seed), chiff_noise(seed ^ 0x9E3779B9u), jit(seed + 5u), rnd(seed + 11u);
 
                     const double bc = std::max(w.breath_center_hz, w.breath_center_mult * base_freq);
                     Biquad breath_bp = Biquad::bandpass(bc, w.breath_q, sr);
                     Biquad chiff_bp  = Biquad::bandpass(w.chiff_center_hz, w.chiff_q, sr);
+                    const bool soft_noise = r.nuance.noise_lp > 0.0;
+                    Biquad breath_lp = Biquad::lowpass(bc * std::max(0.1, r.nuance.noise_lp), 0.6, sr);
+                    detail_nuance::Motion motion(r.nuance, 96, seed + 101u, sr / 32.0);
                     const double breath_cal = bp_noise_calib(breath_bp, seed), chiff_cal = bp_noise_calib(chiff_bp, seed ^ 0x9E3779B9u);
                     const double breath_lin = std::pow(10.0, w.breath_db / 20.0) + r.noise_mix * 0.35 + breath_extra;
                     const double chiff_lin  = std::pow(10.0, w.chiff_db / 20.0) * chiff_mult;
@@ -424,14 +531,16 @@ namespace wauvio {
                         static thread_local int Kact_w = KMAX;
                         static thread_local double breath_q_w = 1.0;
                         if (static_cast<int>(i % BLK) == 0) {
-                            const double qs = std::max(qb, 0.0);
+                            const double qs = std::max(qb, 0.0) * take.bright;
+                            motion.step();
                             double P = spectrum(f, qs, Atgt);
                             const double comp = std::pow(P_ref / std::max(P, 1e-12), 0.5 * w.power_comp);
                             const double scale = norm * comp;
                             if (!primed) { for (int k = 1; k <= KMAX; ++k) Acur[k] = Atgt[k] * scale; primed = true; }
                             int kmax_active = 1;
+                            const int Kpart = std::min(KMAX, static_cast<int>(0.45 * sr / std::max(20.0, f)));
                             for (int k = 1; k <= KMAX; ++k) {
-                                const double nxt = Atgt[k] * scale;
+                                const double nxt = Atgt[k] * scale * (motion.on() && k <= Kpart ? motion.gain(k) : 1.0);
                                 Adel[k] = (nxt - Acur[k]) / BLK;
                                 Atgt[k] = nxt;
                                 if (std::fabs(Acur[k]) > 1e-4 || std::fabs(nxt) > 1e-4) kmax_active = k;
@@ -456,7 +565,8 @@ namespace wauvio {
                         // breath turbulence follows pressure (and, optionally, is modulated at the tone frequency)
                         double nz = 0.0;
                         if (breath_lin > 0.0 && ton > 0.0) {
-                            nz = breath_bp.tick(noise.tick_white()) * breath_cal * breath_lin
+                            double raw = breath_bp.tick(noise.tick_white()); if (soft_noise) raw = breath_lp.tick(raw);
+                            nz = raw * breath_cal * breath_lin
                                * breath_q_w * (1.0 + w.breath_tone_mod * c1);
                         }
                         double ch = 0.0;
@@ -467,7 +577,7 @@ namespace wauvio {
                     }
                     for (size_t i = 0; i < n; ++i) mono[i] += static_cast<float>(voice[i] / std::sqrt(static_cast<double>(nv)));
                 }
-                apply_gain(mono, static_cast<float>(r.gain * w.level));
+                apply_gain(mono, static_cast<float>(r.gain * w.level * take.gain));
                 for (auto& v : mono) v = static_cast<float>(std::tanh(static_cast<double>(v)));   // soft ceiling: brassy ff peaks round off instead of hard-clipping
                 clamp_buffer(mono);
 
@@ -482,6 +592,7 @@ namespace wauvio {
                     const float g = static_cast<float>(0.5 - 0.5 * std::cos(wauvio::PI * static_cast<double>(i) / static_cast<double>(std::max<size_t>(1, f))));
                     out.L[out.L.size() - 1 - i] *= g; out.R[out.R.size() - 1 - i] *= g;
                 }
+                detail_nuance::trim(out, static_cast<size_t>(duration * sample_rate));
                 return out;
             }
         }
@@ -491,9 +602,8 @@ namespace wauvio {
                 using detail_wind::Biquad; using detail_wind::smooth01; using detail_wind::lerp; using detail_wind::res_mag; using detail_wind::bp_noise_calib;
                 const TimbreRecipe::Bowed& b = r.bowed;
                 const double duration = std::max(0.02, note.duration);
-                const size_t n = static_cast<size_t>(duration * sample_rate);
-                if (n == 0) return StereoBuffer();
                 const double sr = static_cast<double>(sample_rate);
+                const detail_nuance::Take take(r.nuance, note);
 
                 const Articulation art = note.articulation;
                 auto get = [](const std::map<Articulation, double>& m, Articulation a, double def) { auto it = m.find(a); return it != m.end() ? it->second : def; };
@@ -549,14 +659,16 @@ namespace wauvio {
                 const double cutoff_base = b.cutoff_hz * (muted ? b.mute_cutoff_mult : 1.0);
                 const double global_fc = std::max(60.0, r.filter_cutoff * filter_scale);
                 // body: string/bridge roll-off and resonances, evaluated at the partial's instantaneous frequency
-                auto body = [&](double f) {
-                    double a = 1.0 / std::sqrt(1.0 + std::pow(f / std::max(100.0, cutoff_base), 2.0 * b.cutoff_order));
+                auto body_at = [&](double f, uint32_t player) {
+                    double a = detail_nuance::ripple(r.nuance, player, f) / std::sqrt(1.0 + std::pow(f / std::max(100.0, cutoff_base), 2.0 * b.cutoff_order));
                     for (int j = 0; j < 8; ++j) a *= res_mag(f, b.res[j]);
                     a /= std::sqrt(1.0 + std::pow(f / global_fc, 4.0));
                     return a;
                 };
+                auto body_table = [&](uint32_t player) { return detail_nuance::Table(0.46 * sr, 4.0, [&](double f) { return body_at(f, player); }); };
+                const detail_nuance::Table body0 = body_table(0);
                 // bowed spectrum: Helmholtz sawtooth k^-tilt; bow position, bow pressure (qb) and the onset scrape move the tilt
-                auto bowed_spectrum = [&](double f0, double qb, double onset_extra, double* A) -> double {
+                auto bowed_spectrum = [&](const detail_nuance::Table& body, double f0, double qb, double onset_extra, double* A) -> double {
                     const double qs = std::max(0.0, std::min(1.0, qb));
                     double tilt = lerp(b.tilt_soft, b.tilt_loud, qs) + b.tilt_per_octave * std::log2(std::max(20.0, f0) / 261.6256)
                                 + b.bow_tilt_per_beta * (bow_pos - 0.12) + tilt_add + onset_extra;
@@ -572,7 +684,7 @@ namespace wauvio {
                 };
                 // plucked spectrum at t=0: pluck-position comb |sin(k pi x)|, k^-tilt (brighter with velocity), same body
                 const double pluck_tilt = b.pluck_tilt + 0.8 * (1.0 - velocity);
-                auto pluck_spectrum = [&](double f0, double* A) -> double {
+                auto pluck_spectrum = [&](const detail_nuance::Table& body, double f0, double* A) -> double {
                     const int K = std::max(1, std::min(KMAX, static_cast<int>(0.45 * sr / std::max(20.0, f0))));
                     double power = 0.0;
                     for (int k = 1; k <= KMAX; ++k) {
@@ -584,13 +696,16 @@ namespace wauvio {
                     return power;
                 };
                 double Aref[KMAX + 2];
-                const double P_ref = std::max(1e-12, pluck ? pluck_spectrum(base_freq, Aref) : bowed_spectrum(base_freq, 0.66, 0.0, Aref));
+                const double P_ref = std::max(1e-12, pluck ? pluck_spectrum(body0, base_freq, Aref) : bowed_spectrum(body0, base_freq, 0.66, 0.0, Aref));
                 const double norm = 1.0 / std::sqrt(0.5 * P_ref);
 
-                const double rel_s = std::max(0.004, std::min(0.45 * duration, b.release_ms * 0.001 * rel_mult));
-                const double gate_end = std::min(gate_len, duration - rel_s);
+                const bool carry = r.nuance.carry;
+                const double rel_s = std::max(0.004, carry ? b.release_ms * 0.001 * rel_mult : std::min(0.45 * duration, b.release_ms * 0.001 * rel_mult));
+                const double gate_end = std::min(gate_len, carry ? duration - 0.35 * std::min(rel_s, duration) : duration - rel_s);
+                const size_t n = static_cast<size_t>((carry ? std::max(duration, gate_end + rel_s + (pluck ? 0.6 : 5.0 * ring_s + (b.ensemble_voices > 1 ? b.ensemble_stagger_ms * 0.001 : 0.0))) : duration) * sample_rate);
+                if (n == 0) return StereoBuffer();
                 const double attack_s = std::max(0.002, std::min(0.6 * std::max(0.01, gate_end),
-                                        b.attack_ms * 0.001 * att_mult * std::pow(0.66 / std::max(0.1, velocity), b.attack_vel_exp)));
+                                        b.attack_ms * 0.001 * att_mult * take.time * std::pow(0.66 / std::max(0.1, velocity), b.attack_vel_exp)));
                 const double over = b.overshoot, over_tau = std::max(0.01, b.overshoot_ms * 0.001);
                 const double scoop_s = std::max(0.005, b.scoop_ms * 0.001);
                 const double onset_s = std::max(0.004, b.onset_ms * 0.001);
@@ -599,17 +714,21 @@ namespace wauvio {
                 std::vector<double> Lacc(n, 0.0), Racc(n, 0.0), voice(n);
                 for (int v = 0; v < nv; ++v) {
                     const double vpos = (nv == 1) ? 0.0 : (static_cast<double>(v) / (nv - 1) - 0.5);        // -0.5 .. +0.5
-                    const double v_detune = vpos * b.ensemble_cents;
-                    const uint32_t seed = static_cast<uint32_t>(note.midi_note * 6007u + 29u + static_cast<uint32_t>(v) * 1543u);
+                    const double v_detune = vpos * b.ensemble_cents + take.cents;
+                    const detail_nuance::Table body = v == 0 ? body0 : body_table(static_cast<uint32_t>(v));
+                    const uint32_t seed = static_cast<uint32_t>(note.midi_note * 6007u + 29u + static_cast<uint32_t>(v) * 1543u) ^ take.seed;
                     const double hv = 0.5 + 0.5 * std::sin(2.3 * v + 0.7), hv2 = 0.5 + 0.5 * std::sin(4.1 * v + 1.9);
                     const double stagger = (nv == 1) ? 0.0 : b.ensemble_stagger_ms * 0.001 * hv;
-                    const double rate_v = b.vib_rate_hz * (1.0 + b.ensemble_vib_spread * (2.0 * hv2 - 1.0));
+                    const double rate_v = b.vib_rate_hz * (1.0 + 0.06 * (take.time - 1.0)) * (1.0 + b.ensemble_vib_spread * (2.0 * hv2 - 1.0));
                     const double drift_rate = 0.30 + 0.45 * hv2, drift_ph = 6.2831853 * hv;
                     wauvio::osc::NoiseGenerator noise(seed), scrape_noise(seed ^ 0x85EBCA6Bu), jit(seed + 3u), rnd(seed + 13u), thump_noise(seed + 77u);
 
                     Biquad bow_bp = Biquad::bandpass(b.bow_noise_center_hz, b.bow_noise_q, sr);
                     Biquad scr_bp = Biquad::bandpass(wood ? b.pluck_wood_hz : b.scrape_center_hz, 0.9, sr);
                     Biquad thump_bp = Biquad::bandpass(b.pluck_thump_hz, 1.2, sr);
+                    const bool soft_noise = r.nuance.noise_lp > 0.0;
+                    Biquad bow_lp = Biquad::lowpass(b.bow_noise_center_hz * std::max(0.1, r.nuance.noise_lp), 0.6, sr);
+                    detail_nuance::Motion motion(r.nuance, 96, seed + 101u, sr / 32.0);
                     const double bow_cal = bp_noise_calib(bow_bp, seed), scr_cal = bp_noise_calib(scr_bp, seed ^ 0x85EBCA6Bu), thump_cal = bp_noise_calib(thump_bp, seed + 77u);
                     const double bow_lin = (std::pow(10.0, b.bow_noise_db / 20.0) + r.noise_mix * 0.35) * noise_mult;
                     const double scr_lin = std::pow(10.0, (wood ? b.pluck_wood_db : b.scrape_db) / 20.0) * scrape_mult;
@@ -620,14 +739,14 @@ namespace wauvio {
                     double Acur[KMAX + 2], Adel[KMAX + 2], Atgt[KMAX + 2];
                     for (int k = 0; k <= KMAX + 1; ++k) { Acur[k] = 0.0; Adel[k] = 0.0; Atgt[k] = 0.0; }
                     double A0[KMAX + 2]; for (int k = 0; k <= KMAX + 1; ++k) A0[k] = 0.0;
-                    if (pluck) pluck_spectrum(base_freq * std::pow(2.0, v_detune / 1200.0), A0);
+                    if (pluck) pluck_spectrum(body, base_freq * std::pow(2.0, v_detune / 1200.0), A0);
                     const int BLK = 32; bool primed = false;
 
                     for (size_t i = 0; i < n; ++i) {
                         const double t = static_cast<double>(i) / sr, ton = t - stagger;
                         double a = 0.0;
                         if (ton > 0.0) {
-                            if (pluck) a = std::min(1.0, ton / 0.0012);
+                            if (pluck) { a = std::min(1.0, ton / 0.0012); if (carry && t > gate_end) a *= std::exp(-(t - gate_end) / 0.15); }
                             else {
                                 a = (ton < attack_s) ? std::pow(ton / attack_s, b.attack_shape) * (1.0 + over) : 1.0 + over * std::exp(-(ton - attack_s) / over_tau);
                                 if (t > gate_end) {
@@ -658,6 +777,7 @@ namespace wauvio {
 
                         if (static_cast<int>(i % BLK) == 0) {
                             double scale;
+                            motion.step();
                             if (pluck) {
                                 // each partial decays at its own rate: high partials die first
                                 const double tt = std::max(0.0, ton);
@@ -669,13 +789,14 @@ namespace wauvio {
                                 (void)P; scale = norm * b.pluck_gain;
                             } else {
                                 const double onset_extra = b.onset_tilt * std::exp(-std::max(0.0, ton) / onset_s);
-                                const double P = bowed_spectrum(f, std::max(qb, 0.0), onset_extra, Atgt);
+                                const double P = bowed_spectrum(body, f, std::max(qb, 0.0) * take.bright, onset_extra, Atgt);
                                 scale = norm * std::pow(P_ref / std::max(P, 1e-12), 0.5 * b.power_comp);
                             }
                             if (!primed) { for (int k = 1; k <= KMAX; ++k) Acur[k] = Atgt[k] * scale; primed = true; }
                             int kmax_active = 1;
+                            const int Kpart = std::min(KMAX, static_cast<int>(0.45 * sr / std::max(20.0, f)));
                             for (int k = 1; k <= KMAX; ++k) {
-                                const double nxt = Atgt[k] * scale;
+                                const double nxt = Atgt[k] * scale * (motion.on() && !pluck && k <= Kpart ? motion.gain(k) : 1.0);
                                 Adel[k] = (nxt - Acur[k]) / BLK;
                                 Atgt[k] = nxt;
                                 if (std::fabs(Acur[k]) > 1e-4 || std::fabs(nxt) > 1e-4) kmax_active = k;
@@ -697,7 +818,8 @@ namespace wauvio {
                         }
                         double nz = 0.0, sc = 0.0;
                         if (!pluck && ton > 0.0) {
-                            nz = bow_bp.tick(noise.tick_white()) * bow_cal * bow_lin * Adel[0];
+                            double raw = bow_bp.tick(noise.tick_white()); if (soft_noise) raw = bow_lp.tick(raw);
+                            nz = raw * bow_cal * bow_lin * Adel[0];
                             sc = scr_bp.tick(scrape_noise.tick_white()) * scr_cal * scr_lin * std::exp(-ton / scr_tau);
                             if (tremolo) sc *= 1.0 + 3.0 * (0.5 + 0.5 * std::cos(TWO_PI * 13.0 * t));
                         } else if (pluck && ton > 0.0) {
@@ -712,7 +834,7 @@ namespace wauvio {
                     const double gl = std::cos((pan + 1.0) * wauvio::PI / 4.0), gr = std::sin((pan + 1.0) * wauvio::PI / 4.0), vs = 1.0 / std::sqrt(static_cast<double>(nv));
                     for (size_t i = 0; i < n; ++i) { Lacc[i] += voice[i] * gl * vs * 1.4142135; Racc[i] += voice[i] * gr * vs * 1.4142135; }
                 }
-                const double G = r.gain * b.level;
+                const double G = r.gain * b.level * take.gain;
                 StereoBuffer out; out.L.resize(n); out.R.resize(n);
                 for (size_t i = 0; i < n; ++i) { out.L[i] = static_cast<float>(std::tanh(Lacc[i] * G)); out.R[i] = static_cast<float>(std::tanh(Racc[i] * G)); }
                 if (nv == 1 && r.stereo_width > 0.0) {
@@ -725,6 +847,7 @@ namespace wauvio {
                     const float g = static_cast<float>(0.5 - 0.5 * std::cos(wauvio::PI * static_cast<double>(i) / static_cast<double>(std::max<size_t>(1, fd))));
                     out.L[out.L.size() - 1 - i] *= g; out.R[out.R.size() - 1 - i] *= g;
                 }
+                detail_nuance::trim(out, static_cast<size_t>(duration * sample_rate));
                 return out;
             }
         }
@@ -734,9 +857,8 @@ namespace wauvio {
                 using detail_wind::Biquad; using detail_wind::res_mag; using detail_wind::bp_noise_calib;
                 const TimbreRecipe::Plucked& p = r.plucked;
                 const double duration = std::max(0.02, note.duration);
-                const size_t n = static_cast<size_t>(duration * sample_rate);
-                if (n == 0) return StereoBuffer();
                 const double sr = static_cast<double>(sample_rate);
+                const detail_nuance::Take take(r.nuance, note);
 
                 const Articulation art = note.articulation;
                 auto get = [](const std::map<Articulation, double>& m, Articulation a, double def) { auto it = m.find(a); return it != m.end() ? it->second : def; };
@@ -780,9 +902,13 @@ namespace wauvio {
 
                 static const int KMAX = 96;
                 const double global_fc = std::max(60.0, r.filter_cutoff * filter_scale);
-                const double cutoff = p.cutoff_hz * (art == Articulation::PalmMute ? p.palm_cutoff_mult : (art == Articulation::Muted ? p.palm_cutoff_mult : 1.0)) * (1.0 + p.cutoff_vel_gain * (velocity - 0.66));
+                const double cutoff = p.cutoff_hz * (art == Articulation::PalmMute ? p.palm_cutoff_mult : (art == Articulation::Muted ? p.palm_cutoff_mult : 1.0)) * (1.0 + p.cutoff_vel_gain * (velocity - 0.66)) * take.bright;
                 const double tilt = p.exc_tilt + p.exc_tilt_soft * (1.0 - velocity) + tilt_add;
-                const double pos = pos_override > 0.0 ? pos_override : p.pluck_pos;
+                const double pos = pos_override > 0.0 ? pos_override : p.pluck_pos * take.place;
+                const double tau_longest = p.tau_s * tau_mult * std::pow(261.6256 / std::max(30.0, base_freq), p.tau_reg_exp) * (p.stage2_mix > 0.0 ? std::max(1.0, p.stage2_tau_mult) : 1.0);
+                const detail_nuance::Tail tail(r.nuance, duration, std::pow(261.6256 / std::max(30.0, base_freq), 0.35), 8.0 * tau_longest);   // dampers stop low strings more slowly
+                const size_t n = static_cast<size_t>((duration + tail.length) * sample_rate);
+                if (n == 0) return StereoBuffer();
                 const double tau_f0 = p.tau_s * tau_mult * std::pow(261.6256 / std::max(30.0, base_freq), p.tau_reg_exp);
 
                 struct StringSpec { double ratio, mix, stagger_s, detune_cents; };
@@ -798,6 +924,12 @@ namespace wauvio {
 
                 // per-partial static amplitude (excitation comb, pickup comb and resonance, body), partial frequency (stiffness), decay
                 struct Partial { double f, A, tau; };
+                auto comb = [](double x, double depth) {          // signed: the strike point sets each partial's polarity as well as its level
+                    const double v = std::sin(x); return (v < 0.0 ? -1.0 : 1.0) * ((1.0 - depth) + depth * std::fabs(v));
+                };
+                // neighbouring partials of a real string decay at different rates, because the body takes energy from each of them differently
+                const double uneven = r.nuance.ripple_db * 0.09;
+                auto tau_spread = [&](double f, int k) { return uneven == 0.0 ? 1.0 : std::exp2(uneven * detail_nuance::hash11(r.nuance.seed + 77u, static_cast<uint32_t>(f / 25.0), static_cast<uint32_t>(k))); };
                 auto build = [&](double f0, std::vector<Partial>& out) {
                     out.clear();
                     if (p.modes[0].ratio > 0.0) {                                    // bar / tine modes
@@ -817,13 +949,14 @@ namespace wauvio {
                         const double Bk = (p.inharm_B_oct == 0.0) ? p.inharm_B : p.inharm_B * std::pow(2.0, p.inharm_B_oct * std::log2(std::max(20.0, f0) / 261.6256));
                         const double fk = k * f0 * std::sqrt(1.0 + Bk * k * k);
                         if (fk > 0.45 * sr) break;
-                        double a = std::pow(static_cast<double>(k), -tilt) * ((1.0 - p.comb_depth) + p.comb_depth * std::fabs(std::sin(wauvio::PI * k * pos)));
-                        if (p.pickup_pos > 0.0) a *= (1.0 - p.pickup_depth) + p.pickup_depth * std::fabs(std::sin(wauvio::PI * k * p.pickup_pos));
+                        double a = std::pow(static_cast<double>(k), -tilt) * comb(wauvio::PI * k * pos, p.comb_depth);
+                        if (p.pickup_pos > 0.0) a *= comb(wauvio::PI * k * p.pickup_pos, p.pickup_depth);
                         a *= res_mag(fk, p.pickup_res);
+                        a *= detail_nuance::ripple(r.nuance, 0, fk);
                         for (int j = 0; j < 6; ++j) a *= res_mag(fk, p.res[j]);
                         a /= std::sqrt(1.0 + std::pow(fk / std::max(100.0, cutoff), 2.0 * p.cutoff_order));
                         a /= std::sqrt(1.0 + std::pow(fk / global_fc, 4.0));
-                        out.push_back({ fk, a, std::max(0.004, tau_f0 / (1.0 + p.hf_damp * std::pow(static_cast<double>(k - 1), p.hf_pow))) });
+                        out.push_back({ fk, a, std::max(0.004, tau_f0 / (1.0 + p.hf_damp * std::pow(static_cast<double>(k - 1), p.hf_pow)) * tau_spread(fk, k)) });
                     }
                 };
                 // calibrate: energy of the primary string over the 1.5 s the audit measures, so decay time does not move loudness
@@ -835,14 +968,16 @@ namespace wauvio {
                     E += q.A * q.A * ((1.0 - m2) * (1.0 - m2) * I(t1) + 2.0 * (1.0 - m2) * m2 * (1.0 / (1.0 / t1 + 1.0 / t2)) * (1.0 - std::exp(-T * (1.0 / t1 + 1.0 / t2))) + m2 * m2 * I(t2));
                 }
                 const double norm = 1.0 / std::sqrt(std::max(1e-12, 0.5 * E / T));
-                const double amp = norm * ((p.vel_sens == 1.0) ? (velocity / 0.66) : std::pow(std::max(1e-6, velocity / 0.66), p.vel_sens)) * p.level;
+                const double amp = norm * ((p.vel_sens == 1.0) ? (velocity / 0.66) : std::pow(std::max(1e-6, velocity / 0.66), p.vel_sens)) * p.level * take.gain;
 
                 std::vector<double> mono(n, 0.0);
-                const uint32_t seed0 = static_cast<uint32_t>(note.midi_note * 4999u + 31u);
+                const double heard = 1e-6 / std::max(1e-9, norm * p.level), buzz_lin = std::pow(10.0, p.buzz_db / 20.0) - 1.0;
+                const uint32_t seed0 = static_cast<uint32_t>(note.midi_note * 4999u + 31u) ^ take.seed;
                 for (size_t si = 0; si < strings.size(); ++si) {
                     const StringSpec& sp = strings[si];
                     std::vector<Partial> parts; build(base_freq * sp.ratio * std::pow(2.0, sp.detune_cents / 1200.0), parts);
                     const int K = static_cast<int>(parts.size());
+                    int Kact = K;                                                    // partials that can still be heard (the high ones die first)
                     std::vector<double> x(K), y(K), c(K), s(K), cur(K, 0.0), del(K, 0.0);
                     for (int k = 0; k < K; ++k) { x[k] = 0.0; y[k] = 1.0; }
                     const int BLK = 32; bool primed = false;
@@ -856,19 +991,24 @@ namespace wauvio {
                             cents += p.twang_cents * velocity * std::exp(-ts / std::max(0.005, p.twang_ms * 0.001 / 2.5));
                             cents += eval_mod_sum(ModTarget::Pitch, t) * 100.0;
                             const double fs = std::pow(2.0, cents / 1200.0);
-                            const double gate = (t > gate_len) ? std::exp(-(t - gate_len) / 0.05) : 1.0;
-                            for (int k = 0; k < K; ++k) {
+                            const double gate = ((t > gate_len) ? std::exp(-(t - gate_len) / 0.05) : 1.0) * tail.gain(t);
+                            const double after = (tail.damp > 0.0 && t > duration) ? (t - duration) / tail.damp * 0.08 : 0.0;   // a damper stops high partials first
+                            const double buzz_fc = p.buzz_hz * std::exp(-ts / std::max(0.02, p.buzz_tau_s)) + 2.0 * base_freq;
+                            while (Kact > 1 && t > 0.05 && ts > 0.02 && std::fabs(cur[Kact - 1]) < heard) { cur[Kact - 1] = del[Kact - 1] = 0.0; --Kact; }
+                            for (int k = 0; k < Kact; ++k) {
                                 const double w = TWO_PI * parts[k].f * fs / sr; c[k] = std::cos(w); s[k] = std::sin(w);
                                 const double e1 = std::exp(-ts / parts[k].tau), e2 = std::exp(-ts / (parts[k].tau * mult));
                                 const double rise = 0.5 - 0.5 * std::cos(wauvio::PI * std::min(1.0, ts / std::max(0.0003, p.attack_ms * 0.001)));
-                                const double nxt = parts[k].A * ((1.0 - m2) * e1 + m2 * e2) * gate * sp.mix * rise;
+                                double nxt = parts[k].A * ((1.0 - m2) * e1 + m2 * e2) * gate * sp.mix * rise;
+                                if (after > 0.0) nxt *= std::exp(-after * k);
+                                if (p.buzz_db != 0.0) { const double oct = std::log2(parts[k].f / buzz_fc) * 1.6; nxt *= 1.0 + buzz_lin * std::exp(-oct * oct); }
                                 if (!primed) cur[k] = nxt;
                                 del[k] = (nxt - cur[k]) / BLK;
                             }
                             primed = true;
                         }
                         double v = 0.0;
-                        for (int k = 0; k < K; ++k) {
+                        for (int k = 0; k < Kact; ++k) {
                             v += cur[k] * y[k];
                             const double nx = x[k] * c[k] - y[k] * s[k], ny = x[k] * s[k] + y[k] * c[k]; x[k] = nx; y[k] = ny; cur[k] += del[k];
                         }
@@ -921,6 +1061,7 @@ namespace wauvio {
                     const float g = static_cast<float>(0.5 - 0.5 * std::cos(wauvio::PI * static_cast<double>(i) / static_cast<double>(std::max<size_t>(1, fd))));
                     out.L[out.L.size() - 1 - i] *= g; out.R[out.R.size() - 1 - i] *= g;
                 }
+                detail_nuance::trim(out, static_cast<size_t>(duration * sample_rate));
                 return out;
             }
         }
@@ -930,9 +1071,8 @@ namespace wauvio {
                 using detail_wind::Biquad; using detail_wind::smooth01; using detail_wind::res_mag; using detail_wind::bp_noise_calib;
                 const TimbreRecipe::Organ& o = r.organ;
                 const double duration = std::max(0.02, note.duration);
-                const size_t n = static_cast<size_t>(duration * sample_rate);
-                if (n == 0) return StereoBuffer();
                 const double sr = static_cast<double>(sample_rate);
+                const detail_nuance::Take take(r.nuance, note);
 
                 const Articulation art = note.articulation;
                 auto get = [](const std::map<Articulation, double>& m, Articulation a, double def) { auto it = m.find(a); return it != m.end() ? it->second : def; };
@@ -982,6 +1122,7 @@ namespace wauvio {
                         double a = st.level * std::pow(static_cast<double>(k), -st.tilt);
                         if ((k & 1) == 0) a *= (1.0 - st.odd_only);
                         if (a < 1e-6) continue;
+                        a *= detail_nuance::ripple(r.nuance, static_cast<uint32_t>(si), f);
                         a /= std::sqrt(1.0 + std::pow(f / std::max(100.0, o.cutoff_hz), 2.0 * o.cutoff_order));
                         a /= std::sqrt(1.0 + std::pow(f / global_fc, 4.0));
                         for (int j = 0; j < 4; ++j) a *= res_mag(f, o.res[j]);
@@ -996,18 +1137,22 @@ namespace wauvio {
                 const double norm = 1.0 / std::sqrt(std::max(1e-12, 0.5 * P));
                 const double amp = norm * ((o.vel_sens == 0.0) ? 1.0 : std::pow(std::max(1e-6, velocity / 0.66), o.vel_sens)) * o.level;
 
-                const double rel_s = std::max(0.004, std::min(0.45 * duration, o.release_ms * 0.001));
-                const double gate_end = std::min(gate_len, duration - rel_s);
+                const bool carry = r.nuance.carry;
+                const double rel_s = std::max(0.004, carry ? o.release_ms * 0.001 : std::min(0.45 * duration, o.release_ms * 0.001));
+                const double gate_end = std::min(gate_len, carry ? duration - 0.35 * std::min(rel_s, duration) : duration - rel_s);
+                const size_t n = static_cast<size_t>((carry ? std::max(duration, gate_end + rel_s) : duration) * sample_rate);
+                if (n == 0) return StereoBuffer();
                 const double attack_s = std::max(0.002, std::min(0.6 * std::max(0.01, gate_end), o.attack_ms * 0.001 * att_mult));
-                wauvio::osc::NoiseGenerator nz(static_cast<uint32_t>(note.midi_note * 3571u + 7u)), nz2(static_cast<uint32_t>(note.midi_note * 3571u + 19u)), nz3(static_cast<uint32_t>(note.midi_note * 3571u + 41u)), drift_rng(static_cast<uint32_t>(note.midi_note * 3571u + 53u));
+                wauvio::osc::NoiseGenerator nz(static_cast<uint32_t>(note.midi_note * 3571u + 7u) ^ take.seed), nz2(static_cast<uint32_t>(note.midi_note * 3571u + 19u) ^ take.seed), nz3(static_cast<uint32_t>(note.midi_note * 3571u + 41u) ^ take.seed), drift_rng(static_cast<uint32_t>(note.midi_note * 3571u + 53u) ^ take.seed);
                 Biquad click_bp = Biquad::bandpass(o.click_hz, 0.9, sr), chiff_bp = Biquad::bandpass(o.chiff_hz, 0.9, sr), wind_bp = Biquad::bandpass(o.wind_hz, o.wind_q, sr);
-                const uint32_t cs = static_cast<uint32_t>(note.midi_note * 3571u + 7u);
+                const uint32_t cs = static_cast<uint32_t>(note.midi_note * 3571u + 7u) ^ take.seed;
                 const double click_cal = bp_noise_calib(click_bp, cs), chiff_cal = bp_noise_calib(chiff_bp, cs + 12u), wind_cal = bp_noise_calib(wind_bp, cs + 34u);
                 const double click_l = std::pow(10.0, o.click_db / 20.0), chiff_l = std::pow(10.0, o.chiff_db / 20.0), wind_l = std::pow(10.0, o.wind_db / 20.0) + r.noise_mix * 0.35;
                 const double click_tau = std::max(0.0005, o.click_ms * 0.001 / 2.5), chiff_tau = std::max(0.002, o.chiff_ms * 0.001 / 2.5);
 
                 std::vector<double> xs(K, 0.0), ys(K, 1.0), c(K, 1.0), s(K, 0.0), cur(K, 0.0), del(K, 0.0);
                 std::vector<double> L(n, 0.0), R(n, 0.0);
+                detail_nuance::Motion motion(r.nuance, static_cast<size_t>(K) + 1, cs + 101u, sr / 32.0);
                 const int BLK = 32; bool primed = false; double drift = 0.0, rwalk = 0.0;
                 for (size_t i = 0; i < n; ++i) {
                     const double t = static_cast<double>(i) / sr;
@@ -1023,9 +1168,10 @@ namespace wauvio {
                         if (has_glide && t < glide_time) cents += glide_start_cents * (1.0 - t / glide_time);
                         cents += eval_mod_sum(ModTarget::Pitch, t) * 100.0;
                         const double fs = std::pow(2.0, cents / 1200.0);
+                        motion.step();
                         for (int k = 0; k < K; ++k) {
                             const double w = TWO_PI * base_freq * parts[k].ratio * fs / sr; c[k] = std::cos(w); s[k] = std::sin(w);
-                            double env = parts[k].A;
+                            double env = parts[k].A * motion.gain(k + 1);
                             if (parts[k].delay_s > 0.0) env *= smooth01((t - parts[k].delay_s) / std::max(0.004, attack_s));
                             if (parts[k].tau_s > 0.0) env *= std::exp(-t / parts[k].tau_s);
                             if (!primed) cur[k] = env;
@@ -1063,6 +1209,7 @@ namespace wauvio {
                     const float g = static_cast<float>(0.5 - 0.5 * std::cos(wauvio::PI * static_cast<double>(i) / static_cast<double>(std::max<size_t>(1, fd))));
                     out.L[out.L.size() - 1 - i] *= g; out.R[out.R.size() - 1 - i] *= g;
                 }
+                detail_nuance::trim(out, static_cast<size_t>(duration * sample_rate));
                 return out;
             }
         }
@@ -1074,8 +1221,7 @@ namespace wauvio {
                 using detail_wind::Biquad; using detail_wind::smooth01; using detail_wind::res_mag; using detail_wind::bp_noise_calib;
                 const TimbreRecipe::Perc& p = r.perc;
                 const double duration = std::max(0.02, note.duration);
-                const size_t n = static_cast<size_t>(duration * sample_rate);
-                if (n == 0) return StereoBuffer();
+                const detail_nuance::Take take(r.nuance, note);
                 const double sr = static_cast<double>(sample_rate);
 
                 const Articulation art = note.articulation;
@@ -1083,7 +1229,7 @@ namespace wauvio {
                 double filter_scale = 1.0;
                 { auto it = r.art_filter_scale.find(art); if (it != r.art_filter_scale.end()) filter_scale = it->second; }
                 const double velocity = dynamics_to_velocity(note.dynamics) * std::max(0.0, std::min(1.0, note.expression)) * (accent ? 1.12 : 1.0);
-                const double f_ref = p.f_ref * std::pow(2.0, (note.midi_note - 60) / 12.0 * p.pitch_follow);
+                const double f_ref = p.f_ref * std::pow(2.0, (note.midi_note - 60) / 12.0 * p.pitch_follow) * std::exp2(take.cents * 2.0 / 1200.0);
                 const double vrel = std::max(0.2, velocity / 0.66);
                 const double global_fc = std::max(60.0, r.filter_cutoff * filter_scale);
                 auto shape = [&](double f, double a) {
@@ -1140,6 +1286,16 @@ namespace wauvio {
                     }
                 }
                 const int K = static_cast<int>(modes.size());
+                if (take.amount > 0.0)                                               // the stick never lands on quite the same spot
+                    for (int k = 0; k < K; ++k) modes[k].A *= std::exp(0.16 * take.amount * detail_nuance::hash11(take.seed, 31u, static_cast<uint32_t>(k)));
+                // the hit rings on after the written length for as long as its slowest part can be heard
+                double slowest = 0.0;
+                for (const auto& m : modes) slowest = std::max(slowest, m.delay + 7.0 * m.tau);
+                for (const auto& nb : p.noise) if (nb.hz > 0.0 && nb.db > -90.0) slowest = std::max(slowest, (nb.rise_ms + 7.0 * nb.tau_ms) * 0.001);
+                if (p.grain_n > 0) slowest = std::max(slowest, (p.grain_span_ms + std::max(4.0 * p.grain_ms, p.grain_ring_hz > 0.0 ? 7.0 * p.grain_ring_tau_ms : 0.0)) * 0.001);
+                const detail_nuance::Tail tail(r.nuance, duration, 1.0, std::max(0.0, slowest - duration));
+                const size_t n = static_cast<size_t>((duration + tail.length) * sample_rate);
+                if (n == 0) return StereoBuffer();
                 const bool two = (p.dense_n > 0 && r.stereo_width > 0.25);
                 const int nch = two ? 2 : 1;
 
@@ -1147,7 +1303,7 @@ namespace wauvio {
                 struct Event { double t, a, ring_hz; };
                 std::vector<Event> events;
                 if (p.grain_n > 0) {
-                    Lcg g(static_cast<uint32_t>(p.grain_seed + 91 + note.midi_note));
+                    Lcg g(static_cast<uint32_t>(p.grain_seed + 91 + note.midi_note) ^ take.seed);
                     const double span = p.grain_span_ms * 0.001;
                     for (int i = 0; i < p.grain_n; ++i) {
                         const double u = (i + g.next() * (p.grain_shape == 3 ? 0.0 : 1.0)) / p.grain_n;
@@ -1168,14 +1324,16 @@ namespace wauvio {
                     }
                 }
 
-                const uint32_t seed0 = static_cast<uint32_t>(note.midi_note * 2131u + 5u);
+                double loudest = 0.0; for (const auto& m : modes) loudest = std::max(loudest, m.A);
+                const uint32_t seed0 = static_cast<uint32_t>(note.midi_note * 2131u + 5u) ^ take.seed;
                 auto synth = [&](int ch) -> std::vector<double> {
                     std::vector<double> out(n, 0.0);
-                    Lcg ph(static_cast<uint32_t>(p.dense_seed + 3 + ch * 7919));
+                    Lcg ph(static_cast<uint32_t>(p.dense_seed + 3 + ch * 7919) ^ take.seed);
                     // modes
                     if (K > 0) {
                         std::vector<double> xs(K), ys(K), c(K, 1.0), s(K, 0.0), cur(K, 0.0), del(K, 0.0);
                         for (int k = 0; k < K; ++k) { const double phi = (k >= n_explicit) ? TWO_PI * ph.next() : 0.0; xs[k] = std::sin(phi); ys[k] = std::cos(phi); }
+                        std::vector<int> live(K); for (int k = 0; k < K; ++k) live[k] = k;   // modes that can still be heard
                         const int BLK = 32; bool primed = false;
                         for (size_t i = 0; i < n; ++i) {
                             const double t = static_cast<double>(i) / sr;
@@ -1184,17 +1342,18 @@ namespace wauvio {
                                 if (p.pitch_drop != 0.0) fs *= 1.0 + p.pitch_drop * std::exp(-t / std::max(0.002, p.drop_ms * 0.001));
                                 fs *= std::pow(2.0, (p.pitch_wobble_cents * std::sin(TWO_PI * 5.3 * t + ch) + eval_mod_sum(ModTarget::Pitch, t) * 100.0 + (note.bend_at(t) != 0.0 ? 100.0 * note.bend_at(t) : 0.0)) / 1200.0);
                                 const double roll = p.roll ? (1.0 - std::exp(-t / 0.25)) * (1.0 + 0.25 * std::sin(TWO_PI * 14.0 * t)) : 1.0;
-                                for (int k = 0; k < K; ++k) {
+                                for (int k : live) {
                                     const double w = TWO_PI * f_ref * modes[k].ratio * fs / sr; c[k] = std::cos(w); s[k] = std::sin(w);
                                     double env = modes[k].A * std::exp(-t / modes[k].tau) * roll;
                                     if (modes[k].delay > 0.0) env *= smooth01((t - modes[k].delay) / std::max(0.01, 0.5 * p.bloom_ms * 0.001));
                                     if (!primed) cur[k] = env;
                                     del[k] = (env - cur[k]) / BLK;
                                 }
+                                if (t > duration) live.erase(std::remove_if(live.begin(), live.end(), [&](int k) { return modes[k].delay < t && std::fabs(cur[k]) < 1e-6 * loudest; }), live.end());
                                 primed = true;
                             }
                             double v = 0.0;
-                            for (int k = 0; k < K; ++k) {
+                            for (int k : live) {
                                 v += cur[k] * ys[k];
                                 const double nx = xs[k] * c[k] - ys[k] * s[k], ny = xs[k] * s[k] + ys[k] * c[k]; xs[k] = nx; ys[k] = ny; cur[k] += del[k];
                             }
@@ -1254,14 +1413,14 @@ namespace wauvio {
                 std::vector<std::vector<double>> chans;
                 for (int ch = 0; ch < nch; ++ch) chans.push_back(synth(ch));
                 // loudness: two-pass. Measure the first 1.5 s (what the audit uses), then scale to `level` so decay shape and mode count do not move C4 level.
-                const size_t nm = std::min(n, static_cast<size_t>(1.5 * sr)); double ss = 0.0;
+                const size_t nm = std::min({ n, static_cast<size_t>(duration * sr), static_cast<size_t>(1.5 * sr) }); double ss = 0.0;
                 for (size_t i = 0; i < nm; ++i) ss += chans[0][i] * chans[0][i];
                 const double rms = std::sqrt(std::max(1e-18, ss / std::max<size_t>(1, nm)));
-                const double scale = p.level * std::pow(vrel, p.vel_sens) / rms * r.gain * (rim ? p.rim_level : 1.0);
+                const double scale = p.level * std::pow(vrel, p.vel_sens) / rms * r.gain * take.gain * (rim ? p.rim_level : 1.0);
 
                 StereoBuffer out; out.L.resize(n); out.R.resize(n);
                 for (size_t i = 0; i < n; ++i) {
-                    const double mv = std::max(0.0, 1.0 + eval_mod_sum(ModTarget::Volume, static_cast<double>(i) / sr));
+                    const double mv = std::max(0.0, 1.0 + eval_mod_sum(ModTarget::Volume, static_cast<double>(i) / sr)) * tail.gain(static_cast<double>(i) / sr);
                     out.L[i] = static_cast<float>(std::tanh(chans[0][i] * scale * mv));
                     out.R[i] = static_cast<float>(std::tanh((nch == 2 ? chans[1][i] : chans[0][i]) * scale * mv));
                 }
@@ -1275,6 +1434,7 @@ namespace wauvio {
                     const float g = static_cast<float>(0.5 - 0.5 * std::cos(wauvio::PI * static_cast<double>(i) / static_cast<double>(std::max<size_t>(1, fd))));
                     out.L[out.L.size() - 1 - i] *= g; out.R[out.R.size() - 1 - i] *= g;
                 }
+                detail_nuance::trim(out, static_cast<size_t>(duration * sample_rate));
                 return out;
             }
         }
@@ -1284,9 +1444,8 @@ namespace wauvio {
                 using detail_wind::Biquad; using detail_wind::smooth01; using detail_wind::lerp; using detail_wind::res_mag; using detail_wind::bp_noise_calib;
                 const TimbreRecipe::Vocal& v = r.vocal;
                 const double duration = std::max(0.02, note.duration);
-                const size_t n = static_cast<size_t>(duration * sample_rate);
-                if (n == 0) return StereoBuffer();
                 const double sr = static_cast<double>(sample_rate);
+                const detail_nuance::Take take(r.nuance, note);
 
                 const Articulation art = note.articulation;
                 auto get = [](const std::map<Articulation, double>& m, Articulation a, double def) { auto it = m.find(a); return it != m.end() ? it->second : def; };
@@ -1372,18 +1531,22 @@ namespace wauvio {
                 const double P_ref = std::max(1e-12, spectrum(base_freq, 0.66, v.formant_scale, Aref));
                 const double norm = 1.0 / std::sqrt(0.5 * P_ref);
 
-                const double rel_s = std::max(0.004, std::min(0.45 * duration, v.release_ms * 0.001));
-                const double gate_end = std::min(gate_len, duration - rel_s);
-                const double attack_s = std::max(0.003, std::min(0.6 * std::max(0.01, gate_end), v.attack_ms * 0.001 * att_mult * std::pow(0.66 / std::max(0.1, velocity), v.attack_vel_exp)));
+                const bool carry = r.nuance.carry;
+                const double rel_s = std::max(0.004, carry ? v.release_ms * 0.001 : std::min(0.45 * duration, v.release_ms * 0.001));
+                const double gate_end = std::min(gate_len, carry ? duration - 0.35 * std::min(rel_s, duration) : duration - rel_s);
+                const size_t n = static_cast<size_t>((carry ? std::max(duration, gate_end + rel_s + 5.0 * ring_s + (v.ensemble_voices > 1 ? v.ensemble_stagger_ms * 0.001 : 0.0)) : duration) * sample_rate);
+                if (n == 0) return StereoBuffer();
+                const double attack_s = std::max(0.003, std::min(0.6 * std::max(0.01, gate_end), v.attack_ms * 0.001 * att_mult * take.time * std::pow(0.66 / std::max(0.1, velocity), v.attack_vel_exp)));
                 const double scoop_s = std::max(0.005, v.scoop_ms * 0.001);
 
                 const int nv = std::max(1, v.ensemble_voices);
                 std::vector<double> Lacc(n, 0.0), Racc(n, 0.0), voice(n);
                 for (int vi = 0; vi < nv; ++vi) {
                     const double vpos = (nv == 1) ? 0.0 : (static_cast<double>(vi) / (nv - 1) - 0.5);
-                    const uint32_t seed = static_cast<uint32_t>(note.midi_note * 5171u + 23u + static_cast<uint32_t>(vi) * 1999u);
+                    const uint32_t seed = static_cast<uint32_t>(note.midi_note * 5171u + 23u + static_cast<uint32_t>(vi) * 1999u) ^ take.seed;
                     const double hv = 0.5 + 0.5 * std::sin(2.9 * vi + 0.4), hv2 = 0.5 + 0.5 * std::sin(5.3 * vi + 1.1), hv3 = 0.5 + 0.5 * std::sin(1.7 * vi + 2.6);
-                    const double v_detune = vpos * v.ensemble_cents, stagger = (nv == 1) ? 0.0 : v.ensemble_stagger_ms * 0.001 * hv;
+                    detail_nuance::Motion motion(r.nuance, 96, seed + 101u, sr / 32.0);
+                    const double v_detune = vpos * v.ensemble_cents + take.cents, stagger = (nv == 1) ? 0.0 : v.ensemble_stagger_ms * 0.001 * hv;
                     const double scale_v = v.formant_scale * (1.0 + v.ensemble_formant_scatter * (2.0 * hv3 - 1.0));
                     const double rate_v = v.vib_rate_hz * (1.0 + v.ensemble_vib_spread * (2.0 * hv2 - 1.0));
                     const double drift_rate = 0.25 + 0.5 * hv2, drift_ph = 6.2831853 * hv;
@@ -1426,12 +1589,14 @@ namespace wauvio {
                         phase += TWO_PI * f / sr; if (phase > TWO_PI) phase -= TWO_PI;
 
                         if (!primed || static_cast<int>(i % BLK) == 0) {
-                            const double P = spectrum(f, std::max(qb, 0.0), scale_v, Atgt);
+                            motion.step();
+                            const double P = spectrum(f, std::max(qb, 0.0) * take.bright, scale_v, Atgt);
                             const double scale = norm * std::pow(P_ref / std::max(P, 1e-12), 0.5 * v.power_comp) * voicing;
                             if (!primed) { for (int k = 1; k <= KMAX; ++k) Acur[k] = Atgt[k] * scale; primed = true; }
                             int kmax_active = 1;
+                            const int Kpart = std::min(KMAX, static_cast<int>(0.45 * sr / std::max(20.0, f)));
                             for (int k = 1; k <= KMAX; ++k) {
-                                const double nxt = Atgt[k] * scale;
+                                const double nxt = Atgt[k] * scale * (motion.on() && k <= Kpart ? motion.gain(k) : 1.0);
                                 Adel[k] = (nxt - Acur[k]) / BLK;
                                 Atgt[k] = nxt;
                                 if (std::fabs(Acur[k]) > 1e-4 || std::fabs(nxt) > 1e-4) kmax_active = k;
@@ -1459,7 +1624,7 @@ namespace wauvio {
                     const double gl = std::cos((pan + 1.0) * wauvio::PI / 4.0), gr = std::sin((pan + 1.0) * wauvio::PI / 4.0), vs = 1.0 / std::sqrt(static_cast<double>(nv));
                     for (size_t i = 0; i < n; ++i) { Lacc[i] += voice[i] * gl * vs * 1.4142135; Racc[i] += voice[i] * gr * vs * 1.4142135; }
                 }
-                const double G = r.gain * v.level;
+                const double G = r.gain * v.level * take.gain;
                 StereoBuffer out; out.L.resize(n); out.R.resize(n);
                 for (size_t i = 0; i < n; ++i) { out.L[i] = static_cast<float>(std::tanh(Lacc[i] * G)); out.R[i] = static_cast<float>(std::tanh(Racc[i] * G)); }
                 if (nv == 1 && r.stereo_width > 0.0) {
@@ -1472,6 +1637,7 @@ namespace wauvio {
                     const float g = static_cast<float>(0.5 - 0.5 * std::cos(wauvio::PI * static_cast<double>(i) / static_cast<double>(std::max<size_t>(1, fd))));
                     out.L[out.L.size() - 1 - i] *= g; out.R[out.R.size() - 1 - i] *= g;
                 }
+                detail_nuance::trim(out, static_cast<size_t>(duration * sample_rate));
                 return out;
             }
         }
@@ -1485,8 +1651,7 @@ namespace wauvio {
             if (r.perc.kind != TimbreRecipe::Perc::Kind::None) return detail_perc::render(r, note, sample_rate);
             if (r.vocal.kind != TimbreRecipe::Vocal::Kind::None) return detail_vocal::render(r, note, sample_rate);
             const double duration = std::max(0.02, note.duration);
-            const size_t n = static_cast<size_t>(duration * sample_rate);
-            if (n == 0) return StereoBuffer();
+            const detail_nuance::Take take(r.nuance, note);
 
             Articulation art = note.articulation;
             double decay_scale  = 1.0, noise_boost = 0.0, pitch_shift_semi = 0.0, filter_scale = 1.0;
@@ -1521,6 +1686,14 @@ namespace wauvio {
 
             const double velocity = dynamics_to_velocity(note.dynamics) * std::max(0.0, std::min(1.0, note.expression));
 
+            const bool modal = !r.modes.empty();
+            double slowest = 0.0;
+            for (const auto& md : r.modes) slowest = std::max(slowest, 1.1 * md.t60);
+            slowest *= decay_scale * std::max(0.25, std::min(4.0, std::pow(261.6256 / std::max(20.0, base_freq), r.mode_decay_pitch_exp)));
+            const detail_nuance::Tail tail(r.nuance, duration, 1.0, modal ? std::max(0.0, slowest - duration) : 0.0);
+            const size_t n = static_cast<size_t>((duration + tail.length) * sample_rate);
+            if (n == 0) return StereoBuffer();
+
             const bool has_glide = (note.glide_from_midi >= 0 && r.fixed_pitch_hz < 0.0);
             const double glide_start_cents = has_glide
                 ? 1200.0 * std::log2(wauvio::theory::midi_to_freq(note.glide_from_midi) / std::max(1.0, base_freq))
@@ -1550,7 +1723,6 @@ namespace wauvio {
                 return sum;
             };
 
-            const bool modal = !r.modes.empty();
             std::vector<double> m_ph, m_inc, m_amp, m_lvl, m_g;
             double m_norm = 1.0;
             if (modal) {
@@ -1560,10 +1732,15 @@ namespace wauvio {
                     const double f = base_freq * md.ratio;
                     if (f < 0.45 * sample_rate) {
                         const double t60 = std::max(0.02, md.t60 * pitch_k * decay_scale);
-                        m_ph.push_back(0.0); m_inc.push_back(TWO_PI * f / sample_rate);
-                        m_amp.push_back(md.amp * std::pow(std::max(0.05, velocity), r.mode_vel_brightness * k));
-                        m_lvl.push_back(1.0); m_g.push_back(std::pow(10.0, -3.0 / (t60 * sample_rate)));
-                        amp_sum += m_amp.back();
+                        const double amp = md.amp * std::pow(std::max(0.05, velocity), r.mode_vel_brightness * k)
+                                         * std::exp(0.14 * take.amount * (k > 0 ? detail_nuance::hash11(take.seed, 31u, static_cast<uint32_t>(k)) : 0.0));
+                        amp_sum += amp;
+                        const double split = r.nuance.split_cents * (0.6 + 0.4 * detail_nuance::hash11(r.nuance.seed, 5u, static_cast<uint32_t>(k)));
+                        for (int half = 0; half < (split > 0.0 ? 2 : 1); ++half) {
+                            m_ph.push_back(0.0); m_inc.push_back(TWO_PI * f * std::exp2((half == 0 ? 0.0 : split) / 1200.0) / sample_rate);
+                            m_amp.push_back(split > 0.0 ? amp * (half == 0 ? 0.68 : 0.32) : amp);
+                            m_lvl.push_back(1.0); m_g.push_back(std::pow(10.0, -3.0 / (t60 * (half == 0 ? 1.0 : 0.85) * sample_rate)));
+                        }
                     }
                     ++k;
                 }
@@ -1574,7 +1751,7 @@ namespace wauvio {
             wauvio::osc::Oscillator osc2(r.osc2_shape, base_freq * r.osc2_ratio * std::pow(2.0, r.detune_cents / 1200.0), 1.0);
             osc1.duty = 0.5; osc2.duty = 0.5;
 
-            wauvio::osc::NoiseGenerator noise(static_cast<uint32_t>(note.midi_note * 7919u + 17u));
+            wauvio::osc::NoiseGenerator noise(static_cast<uint32_t>(note.midi_note * 7919u + 17u) ^ take.seed);
             wauvio::osc::NoiseGenerator drift_noise(static_cast<uint32_t>(note.midi_note * 104729u + 3u));
             double drift = 0.0;
 
@@ -1671,7 +1848,9 @@ namespace wauvio {
                 double mod_volume = 1.0 + eval_mod_sum(ModTarget::Volume, t);
                 sample = static_cast<float>(sample * std::max(0.0, mod_volume));
 
-                mono[i] = sample * static_cast<float>(velocity);
+                if (tail.length > 0.0) sample *= static_cast<float>(tail.gain(t));
+                if (r.nuance.trem_depth > 0.0) sample *= static_cast<float>(1.0 - r.nuance.trem_depth * (0.5 - 0.5 * std::cos(TWO_PI * r.nuance.trem_hz * t)));
+                mono[i] = sample * static_cast<float>(velocity * take.gain);
             }
 
             wauvio::env::DAHDSR env = r.envelope;
@@ -1684,7 +1863,7 @@ namespace wauvio {
                 env.sustain = 0.04;
                 env.release = duration * 0.28 * decay_scale;
             }
-            env.apply(mono, duration, -1.0, sample_rate);
+            env.apply(mono, duration + tail.length, -1.0, sample_rate);
 
             if (r.formant1_gain_db != 0.0) {
                 wauvio::filter::BiquadEQ f1(wauvio::filter::BiquadEQ::Type::Peak, r.formant1_hz, r.formant1_gain_db, r.formant1_q);
@@ -1713,6 +1892,7 @@ namespace wauvio {
                     out.L[out.L.size() - 1 - i] *= g; out.R[out.R.size() - 1 - i] *= g;
                 }
             }
+            detail_nuance::trim(out, static_cast<size_t>(duration * sample_rate));
             return out;
         }
 
@@ -1722,6 +1902,9 @@ namespace wauvio {
 
             explicit ModeledInstrument(std::string instrument_name = "") {
                 name = std::move(instrument_name);
+                uint32_t h = 2166136261u;                                            // every instrument gets a body of its own
+                for (const char c : name) h = (h ^ static_cast<unsigned char>(c)) * 16777619u;
+                recipe.nuance.seed = h;
             }
 
         protected:
@@ -1744,12 +1927,13 @@ namespace wauvio {
             }
         };
 
-        // Keyboards with the physical models. KeyboardInstrument above is unchanged (Concertina and Bandoneon in world/ use it).
+        // Keyboards with the physical models.
         class StringKeyboardInstrument : public KeyboardInstrument {          // pianos, harpsichords, clavinet, electric-piano tines and bars
         public:
             explicit StringKeyboardInstrument(std::string n) : KeyboardInstrument(std::move(n)) {
                 recipe.plucked.kind = TimbreRecipe::Plucked::Kind::Plucked;
                 recipe.filter_cutoff = 16000.0; recipe.noise_mix = 0.0; recipe.noise_attack_burst = 0.0; recipe.stereo_width = 0.15;
+                auto& u = recipe.nuance; u.ripple_db = 3.5; u.ripple_hz = 110.0; u.vary = 0.5; u.ring_s = 3.0; u.damp_s = 0.09;
             }
         };
         class OrganKeyboardInstrument : public KeyboardInstrument {           // pipe / reed / drawbar / transistor organs, accordions
@@ -1757,6 +1941,7 @@ namespace wauvio {
             explicit OrganKeyboardInstrument(std::string n) : KeyboardInstrument(std::move(n)) {
                 recipe.organ.kind = TimbreRecipe::Organ::Kind::Organ;
                 recipe.filter_cutoff = 16000.0; recipe.noise_mix = 0.0; recipe.noise_attack_burst = 0.0;
+                auto& u = recipe.nuance; u.ripple_db = 2.0; u.ripple_hz = 120.0; u.motion_db = 0.35; u.motion_hz = 2.0; u.carry = true;
             }
         };
 
@@ -1781,12 +1966,12 @@ namespace wauvio {
         };
 
         // Bowed strings with the physical model (Helmholtz source, body resonances, bow noise, scrape, section ensemble).
-        // Erhu in world/ still uses BowedStringInstrument and is unchanged.
         class BowedModelInstrument : public BowedStringInstrument {
         public:
             explicit BowedModelInstrument(std::string n) : BowedStringInstrument(std::move(n)) {
                 using K = TimbreRecipe::Bowed::Kind; recipe.bowed.kind = K::Bowed;
                 recipe.filter_cutoff = 16000.0; recipe.noise_mix = 0.0; recipe.art_decay_scale.clear();
+                auto& u = recipe.nuance; u.ripple_db = 3.5; u.ripple_hz = 75.0; u.motion_db = 2.4; u.motion_hz = 5.0; u.noise_lp = 1.5; u.vary = 1.0; u.carry = true;
             }
         };
 
@@ -1851,15 +2036,17 @@ namespace wauvio {
             explicit AirJetInstrument(std::string n) : WoodwindInstrument(std::move(n)) {
                 using K = TimbreRecipe::Wind::Kind; auto& w = recipe.wind;
                 w.kind = K::AirJet;
-                w.tilt_soft = 0.9; w.tilt_loud = 0.9; w.g_soft = 0.28; w.g_loud = 0.55; w.tilt_per_octave = 0.35;
-                w.cutoff_hz = 5000.0; w.cutoff_loud_gain = 0.5;
+                w.tilt_soft = 0.6; w.tilt_loud = 0.5; w.g_soft = 0.48; w.g_loud = 0.82; w.tilt_per_octave = 0.4;
+                w.cutoff_hz = 2900.0; w.cutoff_loud_gain = 0.5;
                 w.breath_db = -32.0; w.breath_center_hz = 2800.0; w.breath_center_mult = 6.0; w.breath_q = 0.5; w.breath_follow = 0.4; w.breath_tone_mod = 0.35;
                 w.chiff_db = -22.0; w.chiff_ms = 28.0; w.chiff_center_hz = 2600.0;
-                w.attack_ms = 55.0; w.attack_shape = 1.3; w.attack_vel_exp = 0.35; w.release_ms = 90.0;
+                w.attack_ms = 66.0; w.attack_shape = 1.3; w.attack_vel_exp = 0.35; w.release_ms = 90.0;
                 w.scoop_cents = 10.0; w.scoop_ms = 45.0; w.pressure_pitch_cents = 15.0;
                 w.vib_rate_hz = 5.3; w.vib_depth_cents = 17.0; w.vib_delay_s = 0.30; w.vib_onset_s = 0.40; w.vib_am = 0.18; w.vib_wander = 0.15;
                 w.jitter_cents = 1.5; w.amp_jitter = 0.01; w.power_comp = 0.3; w.level = 0.48;
+                w.cutoff_order = 2.5;
                 recipe.filter_cutoff = 16000.0; recipe.noise_mix = 0.0;
+                auto& u = recipe.nuance; u.ripple_db = 2.0; u.ripple_hz = 160.0; u.motion_db = 2.6; u.motion_hz = 5.0; u.noise_lp = 1.6; u.vary = 1.0; u.carry = true;
             }
         };
 
@@ -1869,16 +2056,19 @@ namespace wauvio {
             explicit SingleReedInstrument(std::string n) : WoodwindInstrument(std::move(n)) {
                 using K = TimbreRecipe::Wind::Kind; auto& w = recipe.wind;
                 w.kind = K::SingleReed;
-                w.tilt_soft = 1.4; w.tilt_loud = 0.3; w.g_soft = 0.70; w.g_loud = 0.97; w.fund_drop_db = 4.0;
+                w.tilt_soft = 1.7; w.tilt_loud = 0.65; w.g_soft = 0.70; w.g_loud = 0.97; w.fund_drop_db = 4.0;
                 w.even_low = 0.12; w.even_open_hz = 1800.0;
                 w.cutoff_hz = 2000.0; w.cutoff_loud_gain = 0.6;
                 w.breath_db = -42.0; w.breath_center_hz = 2200.0; w.breath_q = 0.8; w.breath_follow = 0.8;
                 w.chiff_db = -34.0; w.chiff_ms = 15.0; w.chiff_center_hz = 900.0;
-                w.attack_ms = 28.0; w.attack_shape = 0.9; w.attack_vel_exp = 0.55; w.overshoot = 0.06; w.overshoot_ms = 120.0; w.release_ms = 60.0;
+                w.attack_ms = 38.0; w.attack_shape = 0.9; w.attack_vel_exp = 0.55; w.overshoot = 0.06; w.overshoot_ms = 120.0; w.release_ms = 60.0;
                 w.pressure_pitch_cents = 6.0;
                 w.vib_rate_hz = 5.0; w.vib_depth_cents = 6.0; w.vib_delay_s = 0.5; w.vib_onset_s = 0.5; w.vib_am = 0.03; w.vib_wander = 0.15;
                 w.jitter_cents = 0.8; w.amp_jitter = 0.01; w.power_comp = 0.5; w.level = 0.48;
+                w.tilt_per_octave = 0.2;
+                w.cutoff_order = 1.5;
                 recipe.filter_cutoff = 16000.0; recipe.noise_mix = 0.0;
+                auto& u = recipe.nuance; u.ripple_db = 3.0; u.ripple_hz = 140.0; u.motion_db = 1.8; u.motion_hz = 4.0; u.noise_lp = 1.6; u.vary = 1.0; u.carry = true;
             }
         };
 
@@ -1897,6 +2087,7 @@ namespace wauvio {
                 w.vib_rate_hz = 5.8; w.vib_depth_cents = 12.0; w.vib_delay_s = 0.35; w.vib_onset_s = 0.40; w.vib_am = 0.10; w.vib_wander = 0.20;
                 w.jitter_cents = 1.0; w.amp_jitter = 0.015; w.power_comp = 0.5; w.level = 0.48;
                 recipe.filter_cutoff = 16000.0; recipe.noise_mix = 0.0;
+                auto& u = recipe.nuance; u.ripple_db = 3.0; u.ripple_hz = 140.0; u.motion_db = 1.7; u.motion_hz = 4.5; u.noise_lp = 1.6; u.vary = 1.0; u.carry = true;
             }
         };
 
@@ -1907,7 +2098,7 @@ namespace wauvio {
             explicit LipReedInstrument(std::string n) : BrassInstrument(std::move(n)) {
                 using K = TimbreRecipe::Wind::Kind; auto& w = recipe.wind;
                 w.kind = K::LipReed;
-                w.tilt_soft = 0.5; w.tilt_loud = 0.3; w.g_soft = 0.28; w.g_loud = 1.0; w.g_pow = 1.6;
+                w.tilt_soft = 0.65; w.tilt_loud = 0.45; w.g_soft = 0.28; w.g_loud = 0.995; w.g_pow = 1.6;
                 w.cutoff_hz = 5500.0; w.cutoff_loud_gain = 0.6; w.bell_hz = 900.0; w.bell_depth = 1.0;
                 w.res[0] = { 1300.0, 3.0, 1.0 };
                 w.mute_res = { 1500.0, 6.0, 2.5 };
@@ -1917,8 +2108,10 @@ namespace wauvio {
                 w.scoop_cents = 14.0; w.scoop_ms = 45.0; w.pressure_pitch_cents = 8.0;
                 w.vib_rate_hz = 5.0; w.vib_depth_cents = 7.0; w.vib_delay_s = 0.45; w.vib_onset_s = 0.5; w.vib_am = 0.04; w.vib_wander = 0.15;
                 w.jitter_cents = 2.5; w.amp_jitter = 0.02; w.power_comp = 0.7; w.level = 0.62;
+                w.tilt_per_octave = 0.3;
                 recipe.filter_cutoff = 16000.0; recipe.noise_mix = 0.0;
                 recipe.art_filter_scale.clear();
+                auto& u = recipe.nuance; u.ripple_db = 3.0; u.ripple_hz = 140.0; u.motion_db = 2.6; u.motion_hz = 4.5; u.noise_lp = 1.5; u.vary = 1.0; u.carry = true;
             }
         };
 
@@ -1927,8 +2120,8 @@ namespace wauvio {
         public:
             explicit SaxophoneInstrument(std::string n) : SingleReedInstrument(std::move(n)) {
                 auto& w = recipe.wind;
-                w.tilt_soft = 1.2; w.tilt_loud = 0.5; w.g_soft = 0.78; w.g_loud = 0.96; w.fund_drop_db = 2.0;
-                w.even_low = 1.0;
+                w.tilt_soft = 0.75; w.tilt_loud = 0.05; w.g_soft = 0.78; w.g_loud = 0.984; w.fund_drop_db = 2.0;
+                w.even_low = 1.0; w.tilt_per_octave = 0.05; w.cutoff_order = 1.5;
                 w.cutoff_hz = 1300.0; w.cutoff_loud_gain = 0.8;
                 w.res[0] = { 1300.0, 5.0, 1.2 }; w.res[1] = { 3000.0, 2.0, 1.8 };
                 w.breath_db = -33.0; w.breath_center_hz = 2000.0;
@@ -1950,6 +2143,7 @@ namespace wauvio {
                 recipe.filter_cutoff = 9000.0; recipe.filter_q = 0.6;
                 recipe.stereo_width = 0.25;
                 recipe.art_decay_scale[Articulation::Muted] = 0.2;
+                recipe.nuance.vary = 1.0; recipe.nuance.ring_s = 4.0;
             }
         };
 
@@ -1992,6 +2186,7 @@ namespace wauvio {
             explicit PercussionModelInstrument(std::string n) : PercussionInstrument(std::move(n)) {
                 recipe.perc.kind = TimbreRecipe::Perc::Kind::Perc;
                 recipe.filter_cutoff = 16000.0; recipe.noise_mix = 0.0; recipe.noise_attack_burst = 0.0;
+                recipe.nuance.vary = 1.0; recipe.nuance.ring_s = 3.0;
             }
         };
 
@@ -2019,6 +2214,7 @@ namespace wauvio {
             explicit VocalModelInstrument(std::string n) : VocalInstrument(std::move(n)) {
                 recipe.vocal.kind = TimbreRecipe::Vocal::Kind::Vocal;
                 recipe.filter_cutoff = 16000.0; recipe.noise_mix = 0.0; recipe.noise_attack_burst = 0.0;
+                auto& u = recipe.nuance; u.motion_db = 1.0; u.motion_hz = 4.0; u.vary = 0.8; u.carry = true;
             }
         };
 
@@ -2041,13 +2237,13 @@ namespace wauvio {
         };
 
         // Plucked strings with the physical model (stiff-string partials, per-partial decay, pickup/body, amp chain).
-        // GuitarInstrument above is unchanged for the world/ instruments that use it.
         class PluckedModelInstrument : public GuitarInstrument {
         public:
             explicit PluckedModelInstrument(std::string n) : GuitarInstrument(std::move(n)) {
                 recipe.plucked.kind = TimbreRecipe::Plucked::Kind::Plucked;
                 recipe.filter_cutoff = 16000.0; recipe.noise_mix = 0.0; recipe.stereo_width = 0.2;
                 recipe.art_filter_scale.clear(); recipe.noise_attack_burst = 0.0;
+                auto& u = recipe.nuance; u.ripple_db = 3.0; u.ripple_hz = 85.0; u.vary = 1.0; u.ring_s = 1.2; u.damp_s = 0.12;
             }
         };
 
@@ -2092,12 +2288,14 @@ namespace wauvio {
             }
 
             PlayedNote play(int midi_note, Dynamics dyn = Dynamics::mf, double duration = 0.4,
-                            int sample_rate = 0) const
+                            int sample_rate = 0, uint32_t take = 0) const
             {
                 auto it = mapping_.find(midi_note);
                 if (it == mapping_.end() || !it->second)
                     return PlayedNote{ StereoBuffer(), sample_rate > 0 ? sample_rate : global_config().sample_rate };
-                return it->second->play(midi_note, duration, dyn, Articulation::Sustain, sample_rate);
+                Note n(midi_note, duration, dyn, Articulation::Sustain);
+                n.take = take;
+                return it->second->play(n, sample_rate);
             }
 
             StereoBuffer render_pattern(const std::vector<std::pair<double,int>>& hits,
@@ -2106,8 +2304,9 @@ namespace wauvio {
             {
                 if (sample_rate <= 0) sample_rate = global_config().sample_rate;
                 StereoBuffer out = make_stereo(total_duration, sample_rate);
+                uint32_t take = 0;
                 for (auto& h : hits) {
-                    PlayedNote pn = play(h.second, dyn, 0.4, sample_rate);
+                    PlayedNote pn = play(h.second, dyn, 0.4, sample_rate, ++take);
                     const size_t off = static_cast<size_t>(h.first * sample_rate);
                     for (size_t i = 0; i < pn.audio.size() && off + i < out.size(); ++i) {
                         out.L[off + i] += pn.audio.L[i];
