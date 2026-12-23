@@ -133,6 +133,48 @@ namespace {
         CHECK(pitch(rock, 47) > pitch(rock, 45) && pitch(rock, 45) > pitch(rock, 43) && pitch(rock, 43) > pitch(rock, 41));   // toms
     }
 
+    /// Loudest harmonics 2 to 8 against the fundamental.
+    double overtones(const music::Instrument& piano, int midi, music::Dynamics dyn) {
+        const Buffer b = piano.render_note(Note(midi, 0.8, dyn), sr).L;
+        const Buffer part(b.begin() + sr / 10, b.begin() + sr / 2);
+        const double f = theory::midi_to_freq(midi);
+        double most = 0.0;
+        for (int h = 2; h <= 8; ++h) most = std::max(most, tone_level(part, f * h, sr));
+        return most / tone_level(part, f, sr);
+    }
+
+    void electric_pianos_bark() {
+        const instruments::RhodesMarkI rhodes;
+        CHECK(overtones(rhodes, 40, music::Dynamics::ff) > 1.5 * overtones(rhodes, 40, music::Dynamics::pp));
+        CHECK(overtones(rhodes, 40, music::Dynamics::mf) > 1.5 * overtones(rhodes, 76, music::Dynamics::mf));
+    }
+
+    /// Tines and reeds are struck, not plucked: soft notes are round, the bell of the tine is there, and the body follows it.
+    void electric_pianos_are_not_strings() {
+        const instruments::RhodesMarkI rhodes;
+        const instruments::TineGuitar guitar;
+        CHECK(overtones(rhodes, 60, music::Dynamics::mf) < 0.7 * overtones(guitar, 60, music::Dynamics::mf));
+        const double f = theory::midi_to_freq(60);
+        auto start = [&](const music::Instrument& i) { const Buffer b = i.render_note(Note(60, 1.0), sr).L; return Buffer(b.begin(), b.begin() + sr / 5); };
+        const Buffer tine = start(rhodes), string = start(guitar);
+        CHECK(tone_level(tine, 6.27 * f, sr) > 0.05 * tone_level(tine, f, sr));
+        CHECK(tone_level(tine, 6.27 * f, sr) > 3.0 * tone_level(string, 6.27 * f, sr));
+    }
+
+    void bowed_metal_keeps_sounding() {
+        for (const char* name : { "BowedCymbal", "BowedGong" }) {
+            const Buffer b = play(name, Note(60, 3.0)).L;
+            CHECK(level(b, 0.0, 0.1) < 0.3 * level(b, 1.5, 2.5));    // speaks slowly
+            CHECK(level(b, 2.6, 3.0) > 0.4 * level(b, 1.5, 2.5));    // lasts as long as the bow moves
+            CHECK(level(b, 3.2, 3.6) > 0.02 * level(b, 1.5, 2.5));   // and rings on
+            const double tone = std::string(name) == "BowedCymbal" ? 1046.0 : 246.4;
+            const Buffer middle(b.begin() + sr, b.begin() + 2 * sr);
+            double sings = 0.0;
+            for (double cents = -40.0; cents <= 40.0; cents += 2.0) sings = std::max(sings, tone_level(middle, tone * std::exp2(cents / 1200.0), sr));
+            CHECK(sings > 0.1 * peak(middle));                       // a tone, not only a hiss
+        }
+    }
+
     void every_instrument_sounds() {
         auto& registry = instruments::ensure_builtin_instruments_registered();
         std::vector<std::string> names;
@@ -169,6 +211,9 @@ int main() {
     world_instruments_play_in_tune();
     acoustic_drums_are_not_drum_machines();
     paired_drums_are_high_and_low();
+    electric_pianos_bark();
+    electric_pianos_are_not_strings();
+    bowed_metal_keeps_sounding();
     every_instrument_sounds();
     return finish();
 }

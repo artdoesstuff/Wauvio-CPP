@@ -37,11 +37,13 @@ namespace wauvio {
         public:
             ElectricPiano() : StringKeyboardInstrument("Electric Piano") {
                 auto& p = recipe.plucked;
-                p.comb_depth = 0.0; p.stage2_mix = 0.15; p.stage2_tau_mult = 3.0; p.cutoff_hz = 4500.0; p.cutoff_vel_gain = 0.5; p.pick_db = -22.0;
-                p.pick_hz = 2500.0; p.pick_ms = 3.0; p.thump_db = -26.0; p.thump_hz = 200.0; p.attack_ms = 2.0; p.level = 0.1695; p.modes[0] = { 1.0, 1.0, 1.0 };
-                p.modes[1] = { 6.27, 0.16, 0.09 };
-                p.modes[2] = { 17.55, 0.05, 0.04 };
-                p.tau_s = 1.3; p.pickup_asym = 0.3;
+                p.comb_depth = 0.0; p.stage2_mix = 0.25; p.stage2_tau_mult = 2.5; p.cutoff_hz = 3000.0; p.cutoff_order = 1.0; p.cutoff_vel_gain = 0.5;
+                p.pick_db = -40.0; p.pick_hz = 1800.0; p.pick_ms = 3.0; p.thump_db = -28.0; p.thump_hz = 180.0; p.thump_ms = 30.0; p.attack_ms = 12.0; p.level = 0.207;
+                p.modes[0] = { 1.0, 1.0, 1.0 };
+                p.modes[1] = { 6.27, 0.22, 0.16 };                       // the bell of the tine
+                p.modes[2] = { 17.55, 0.044, 0.04 };
+                p.tau_s = 2.0; p.tau_reg_exp = 0.44; p.pickup_bark = 0.3; p.pickup_offset = 0.42; p.pickup_bark_oct = 0.6; p.struck = true;
+                recipe.nuance.ripple_db = 1.0;                             // no soundboard
             }
         };
 
@@ -50,12 +52,13 @@ namespace wauvio {
         public:
             RhodesMarkI() : StringKeyboardInstrument("Rhodes Mark I") {
                 auto& p = recipe.plucked;
-                p.comb_depth = 0.0; p.stage2_mix = 0.15; p.stage2_tau_mult = 3.0; p.cutoff_hz = 5000.0; p.cutoff_vel_gain = 0.5; p.pick_db = -22.0;
-                p.pick_hz = 2500.0; p.pick_ms = 3.0; p.thump_db = -26.0; p.thump_hz = 200.0; p.attack_ms = 2.0; p.level = 0.1676; p.modes[0] = { 1.0, 1.0, 1.0 };
-                p.modes[1] = { 6.27, 0.14, 0.1 };
-                p.modes[2] = { 17.55, 0.05, 0.05 };
-                p.modes[3] = { 34.4, 0.02, 0.03 };
-                p.tau_s = 1.6; p.pickup_asym = 0.35;
+                p.comb_depth = 0.0; p.stage2_mix = 0.25; p.stage2_tau_mult = 2.5; p.cutoff_hz = 3000.0; p.cutoff_order = 1.0; p.cutoff_vel_gain = 0.5;
+                p.pick_db = -40.0; p.pick_hz = 1800.0; p.pick_ms = 3.0; p.thump_db = -26.0; p.thump_hz = 180.0; p.thump_ms = 30.0; p.attack_ms = 12.0; p.level = 0.205;
+                p.modes[0] = { 1.0, 1.0, 1.0 };
+                p.modes[1] = { 6.27, 0.3, 0.16 };                       // the bell of the tine
+                p.modes[2] = { 17.55, 0.06, 0.04 };
+                p.tau_s = 2.4; p.tau_reg_exp = 0.44; p.pickup_bark = 0.34; p.pickup_offset = 0.4; p.pickup_bark_oct = 0.6; p.struck = true;
+                recipe.nuance.ripple_db = 1.0;                             // no soundboard
             }
         };
         using Rhodes = RhodesMarkI;
@@ -64,12 +67,13 @@ namespace wauvio {
         public:
             RhodesMarkII() : StringKeyboardInstrument("Rhodes Mark II") {
                 auto& p = recipe.plucked;
-                p.comb_depth = 0.0; p.stage2_mix = 0.15; p.stage2_tau_mult = 3.0; p.cutoff_hz = 6000.0; p.cutoff_vel_gain = 0.5; p.pick_db = -22.0;
-                p.pick_hz = 2500.0; p.pick_ms = 3.0; p.thump_db = -26.0; p.thump_hz = 200.0; p.attack_ms = 2.0; p.level = 0.1676; p.modes[0] = { 1.0, 1.0, 1.0 };
-                p.modes[1] = { 6.27, 0.2, 0.1 };
-                p.modes[2] = { 17.55, 0.07, 0.05 };
-                p.modes[3] = { 34.4, 0.03, 0.03 };
-                p.tau_s = 1.3; p.pickup_asym = 0.45;
+                p.comb_depth = 0.0; p.stage2_mix = 0.25; p.stage2_tau_mult = 2.5; p.cutoff_hz = 4000.0; p.cutoff_order = 1.0; p.cutoff_vel_gain = 0.5;
+                p.pick_db = -40.0; p.pick_hz = 1800.0; p.pick_ms = 3.0; p.thump_db = -28.0; p.thump_hz = 180.0; p.thump_ms = 30.0; p.attack_ms = 12.0; p.level = 0.222;
+                p.modes[0] = { 1.0, 1.0, 1.0 };
+                p.modes[1] = { 6.27, 0.42, 0.16 };                       // the bell of the tine
+                p.modes[2] = { 17.55, 0.084, 0.04 };
+                p.tau_s = 2.0; p.tau_reg_exp = 0.44; p.pickup_bark = 0.42; p.pickup_offset = 0.36; p.pickup_bark_oct = 0.6; p.struck = true;
+                recipe.nuance.ripple_db = 1.0;                             // no soundboard
             }
         };
 
@@ -78,11 +82,13 @@ namespace wauvio {
         public:
             Wurlitzer200A() : StringKeyboardInstrument("Wurlitzer 200A") {
                 auto& p = recipe.plucked;
-                p.comb_depth = 0.0; p.stage2_mix = 0.0; p.stage2_tau_mult = 3.0; p.cutoff_hz = 4600.0; p.cutoff_vel_gain = 0.5; p.pick_db = -20.0;
-                p.pick_hz = 3000.0; p.pick_ms = 3.0; p.thump_db = -26.0; p.thump_hz = 200.0; p.attack_ms = 2.0; p.level = 0.1582; p.modes[0] = { 1.0, 1.0, 1.0 };
-                p.modes[1] = { 6.27, 0.2, 0.07 };
-                p.modes[2] = { 17.55, 0.06, 0.04 };
-                p.tau_s = 1.0; p.pickup_asym = 0.9;
+                p.comb_depth = 0.0; p.stage2_mix = 0.0; p.cutoff_hz = 3000.0; p.cutoff_order = 1.0; p.cutoff_vel_gain = 0.5;
+                p.pick_db = -34.0; p.pick_hz = 1500.0; p.pick_ms = 4.0; p.thump_db = -26.0; p.thump_hz = 160.0; p.thump_ms = 30.0; p.attack_ms = 6.0; p.level = 0.3;
+                p.modes[0] = { 1.0, 1.0, 1.0 };
+                p.modes[1] = { 6.27, 0.2, 0.1 };
+                p.modes[2] = { 17.55, 0.04, 0.04 };
+                p.tau_s = 1.4; p.tau_reg_exp = 0.44; p.pickup_bark = 0.36; p.pickup_offset = 0.32; p.pickup_bark_oct = 0.35; p.struck = true;
+                recipe.nuance.ripple_db = 1.0;                             // no soundboard
             }
         };
         using Wurlitzer = Wurlitzer200A;
@@ -92,9 +98,11 @@ namespace wauvio {
         public:
             ClavinetD6() : StringKeyboardInstrument("Clavinet D6") {
                 auto& p = recipe.plucked;
-                p.inharm_B = 0.0002; p.tau_s = 0.25; p.hf_damp = 0.2; p.stage2_mix = 0.0; p.pluck_pos = 0.08; p.comb_depth = 0.85; p.exc_tilt = 0.6;
-                p.exc_tilt_soft = 0.6; p.pickup_pos = 0.18; p.pickup_depth = 0.9; p.pickup_res = { 3200.0, 4.0, 2.0 }; p.cutoff_hz = 6000.0;
-                p.pick_db = -6.0; p.pick_hz = 3500.0; p.pick_ms = 2.0; p.thump_db = -24.0; p.attack_ms = 1.0; p.vel_sens = 0.9; p.level = 0.1637;
+                p.inharm_B = 0.0002; p.tau_s = 0.81; p.hf_damp = 0.16; p.stage2_mix = 0.22; p.pluck_pos = 0.11; p.comb_depth = 0.58; p.exc_tilt = 0.6;
+                p.exc_tilt_soft = 0.6; p.pickup_pos = 0.16; p.pickup_depth = 0.9; p.pickup_res = { 3200.0, 4.0, 2.0 }; p.cutoff_hz = 4930.0;
+                p.pick_db = -9.0; p.pick_hz = 3500.0; p.pick_ms = 2.0; p.thump_db = -18.0; p.attack_ms = 1.0; p.vel_sens = 0.9; p.level = 0.2141;
+                p.tau_reg_exp = 0.71; p.cutoff_order = 1.69; p.thump_hz = 164.0; p.thump_ms = 40.3; p.hf_pow = 1.26; p.pickup_res.gain_db = 2.88;
+                p.pickup_res.hz = 4070.0;
             }
         };
         using Clavinet = ClavinetD6;
@@ -118,11 +126,11 @@ namespace wauvio {
         public:
             Celesta() : StringKeyboardInstrument("Celesta") {
                 auto& p = recipe.plucked;
-                p.comb_depth = 0.0; p.stage2_mix = 0.0; p.stage2_tau_mult = 3.0; p.cutoff_hz = 9500.0; p.cutoff_vel_gain = 0.5; p.pick_db = -24.0;
-                p.pick_hz = 4000.0; p.pick_ms = 3.0; p.thump_db = -26.0; p.thump_hz = 200.0; p.attack_ms = 2.0; p.level = 0.1703; p.modes[0] = { 1.0, 1.0, 1.0 };
-                p.modes[1] = { 2.756, 0.25, 0.3 };
-                p.modes[2] = { 5.404, 0.08, 0.12 };
-                p.tau_s = 1.5;
+                p.comb_depth = 0.0; p.stage2_mix = 0.0; p.stage2_tau_mult = 3.0; p.cutoff_hz = 9500.0; p.cutoff_vel_gain = 0.5; p.pick_db = -18.0;
+                p.pick_hz = 3000.0; p.pick_ms = 5.0; p.thump_db = -24.0; p.thump_hz = 200.0; p.attack_ms = 2.0; p.level = 0.1284; p.modes[0] = { 1.0, 1.0, 1.0 };
+                p.modes[1] = { 2.756, 0.07, 0.2 };
+                p.modes[2] = { 7.1, 0.025, 0.8 };
+                p.tau_s = 0.5;
             }
         };
 
@@ -131,11 +139,10 @@ namespace wauvio {
         public:
             ToyPiano() : StringKeyboardInstrument("Toy Piano") {
                 auto& p = recipe.plucked;
-                p.comb_depth = 0.0; p.stage2_mix = 0.0; p.stage2_tau_mult = 3.0; p.cutoff_hz = 8000.0; p.cutoff_vel_gain = 0.5; p.pick_db = -8.0;
+                p.comb_depth = 0.0; p.stage2_mix = 0.0; p.stage2_tau_mult = 3.0; p.cutoff_hz = 8000.0; p.cutoff_vel_gain = 0.5; p.pick_db = -12.0;
                 p.pick_hz = 4500.0; p.pick_ms = 2.0; p.thump_db = -22.0; p.thump_hz = 600.0; p.attack_ms = 2.0; p.level = 0.1722; p.modes[0] = { 1.0, 1.0, 1.0 };
-                p.modes[1] = { 2.756, 0.6, 0.5 };
-                p.modes[2] = { 5.404, 0.45, 0.35 };
-                p.modes[3] = { 8.933, 0.3, 0.25 };
+                p.modes[1] = { 6.27, 0.5, 0.5 };
+                p.modes[2] = { 17.55, 0.18, 0.2 };
                 p.tau_s = 0.4;
             }
         };
@@ -145,11 +152,12 @@ namespace wauvio {
         public:
             PipeOrgan() : OrganKeyboardInstrument("Pipe Organ") {
                 auto& o = recipe.organ;
-                o.stops[0] = { 1.0, 1.0, 1.2, 0.0, 0.0, 10 };
-                o.stops[1] = { 2.0, 0.5, 1.4, 0.0, 0.0, 6 };
-                o.stops[2] = { 1.0, 0.5, 2.0, 0.9, 0.0, 5 };
-                o.attack_ms = 50.0; o.onset_ms = 40.0; o.release_ms = 150.0; o.chiff_db = -26.0; o.chiff_ms = 40.0; o.chiff_hz = 2500.0;
-                o.wind_db = -42.0; o.wind_hz = 1200.0; o.cutoff_hz = 6000.0; o.vel_sens = 0.0; recipe.stereo_width = 0.35; o.level = 0.135;
+                o.stops[0] = { 1.0, 0.49, 1.29, 0.0, 0.0, 10 };
+                o.stops[1] = { 2.0, 0.41, 1.36, 0.0, -1.8, 6 };
+                o.stops[2] = { 1.0, 0.33, 1.82, 0.9, 2.2, 5 };
+                o.attack_ms = 61.24; o.onset_ms = 40.0; o.release_ms = 150.0; o.chiff_db = -26.0; o.chiff_ms = 40.0; o.chiff_hz = 2500.0;
+                o.wind_db = -38.0; o.wind_hz = 1200.0; o.cutoff_hz = 6000.0; o.vel_sens = 0.0; recipe.stereo_width = 0.35; o.level = 0.1412;
+                recipe.nuance.motion_db = 1.2;
             }
         };
 
@@ -158,15 +166,16 @@ namespace wauvio {
         public:
             ChurchOrgan() : OrganKeyboardInstrument("Church Organ") {
                 auto& o = recipe.organ;
-                o.stops[0] = { 0.5, 0.5, 1.4, 0.0, 0.0, 6 };
-                o.stops[1] = { 1.0, 1.0, 1.0, 0.0, 0.0, 12 };
-                o.stops[2] = { 2.0, 0.7, 1.1, 0.0, 0.0, 10 };
-                o.stops[3] = { 3.0, 0.4, 1.2, 0.0, 0.0, 8 };
-                o.stops[4] = { 4.0, 0.4, 1.2, 0.0, 0.0, 8 };
-                o.stops[5] = { 6.0, 0.25, 1.3, 0.0, 0.0, 6 };
-                o.stops[6] = { 8.0, 0.2, 1.3, 0.0, 0.0, 5 };
-                o.attack_ms = 80.0; o.onset_ms = 70.0; o.release_ms = 300.0; o.chiff_db = -30.0; o.chiff_ms = 60.0; o.wind_db = -42.0; o.cutoff_hz = 6500.0;
-                o.vel_sens = 0.0; recipe.stereo_width = 0.4; o.level = 0.1305;
+                o.stops[0] = { 0.5, 0.1, 1.4, 0.0, 0.0, 6 };
+                o.stops[1] = { 1.0, 0.89, 1.0, 0.0, 0.6, 12 };
+                o.stops[2] = { 2.0, 0.79, 1.52, 0.0, -1.6, 10 };
+                o.stops[3] = { 3.0, 0.35, 1.51, 0.0, 1.8, 8 };
+                o.stops[4] = { 4.0, 0.51, 1.41, 0.0, 1.4, 8 };
+                o.stops[5] = { 6.0, 0.25, 1.3, 0.0, -1.2, 6 };
+                o.stops[6] = { 8.0, 0.26, 1.2, 0.0, 2.0, 5 };
+                o.attack_ms = 80.0; o.onset_ms = 70.0; o.release_ms = 300.0; o.chiff_db = -24.75; o.chiff_ms = 60.0; o.wind_db = -35.4; o.cutoff_hz = 4390.0;
+                o.vel_sens = 0.0; recipe.stereo_width = 0.4; o.level = 0.1710;
+                o.cutoff_order = 1.88; recipe.nuance.motion_db = 1.2;
             }
         };
 
@@ -175,12 +184,13 @@ namespace wauvio {
         public:
             HammondOrgan() : OrganKeyboardInstrument("Hammond Organ") {
                 auto& o = recipe.organ;
-                o.stops[0] = { 0.5, 1.0, 6.0, 0.0, 0.0, 3 };
-                o.stops[1] = { 1.5, 1.0, 6.0, 0.0, 0.0, 3 };
-                o.stops[2] = { 1.0, 1.0, 6.0, 0.0, 0.0, 3 };
+                o.stops[0] = { 0.5, 1.0, 5.0, 0.0, 0.0, 3 };
+                o.stops[1] = { 1.5, 1.0, 5.0, 0.0, 0.0, 3 };
+                o.stops[2] = { 1.0, 1.0, 5.0, 0.0, 0.0, 3 };
                 o.perc_ratio = 3.0; o.perc_level = 0.35; o.perc_ms = 250.0; o.attack_ms = 3.0; o.release_ms = 30.0; o.click_db = -28.0; o.click_ms = 3.0;
-                o.click_hz = 3500.0; o.leslie_rate_hz = 0.8; o.leslie_cents = 3.0; o.leslie_am = 0.15; o.cutoff_hz = 7500.0; o.vel_sens = 0.0;
-                recipe.stereo_width = 0.25; o.level = 0.1447;
+                o.click_hz = 3500.0; o.leslie_rate_hz = 0.8; o.leslie_cents = 5.0; o.leslie_am = 0.22; o.cutoff_hz = 7500.0; o.vel_sens = 0.0;
+                recipe.stereo_width = 0.25; o.level = 0.1361;
+                o.wind_db = -48.0; o.wind_hz = 900.0; recipe.nuance.motion_db = 0.6;
             }
         };
 
@@ -299,10 +309,11 @@ namespace wauvio {
                 auto& o = recipe.organ;
                 o.stops[0] = { 1.0, 1.0, 1.6, 0.7, 0.0, 8 };
                 o.stops[1] = { 1.0, 0.8, 1.6, 0.7, 9.0, 8 };
-                o.stops[2] = { 2.0, 0.4, 2.0, 0.6, 0.0, 5 };
-                o.stops[3] = { 0.5, 0.4, 1.8, 0.0, 0.0, 6 };
+                o.stops[2] = { 2.0, 0.4, 2.0, 0.6, -2.0, 5 };
+                o.stops[3] = { 0.5, 0.4, 1.8, 0.0, 1.5, 6 };
                 o.vib_rate_hz = 6.2; o.vib_depth_cents = 14.0; o.am_depth = 0.12; o.attack_ms = 30.0; o.release_ms = 120.0; o.chiff_db = -24.0;
-                o.chiff_ms = 45.0; o.cutoff_hz = 6000.0; o.vel_sens = 0.0; recipe.stereo_width = 0.4; o.level = 0.132;
+                o.chiff_ms = 45.0; o.cutoff_hz = 6000.0; o.vel_sens = 0.0; recipe.stereo_width = 0.4; o.level = 0.1390;
+                recipe.nuance.motion_db = 1.0; o.wind_db = -40.0;
             }
         };
 
@@ -311,13 +322,13 @@ namespace wauvio {
         public:
             Accordion() : OrganKeyboardInstrument("Accordion") {
                 auto& o = recipe.organ;
-                o.stops[0] = { 1.0, 1.0, 1.0, 0.0, 0.0, 18 };
-                o.stops[1] = { 1.0, 0.9, 1.0, 0.0, 8.0, 18 };
-                o.stops[2] = { 1.0, 0.9, 1.0, 0.0, -8.0, 18 };
-                o.stops[3] = { 2.0, 0.5, 1.2, 0.0, 0.0, 10 };
-                o.res[0] = { 1500.0, 4.0, 1.5 }; o.res[1] = { 3200.0, 2.0, 1.5 }; o.attack_ms = 35.0; o.release_ms = 80.0; o.wind_db = -36.0;
-                o.wind_hz = 2000.0; o.click_db = -34.0; o.click_hz = 1800.0; o.am_depth = 0.03; o.vib_rate_hz = 5.5; o.cutoff_hz = 4500.0;
-                o.vel_sens = 0.3; recipe.stereo_width = 0.2; o.level = 0.135;
+                o.stops[0] = { 1.0, 0.61, 1.16, 0.0, 0.0, 18 };
+                o.stops[1] = { 1.0, 0.71, 1.0, 0.0, 8.0, 18 };
+                o.stops[2] = { 1.0, 1.08, 1.0, 0.0, -8.0, 18 };
+                o.stops[3] = { 2.0, 0.39, 1.09, 0.0, 0.0, 10 };
+                o.res[0] = { 1500.0, 4.0, 1.5 }; o.res[1] = { 3200.0, 2.0, 1.5 }; o.attack_ms = 64.3; o.release_ms = 80.0; o.wind_db = -31.2;
+                o.wind_hz = 2000.0; o.click_db = -34.0; o.click_hz = 1800.0; o.am_depth = 0.03; o.vib_rate_hz = 5.5; o.cutoff_hz = 5270.0;
+                o.vel_sens = 0.3; recipe.stereo_width = 0.2; o.level = 0.1399;
             }
         };
 
@@ -327,7 +338,7 @@ namespace wauvio {
                 auto& o = recipe.organ;
                 o.stops[0] = { 1.0, 1.0, 1.0, 0.0, 0.0, 12 };
                 o.stops[1] = { 0.5, 0.8, 1.0, 0.0, 0.0, 12 };
-                o.res[0] = { 400.0, 3.0, 1.5 }; o.attack_ms = 30.0; o.release_ms = 70.0; o.wind_db = -38.0; o.wind_hz = 1200.0; o.cutoff_hz = 1800.0;
+                o.res[0] = { 400.0, 3.0, 1.5 }; o.attack_ms = 49.8; o.release_ms = 70.0; o.wind_db = -34.0; o.wind_hz = 1200.0; o.cutoff_hz = 1800.0;
                 o.vel_sens = 0.3; recipe.stereo_width = 0.15; o.level = 0.1232;
             }
         };
@@ -337,10 +348,11 @@ namespace wauvio {
             ChamberOrgan() : OrganKeyboardInstrument("Chamber Organ") {
                 auto& o = recipe.organ;
                 o.stops[0] = { 1.0, 1.0, 2.0, 0.9, 0.0, 6 };
-                o.stops[1] = { 2.0, 0.5, 2.5, 0.8, 0.0, 4 };
-                o.stops[2] = { 4.0, 0.25, 1.3, 0.0, 0.0, 5 };
-                o.attack_ms = 40.0; o.onset_ms = 30.0; o.release_ms = 120.0; o.chiff_db = -30.0; o.wind_db = -44.0; o.cutoff_hz = 4500.0;
-                o.vel_sens = 0.0; recipe.stereo_width = 0.25; o.level = 0.143;
+                o.stops[1] = { 2.0, 0.5, 2.5, 0.8, -1.6, 4 };
+                o.stops[2] = { 4.0, 0.25, 1.3, 0.0, 1.8, 5 };
+                o.attack_ms = 50.0; o.onset_ms = 30.0; o.release_ms = 120.0; o.chiff_db = -25.0; o.wind_db = -39.0; o.cutoff_hz = 4500.0;
+                o.vel_sens = 0.0; recipe.stereo_width = 0.25; o.level = 0.1370;
+                recipe.nuance.motion_db = 1.0;
             }
         };
 
@@ -361,11 +373,11 @@ namespace wauvio {
         public:
             ReedOrgan() : OrganKeyboardInstrument("Reed Organ") {
                 auto& o = recipe.organ;
-                o.stops[0] = { 1.0, 1.0, 1.0, 0.0, 0.0, 16 };
-                o.stops[1] = { 1.0, 0.6, 1.0, 0.0, 8.0, 16 };
-                o.stops[2] = { 2.0, 0.4, 1.2, 0.0, 0.0, 8 };
-                o.res[0] = { 800.0, 3.0, 1.5 }; o.res[1] = { 1800.0, 2.0, 1.5 }; o.attack_ms = 40.0; o.release_ms = 90.0; o.wind_db = -36.0;
-                o.wind_hz = 1500.0; o.cutoff_hz = 3400.0; o.vel_sens = 0.3; o.level = 0.135;
+                o.stops[0] = { 1.0, 0.38, 1.21, 0.0, 0.0, 16 };
+                o.stops[1] = { 1.0, 0.53, 0.95, 0.0, 8.0, 16 };
+                o.stops[2] = { 2.0, 0.45, 1.51, 0.0, 0.0, 8 };
+                o.res[0] = { 800.0, 1.2, 1.5 }; o.res[1] = { 1920.0, 1.55, 1.5 }; o.attack_ms = 51.02; o.release_ms = 90.0; o.wind_db = -36.0;
+                o.wind_hz = 1500.0; o.cutoff_hz = 4310.0; o.vel_sens = 0.3; o.level = 0.135;
             }
         };
 

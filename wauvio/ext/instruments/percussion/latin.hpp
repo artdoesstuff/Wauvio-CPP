@@ -69,9 +69,9 @@ namespace wauvio {
         public:
             Cuica() : PercussionModelInstrument("Cuica") {
                 auto& p = recipe.perc;
-                p.f_ref = 250.0; p.modes[0] = { 1.0, 1.0, 420.0 }; p.modes[1] = { 2.0, 0.6, 336.0 }; p.modes[2] = { 3.0, 0.45, 280.0 }; p.modes[3] = { 4.0, 0.3, 240.0 }; p.modes[4] = { 5.0, 0.2, 210.0 };
-                p.pitch_drop = -0.35; p.drop_ms = 150.0; p.pitch_wobble_cents = 25.0; p.cutoff_hz = 3500.0; p.noise[0] = { 1200.0, 1.0, -14.0, 500.0, 10.0, 0.0 };
-                p.level = 0.09;
+                p.f_ref = 330.0; p.modes[0] = { 1.0, 1.0, 230.0 }; p.modes[1] = { 2.0, 0.22, 150.0 }; p.modes[2] = { 3.0, 0.09, 110.0 }; p.modes[3] = { 4.0, 0.05, 80.0 }; p.modes[4] = { 5.0, 0.03, 60.0 };
+                p.pitch_drop = -0.35; p.drop_ms = 90.0; p.pitch_wobble_cents = 20.0; p.cutoff_hz = 3500.0; p.noise[0] = { 1200.0, 1.0, -24.0, 180.0, 10.0, 0.0 };
+                p.level = 0.0867;
             }
         };
 

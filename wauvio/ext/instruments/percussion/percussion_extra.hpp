@@ -243,9 +243,9 @@ namespace wauvio {
         public:
             SleighBells() : PercussionModelInstrument("Sleigh Bells") {
                 auto& p = recipe.perc;
-                p.grain_n = 36; p.grain_span_ms = 450; p.grain_shape = 1; p.grain_ms = 12.0; p.grain_hz = 7500.0; p.grain_q = 0.6; p.grain_db = -8.0;
-                p.grain_ring_hz = 3200.0; p.grain_ring_hz2 = 8000.0; p.grain_ring_rand = 1.0; p.grain_ring_db = -4.0; p.grain_ring_tau_ms = 320.0;
-                p.f_ref = 200.0; recipe.stereo_width = 0.3; p.level = 0.09;
+                p.grain_n = 36; p.grain_span_ms = 320.0; p.grain_shape = 1; p.grain_ms = 12.0; p.grain_hz = 7500.0; p.grain_q = 0.6; p.grain_db = -8.0;
+                p.grain_ring_hz = 4000.0; p.grain_ring_hz2 = 10800.0; p.grain_ring_rand = 1.0; p.grain_ring_db = -4.0; p.grain_ring_tau_ms = 170.0;
+                p.f_ref = 200.0; recipe.stereo_width = 0.3; p.level = 0.0749;
             }
         };
 

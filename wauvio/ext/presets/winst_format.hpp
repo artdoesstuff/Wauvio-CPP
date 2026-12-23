@@ -343,6 +343,10 @@ namespace wauvio {
                         else if (key == "plucked.pluck_pos")  r.plucked.pluck_pos = std::stod(val);
                         else if (key == "plucked.pickup_pos") r.plucked.pickup_pos = std::stod(val);
                         else if (key == "plucked.pickup_asym")r.plucked.pickup_asym = std::stod(val);
+                        else if (key == "plucked.pickup_bark")r.plucked.pickup_bark = std::stod(val);
+                        else if (key == "plucked.pickup_offset") r.plucked.pickup_offset = std::stod(val);
+                        else if (key == "plucked.pickup_bark_oct") r.plucked.pickup_bark_oct = std::stod(val);
+                        else if (key == "plucked.struck")     r.plucked.struck = parse_bool(val);
                         else if (key == "plucked.cutoff_hz")  r.plucked.cutoff_hz = std::stod(val);
                         else if (key == "plucked.drive")      r.plucked.drive = std::stod(val);
                         else if (key == "plucked.attack_ms")  r.plucked.attack_ms = std::stod(val);
@@ -458,6 +462,8 @@ namespace wauvio {
                     o << "plucked.pluck_pos " << r.plucked.pluck_pos << "\n";
                     o << "plucked.pickup_pos " << r.plucked.pickup_pos << "\n";
                     o << "plucked.pickup_asym " << r.plucked.pickup_asym << "\n";
+                    if (r.plucked.pickup_bark > 0.0) o << "plucked.pickup_bark " << r.plucked.pickup_bark << "\nplucked.pickup_offset " << r.plucked.pickup_offset << "\nplucked.pickup_bark_oct " << r.plucked.pickup_bark_oct << "\n";
+                    if (r.plucked.struck) o << "plucked.struck true\n";
                     o << "plucked.cutoff_hz " << r.plucked.cutoff_hz << "\n";
                     o << "plucked.drive " << r.plucked.drive << "\n";
                     o << "plucked.level " << r.plucked.level << "\n";

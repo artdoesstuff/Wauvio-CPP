@@ -152,6 +152,8 @@ namespace wauvio {
                 Mode modes[6];                                                       // if modes[0].ratio > 0 these replace the harmonic series (tines, bars)
                 double buzz_db = 0.0, buzz_hz = 4000.0, buzz_tau_s = 0.5;             // curved bridge (sitar, tanpura) or sawari: a bright band that sweeps down through the partials
                 double pickup_asym = 0.0;                                            // electromagnetic / electrostatic pickup: y = x + a x^2 (adds 2f, fades as the note decays)
+                double pickup_bark = 0.0, pickup_offset = 0.6, pickup_bark_oct = 0.5; // tine swinging past a magnet: many harmonics on low and hard notes, fewer per octave up
+                bool struck = false;                                                 // a hammer sets a resting tine or reed moving: attack_ms is the body, the bell speaks before it
                 double level = 0.13;
             } plucked;
 
@@ -185,7 +187,7 @@ namespace wauvio {
                 double f_ref = 200.0, pitch_follow = 0.0;                            // reference frequency; 1.0 = follows the MIDI note
                 Mode modes[16];                                                      // explicit modes (ratio relative to f_ref)
                 int dense_n = 0; double dense_lo_hz = 800.0, dense_hi_hz = 9000.0, dense_tilt = 0.5, dense_tau_ms = 1500.0, dense_tau_hf = 0.5, dense_level = 1.0, dense_jitter = 0.3;
-                int dense_seed = 1; double bloom_ms = 0.0; bool roll = false;        // bloom: upper modes enter later; roll: sustained re-excitation
+                int dense_seed = 1; double bloom_ms = 0.0; bool roll = false; double bow_ms = 0.0;   // bloom: upper modes enter later; roll: sustained re-excitation; bow: drawn with a bow for the whole note, this long to speak
                 double pitch_drop = 0.0, drop_ms = 40.0, pitch_wobble_cents = 0.0;   // f(t) = f (1 + drop exp(-t/drop_ms)); negative drop = rising
                 Noise noise[3]; double rim_noise_gain = 1.0;                         // noise[0] is the snare-wire / main noise band
                 int grain_n = 0; double grain_span_ms = 100.0, grain_ms = 8.0, grain_hz = 6000.0, grain_q = 0.8, grain_db = -6.0; int grain_shape = 0, grain_seed = 1;
@@ -985,7 +987,8 @@ namespace wauvio {
                     const int K = static_cast<int>(parts.size());
                     int Kact = K;                                                    // partials that can still be heard (the high ones die first)
                     std::vector<double> x(K), y(K), c(K), s(K), cur(K, 0.0), del(K, 0.0);
-                    for (int k = 0; k < K; ++k) { x[k] = 0.0; y[k] = 1.0; }
+                    const bool struck = p.struck;                                      // starts at zero, where a released string starts at full stretch
+                    for (int k = 0; k < K; ++k) { x[k] = struck ? 1.0 : 0.0; y[k] = struck ? 0.0 : 1.0; }
                     const int BLK = 32; bool primed = false;
                     for (size_t i = 0; i < n; ++i) {
                         const double t = static_cast<double>(i) / sr, ts = t - sp.stagger_s;
@@ -1004,7 +1007,7 @@ namespace wauvio {
                             for (int k = 0; k < Kact; ++k) {
                                 const double w = TWO_PI * parts[k].f * fs / sr; c[k] = std::cos(w); s[k] = std::sin(w);
                                 const double e1 = std::exp(-ts / parts[k].tau), e2 = std::exp(-ts / (parts[k].tau * mult));
-                                const double rise = 0.5 - 0.5 * std::cos(wauvio::PI * std::min(1.0, ts / std::max(0.0003, p.attack_ms * 0.001)));
+                                const double rise = 0.5 - 0.5 * std::cos(wauvio::PI * std::min(1.0, ts / std::max(0.0003, p.attack_ms * (struck && k > 0 ? 0.2 : 1.0) * 0.001)));   // the bell of a tine is there before its body
                                 double nxt = parts[k].A * ((1.0 - m2) * e1 + m2 * e2) * gate * sp.mix * rise;
                                 if (after > 0.0) nxt *= std::exp(-after * k);
                                 if (p.buzz_db != 0.0) { const double oct = std::log2(parts[k].f / buzz_fc) * 1.6; nxt *= 1.0 + buzz_lin * std::exp(-oct * oct); }
@@ -1040,6 +1043,14 @@ namespace wauvio {
                     for (size_t i = 0; i < n; ++i) {
                         const double xu = mono[i] / lvl, d = xu + p.pickup_asym * xu * xu * 0.5;
                         const double hp = d - dc_x + 0.9985 * dc_y; dc_x = d; dc_y = hp; mono[i] = hp * lvl;
+                    }
+                }
+                if (p.pickup_bark > 0.0) {                                            // field of the magnet at the tine: a bell curve, read off-centre
+                    const double lvl = std::max(1e-6, p.level), reach = p.pickup_bark * std::pow(2.0, -p.pickup_bark_oct * (note.midi_note - 60) / 12.0), o = p.pickup_offset;
+                    const double rest = 1.0 / (1.0 + o * o), slope = 2.0 * o * rest * rest; double dc_x = 0.0, dc_y = 0.0;
+                    for (size_t i = 0; i < n; ++i) {
+                        const double u = reach * mono[i] / lvl + o, d = (rest - 1.0 / (1.0 + u * u)) / (slope * reach);
+                        const double hp = d - dc_x + (p.struck ? 0.997 : 0.9985) * dc_y; dc_x = d; dc_y = hp; mono[i] = hp * lvl;
                     }
                 }
                 // amp chain: drive then cabinet. The tone is brought to unit rms before the saturator, so `drive` means the same for every instrument.
@@ -1325,7 +1336,7 @@ namespace wauvio {
                 auto fades = [&](double db, double tau_ms) { return 0.001 * tau_ms * std::max(0.0, std::min(7.0, (db + p.wash_db + 65.0) / 8.686)); };   // until it is 65 dB down
                 if (washed) for (const auto& w : p.wash) slowest = std::max({ slowest, fades(w.db, w.tau_ms), fades(w.tail_db, w.tail_ms) });
                 if (p.grain_n > 0) slowest = std::max(slowest, (p.grain_span_ms + std::max(4.0 * p.grain_ms, p.grain_ring_hz > 0.0 ? 7.0 * p.grain_ring_tau_ms : 0.0)) * 0.001);
-                const detail_nuance::Tail tail(r.nuance, duration, 1.0, std::max(0.0, slowest - duration));
+                const detail_nuance::Tail tail(r.nuance, duration, 1.0, std::max(0.0, p.bow_ms > 0.0 ? slowest : slowest - duration));
                 const size_t n = static_cast<size_t>((duration + tail.length) * sample_rate);
                 if (n == 0) return StereoBuffer();
                 const bool two = (p.dense_n > 0 && r.stereo_width > 0.25) || (washed && r.stereo_width > 0.0);
@@ -1375,14 +1386,16 @@ namespace wauvio {
                                 if (p.pitch_drop != 0.0) fs *= 1.0 + p.pitch_drop * std::exp(-t / std::max(0.002, p.drop_ms * 0.001));
                                 fs *= std::pow(2.0, (p.pitch_wobble_cents * std::sin(TWO_PI * 5.3 * t + ch) + eval_mod_sum(ModTarget::Pitch, t) * 100.0 + (note.bend_at(t) != 0.0 ? 100.0 * note.bend_at(t) : 0.0)) / 1200.0);
                                 const double roll = p.roll ? (1.0 - std::exp(-t / 0.25)) * (1.0 + 0.25 * std::sin(TWO_PI * 14.0 * t)) : 1.0;
+                                const double bowed = p.bow_ms > 0.0 ? smooth01(t / (p.bow_ms * 0.001)) : 1.0, free_t = p.bow_ms > 0.0 ? std::max(0.0, t - duration) : t;
                                 for (int k : live) {
                                     const double w = TWO_PI * f_ref * modes[k].ratio * fs / sr; c[k] = std::cos(w); s[k] = std::sin(w);
-                                    double env = modes[k].A * std::exp(-t / modes[k].tau) * roll;
+                                    double env = modes[k].A * std::exp(-free_t / modes[k].tau) * roll;
+                                    if (p.bow_ms > 0.0) env *= bowed * (0.65 + 0.35 * std::sin(TWO_PI * (0.4 + 0.37 * (k % 7)) * t + 2.4 * k));   // the bow keeps finding other modes
                                     if (modes[k].delay > 0.0) env *= smooth01((t - modes[k].delay) / std::max(0.01, 0.5 * p.bloom_ms * 0.001));
                                     if (!primed) cur[k] = env;
                                     del[k] = (env - cur[k]) / BLK;
                                 }
-                                if (washed || t > duration) live.erase(std::remove_if(live.begin(), live.end(), [&](int k) { return modes[k].delay < t && std::fabs(cur[k]) < gone * loudest; }), live.end());
+                                if ((washed && p.bow_ms <= 0.0) || t > duration) live.erase(std::remove_if(live.begin(), live.end(), [&](int k) { return modes[k].delay < t && std::fabs(cur[k]) < gone * loudest; }), live.end());
                                 primed = true;
                             }
                             double v = 0.0;
@@ -1412,8 +1425,9 @@ namespace wauvio {
                             double e0 = env[0] * cal, e1 = env[1] * cal;
                             for (size_t i = 0; i < n; ++i) {
                                 const double t = static_cast<double>(i) / sr;
-                                const double open = p.roll ? (1.0 - std::exp(-t / 0.25)) * (1.0 + 0.25 * std::sin(TWO_PI * 14.0 * t)) : std::min(1.0, t / att);
+                                const double open = p.roll ? (1.0 - std::exp(-t / 0.25)) * (1.0 + 0.25 * std::sin(TWO_PI * 14.0 * t)) : p.bow_ms > 0.0 ? smooth01(t / (p.bow_ms * 0.001)) : std::min(1.0, t / att);
                                 out[i] += b.tick(a.tick(noise[i])) * open * (e0 + (rise > 0.0 ? e1 * smooth01(t / rise) : e1));
+                                if (p.bow_ms > 0.0 && t < duration) continue;
                                 e0 *= fall0; e1 *= fall1;
                                 if ((i & 255) == 255 && e0 + e1 < quiet * cal) break;
                             }

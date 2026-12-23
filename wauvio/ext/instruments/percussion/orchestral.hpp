@@ -278,9 +278,9 @@ namespace wauvio {
         public:
             Whip() : PercussionModelInstrument("Whip") {
                 auto& p = recipe.perc;
-                p.f_ref = 400.0; p.modes[0] = { 1.0, 0.3, 25.0 };
-                p.click_db = -2.0; p.click_hz = 6000.0; p.click_ms = 5.0; p.cutoff_hz = 14000.0; p.noise[0] = { 9000.0, 0.4, -6.0, 25.0, 0.2, 0.0 };
-                p.level = 0.0715;
+                p.f_ref = 400.0; p.modes[0] = { 1.0, 0.06, 10.0 }; p.wash_db = 0.0; p.wash_attack_ms = 0.6;
+                p.wash[0] = { -30.0, 8.0, -60.0, 60.0 }; p.wash[1] = { -24.0, 8.0, -50.0, 60.0 }; p.wash[2] = { -16.0, 9.0, -40.0, 80.0 }; p.wash[3] = { -9.0, 9.0, -32.0, 90.0 }; p.wash[4] = { -1.0, 9.0, -25.0, 90.0 }; p.wash[5] = { 0.0, 8.0, -24.0, 80.0 }; p.wash[6] = { -3.0, 7.0, -27.0, 70.0 }; p.wash[7] = { -8.0, 5.0, -34.0, 50.0 }; p.wash[8] = { -14.0, 4.0, -44.0, 40.0 };
+                recipe.stereo_width = 0.2; p.level = 0.0900;
             }
         };
 
@@ -335,8 +335,8 @@ namespace wauvio {
             BellTree() : PercussionModelInstrument("Bell Tree") {
                 auto& p = recipe.perc;
                 p.grain_n = 14; p.grain_span_ms = 450; p.grain_shape = 0; p.grain_ms = 6.0; p.grain_hz = 5000.0; p.grain_q = 0.8; p.grain_db = -18.0;
-                p.grain_ring_hz = 1800.0; p.grain_ring_hz2 = 5200.0; p.grain_ring_rand = 0.0; p.grain_ring_db = -2.0; p.grain_ring_tau_ms = 1200.0;
-                p.f_ref = 200.0; recipe.stereo_width = 0.4; p.level = 0.09;
+                p.grain_ring_hz = 2600.0; p.grain_ring_hz2 = 10500.0; p.grain_ring_rand = 0.0; p.grain_ring_db = -2.0; p.grain_ring_tau_ms = 1200.0;
+                p.f_ref = 200.0; recipe.stereo_width = 0.4; p.level = 0.0867;
             }
         };
 

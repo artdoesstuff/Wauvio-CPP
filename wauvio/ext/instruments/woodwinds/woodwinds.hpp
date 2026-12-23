@@ -9,6 +9,9 @@ namespace wauvio {
         class Flute : public AirJetInstrument {
         public:
             Flute() : AirJetInstrument("Flute") {
+                auto& w = recipe.wind;
+                w.g_loud = 0.9; w.cutoff_hz = 2620.0; w.tilt_per_octave = 0.76; w.attack_ms = 80.76; w.tilt_soft = 0.66; w.tilt_loud = 0.56;
+                recipe.gain *= 1.05;
             }
         };
 
@@ -54,6 +57,10 @@ namespace wauvio {
         class Oboe : public DoubleReedInstrument {
         public:
             Oboe() : DoubleReedInstrument("Oboe") {
+                auto& w = recipe.wind;
+                w.g_loud = 0.86; w.cutoff_hz = 2140.0; w.cutoff_order = 2.02; w.res[0].gain_db = 10.6; w.res[0].hz = 1180.0;
+                w.res[1].gain_db = 9.0; w.res[1].hz = 1880.0; w.breath_db = -36.8; w.attack_ms = 43.98; w.tilt_soft = 1.13; w.tilt_loud = 0.73;
+                recipe.gain *= 1.06;
             }
         };
 
@@ -89,6 +96,10 @@ namespace wauvio {
         class Clarinet : public SingleReedInstrument {
         public:
             Clarinet() : SingleReedInstrument("Clarinet") {
+                auto& w = recipe.wind;
+                w.g_loud = 0.98; w.cutoff_hz = 2290.0; w.cutoff_order = 2.1; w.tilt_per_octave = 0.41; w.breath_db = -44.4; w.attack_ms = 56.9;
+                w.even_low = 0.0544; w.even_open_hz = 2470.0; w.tilt_soft = 1.46; w.tilt_loud = 0.41;
+                recipe.gain *= 0.95;
             }
         };
 
