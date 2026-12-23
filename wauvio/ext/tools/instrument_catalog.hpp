@@ -87,6 +87,9 @@
     X(guitars, FretlessBass, PluckedModelInstrument) \
     X(guitars, UprightBassPluck, PluckedModelInstrument) \
     X(guitars, ResonatorGuitar, PluckedModelInstrument) \
+    X(guitars, TineGuitar, PluckedModelInstrument) \
+    X(guitars, ReedGuitar, PluckedModelInstrument) \
+    X(guitars, FunkGuitar, PluckedModelInstrument) \
     X(guitars, Sarod, PluckedModelInstrument) \
     X(guitars, Santur, PluckedModelInstrument) \
     X(guitars, Kantele, PluckedModelInstrument) \

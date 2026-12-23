@@ -1,0 +1,17 @@
+name "Cricket Chirp"
+id cricket_chirp
+category nature
+behavior one-shot
+description "One chirp of a cricket."
+tags scene, nature
+duration 0.14
+
+layer chirp {
+    source osc wave=sine pitch=108.2
+    fm 0.25 2
+    wander 0.12 20
+    pulses times=0,0.27,0.54,0.8 decay=26 attack=7 jitter=0.02
+    env keys(0:0.55, 0.3:0.9, 0.7:1, 1:0.6)
+    len 0.13
+    fade 2 12
+}

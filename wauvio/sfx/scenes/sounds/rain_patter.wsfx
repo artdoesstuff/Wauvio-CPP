@@ -1,0 +1,23 @@
+name "Drops on the Pavement"
+id rain_patter
+category nature
+behavior sustained
+description "Single drops close by, landing on stone and metal."
+tags scene, nature
+duration 4
+punch 2
+
+layer drops {
+    source crackle density=26 lo=900 hi=6000
+    events 0.6 4 2.2 0
+    event_q 0.5
+    place 0 1
+}
+
+layer ledge {
+    source crackle density=5 lo=1500 hi=6000
+    events 0.4 2 1.8 0.2
+    event_q 0.5
+    gain 0.35
+    place 0.5 0.2
+}

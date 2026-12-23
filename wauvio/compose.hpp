@@ -8,5 +8,6 @@
 #include "compose/progression/progressions.hpp"
 #include "compose/motif/motifs.hpp"
 #include "compose/melody/melody_gen.hpp"
+#include "compose/tune/tune.hpp"
 #include "compose/wcp/wcp_format.hpp"
 #include "compose/arrangement/song.hpp"

@@ -1,15 +1,26 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>What’s new (v2.16.2) · Wauvio Docs</title><meta name="description" content="Changes in Wauvio 2.16.2 (stronger audio watermark), 2.16.1 (more realistic emoji sounds), 2.16.0 (more realistic instruments, emoji sound effects in scores, Yune 3.10), 2.15.1 (sing a hummed tune with Yune), 2.15.0 (bug fixes and performance), 2.14.0–2.14.2 (audio analysis &amp; MIR, real-time streaming engine, sidechain/tempo-sync FX, WAV sampler/slicer, .wscore expressive upgrades, and .wscore &lt;-&gt; .mvp/.mid interoperability) and earlier updates.">
+<title>What’s new (v2.17.0) · Wauvio Docs</title><meta name="description" content="Changes in Wauvio 2.17.0 (hum a tune and get a whole song, living backgrounds, more realistic drums and instruments), 2.16.2 (stronger audio watermark), 2.16.1 (more realistic emoji sounds), 2.16.0 (more realistic instruments, emoji sound effects in scores, Yune 3.10), 2.15.1 (sing a hummed tune with Yune), 2.15.0 (bug fixes and performance), 2.14.0–2.14.2 (audio analysis &amp; MIR, real-time streaming engine, sidechain/tempo-sync FX, WAV sampler/slicer, .wscore expressive upgrades, and .wscore &lt;-&gt; .mvp/.mid interoperability) and earlier updates.">
 <script>try{var t=localStorage.getItem("wauvio-docs:theme");if(t)document.documentElement.setAttribute("data-theme",t)}catch(e){}</script>
 <link rel="stylesheet" href="style.css"></head><body>
 <div class="layout">
 <nav class="side" id="sidebar" aria-label="Documentation"><noscript><a href="./">Documentation index</a></noscript></nav>
-<main><div class="content"><div class="crumbs">Overview</div><h1>What’s new in Wauvio 2.16.2</h1>
+<main><div class="content"><div class="crumbs">Overview</div><h1>What’s new in Wauvio 2.17.0</h1>
 
+<p><strong>Wauvio 2.17.0</strong> builds a whole song around a tune you hum, puts scores in a living place, and makes the drums and many instruments sound more like the real ones. Yune sounds exactly as in 2.16.2.</p>
+
+<h2 id="v2-17-0">New in 2.17.0</h2>
+<table><thead><tr><th>Area</th><th>Change</th><th>Docs</th></tr></thead><tbody>
+<tr><td><strong>Hum a tune, get a song</strong></td><td>Added <code>Composer::tune()</code>: it keeps your melody, finds chords that fit (<code>read_tune()</code>, <code>harmonize()</code>) and writes bass, drums and accompaniment in the mood you pick. <code>Composer::chords()</code> changes the chords by name, and the <code>hum_to_song</code> tool does it all from the command line, with Yune singing the tune if you give it lyrics.</td><td><a href="compose-songs">Songs</a>, <a href="compose-tools">Compose tools</a></td></tr>
+<tr><td><strong>Living backgrounds in <code>.wscore</code></strong></td><td><code>scene "rainy street at night"</code> plays that place behind the music for as long as the song lasts, without looping. Places, weather, time of day and fire can be combined, and the street and the cabin have two versions (<code>:1</code>, <code>:2</code>).</td><td><a href="score#scenes">Score DSL (.wscore)</a></td></tr>
+<tr><td><strong>More realistic drums</strong></td><td>59 drums and cymbals were retuned, partly against real recordings, and the acoustic kits were rebalanced. Jazz and Rock have their own kick and snare. The 808, 909, Trap, Electronic, Vintage and Lo-Fi kits are unchanged, and their sounds live in <code>instruments::machine</code>. <strong>Existing songs that use the acoustic kits sound different.</strong></td><td><a href="ext-modeling">Modeling</a></td></tr>
+<tr><td><strong>More realistic instruments</strong></td><td>71 more instruments were retuned: voices, organs, electric pianos, strings, winds and small percussion. The Rhodes, Wurlitzer and Pianet no longer sound like strings (<code>recipe.plucked.struck</code>, <code>pickup_bark</code>), and the bowed cymbal and gong are really bowed (<code>recipe.perc.bow_ms</code>). <strong>Existing songs that use them sound different.</strong></td><td><a href="ext-modeling#pickup">Modeling</a></td></tr>
+<tr><td><strong>New guitars</strong></td><td>Added <code>TineGuitar</code>, <code>ReedGuitar</code> and <code>FunkGuitar</code>, which makes 445 instruments.</td><td><a href="ext-instruments">Instruments</a></td></tr>
+</tbody></table>
+
+<h2 id="v2-16-2">Wauvio 2.16.2</h2>
 <p><strong>Wauvio 2.16.2</strong> gives exports a watermark that hides better in the music and is much harder to lose. The music itself is made exactly as in 2.16.1.</p>
 
-<h2 id="v2-16-2">New in 2.16.2</h2>
 <table><thead><tr><th>Area</th><th>Change</th><th>Docs</th></tr></thead><tbody>
 <tr><td><strong>Stronger watermark</strong></td><td>The mark now covers about 0.5–8.8 kHz, follows what the music can hide, and drops just before sharp notes. In tests it could still be read after MP3, AAC and Opus, where the old one was often lost. <strong>Wauvio 2.16.1 and older cannot read it</strong>; <code>EmbedConfig::legacy_layout</code> writes the old mark. Files with the old mark are still read.</td><td></td></tr>
 <tr><td><strong>Finding a known track</strong></td><td>Save <code>known_mark(cfg)</code> for each export and pass the list as <code>VerifyConfig::known</code>: <code>verify()</code> can then name a track from audio too damaged to decode. Give each track its own creator ID. If a file was marked twice, <code>VerifyResult::marks</code> lists both.</td><td></td></tr>
@@ -202,4 +213,4 @@
 
 <div class="pager"><a href="tools"><small>Previous</small>Tools</a><a class="r" href="guide-concepts"><small>Next</small>Concepts for beginners</a></div></div><aside class="toc" id="toc" aria-label="On this page"></aside></main>
 </div>
-<script src="nav.js?v=2.16.2"></script></body></html>
+<script src="nav.js?v=2.17.0"></script></body></html>

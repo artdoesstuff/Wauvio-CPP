@@ -33,9 +33,9 @@ namespace {
         return pcm;
     }
 
-    wm::EmbedConfig with_id(uint64_t id) {
+    wm::EmbedConfig with_id(uint64_t id, uint16_t version = wm::kDefaultEngineVersion) {
         wm::EmbedConfig cfg;
-        cfg.payload = wm::pack_payload(wm::kDefaultEngineVersion, id);
+        cfg.payload = wm::pack_payload(version, id);
         return cfg;
     }
 
@@ -114,12 +114,15 @@ namespace {
     }
 
     void a_known_mark_is_named_when_it_cannot_be_decoded(const std::vector<float>& pcm) {
-        auto song = marked(pcm, with_id(31337));
+        // The noise is set right at the edge of what can be decoded, and that edge moves a little with the
+        // payload, so this mark keeps one version number instead of the current one.
+        const uint16_t version = wm::pack_engine_version(2u, 16u, 2u);
+        auto song = marked(pcm, with_id(31337, version));
         song.resize(static_cast<size_t>(4 * kRate) * 2);
         wm::detail::SplitMix64 rng(3);
         for (float& x : song) x += static_cast<float>((static_cast<double>(rng.next_u64() >> 11) / 9007199254740992.0 - 0.5) * 0.06);
         wm::VerifyConfig cfg;
-        for (uint64_t id = 31000; id < 32000; ++id) cfg.known.push_back(wm::known_mark(with_id(id)));
+        for (uint64_t id = 31000; id < 32000; ++id) cfg.known.push_back(wm::known_mark(with_id(id, version)));
         CHECK(!check(song).payload_valid);
         const auto r = check(song, cfg);
         CHECK(names(r, 31337) && r.marks.size() == 1 && r.creator_track_id == 31337);

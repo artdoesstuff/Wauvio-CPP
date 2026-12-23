@@ -1,0 +1,72 @@
+name "Breaking Wave"
+id wave
+category nature
+behavior one-shot
+description "One wave rolling in, breaking along the shore and drawing back."
+tags scene, nature
+duration 8
+
+layer swell {
+    source noise color=brown
+    lp keys(0:140, 0.3:460:exp, 0.5:300, 1:130:exp)
+    flutter 1.2 3
+    env keys(0:0.005, 0.27:1:smooth, 0.45:0.45:smooth, 1:0.004:exp)
+    gain 0.5
+    place 0 0.8
+}
+
+layer fall {
+    source noise color=pink
+    lp keys(0:400, 0.25:5200:exp, 1:700:exp)
+    flutter 3 3
+    env keys(0:0.003, 0.16:0.15:smooth, 0.27:1:smooth, 0.4:0.55:smooth, 1:0.003:exp)
+    len 4.6
+    at 0.6
+    gain 0.7
+    place -0.55 0.4
+}
+
+layer fall_2 : fall {
+    at 1.25
+    len 4.2
+    gain 0.6
+    place 0.1 0.4
+}
+
+layer fall_3 : fall {
+    at 1.8
+    len 4.4
+    gain 0.5
+    place 0.65 0.4
+}
+
+layer splash {
+    source crackle density=keys(0:300, 0.2:7000, 0.6:3500, 1:300) lo=900 hi=9000
+    events 0.6 3.5 1.5 0
+    env keys(0:0.003, 0.2:1:smooth, 0.5:0.45:smooth, 1:0.005:exp)
+    at 1.6
+    len 3.4
+    gain 0.45
+    place 0 1
+}
+
+layer foam {
+    source crackle density=keys(0:500, 0.3:8500, 1:700) lo=3500 hi=13000
+    events 0.3 1.1 1.5 0
+    env keys(0:0.003, 0.35:1:smooth, 0.7:0.35:smooth, 1:0.003:exp)
+    at 2.6
+    len 5.2
+    gain 0.22
+    place 0 1
+}
+
+layer drain {
+    source noise color=pink
+    bp keys(0:2600, 1:900:exp) q=0.5
+    flutter 2 4
+    env keys(0:0.003, 0.4:1:smooth, 1:0.003:exp)
+    at 3.6
+    len 4.2
+    gain 0.1
+    place 0 1
+}

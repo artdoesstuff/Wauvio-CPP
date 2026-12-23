@@ -396,6 +396,31 @@ namespace wauvio {
                 }
                 if (!sfx_track.clips.empty()) doc.tracks.push_back(std::move(sfx_track));
             }
+            if (embed_sfx && !sc.scene_events.empty()) {
+                StereoBuffer audio = render_detail::render_scenes(sc, sc.total_seconds(), sample_rate);
+                if (!audio.empty()) {
+                    MvpTrack scene_track;
+                    scene_track.name  = "Scene";
+                    scene_track.type  = 0u; // Audio
+                    scene_track.color = {0.36f, 0.62f, 0.55f, 1.0f};
+                    scene_track.gain  = 1.0f;
+                    MvpClip clip;
+                    clip.name                 = "Scene";
+                    clip.embedded_asset_index = static_cast<int32_t>(doc.embedded_assets.size());
+                    clip.start_sec            = 0.0;
+                    clip.duration_sec         = static_cast<double>(audio.size()) / static_cast<double>(sample_rate);
+                    clip.gain                 = 1.0f;
+                    MvpEmbeddedAsset asset;
+                    asset.display_name = "Scene";
+                    asset.source_path  = "scene";
+                    asset.sample_rate  = static_cast<uint32_t>(sample_rate);
+                    asset.left         = std::move(audio.L);
+                    asset.right        = std::move(audio.R);
+                    doc.embedded_assets.push_back(std::move(asset));
+                    scene_track.clips.push_back(std::move(clip));
+                    doc.tracks.push_back(std::move(scene_track));
+                }
+            }
 #else
             (void)embed_sfx;
 #endif

@@ -1,0 +1,14 @@
+name "Chirp"
+id bird_chirp
+category nature
+behavior one-shot
+description "One short chirp."
+tags scene, nature
+duration 0.1
+
+layer tweet {
+    source osc wave=sine pitch=keys(0:101, 0.5:106:smooth, 1:98:smooth)
+    wander 0.6 30
+    env ar(0.25,1,0.002)
+    len 0.09
+}

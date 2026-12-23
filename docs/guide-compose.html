@@ -145,7 +145,35 @@ int main() {
     a.limiter();
     render(a, &quot;compose_05_building_blocks.wav&quot;);
     (void)answer;
-}</code></pre><p class="muted"><a href="examples/compose_05_building_blocks.cpp" download>Download compose_05_building_blocks.cpp</a></p><p><strong>Try this:</strong> use <code>retrograde(hook)</code> or <code>scale_rhythm(hook, 0.5)</code> to develop the motif further.</p><h2>Next</h2><p>Polish the result with the <a href="guide-fx">FX guide</a>, or restyle it with <a href="ext-genre">genres</a>.</p>
+}</code></pre><p class="muted"><a href="examples/compose_05_building_blocks.cpp" download>Download compose_05_building_blocks.cpp</a></p><p><strong>Try this:</strong> use <code>retrograde(hook)</code> or <code>scale_rhythm(hook, 0.5)</code> to develop the motif further.</p><h2 id="compose_06_hum_to_song">6. A song from a hummed tune</h2><p>Hum a tune on “la la la” and the Composer builds the song around it: your melody stays, and chords, bass, drums and accompaniment are written to fit. The chords come back as text, so you can change any of them.</p><pre><code>// Hum a tune and get a song: Wauvio finds the beat, the key and fitting chords, and writes a band around your melody.
+// Usage: ./compose_06_hum_to_song hum.wav
+#include &quot;wauvio/compose.hpp&quot;
+#include &quot;wauvio/fx/core/fx_io.hpp&quot;
+#include &lt;iostream&gt;
+using namespace wauvio;
+using namespace wauvio::compose;
+
+int main(int argc, char** argv) {
+    if (argc &lt; 2) { std::cout &lt;&lt; &quot;usage: &quot; &lt;&lt; argv[0] &lt;&lt; &quot; hum.wav\n&quot;; return 0; }
+
+    // 1. Listen, and put the notes on beats and bars.
+    const fx::AudioData recording = fx::read_wav(argv[1]);
+    const analyze::HumTake hum = analyze::transcribe_hum(recording.to_stereo(), recording.sample_rate);
+    if (hum.notes.empty()) { std::cout &lt;&lt; &quot;no tune found\n&quot;; return 1; }
+    const HumTune tune = read_tune(hum);
+    std::cout &lt;&lt; tune.key.name() &lt;&lt; &quot;, &quot; &lt;&lt; tune.bpm &lt;&lt; &quot; bpm, &quot; &lt;&lt; tune.bars &lt;&lt; &quot; bars\n&quot;;
+
+    // 2. A song around it. Change the mood for another band.
+    Composer composer;
+    composer.tune(tune).mood(Mood::Chill);
+    ComposedSong song = composer.compose();
+    song.save(&quot;compose_06_hum_to_song.wav&quot;);
+
+    // 3. The chords it chose, as text. Edit the line and give it back with chords().
+    const std::string chords = chords_to_text(song.config.progression, song.config.key, song.config.meter);
+    std::cout &lt;&lt; chords &lt;&lt; &quot;\n&quot;;
+    composer.chords(chords).mood(Mood::Bright).compose().save(&quot;compose_06_other_band.wav&quot;);
+}</code></pre><p class="muted"><a href="examples/compose_06_hum_to_song.cpp" download>Download compose_06_hum_to_song.cpp</a></p><p><strong>Try this:</strong> replace one chord in the text and listen to what it does to the melody. The <a href="compose-tools#hum_to_song"><code>hum_to_song</code> tool</a> does the same from the command line, and can let Yune sing the tune.</p><h2>Next</h2><p>Polish the result with the <a href="guide-fx">FX guide</a>, or restyle it with <a href="ext-genre">genres</a>.</p>
 <div class="pager"><a href="guide-midi"><small>Previous</small>MIDI &amp; SoundFont guide</a><a class="r" href="guide-sfx"><small>Next</small>SFX guide</a></div></div><aside class="toc" id="toc" aria-label="On this page"></aside></main>
 </div>
-<script src="nav.js?v=2.16.2"></script></body></html>
+<script src="nav.js?v=2.17.0"></script></body></html>

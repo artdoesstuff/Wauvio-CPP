@@ -1,0 +1,16 @@
+name "Whistle"
+id bird_whistle
+category nature
+behavior one-shot
+description "A clear, held note, as a blackbird sings it."
+tags scene, nature
+duration 0.32
+
+layer note {
+    source osc wave=sine pitch=keys(0:88.5, 0.15:91:smooth, 0.7:91.4, 1:89:smooth)
+    fm 0.12 2
+    wander 0.35 9
+    flutter 14 3
+    env keys(0:0.02, 0.15:1:smooth, 0.75:0.8, 1:0.002:exp)
+    len 0.3
+}

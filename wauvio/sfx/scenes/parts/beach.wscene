@@ -1,0 +1,7 @@
+words beach sea seaside ocean shore coast waves
+kind place
+space size=70 t60=0.6 damp=0.7
+bed surf : surf level=-39 swell=3 slow=9
+event waves : wave level=-23 rate=8 voices=2 dist=8..20 dur=6.5..11 pitch=2.5
+bed air : wind_soft level=-39 swell=4 slow=12 gust=8 not=wind
+event gulls : gull level=-30 rate=3.5 voices=3 count=2..6 gap=0.42..0.7 loose=0.25 dist=40..140 pitch=2.5 if=day not=storm

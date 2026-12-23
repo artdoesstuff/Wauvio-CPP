@@ -1,0 +1,22 @@
+name "Cuckoo"
+id cuckoo
+category nature
+behavior one-shot
+description "A cuckoo calling."
+tags scene, nature
+duration 0.75
+
+layer cuck {
+    source voice pitch=keys(0:75.5, 0.2:77.2:smooth, 0.8:76.8, 1:76) tract="700:140:1, 1350:220:0.16, 2100:300:0.05"
+    folds rough=0.03 breath=0.06 bright=1500
+    env keys(0:0.02, 0.2:1:smooth, 0.7:0.8, 1:0.002:exp)
+    len 0.19
+}
+
+layer koo {
+    source voice pitch=keys(0:72.2, 0.15:73:smooth, 0.8:72.8, 1:72) tract="560:130:1, 1100:220:0.18, 1800:300:0.04"
+    folds rough=0.03 breath=0.07 bright=1200
+    env keys(0:0.02, 0.15:1:smooth, 0.7:0.85, 1:0.002:exp)
+    at 0.36
+    len 0.31
+}

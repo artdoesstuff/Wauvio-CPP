@@ -454,10 +454,12 @@ namespace wauvio {
         public:
             UprightBassPluck() : PluckedModelInstrument("Upright Bass Pluck") {
                 auto& p = recipe.plucked;
-                p.inharm_B = 0.0001; p.tau_s = 0.5; p.hf_damp = 0.4; p.stage2_mix = 0.25; p.pluck_pos = 0.2; p.exc_tilt = 1.2; p.exc_tilt_soft = 1.0;
-                p.pickup_pos = 0.0; p.pickup_depth = 0.85; p.cutoff_hz = 1800.0; p.pick_db = -24.0; p.pick_hz = 1200.0; p.thump_db = -14.0;
+                p.inharm_B = 0.0001; p.tau_s = 0.43; p.hf_damp = 0.38; p.stage2_mix = 0.36; p.pluck_pos = 0.22; p.exc_tilt = 1.2; p.exc_tilt_soft = 1.0;
+                p.pickup_pos = 0.0; p.pickup_depth = 0.85; p.cutoff_hz = 2110.0; p.pick_db = -22.8; p.pick_hz = 1200.0; p.thump_db = -14.0;
                 p.thump_hz = 90.0; p.thump_ms = 25.0; p.twang_cents = 8.0; p.twang_ms = 70.0; p.res[0] = { 60.0, 5.0, 6.0 }; p.res[1] = { 95.0, 4.0, 5.0 };
-                p.res[2] = { 300.0, 2.0, 2.0 };
+                p.res[2] = { 300.0, 2.6, 2.0 };
+                p.comb_depth = 0.65;
+                recipe.gain *= 1.04;
             }
         };
 
@@ -470,6 +472,48 @@ namespace wauvio {
                 p.pluck_pos = 0.16; p.comb_depth = 0.85; p.exc_tilt = 0.85; p.exc_tilt_soft = 0.8; p.res[0] = { 180.0, 3.0, 4.0 }; p.res[1] = { 1100.0, 6.0, 2.5 };
                 p.res[2] = { 2600.0, 5.0, 1.5 }; p.cutoff_hz = 7650.0; p.pick_db = -12.0; p.pick_hz = 5000.0; p.pick_ms = 3.0; p.thump_db = -26.0;
                 p.thump_hz = 200.0; p.thump_ms = 15.0; p.twang_cents = 6.0; p.twang_ms = 50.0;
+            }
+        };
+
+        // Strings read by a strong magnet close by: round when soft, growling on low and hard notes. Grew out of an electric piano that sounded like a guitar.
+        class TineGuitar : public PluckedModelInstrument {
+        public:
+            TineGuitar() : PluckedModelInstrument("Tine Guitar") {
+                auto& p = recipe.plucked;
+                p.comb_depth = 0.0; p.stage2_mix = 0.09; p.stage2_tau_mult = 3.0; p.cutoff_hz = 908.0; p.cutoff_vel_gain = 0.5; p.pick_db = -36.0;
+                p.pick_hz = 2500.0; p.pick_ms = 2.0; p.thump_db = -32.0; p.thump_hz = 200.0; p.attack_ms = 1.6; p.level = 0.2899; p.modes[0] = { 1.0, 1.0, 1.0 };
+                p.modes[1] = { 6.27, 0.12, 0.18 };
+                p.modes[2] = { 17.55, 0.03, 0.05 };
+                p.modes[3] = { 34.4, 0.02, 0.03 };
+                p.tau_s = 1.6;
+                p.tau_reg_exp = 0.44; p.cutoff_order = 2.5; p.pickup_bark = 0.6; p.pickup_offset = 0.54; p.pickup_bark_oct = 0.9;
+            }
+        };
+
+        // The same idea, reedier and shorter.
+        class ReedGuitar : public PluckedModelInstrument {
+        public:
+            ReedGuitar() : PluckedModelInstrument("Reed Guitar") {
+                auto& p = recipe.plucked;
+                p.comb_depth = 0.0; p.stage2_mix = 0.0; p.stage2_tau_mult = 3.0; p.cutoff_hz = 1800.0; p.cutoff_vel_gain = 0.5; p.pick_db = -28.0;
+                p.pick_hz = 3000.0; p.pick_ms = 3.0; p.thump_db = -30.0; p.thump_hz = 200.0; p.attack_ms = 2.0; p.level = 0.4690; p.modes[0] = { 1.0, 1.0, 1.0 };
+                p.modes[1] = { 6.27, 0.2, 0.07 };
+                p.modes[2] = { 17.55, 0.06, 0.04 };
+                p.tau_s = 1.0;
+                p.pickup_bark = 0.85; p.pickup_offset = 0.42; p.pickup_bark_oct = 0.5; p.cutoff_order = 2.0; p.tau_reg_exp = 0.44;
+            }
+        };
+
+        // Tight and percussive, for muted sixteenth notes; shares its strings with the Clavinet.
+        class FunkGuitar : public PluckedModelInstrument {
+        public:
+            FunkGuitar() : PluckedModelInstrument("Funk Guitar") {
+                auto& p = recipe.plucked;
+                p.inharm_B = 0.0002; p.tau_s = 0.81; p.hf_damp = 0.16; p.stage2_mix = 0.22; p.pluck_pos = 0.11; p.comb_depth = 0.58; p.exc_tilt = 0.6;
+                p.exc_tilt_soft = 0.6; p.pickup_pos = 0.16; p.pickup_depth = 0.9; p.pickup_res = { 3200.0, 4.0, 2.0 }; p.cutoff_hz = 4930.0;
+                p.pick_db = -9.0; p.pick_hz = 3500.0; p.pick_ms = 2.0; p.thump_db = -18.0; p.attack_ms = 1.0; p.vel_sens = 0.9; p.level = 0.2141;
+                p.tau_reg_exp = 0.71; p.cutoff_order = 1.69; p.thump_hz = 164.0; p.thump_ms = 40.3; p.hf_pow = 1.26; p.pickup_res.gain_db = 2.88;
+                p.pickup_res.hz = 4070.0;
             }
         };
 

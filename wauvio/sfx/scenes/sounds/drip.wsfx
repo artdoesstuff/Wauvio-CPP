@@ -1,0 +1,22 @@
+name "Drip"
+id drip
+category nature
+behavior one-shot
+description "A drop from a roof edge onto wet stone."
+tags scene, nature
+duration 0.12
+
+layer tap {
+    source hit body="700:-8:10, 1500:-2:9, 2900:0:6, 5200:-4:4" noise=0.5 hits=0
+    vary 0.9
+    strike 0.3
+}
+
+layer spray {
+    source crackle density=900 lo=3000 hi=10000
+    events 0.3 1.2 1.8 0
+    env decay(0.012)
+    len 0.05
+    gain 0.3
+    place 0 0.4
+}

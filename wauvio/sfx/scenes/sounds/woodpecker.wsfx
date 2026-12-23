@@ -1,0 +1,15 @@
+name "Woodpecker"
+id woodpecker
+category nature
+behavior one-shot
+description "A burst of drumming on a hollow trunk."
+tags scene, nature
+duration 0.75
+
+layer drum {
+    source hit body="420:-6:22, 780:0:20, 1250:-2:15, 2100:-7:9, 3600:-15:5" dense=9 noise=0.25 hits=0,0.083,0.163,0.241,0.316,0.389,0.459,0.527,0.592,0.655,0.716,0.775,0.832,0.887
+    hit_levels 0.6 0.85 1 1 0.98 0.95 0.92 0.88 0.8 0.72 0.6 0.5 0.4 0.3
+    vary 0.25
+    strike 0.4
+    jitter 0.002 0.15
+}

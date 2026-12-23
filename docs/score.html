@@ -71,6 +71,7 @@ vocal lead : yune gain=0.95 natural=0.65 chain=pop {
 <tr><td>FX shorthand</td><td><code>reverb</code>, <code>delay</code>, <code>chorus</code>, <code>eq</code>, <code>comp</code>, <code>limiter</code>, <code>gate</code>, <code>sat</code>, <code>crush</code>, <code>trem</code>, <code>autopan</code>, <code>width</code>, <code>utility</code></td><td>Positional or <code>key=value</code> args, e.g. <code>fx=eq(hp=90,high=2) reverb(decay=1.8,mix=0.25)</code>.</td></tr>
 <tr><td>Patterns &amp; sections</td><td><code>pattern p { ... }</code>, <code>use p*2 transpose=+2</code><br><code>section s [bars=N] { ... }</code>, <code>arrange a b*2 c</code></td><td>Reuse rhythmic or melodic phrases across tracks and assemble multi-track song sections cleanly. Without an <code>arrange</code> line the sections play once, in the order they are written. Track effects and harmonies inside a section are added once, however often it plays.</td></tr>
 <tr><td>SFX triggers</td><td><code>sfx name : "preset_or_path.wsfx" at=8.0 [dur=2.0] [gain=0.6] [pan=0] [seed=1] [param=val]</code></td><td>Places any built-in SFX preset, custom registered preset, external <code>.wsfx</code> file or <a href="#emoji">emoji</a> on the beat (or <code>at=2.5s</code> seconds) timeline.</td></tr>
+<tr><td>Living backgrounds</td><td><code>scene "rainy street at night"[:2] [gain=1] [at=16] [dur=20] [fade=3] [seed=1]</code></td><td>Puts the song in a <a href="#scenes">place</a> that keeps changing and never loops. <code>scene off</code> ends it.</td></tr>
 </tbody></table>
 
 <h2 id="emoji">Emoji sound effects</h2>
@@ -98,6 +99,37 @@ sfx door : "🚪" at=16 gain=0.8</code></pre>
 </tbody></table>
 <p>Emojis are leveled to sit a little under a voice, follow the swing of their track, are muted with it, and share one stem called <code>emoji</code>. Skin tones and variants count as the plain emoji. Text symbols (♪ ♡ ★ 〜) are left in the lyric as before. An emoji without a sound is silent and listed in <code>Score::warnings</code>.</p>
 <p>Animals, weather, water, tools and vehicles aim for the real thing: they are built from <a href="presets#natural">natural sources, rooms and movement</a>, all synthesized, with no recordings inside. The sounds are <code>.wsfx</code> files in <code>wauvio/sfx/emoji/sounds</code>, built into the library by <code>gen_emoji_pack.py</code>. A <code>.wsfx</code> of your own with an <code>emoji 🥑</code> line plays for that emoji in every score once it is registered with <code>wsfx::register_file()</code>. Example: <code>wauvio/score/examples/emoji_demo.wscore</code>.</p>
+
+<h2 id="scenes">Living backgrounds</h2>
+<p>One <code>scene</code> line plays a place behind the music. Beds such as rain, wind and surf rise and fall, and every car, bird call and footstep is synthesized for the moment it is heard, so nothing loops however long the song is.</p>
+<pre><code>scene "rainy street at night"            # from the start
+scene "forest in the morning" at=32      # the street fades into the forest
+scene off at=64                          # or let it linger after the last note</code></pre>
+<p>Describe the scene with these words, in any order and combination:</p>
+<table><thead><tr><th>Kind</th><th>Words</th></tr></thead><tbody>
+<tr><td>Places</td><td>street (city, town), forest (woods), beach (sea, ocean), home (room, cabin, window)</td></tr>
+<tr><td>Weather</td><td>rain, drizzle, storm (thunder), wind (breeze)</td></tr>
+<tr><td>Time</td><td>morning, day, evening, night; day when none is given</td></tr>
+<tr><td>Things</td><td>fire (fireplace, campfire)</td></tr>
+<tr><td>Amount</td><td>light, heavy, quiet, busy</td></tr>
+</tbody></table>
+<p>The words work together: cars hiss on a wet road, birds stay silent in the rain, owls call after dark, and in a cabin the storm is heard through the walls. A word that no scene knows is listed in <code>Score::warnings</code>.</p>
+<p>Streets and cabins come in two versions, picked with a number after the text. Without a number you hear the first.</p>
+<table><thead><tr><th>Line</th><th>What you hear</th></tr></thead><tbody>
+<tr><td><code>scene "rainy street at night":1</code></td><td>Drops land close to you</td></tr>
+<tr><td><code>scene "rainy street at night":2</code></td><td>Softer rain, with cars and steps further away</td></tr>
+<tr><td><code>scene "cabin with a fireplace in a storm":1</code></td><td>By the fire</td></tr>
+<tr><td><code>scene "cabin with a fireplace in a storm":2</code></td><td>Rain on the roof leads, the fire behind it</td></tr>
+</tbody></table>
+<p>A scene plays until the next <code>scene</code> line, <code>scene off</code> or the end of the music. A line inside a <code>section</code> starts with that section, and repeating the same scene lets it go on without a break. The same score always gives the same audio; <code>seed=2</code> is another evening in the same place. A scene has its own stem, <code>scene</code>, and sits well under a voice; use <code>gain=</code> to move it.</p>
+<p>Outside a score, call <code>wauvio::sfx::scenes::render("rainy street at night", 60.0)</code> from <code>wauvio/sfx/scenes/scene.hpp</code>. To build a place of your own, write a <code>.wscene</code> file and name it in the line, alone or with other words: <code>scene "harbour.wscene at night"</code>.</p>
+<pre><code># harbour.wscene
+kind place
+space size=80 t60=1.2
+bed water : surf level=-36 swell=5 slow=11             # always there; level in LUFS, swell in dB
+event horn : ship level=-28 rate=0.6 dist=200..600      # 0.6 times a minute, 200 to 600 m away
+event gulls : gull|bird_rise level=-31 rate=4 voices=3 count=2..6 gap=0.4..0.6 dist=20..80 not=night</code></pre>
+<p>To give your place a second version, repeat an option with the number: <code>level=-36 level:2=-42</code>. Sounds are built-in presets, emoji sounds by file name, or <code>.wsfx</code> files next to the scene. The built-in scenes are written the same way, in <code>wauvio/sfx/scenes/parts</code>. Example: <code>wauvio/score/examples/scene_demo.wscore</code>.</p>
 <table><thead><tr><th>Kind</th><th>Emojis</th></tr></thead><tbody>
 <tr><td>Action</td><td>💥 🤯&nbsp;Explosion · 💣 🧨&nbsp;Bomb · 🏹&nbsp;Bow and Arrow · 🎆 🎇&nbsp;Fireworks · 👊 🤜 🤛 🥊&nbsp;Punch · 🛡&nbsp;Shield · 🗡 🥷&nbsp;Drawing a Blade · ⚔ 🤺&nbsp;Sword Clash</td></tr>
 <tr><td>Cartoon</td><td>📢 📣 📯&nbsp;Air Horn · 🎈&nbsp;Balloon Pop · 💀 ☠ 🦴 🩻&nbsp;Rattling Bones · 💡&nbsp;Bright Idea · 💨 🏃‍➡ 🛹 🛼&nbsp;Dash · 💔&nbsp;Heartbreak · 🤡&nbsp;Clown Horn · 💋 😘 😚 😽&nbsp;Kiss · 🐭 🐁 🐹 🐀&nbsp;Squeak · 🎉 🎊 🥳&nbsp;Party Popper · 🦆 🪿&nbsp;Quack · 📉 😞&nbsp;Sad Trombone · 📈 🎢&nbsp;Slide Whistle Up · 🍜 🍝 🍲 😋&nbsp;Slurp · 😴 💤 🥱 🛌&nbsp;Snoring · 🔫&nbsp;Water Pistol</td></tr>
@@ -145,7 +177,7 @@ g++ -std=c++17 -O2 -I. wauvio/score/tools/wauvio_score.cpp -o wauvio_score -pthr
 <p>Define before including <code>"wauvio/score.hpp"</code> to trim compile time when you don’t need every subsystem:</p>
 <ul>
 <li><code>#define WAUVIO_SCORE_NO_VOCAL</code> — omit Yune V3 vocal headers.</li>
-<li><code>#define WAUVIO_SCORE_NO_SFX</code> — omit SFX headers; emojis are still taken out of the lyrics, but stay silent.</li>
+<li><code>#define WAUVIO_SCORE_NO_SFX</code> — omit SFX headers; emojis are still taken out of the lyrics, but stay silent, and so do scenes.</li>
 <li><code>#define WAUVIO_SCORE_NO_SF2</code> — omit SoundFont (<code>.sf2</code>) headers.</li>
 <li><code>#define WAUVIO_SCORE_NO_MELOVIO</code> — omit Melovio (<code>.mvp</code>) interoperability header.</li>
 <li>Combines with the preset diet switches documented on <a href="presets">Preset formats &amp; compile-time diet</a>.</li>
@@ -153,4 +185,4 @@ g++ -std=c++17 -O2 -I. wauvio/score/tools/wauvio_score.cpp -o wauvio_score -pthr
 
 <div class="pager"><a href="sfx-examples"><small>Previous</small>SFX examples</a><a class="r" href="analyze"><small>Next</small>Audio Analysis &amp; MIR</a></div></div><aside class="toc" id="toc" aria-label="On this page"></aside></main>
 </div>
-<script src="nav.js?v=2.16.2"></script></body></html>
+<script src="nav.js?v=2.17.0"></script></body></html>

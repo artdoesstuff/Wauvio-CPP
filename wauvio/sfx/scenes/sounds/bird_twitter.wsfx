@@ -1,0 +1,16 @@
+name "Twitter"
+id bird_twitter
+category nature
+behavior one-shot
+description "A hasty, scratchy twitter."
+tags scene, nature
+duration 0.34
+
+layer body {
+    source osc wave=sine pitch=keys(0:107, 0.1:101:smooth, 0.2:109:smooth, 0.34:102:smooth, 0.48:110:smooth, 0.62:100:smooth, 0.8:106:smooth, 1:99:smooth)
+    fm 0.5 0.5
+    wander 0.8 25
+    trem 27 0.7
+    env keys(0:0.05, 0.1:1:smooth, 0.8:0.8, 1:0.003:exp)
+    len 0.32
+}

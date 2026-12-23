@@ -1,0 +1,14 @@
+name "Creak"
+id creak
+category foley
+behavior one-shot
+description "Old wood settling."
+tags scene, foley
+duration 1.1
+
+layer groan {
+    source crackle density=keys(0:18, 0.3:55:smooth, 0.6:34:smooth, 1:12) lo=300 hi=900
+    events 5 12 0.8 0.1
+    body "240:0:40, 520:-2:34, 930:-5:24, 1700:-10:14" dense=10 noise=0.2 mix=1
+    env keys(0:0.05, 0.3:1:smooth, 0.7:0.6, 1:0.01:exp)
+}

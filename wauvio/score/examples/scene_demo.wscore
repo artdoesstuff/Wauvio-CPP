@@ -1,0 +1,39 @@
+# One `scene` line puts the song somewhere. The rain, cars and footsteps are never the same twice.
+title "Last Tram Home"
+tempo 76
+key F major
+swing 0.3
+master clean
+
+scene "rainy street at night"
+arrange walk song song home
+
+section walk bars=2 {
+}
+
+section song {
+    track keys : RhodesMarkI gain=0.9 pan=-0.1 fx=reverb(decay=2,mix=0.25) {
+        oct 3
+        @mp Fmaj7/1 | Em7/2 A7/2 | Dm7/1 | Cm7/2 F7/2
+        Bbmaj7/1 | Am7/2 D7/2 | Gm7/1 | C7/1
+    }
+    track bass : UprightBass gain=0.5 {
+        oct 2
+        @mp F2/2. C2/4 | E2/2 A2/2 | D2/2. A2/4 | C2/2 F2/2
+        Bb2/2. F2/4 | A2/2 D2/2 | G2/2. D2/4 | C2/1
+    }
+    vocal lead : yune gain=1.0 chain=intimate {
+        @mp r/4 A4:あ/8 C5:め/8 D5:の/4 C5:よ/4 | G4:る/2 r/2
+        r/4 F4:ひ/8 A4:と/8 C5:り/4 A4:で/4 | Bb4:あ/4 A4:る/4 G4:く/2
+        r/4 D5:ま/8 C5:ち/8 Bb4:の/4 A4:ひ/4 | C5:か/4 A4:り/2 r/4
+        Bb4:ゆ/4 A4:れ/4 G4:て/4 F4:い/4 | E4:る/1
+    }
+}
+
+section home {
+    scene "cabin with a fireplace, light rain"
+    track keys : RhodesMarkI gain=0.9 pan=-0.1 fx=reverb(decay=2,mix=0.25) {
+        oct 3
+        @p Bbmaj7/1 | C7/1 | Fmaj7/1 | Fmaj7/1
+    }
+}

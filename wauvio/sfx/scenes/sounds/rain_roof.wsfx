@@ -1,0 +1,40 @@
+name "Rain on the Roof"
+id rain_roof
+category nature
+behavior sustained
+description "Rain drumming on a wooden roof overhead."
+tags scene, nature
+duration 4
+
+layer drum {
+    source crackle density=420 lo=160 hi=1500
+    events 2 9 1.5 0
+    event_q 0.5
+    flutter 0.8 2
+    place 0 1
+}
+
+layer close {
+    source crackle density=14 lo=250 hi=1800
+    events 3 10 1.6 0.1
+    event_q 0.5
+    gain 0.5
+    place 0 0.9
+}
+
+layer shingles {
+    source crackle density=3500 lo=700 hi=4500
+    events 0.4 2 1.4 0
+    lp 2600
+    flutter 0.7 2.5
+    gain 0.4
+    place 0 1
+}
+
+layer wash {
+    source noise color=pink
+    bp 600 q=0.35
+    flutter 0.6 3
+    gain 0.22
+    place 0 1
+}

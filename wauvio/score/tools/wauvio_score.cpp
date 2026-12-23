@@ -47,6 +47,11 @@ static void print_info(const wauvio::score::Score& sc) {
     if (!sc.sfx_events.empty()) {
         std::printf("  SFX triggers: %zu\n", sc.sfx_events.size());
     }
+    for (const auto& s : sc.scene_events) {
+        std::printf("  Scene: %s", s.text.empty() ? "off" : s.text.c_str());
+        if (s.version != 1) std::printf(" (version %d)", s.version);
+        std::printf("\n");
+    }
 }
 
 int main(int argc, char** argv) {

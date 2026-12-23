@@ -40,14 +40,16 @@ namespace wauvio {
             }
         };
 
+        // Strings sung by the wind: overtones of one low note swell and fade by themselves, the fundamental is hardly there.
         class AeolianHarp : public ExperimentalInstrument {
         public:
             AeolianHarp() : ExperimentalInstrument("Aeolian Harp") {
-                recipe.osc1_shape = wauvio::osc::WaveShape::Sine; recipe.osc2_shape = wauvio::osc::WaveShape::Sine;
-                recipe.osc2_ratio = 3.0; recipe.osc_mix = 0.3; recipe.noise_mix = 0.35;
-                recipe.envelope = wauvio::env::DAHDSR{0.0, 1.0, 0.0, 1.0, 0.6, 2.0};
-                recipe.pitch_instability = 15.0; recipe.filter_cutoff = 6000.0; recipe.stereo_width = 0.6;
-                recipe.gain = 0.5;
+                auto& o = recipe.organ; o.kind = TimbreRecipe::Organ::Kind::Organ;
+                o.stops[0] = { 1.0, 0.25, 0.0, 0.0, 0.0, 1 }; o.stops[1] = { 2.0, 0.8, 0.0, 0.0, 1.0, 1 }; o.stops[2] = { 3.0, 1.0, 0.0, 0.0, -1.0, 1 }; o.stops[3] = { 4.0, 0.8, 0.0, 0.0, 1.5, 1 }; o.stops[4] = { 5.0, 0.6, 0.0, 0.0, 0.0, 1 };
+                o.stops[5] = { 6.0, 0.45, 0.0, 0.0, -1.5, 1 }; o.stops[6] = { 7.0, 0.25, 0.0, 0.0, 0.0, 1 }; o.stops[7] = { 8.0, 0.3, 0.0, 0.0, 2.0, 1 }; o.stops[8] = { 2.0, 0.6, 0.0, 0.0, -3.0, 1 }; o.stops[9] = { 3.0, 0.6, 0.0, 0.0, 4.0, 1 };
+                o.attack_ms = 1100.0; o.onset_ms = 900.0; o.release_ms = 1800.0; o.wind_db = -30.0; o.wind_hz = 700.0; o.wind_q = 0.4; o.vel_sens = 0.6; o.level = 0.0269;
+                recipe.filter_cutoff = 16000.0; recipe.noise_mix = 0.0; recipe.stereo_width = 0.6;
+                auto& u = recipe.nuance; u.ripple_db = 2.0; u.motion_db = 6.0; u.motion_hz = 0.7; u.vary = 1.0; u.carry = true;
             }
         };
 
@@ -65,21 +67,33 @@ namespace wauvio {
             }
         };
 
+        // A bow drawn up the edge of a cymbal: it squeals on a few of its modes, others come and go, and the plate rings on.
         class BowedCymbal : public ExperimentalInstrument {
         public:
             BowedCymbal() : ExperimentalInstrument("Bowed Cymbal") {
-                recipe.fixed_pitch_hz = 1800.0; recipe.noise_mix = 0.55; recipe.pink_noise = false;
-                recipe.envelope = wauvio::env::DAHDSR{0.0, 0.6, 0.0, 0.5, 0.75, 1.5};
-                recipe.pitch_instability = 25.0; recipe.filter_cutoff = 7500.0; recipe.stereo_width = 0.4;
+                auto& p = recipe.perc; p.kind = TimbreRecipe::Perc::Kind::Perc;
+                p.bow_ms = 700.0; p.f_ref = 1046.0; p.mode_vel = 0.4;
+                p.modes[0] = { 0.41, 0.12, 900.0 }; p.modes[1] = { 1.0, 0.8, 1100.0 }; p.modes[2] = { 1.62, 0.5, 1000.0 }; p.modes[3] = { 2.0, 0.55, 900.0 }; p.modes[4] = { 3.0, 0.4, 800.0 }; p.modes[5] = { 3.71, 0.22, 700.0 }; p.modes[6] = { 4.0, 0.25, 600.0 }; p.modes[7] = { 5.0, 0.15, 500.0 }; p.modes[8] = { 6.0, 0.1, 400.0 };
+                p.dense_n = 60; p.dense_lo_hz = 500; p.dense_hi_hz = 9000; p.dense_jitter = 1.0; p.dense_seed = 41;
+                p.wash_db = -8.0; p.wash_tone_db = -4.0;
+                p.wash[2] = { -60.0, 20.0, -40.0, 900.0 }; p.wash[3] = { -60.0, 20.0, -30.0, 900.0 }; p.wash[4] = { -60.0, 20.0, -20.0, 900.0 }; p.wash[5] = { -60.0, 20.0, -14.0, 800.0 }; p.wash[6] = { -60.0, 20.0, -12.0, 700.0 }; p.wash[7] = { -60.0, 20.0, -18.0, 400.0 }; p.wash[8] = { -60.0, 20.0, -30.0, 200.0 };
+                recipe.stereo_width = 0.4; p.level = 0.0345;
+                recipe.filter_cutoff = 16000.0; recipe.noise_mix = 0.0; recipe.nuance.vary = 1.0; recipe.nuance.ring_s = 3.0;
             }
         };
 
+        // The same bow on the rim of a gong: a low hum builds up slowly under wandering overtones.
         class BowedGong : public ExperimentalInstrument {
         public:
             BowedGong() : ExperimentalInstrument("Bowed Gong") {
-                recipe.fixed_pitch_hz = 400.0; recipe.noise_mix = 0.4; recipe.pink_noise = false;
-                recipe.envelope = wauvio::env::DAHDSR{0.0, 0.8, 0.0, 0.6, 0.8, 2.0};
-                recipe.pitch_instability = 30.0; recipe.filter_cutoff = 5000.0; recipe.stereo_width = 0.45;
+                auto& p = recipe.perc; p.kind = TimbreRecipe::Perc::Kind::Perc;
+                p.bow_ms = 1100.0; p.f_ref = 110.0; p.mode_vel = 0.4;
+                p.modes[0] = { 1.0, 0.8, 2600.0 }; p.modes[1] = { 1.52, 0.5, 2400.0 }; p.modes[2] = { 2.24, 0.7, 2200.0 }; p.modes[3] = { 2.76, 0.6, 2000.0 }; p.modes[4] = { 3.61, 0.6, 1800.0 }; p.modes[5] = { 4.48, 0.4, 1600.0 }; p.modes[6] = { 5.52, 0.35, 1400.0 }; p.modes[7] = { 7.22, 0.25, 1200.0 }; p.modes[8] = { 9.1, 0.15, 1000.0 };
+                p.dense_n = 60; p.dense_lo_hz = 300; p.dense_hi_hz = 6000; p.dense_jitter = 1.0; p.dense_seed = 43;
+                p.wash_db = -8.0; p.wash_tone_db = -2.0;
+                p.wash[0] = { -60.0, 20.0, -40.0, 1500.0 }; p.wash[1] = { -60.0, 20.0, -30.0, 1500.0 }; p.wash[2] = { -60.0, 20.0, -22.0, 1500.0 }; p.wash[3] = { -60.0, 20.0, -16.0, 1400.0 }; p.wash[4] = { -60.0, 20.0, -15.0, 1200.0 }; p.wash[5] = { -60.0, 20.0, -20.0, 900.0 }; p.wash[6] = { -60.0, 20.0, -28.0, 600.0 }; p.wash[7] = { -60.0, 20.0, -42.0, 300.0 }; p.wash[8] = { -60.0, 20.0, -58.0, 200.0 };
+                recipe.stereo_width = 0.45; p.level = 0.0176;
+                recipe.filter_cutoff = 16000.0; recipe.noise_mix = 0.0; recipe.nuance.vary = 1.0; recipe.nuance.ring_s = 4.0;
             }
         };
 

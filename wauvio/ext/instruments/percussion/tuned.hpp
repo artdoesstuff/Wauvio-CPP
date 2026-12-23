@@ -180,10 +180,10 @@ namespace wauvio {
             MusicBox() : MalletInstrument("Music Box") {
                 recipe.use_fm = false; recipe.percussive = false;
                 recipe.envelope = wauvio::env::DAHDSR{0.0, 0.0008, 0.0, 0.0, 1.0, 0.06};
-                // clamped-free tines: 1 : 6.267 : 17.55
-                recipe.modes = { {1.0, 1.0, 1.2}, {6.267, 0.28, 0.35}, {17.55, 0.06, 0.1} };
+                // clamped-free tines (1 : 6.267 : 17.55), with the octave tines sounding along
+                recipe.modes = { {1.0, 1.0, 1.8}, {2.0, 0.3, 1.4}, {4.0, 0.15, 1.1}, {6.267, 0.12, 0.35}, {17.55, 0.04, 0.1} };
                 recipe.filter_cutoff = 12000.0; recipe.noise_attack_burst = 0.18;
-                recipe.gain = 1.17;
+                recipe.gain = 1.0597;
             }
         };
 
