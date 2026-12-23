@@ -130,6 +130,11 @@ namespace wauvio {
             double       mod_wheel   = 0.0;
             double       aftertouch  = 0.0;
 
+            /// Which playing of the note this is. Modeled instruments play every take a little differently, the way a
+            /// person would; the same take always sounds the same. 0 = no variation. Tracks, scores, MIDI and drum
+            /// parts number their notes themselves.
+            uint32_t     take        = 0;
+
             Note() = default;
             Note(int midi, double dur, Dynamics dyn = Dynamics::mf,
                  Articulation art = Articulation::Sustain, double p = 0.0)
@@ -210,6 +215,7 @@ namespace wauvio {
             double           duration    = 0.5;
             Dynamics         dynamics    = Dynamics::mf;
             Articulation     articulation = Articulation::Sustain;
+            uint32_t         take        = 0;   ///< see Note::take
 
             Chord() = default;
             Chord(std::vector<int> notes, double dur, Dynamics dyn = Dynamics::mf,
@@ -303,7 +309,9 @@ namespace wauvio {
                 StereoBuffer out = make_stereo(chord.duration, sample_rate);
                 for (int m : chord.midi_notes) {
                     Note n(m, chord.duration, chord.dynamics, chord.articulation);
+                    n.take = chord.take;
                     StereoBuffer nb = render_note(n, sample_rate);
+                    if (nb.size() > out.size()) out.resize(nb.size());   // strings and bells ring on past the written length
                     mix_into(out, nb, 1.0f / std::max(1.0f, static_cast<float>(chord.midi_notes.size()) * 0.6f + 0.4f));
                 }
                 out = apply_fx_chain(std::move(out), sample_rate);
@@ -423,10 +431,19 @@ namespace wauvio {
                 StereoBuffer out(musical_end);
                 WatermarkMix marks;
                 double t = 0.0;
+                uint32_t take = 0;
                 for (auto& e : entries_) {
-                    StereoBuffer nb = e.is_chord
-                        ? instrument_->play_chord(e.chord, sample_rate).audio
-                        : instrument_->play(e.note, sample_rate).audio;
+                    ++take;
+                    StereoBuffer nb;
+                    if (e.is_chord) {
+                        Chord c = e.chord;
+                        if (c.take == 0) c.take = take;
+                        nb = instrument_->play_chord(c, sample_rate).audio;
+                    } else {
+                        Note n = e.note;
+                        if (n.take == 0) n.take = take;
+                        nb = instrument_->play(n, sample_rate).audio;
+                    }
                     const size_t off = samples_at(t, sample_rate);
                     const size_t end = off + audible_size(nb);
                     if (end > out.size()) out.resize(end);

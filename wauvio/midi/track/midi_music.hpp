@@ -141,23 +141,26 @@ namespace wauvio {
                         if (std::isfinite(n.t) && n.t >= 0.0 && (first_onset < 0.0 || n.t < first_onset)) first_onset = n.t;
                     if (first_onset < 0.0 || first_onset * sample_rate >= static_cast<double>(total_len)) return span;
                     span.offset = static_cast<size_t>(first_onset * sample_rate);
+                    uint32_t take = 0;
                     for (const auto& n : p.notes) {
                         if (!std::isfinite(n.dur) || n.dur <= 0.0 || !std::isfinite(n.t) || n.t < 0.0) continue;
                         const double off_d = n.t * sample_rate;
                         if (off_d >= static_cast<double>(total_len)) continue;
+                        ++take;
 
                         StereoBuffer note_audio;
                         if (p.is_percussion) {
                             if (!p.drum_kit) continue;
                             wauvio::music::PlayedNote pn = p.drum_kit->play(n.midi_note, n.dyn,
                                                                      std::min(0.5, std::max(0.08, n.dur)),
-                                                                     sample_rate);
+                                                                     sample_rate, take);
                             note_audio = std::move(pn.audio);
                             if (n.expression != 1.0) apply_gain(note_audio, static_cast<float>(std::clamp(n.expression, 0.0, 1.0)));
                         } else {
                             if (!p.instrument) continue;
                             wauvio::music::Note note(n.midi_note, n.dur, n.dyn, n.articulation);
                             note.expression = n.expression;
+                            note.take = take;
                             note.pitch_bend_semitones = n.pitch_bend_semitones;
                             note.pitch_bend_curve = n.pitch_bend_curve;
                             note.glide_from_midi = n.glide_from_midi;

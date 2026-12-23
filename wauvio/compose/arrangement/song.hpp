@@ -24,7 +24,7 @@ namespace wauvio {
                 if (note.is_rest() || note.duration <= 0.0 || !kit)
                     return make_stereo(std::max(0.0, note.duration), sample_rate);
                 const double hit_dur = std::max(0.35, note.duration);
-                StereoBuffer audio = kit->play(note.midi_note, note.dynamics, hit_dur, sample_rate).audio;
+                StereoBuffer audio = kit->play(note.midi_note, note.dynamics, hit_dur, sample_rate, note.take).audio;
                 if (note.expression != 1.0)
                     apply_gain(audio, static_cast<float>(std::clamp(note.expression, 0.0, 2.0)));
                 return audio;

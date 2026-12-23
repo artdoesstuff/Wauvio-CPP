@@ -338,8 +338,10 @@ namespace wauvio {
                 const double sw = (tr.swing >= 0.0) ? tr.swing : sc.swing;
                 wauvio::seq::MasterBus bus(sr);
 
+                uint32_t take = 0;
                 for (const auto& ev : tr.events) {
                     if (ev.is_rest() || ev.duration_beats <= 0.0) continue;
+                    ++take;
                     const double b0        = apply_swing_beat(ev.start_beat, sw);
                     const double onset_sec = sc.beat_to_seconds(b0);
                     const double end_sec   = sc.beat_to_seconds(b0 + ev.duration_beats);
@@ -347,6 +349,7 @@ namespace wauvio {
 
                     if (ev.is_chord()) {
                         wauvio::music::Chord ch(ev.midi_notes, dur_sec, ev.dynamics, ev.articulation);
+                        ch.take = take;
                         StereoBuffer nb = inst->play_chord(ch, sr).audio;
                         if (ev.expression != 1.0) apply_gain(nb, static_cast<float>(ev.expression));
                         bus.schedule(std::move(nb), onset_sec, 1.0f);
@@ -357,6 +360,7 @@ namespace wauvio {
                             n.glide_from_midi = ev.glide_from_midi;
                             n.glide_time      = ev.glide_time_sec;
                         }
+                        n.take = take;
                         StereoBuffer nb = inst->play(n, sr).audio;
                         bus.schedule(std::move(nb), onset_sec, 1.0f);
                     }
@@ -383,14 +387,16 @@ namespace wauvio {
                 const double sw = (tr.swing >= 0.0) ? tr.swing : sc.swing;
                 wauvio::seq::MasterBus bus(sr);
 
+                uint32_t take = 0;
                 for (const auto& ev : tr.events) {
                     if (ev.is_rest() || ev.duration_beats <= 0.0) continue;
+                    ++take;
                     const double b0        = apply_swing_beat(ev.start_beat, sw);
                     const double onset_sec = sc.beat_to_seconds(b0);
                     const double end_sec   = sc.beat_to_seconds(b0 + ev.duration_beats);
                     const double hit_dur   = std::max(0.35, end_sec - onset_sec);
                     for (int m : ev.midi_notes) {
-                        StereoBuffer nb = kit->play(m, ev.dynamics, hit_dur, sr).audio;
+                        StereoBuffer nb = kit->play(m, ev.dynamics, hit_dur, sr, take).audio;
                         if (ev.expression != 1.0) apply_gain(nb, static_cast<float>(ev.expression));
                         bus.schedule(std::move(nb), onset_sec, 1.0f);
                     }
