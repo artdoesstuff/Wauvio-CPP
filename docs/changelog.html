@@ -1,15 +1,25 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>What’s new (v2.17.2) · Wauvio Docs</title><meta name="description" content="Changes in Wauvio 2.17.2 (SoundFont playback, note panning and faster compiling), 2.17.1 (synth, MIDI playback and stem fixes), 2.17.0 (hum a tune and get a whole song, living backgrounds, more realistic drums and instruments), 2.16.2 (stronger audio watermark), 2.16.1 (more realistic emoji sounds), 2.16.0 (more realistic instruments, emoji sound effects in scores, Yune 3.10), 2.15.1 (sing a hummed tune with Yune), 2.15.0 (bug fixes and performance), 2.14.0–2.14.2 (audio analysis &amp; MIR, real-time streaming engine, sidechain/tempo-sync FX, WAV sampler/slicer, .wscore expressive upgrades, and .wscore &lt;-&gt; .mvp/.mid interoperability) and earlier updates.">
+<title>What’s new (v2.18.0) · Wauvio Docs</title><meta name="description" content="Changes in Wauvio 2.18.0 (Yune 3.11, a vocoder and level panning), 2.17.2 (SoundFont playback, note panning and faster compiling), 2.17.1 (synth, MIDI playback and stem fixes), 2.17.0 (hum a tune and get a whole song, living backgrounds, more realistic drums and instruments), 2.16.2 (stronger audio watermark), 2.16.1 (more realistic emoji sounds), 2.16.0 (more realistic instruments, emoji sound effects in scores, Yune 3.10), 2.15.1 (sing a hummed tune with Yune), 2.15.0 (bug fixes and performance), 2.14.0–2.14.2 (audio analysis &amp; MIR, real-time streaming engine, sidechain/tempo-sync FX, WAV sampler/slicer, .wscore expressive upgrades, and .wscore &lt;-&gt; .mvp/.mid interoperability) and earlier updates.">
 <script>try{var t=localStorage.getItem("wauvio-docs:theme");if(t)document.documentElement.setAttribute("data-theme",t)}catch(e){}</script>
 <link rel="stylesheet" href="style.css"></head><body>
 <div class="layout">
 <nav class="side" id="sidebar" aria-label="Documentation"><noscript><a href="./">Documentation index</a></noscript></nav>
-<main><div class="content"><div class="crumbs">Overview</div><h1>What’s new in Wauvio 2.17.2</h1>
+<main><div class="content"><div class="crumbs">Overview</div><h1>What’s new in Wauvio 2.18.0</h1>
 
+<p><strong>Wauvio 2.18.0</strong> brings Yune 3.11, who can sing with breaths and softer phrase endings, and a vocoder that lets any instrument sing the words of a voice. Yune sounds exactly as before until you turn the new singing on. Songs that pan a whole instrument play that instrument 3 dB louder than in 2.17.2.</p>
+
+<h2 id="v2-18-0">New in 2.18.0</h2>
+<table><thead><tr><th>Area</th><th>Change</th><th>Docs</th></tr></thead><tbody>
+<tr><td><strong>Yune 3.11</strong></td><td><code>singer.realism()</code> turns on a more lifelike way of singing: a breath before phrases, last notes that run out into air, vibrato that also moves the vowel, consonants that follow the vowel, and a less regular voice above about 2.5&nbsp;kHz. It is off by default, and off sounds exactly like 3.10. It is set in C++; <code>.wscore</code>, <code>.wvc</code> and <code>.mvp</code> files can’t turn it on yet.</td><td><a href="vocal-v3-voices">Voices</a></td></tr>
+<tr><td><strong>Vibrato over time</strong></td><td>The new lanes <code>vib_depth</code> and <code>vib_rate</code> change the vibrato within a note or over a whole song, in Yune v3 and v4.</td><td><a href="vocal-v3">Singer API</a></td></tr>
+<tr><td><strong>Vocoder</strong></td><td><code>fx::Vocoder</code> gives an instrument the vowels and consonants of a voice, and <code>Mixer::vocode()</code> does it inside a mix. Yune sung through an instrument is still marked as Yune when you export it in stereo.</td><td><a href="guide-fx">FX guide</a>, <a href="fx-modulation-delay-stereo#vocoder">Vocoder</a></td></tr>
+<tr><td><strong>Panning an instrument</strong></td><td>Setting <code>pan</code> on an instrument no longer makes it 3 dB quieter. C++ songs that set it, and <code>.winst</code> presets with a pan, play those instruments 3 dB louder than before; multiply their <code>gain</code> by 0.707 to get the old balance back. Pan in <code>.wscore</code> and MIDI files, and on single notes, is unchanged.</td><td><a href="ext-core">Core types</a></td></tr>
+<tr><td><strong>Lyrics and voicebanks</strong></td><td><code>々</code> works after compounds, and <code>々々</code> repeats the whole word. Broken UTF-8 in lyrics is no longer read as a wrong character. When a voicebank is missing, the error lists every folder that was searched.</td><td><a href="vocal-lyrics">Lyric input</a></td></tr>
+</tbody></table>
+
+<h2 id="v2-17-2">Wauvio 2.17.2</h2>
 <p><strong>Wauvio 2.17.2</strong> lets SoundFont notes ring out, pans single notes on every instrument, and compiles programs that use instruments, MIDI or scores much faster. The built-in instruments and Yune sound exactly as in 2.17.1.</p>
-
-<h2 id="v2-17-2">New in 2.17.2</h2>
 <table><thead><tr><th>Area</th><th>Change</th><th>Docs</th></tr></thead><tbody>
 <tr><td><strong>Compile times</strong></td><td>With GCC 13, <code>ext.hpp</code> compiles in 2.4 s instead of 6.7 s, <code>midi.hpp</code> in 3.8 s instead of 8.7 s, and <code>score.hpp</code> in 8.3 s instead of 13.2 s.</td><td></td></tr>
 <tr><td><strong>SoundFonts and samples</strong></td><td>Notes ring out after note-off instead of being cut off, and loops no longer click. SoundFont decays, releases, filter resonance and “loop until release” samples follow the SoundFont definition.</td><td><a href="sf2">SoundFont</a></td></tr>
@@ -236,4 +246,4 @@
 
 <div class="pager"><a href="tools"><small>Previous</small>Tools</a><a class="r" href="guide-concepts"><small>Next</small>Concepts for beginners</a></div></div><aside class="toc" id="toc" aria-label="On this page"></aside></main>
 </div>
-<script src="nav.js?v=2.17.2"></script></body></html>
+<script src="nav.js?v=2.18.0"></script></body></html>

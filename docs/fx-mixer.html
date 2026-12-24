@@ -14,10 +14,11 @@
 <li><code>insert(i)</code> → the source's insert <code>Chain&amp;</code>.</li>
 <li><code>add_bus(name)</code> → index; <code>bus(i)</code> → bus <code>Chain&amp;</code>; <code>bus_index(name)</code> (throws <code>std::out_of_range</code>).</li>
 <li><code>send(src, bus, amount, post_fader = true)</code> (index or bus name).</li>
+<li><code>vocode(instrument, voice, Vocoder)</code> makes the instrument say what the voice sings (<a href="fx-modulation-delay-stereo#vocoder">Vocoder</a>). Start times are lined up. Set the voice’s <code>gain</code> to 0 to hear only the instrument, and put reverb on a bus.</li>
 <li><code>sidechain(target, trigger, SidechainSettings)</code> ducks the target by the trigger's level (post-insert, pre-fader). Defaults: threshold −30 dB, ratio 6, attack 5 ms, release 150 ms, knee 4 dB, makeup 0.</li>
 <li><code>sidechain_bus(bus, trigger_src, SidechainSettings)</code> ducks an entire send bus (e.g. reverb or pad bus) by a trigger source.</li>
 <li><code>master()</code> → master <code>Chain&amp;</code>; <code>set_mastering(MasterSettings)</code>, <code>clear_mastering()</code>, <code>has_mastering()</code>, <code>last_master_report()</code>.</li>
-<li><code>render()</code> / <code>render_stems()</code> — signal flow: <strong>inserts → sidechain → sends/buses → bus sidechain → sum → master chain → mastering</strong>. <code>render_stems()</code> returns aligned <code>source_stems</code>, <code>bus_stems</code>, and <code>master</code> in one pass.</li>
+<li><code>render()</code> / <code>render_stems()</code> — signal flow: <strong>inserts → vocoder → sidechain → sends/buses → bus sidechain → sum → master chain → mastering</strong>. <code>render_stems()</code> returns aligned <code>source_stems</code>, <code>bus_stems</code>, and <code>master</code> in one pass.</li>
 <li>Standalone tempo-synced FX (<code>wauvio/fx/effects/sidechain.hpp</code>): <code>SidechainDuck</code> (beat-synced pump or external-key ducker), <code>TempoSyncMod</code> (beat-synced tremolo, autopan, auto-filter, gate), and <code>TempoSyncDelay</code> (beat-synced stereo / ping-pong delay). Also <code>Chain::prepare(sr)</code> / <code>Chain::process_block(L, R, n)</code> for real-time streaming.</li>
 </ul>
 <div class="note">Because <code>render()</code> keeps the mastered level, write it with <code>fx::write_wav</code> (clamps but never normalises) rather than a normalising writer.</div>
@@ -56,13 +57,15 @@ public:
     void send(size_t src, const std::string&amp; bus_name, double amount, bool post_fader = true) { send(src, bus_index(bus_name), amount, post_fader); }
     /// Duck `target` by the level of `trigger` (post-insert, pre-fader signal of the trigger).
     void sidechain(size_t target, size_t trigger, const SidechainSettings&amp; s = SidechainSettings())
+    /// Make `instrument` say what `voice` sings (both post-insert, pre-fader; before any sidechain).
+    void vocode(size_t instrument, size_t voice, const Vocoder&amp; v = Vocoder())
     Chain&amp; master() { return master_; }
     /// Optional final stage: master the summed mix to a loudness target (after the master chain).
     void set_mastering(const MasterSettings&amp; s) { mastering_ = s; do_mastering_ = true; }
     void clear_mastering() { do_mastering_ = false; }
     bool has_mastering() const noexcept { return do_mastering_; }
     const MasterReport&amp; last_master_report() const noexcept { return report_; }
-    /// Renders the mix (inserts -&gt; sidechain -&gt; sends/buses -&gt; sum -&gt; master chain -&gt; mastering).
+    /// Renders the mix (inserts -&gt; vocoder -&gt; sidechain -&gt; sends/buses -&gt; sum -&gt; master chain -&gt; mastering).
     /// The result is NOT normalised or clamped; write it with a level-preserving writer
     /// (see fx::write_wav in wauvio/fx/ext.hpp) when mastering to a loudness target.
     StereoBuffer render()</code></pre>
@@ -84,4 +87,4 @@ inline Mixer mixer_from_midi(const midi::track::MidiMusic&amp; music, const Rend
 </section>
 <div class="pager"><a href="fx-mastering"><small>Previous</small>Loudness and mastering</a><a class="r" href="midi"><small>Next</small>MIDI layer overview</a></div></div><aside class="toc" id="toc" aria-label="On this page"></aside></main>
 </div>
-<script src="nav.js?v=2.17.2"></script></body></html>
+<script src="nav.js?v=2.18.0"></script></body></html>

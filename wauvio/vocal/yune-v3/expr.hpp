@@ -1,6 +1,6 @@
 #pragma once
 
-#include "voice.hpp"
+#include "pitch.hpp"
 
 #include <array>
 #include <string>
@@ -13,7 +13,9 @@ namespace wauvio {
             // all-zero track is a no-op (the V1 render path is taken untouched).
             enum class Ch : int {
                 Volume, Brightness, Breath, Tension, FormantShift, MouthOpen,
-                Growl, Tremor, Fry, Air, Register, RegAuto, Natural, N
+                Growl, Tremor, Fry, Air, Register, RegAuto, Natural,
+                VibDepth, VibRate,      // these two shape the pitch track, see add_vibrato_lanes()
+                N
             };
             constexpr int N_CH = static_cast<int>(Ch::N);
 
@@ -29,7 +31,8 @@ namespace wauvio {
                     {"formant", Ch::FormantShift}, {"gender", Ch::FormantShift}, {"formant_shift", Ch::FormantShift},
                     {"mouth", Ch::MouthOpen}, {"mouth_open", Ch::MouthOpen}, {"growl", Ch::Growl},
                     {"tremor", Ch::Tremor}, {"fry", Ch::Fry}, {"air", Ch::Air},
-                    {"register", Ch::Register}, {"reg", Ch::Register}, {"reg_auto", Ch::RegAuto}, {"natural", Ch::Natural}, {"human", Ch::Natural} };
+                    {"register", Ch::Register}, {"reg", Ch::Register}, {"reg_auto", Ch::RegAuto}, {"natural", Ch::Natural}, {"human", Ch::Natural},
+                    {"vib_depth", Ch::VibDepth}, {"vib_rate", Ch::VibRate} };
                 for (const E& e : tab) if (n == e.name) { out = e.ch; return true; }
                 return false;
             }
@@ -66,6 +69,20 @@ namespace wauvio {
                 Style style;
                 std::vector<Lane> lanes;
             };
+
+            /// Hands the vibrato lanes to the pitch track: a note's own lanes plus the Singer-wide ones (absolute seconds, note
+            /// starting at `start`). Depth and rate are multiplied by 1 + lane, so -1 on vib_depth is no vibrato and 1 is twice as much.
+            inline void add_vibrato_lanes(PitchNote& p, const std::vector<Lane>& own, const std::vector<Lane>& global, double start) {
+                auto take = [&](const std::vector<Lane>& lanes, double shift) {
+                    for (const Lane& l : lanes) {
+                        if (l.ch != Ch::VibDepth && l.ch != Ch::VibRate) continue;
+                        Curve c = l.curve; for (auto& pt : c) pt.first -= shift;
+                        Curve& to = l.ch == Ch::VibDepth ? p.vib_depth : p.vib_rate;
+                        to = curve_add(to, c);
+                    }
+                };
+                take(own, 0.0); take(global, start);
+            }
 
             inline double expr_smooth(double x) { x = x < 0 ? 0 : (x > 1 ? 1 : x); return x * x * (3 - 2 * x); }
 

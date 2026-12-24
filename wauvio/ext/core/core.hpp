@@ -308,7 +308,7 @@ namespace wauvio {
                 StereoBuffer buf = render_note(note, sample_rate);
                 buf = apply_fx_chain(std::move(buf), sample_rate);
                 apply_gain(buf, gain);
-                if (pan != 0.0f) pan_stereo(buf, pan);
+                apply_instrument_pan(buf);
                 return PlayedNote{ std::move(buf), sample_rate };
             }
 
@@ -324,7 +324,7 @@ namespace wauvio {
                 }
                 out = apply_fx_chain(std::move(out), sample_rate);
                 apply_gain(out, gain);
-                if (pan != 0.0f) pan_stereo(out, pan);
+                apply_instrument_pan(out);
                 return PlayedNote{ std::move(out), sample_rate };
             }
 
@@ -354,6 +354,12 @@ namespace wauvio {
 
         protected:
             std::shared_ptr<wauvio::fx::Chain> fx_chain_;
+
+            void apply_instrument_pan(StereoBuffer& buf) const {
+                if (pan == 0.0f) return;
+                pan_stereo(buf, pan);
+                apply_gain(buf, 1.41421356f);   // a centred instrument is not turned down, so match it
+            }
 
             StereoBuffer apply_fx_chain(StereoBuffer buf, int sample_rate) const {
                 if (distortion_on) {

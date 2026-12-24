@@ -288,7 +288,7 @@ namespace wauvio {
                     return best;
                 }
 
-                static std::vector<v3::PitchNote> pitch_notes(const std::vector<v3::SynthNote>& ns, size_t a, size_t b, double t_off) {
+                std::vector<v3::PitchNote> pitch_notes(const std::vector<v3::SynthNote>& ns, size_t a, size_t b, double t_off) const {
                     std::vector<v3::PitchNote> pn;
                     for (size_t k = a; k <= b; ++k) {
                         const v3::SynthNote& n = ns[k];
@@ -298,6 +298,7 @@ namespace wauvio {
                         p.index = int(k - a); p.vel = n.vel;
                         p.connected = k > a && (n.start - (ns[k - 1].start + ns[k - 1].dur)) < 0.012 && n.start >= ns[k - 1].start;
                         p.followed_by_gap = (k + 1 > b) || (ns[k + 1].start - (n.start + n.dur)) > 0.03;
+                        v3::add_vibrato_lanes(p, n.lanes, lanes_, n.start);
                         pn.push_back(std::move(p));
                     }
                     return pn;

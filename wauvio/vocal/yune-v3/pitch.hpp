@@ -12,6 +12,7 @@ namespace wauvio {
                 bool   followed_by_gap = true;    // no note immediately follows
                 Style  style;
                 Curve  bend;                      // semitones vs seconds-from-note-start
+                Curve  vib_depth, vib_rate;       // vibrato lanes vs seconds-from-note-start (0 = as the style says)
                 double glide_from = -1.0;
                 int    index = 0;
                 float  vel = 0.75f;               // for pitch_loud coupling
@@ -61,6 +62,7 @@ namespace wauvio {
                 size_t active = 0;
                 double x = notes.front().midi - notes.front().style.scoop, v = 0.0;
                 bool first = true;
+                size_t rate_note = 0; double rate_cycles = 0.0;   // vibrato cycles added by the vib_rate lane in this note
 
                 for (size_t k = 0; k < n; ++k) {
                     const double t = static_cast<double>(k) * dt;
@@ -139,6 +141,9 @@ namespace wauvio {
                         double dly   = vn.style.vibrato_delay >= 0 ? vn.style.vibrato_delay : voice.vib_delay;
                         double fade  = vn.style.vibrato_fade  >= 0 ? vn.style.vibrato_fade  : voice.vib_fade;
                         const double tn = t - vn.start;
+                        if (!vn.vib_depth.empty()) depth *= std::max(0.0, 1.0 + curve_eval(vn.vib_depth, tn));
+                        if (vi != rate_note) { rate_note = vi; rate_cycles = 0.0; }
+                        if (!vn.vib_rate.empty() && tn > dly) rate_cycles += rate * std::max(-1.0, curve_eval(vn.vib_rate, tn)) * dt;
                         double vib_val = 0.0;
                         if (depth > 0.0 && tn > dly && t < vn.end) {
                             double env = smoothstep((tn - dly) / std::max(0.02, fade));
@@ -159,6 +164,7 @@ namespace wauvio {
                                 const double wm = TWO_PI * 0.31;
                                 phase = rate * (ua + 0.05 * m * (std::cos(wm * dly + ph) - std::cos(wm * tn + ph)) / wm);
                             }
+                            phase += rate_cycles;
                             // V3: skewed vibrato wave (0 = pure sine). sin(th + k sin th) keeps unit amplitude and zero mean.
                             const double th = TWO_PI * phase;
                             const double sk = 0.6 * std::min(1.0, std::max(0.0, static_cast<double>(vn.style.vib_shape)));

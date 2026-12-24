@@ -9,7 +9,7 @@
 
 <p>Header <code>"wauvio/vocal/v4.hpp"</code> introduces <code>wauvio::vocal::v4</code>, a hybrid singing-voice engine that pairs Yune v3’s continuous pitch, expression, and articulation core with compact <code>WVB2</code> spectral-residual voicebanks (<code>.wvb</code>). Storing log-spectral envelopes and band aperiodicity instead of raw PCM allows smooth pitch shifting, sustaining, and vowel-to-vowel glides without splicing pops, while automatically falling back to v3 islands for events (<code>&lt;laugh&gt;</code>, <code>&lt;sigh&gt;</code>, …) or unbanked voices.</p>
 
-<div class="note"><strong>Status — Optional / Paused:</strong> <code>yune-v4</code> remains available in Wauvio-CPP as an optional experimental vocal engine, but development is currently paused and it is <strong>not</strong> the recommended choice for production or public releases. For Japanese vocals, use <a href="vocal-v3"><strong>Yune v3 (3.10)</strong></a> (<code>wauvio/vocal/v3.hpp</code>).</div>
+<div class="note"><strong>Status — Optional / Paused:</strong> <code>yune-v4</code> remains available in Wauvio-CPP as an optional experimental vocal engine, but development is currently paused and it is <strong>not</strong> the recommended choice for production or public releases. For Japanese vocals, use <a href="vocal-v3"><strong>Yune v3 (3.11)</strong></a> (<code>wauvio/vocal/v3.hpp</code>).</div>
 
 <div class="note"><strong>Voicebank licensing:</strong> All official <code>.wvb</code>, <code>.wvc</code>, and <code>.mvc</code> voicebanks are licensed separately under the proprietary <code>VOICEBANK_EULA.md</code>. The repository’s GPL-3.0 license applies only to the Wauvio engine source code and does <strong>not</strong> apply to the voicebanks.</div>
 
@@ -64,4 +64,4 @@ int main() {
 
 <div class="pager"><a href="vocal-tools"><small>Previous</small>Vocal tools</a><a class="r" href="vocal-v2"><small>Next</small>v2 — differences from v1</a></div></div><aside class="toc" id="toc" aria-label="On this page"></aside></main>
 </div>
-<script src="nav.js?v=2.17.2"></script></body></html>
+<script src="nav.js?v=2.18.0"></script></body></html>

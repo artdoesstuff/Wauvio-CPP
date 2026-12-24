@@ -625,6 +625,60 @@ int main() {
         CHECK(profile_from_text(profile_to_text(vp), vp2) && std::fabs(vp2.style.noise_blend - 0.7f) < 1e-3f, "V3.10 noise_blend survives .wvc round trip");
     }
 
+    // ---- 3.11: realism controls ----
+    {
+        VoiceProfile yune; make_voice("yune", yune);
+        auto sing = [&](const Realism& r) {
+            Singer s(yune); s.realism(r);
+            s.rest_sec(0.5); s.note_sec(52, 0.4, "ら"); s.note_sec(64, 0.3, "る"); s.note_sec(76, 0.3, "す"); s.note_sec(69, 0.9, "た");
+            s.rest_sec(0.4); s.note_sec(88, 0.4, "<whisper>あ"); s.note_sec(57, 0.4, "ん"); s.note_sec(90, 0.5, "い");
+            return s;
+        };
+        const Buffer off = sing(Realism{}).render();
+        auto check_one = [&](const char* name, auto set) {
+            Realism r; set(r);
+            const Buffer b = sing(r).render();
+            float peak = 0.f; for (float v : b) peak = std::max(peak, std::fabs(v));
+            CHECK(finite(b) && peak < 1.f && !same(b, off), name);
+        };
+        check_one("3.11 noise_bands",     [](Realism& r) { r.noise_bands = 1.f; });
+        check_one("3.11 phase_scatter",   [](Realism& r) { r.phase_scatter = 1.f; });
+        check_one("3.11 breath_tract",    [](Realism& r) { r.breath_tract = 1.f; });
+        check_one("3.11 piriform",        [](Realism& r) { r.piriform = 1.f; });
+        check_one("3.11 open_damping",    [](Realism& r) { r.open_damping = 1.f; });
+        check_one("3.11 exhale",          [](Realism& r) { r.exhale = 1.f; });
+        check_one("3.11 inhale",          [](Realism& r) { r.inhale = 1.f; });
+        check_one("3.11 vib_formant",     [](Realism& r) { r.vib_formant = 1.f; });
+        check_one("3.11 tap",             [](Realism& r) { r.tap = 1.f; });
+        check_one("3.11 sibilant_glide",  [](Realism& r) { r.sibilant_glide = 1.f; });
+        check_one("3.11 burst_click",     [](Realism& r) { r.burst_click = 1.f; });
+
+        {
+            Singer s(yune), t(yune);
+            for (Singer* x : { &s, &t }) { x->rest_sec(0.5); x->note_sec(60, 0.6, "さ"); }
+            const Buffer before = s.render();
+            t.realism();
+            CHECK(!same(t.render(), before), "3.11 realism() turns the tuned set on");
+            t.realism(Realism{});
+            CHECK(same(t.render(), before), "3.11 realism(Realism{}) is exactly 3.10");
+        }
+
+        Realism all;
+        for (float Realism::* f : { &Realism::noise_bands, &Realism::phase_scatter, &Realism::breath_tract, &Realism::piriform, &Realism::open_damping, &Realism::exhale,
+                                    &Realism::inhale, &Realism::vib_formant, &Realism::tap, &Realism::sibilant_glide, &Realism::burst_click }) all.*f = 1.f;
+        for (int rate : { 22050, 44100, 96000 }) {
+            const Buffer b = sing(all).render(rate);
+            float peak = 0.f; for (float v : b) peak = std::max(peak, std::fabs(v));
+            char m[80]; std::snprintf(m, sizeof m, "3.11 everything on stays in range at %d Hz", rate);
+            CHECK(finite(b) && peak < 1.f, m);
+        }
+        Singer s = sing(all);
+        const Buffer whole = s.render();
+        VoiceStream vs = s.stream(); Buffer chunked; float tmp[13];
+        while (const size_t n = vs.read(tmp, 13)) chunked.insert(chunked.end(), tmp, tmp + n);
+        CHECK(same(whole, chunked), "3.11 streams identically");
+    }
+
     // ---- source: no NaN/inf at extreme pitches ----
     for (int midi : { 40, 60, 84, 96 }) {
         Singer s; s.note_sec(midi, 0.5, "あ");
