@@ -73,6 +73,19 @@ namespace {
         CHECK(peak(score.R) > 0.05 && peak(score.L) < 1e-3);
     }
 
+    void panning_an_instrument_keeps_its_level() {
+        instruments::Flute flute;
+        const music::Note n(60, 0.5);
+        const auto power = [&](float pan) {
+            flute.pan = pan;
+            const auto b = flute.play(n, SR).audio, c = flute.play_chord(music::Chord({ 60 }, 0.5), SR).audio;
+            CHECK(near(level(b.L, 0.1, 0.4), level(c.L, 0.1, 0.4), 1e-6));
+            return std::hypot(level(b.L, 0.1, 0.4), level(b.R, 0.1, 0.4));
+        };
+        const double centred = power(0.0f);
+        for (float pan : { 0.001f, 0.3f, -0.3f }) CHECK(std::fabs(20.0 * std::log10(power(pan) / centred)) < 0.5);
+    }
+
     void bypassed_effects_do_nothing() {
         fx::Saturator s;
         s.drive_db = 24.0; s.bypass = true;
@@ -107,6 +120,7 @@ int main() {
     releases_follow_the_note();
     loops_can_end_at_release();
     notes_can_be_panned();
+    panning_an_instrument_keeps_its_level();
     bypassed_effects_do_nothing();
     the_mix_is_the_same_with_and_without_stems();
     return finish();
