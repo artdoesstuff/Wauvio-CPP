@@ -25,759 +25,759 @@ namespace wauvio {
 
                 inline MidiGenrePresetPtr pop() {
                     auto p = std::make_shared<MidiGenrePreset>(wauvio::music::genre::presets::pop());
-                    p->percussion_kit = [] { return std::make_shared<instruments::StudioKit>(); };
+                    p->percussion_kit = wauvio::music::new_drum_kit<instruments::StudioKit>;
                     return p;
                 }
 
                 inline MidiGenrePresetPtr punk() {
                     auto p = std::make_shared<MidiGenrePreset>(wauvio::music::genre::presets::punk());
-                    p->percussion_kit = [] { return std::make_shared<instruments::RockKit>(); };
-                    p->melodic_program_overrides[26] = [] { return std::make_shared<instruments::OverdrivenElectricGuitar>(); };
-                    p->melodic_program_overrides[27] = [] { return std::make_shared<instruments::OverdrivenElectricGuitar>(); };
-                    p->melodic_program_overrides[29] = [] { return std::make_shared<instruments::OverdrivenElectricGuitar>(); };
-                    p->melodic_program_overrides[30] = [] { return std::make_shared<instruments::DistortedElectricGuitar>(); };
+                    p->percussion_kit = wauvio::music::new_drum_kit<instruments::RockKit>;
+                    p->melodic_program_overrides[26] = wauvio::music::new_instrument<instruments::OverdrivenElectricGuitar>;
+                    p->melodic_program_overrides[27] = wauvio::music::new_instrument<instruments::OverdrivenElectricGuitar>;
+                    p->melodic_program_overrides[29] = wauvio::music::new_instrument<instruments::OverdrivenElectricGuitar>;
+                    p->melodic_program_overrides[30] = wauvio::music::new_instrument<instruments::DistortedElectricGuitar>;
                     return p;
                 }
 
                 inline MidiGenrePresetPtr pop_punk() {
                     auto p = std::make_shared<MidiGenrePreset>(wauvio::music::genre::presets::pop_punk());
-                    p->percussion_kit = [] { return std::make_shared<instruments::RockKit>(); };
-                    p->melodic_program_overrides[27] = [] { return std::make_shared<instruments::CleanElectricGuitar>(); };
-                    p->melodic_program_overrides[29] = [] { return std::make_shared<instruments::OverdrivenElectricGuitar>(); };
+                    p->percussion_kit = wauvio::music::new_drum_kit<instruments::RockKit>;
+                    p->melodic_program_overrides[27] = wauvio::music::new_instrument<instruments::CleanElectricGuitar>;
+                    p->melodic_program_overrides[29] = wauvio::music::new_instrument<instruments::OverdrivenElectricGuitar>;
                     return p;
                 }
 
                 inline MidiGenrePresetPtr hard_rock() {
                     auto p = std::make_shared<MidiGenrePreset>(wauvio::music::genre::presets::hard_rock());
-                    p->percussion_kit = [] { return std::make_shared<instruments::RockKit>(); };
-                    p->melodic_program_overrides[18] = [] { return std::make_shared<instruments::HammondOrgan>(); };
-                    p->melodic_program_overrides[26] = [] { return std::make_shared<instruments::OverdrivenElectricGuitar>(); };
-                    p->melodic_program_overrides[27] = [] { return std::make_shared<instruments::OverdrivenElectricGuitar>(); };
-                    p->melodic_program_overrides[29] = [] { return std::make_shared<instruments::DistortedElectricGuitar>(); };
-                    p->melodic_program_overrides[30] = [] { return std::make_shared<instruments::DistortedElectricGuitar>(); };
+                    p->percussion_kit = wauvio::music::new_drum_kit<instruments::RockKit>;
+                    p->melodic_program_overrides[18] = wauvio::music::new_instrument<instruments::HammondOrgan>;
+                    p->melodic_program_overrides[26] = wauvio::music::new_instrument<instruments::OverdrivenElectricGuitar>;
+                    p->melodic_program_overrides[27] = wauvio::music::new_instrument<instruments::OverdrivenElectricGuitar>;
+                    p->melodic_program_overrides[29] = wauvio::music::new_instrument<instruments::DistortedElectricGuitar>;
+                    p->melodic_program_overrides[30] = wauvio::music::new_instrument<instruments::DistortedElectricGuitar>;
                     return p;
                 }
 
                 inline MidiGenrePresetPtr prog_rock() {
                     auto p = std::make_shared<MidiGenrePreset>(wauvio::music::genre::presets::prog_rock());
-                    p->percussion_kit = [] { return std::make_shared<instruments::RockKit>(); };
-                    p->melodic_program_overrides[4] = [] { return std::make_shared<instruments::RhodesMarkI>(); };
-                    p->melodic_program_overrides[48] = [] { return std::make_shared<instruments::Mellotron>(); };
-                    p->melodic_program_overrides[49] = [] { return std::make_shared<instruments::Mellotron>(); };
-                    p->melodic_program_overrides[81] = [] { return std::make_shared<instruments::SawLead>(); };
+                    p->percussion_kit = wauvio::music::new_drum_kit<instruments::RockKit>;
+                    p->melodic_program_overrides[4] = wauvio::music::new_instrument<instruments::RhodesMarkI>;
+                    p->melodic_program_overrides[48] = wauvio::music::new_instrument<instruments::Mellotron>;
+                    p->melodic_program_overrides[49] = wauvio::music::new_instrument<instruments::Mellotron>;
+                    p->melodic_program_overrides[81] = wauvio::music::new_instrument<instruments::SawLead>;
                     return p;
                 }
 
                 inline MidiGenrePresetPtr grunge() {
                     auto p = std::make_shared<MidiGenrePreset>(wauvio::music::genre::presets::grunge());
-                    p->percussion_kit = [] { return std::make_shared<instruments::RockKit>(); };
-                    p->melodic_program_overrides[26] = [] { return std::make_shared<instruments::DistortedElectricGuitar>(); };
-                    p->melodic_program_overrides[27] = [] { return std::make_shared<instruments::DistortedElectricGuitar>(); };
-                    p->melodic_program_overrides[29] = [] { return std::make_shared<instruments::DistortedElectricGuitar>(); };
-                    p->melodic_program_overrides[30] = [] { return std::make_shared<instruments::DistortedElectricGuitar>(); };
+                    p->percussion_kit = wauvio::music::new_drum_kit<instruments::RockKit>;
+                    p->melodic_program_overrides[26] = wauvio::music::new_instrument<instruments::DistortedElectricGuitar>;
+                    p->melodic_program_overrides[27] = wauvio::music::new_instrument<instruments::DistortedElectricGuitar>;
+                    p->melodic_program_overrides[29] = wauvio::music::new_instrument<instruments::DistortedElectricGuitar>;
+                    p->melodic_program_overrides[30] = wauvio::music::new_instrument<instruments::DistortedElectricGuitar>;
                     return p;
                 }
 
                 inline MidiGenrePresetPtr indie_rock() {
                     auto p = std::make_shared<MidiGenrePreset>(wauvio::music::genre::presets::indie_rock());
-                    p->percussion_kit = [] { return std::make_shared<instruments::StudioKit>(); };
-                    p->melodic_program_overrides[27] = [] { return std::make_shared<instruments::CleanElectricGuitar>(); };
-                    p->melodic_program_overrides[29] = [] { return std::make_shared<instruments::OverdrivenElectricGuitar>(); };
+                    p->percussion_kit = wauvio::music::new_drum_kit<instruments::StudioKit>;
+                    p->melodic_program_overrides[27] = wauvio::music::new_instrument<instruments::CleanElectricGuitar>;
+                    p->melodic_program_overrides[29] = wauvio::music::new_instrument<instruments::OverdrivenElectricGuitar>;
                     return p;
                 }
 
                 inline MidiGenrePresetPtr shoegaze() {
                     auto p = std::make_shared<MidiGenrePreset>(wauvio::music::genre::presets::shoegaze());
-                    p->percussion_kit = [] { return std::make_shared<instruments::RockKit>(); };
-                    p->melodic_program_overrides[26] = [] { return std::make_shared<instruments::DistortedElectricGuitar>(); };
-                    p->melodic_program_overrides[27] = [] { return std::make_shared<instruments::DistortedElectricGuitar>(); };
-                    p->melodic_program_overrides[29] = [] { return std::make_shared<instruments::DistortedElectricGuitar>(); };
-                    p->melodic_program_overrides[89] = [] { return std::make_shared<instruments::WarmPad>(); };
+                    p->percussion_kit = wauvio::music::new_drum_kit<instruments::RockKit>;
+                    p->melodic_program_overrides[26] = wauvio::music::new_instrument<instruments::DistortedElectricGuitar>;
+                    p->melodic_program_overrides[27] = wauvio::music::new_instrument<instruments::DistortedElectricGuitar>;
+                    p->melodic_program_overrides[29] = wauvio::music::new_instrument<instruments::DistortedElectricGuitar>;
+                    p->melodic_program_overrides[89] = wauvio::music::new_instrument<instruments::WarmPad>;
                     return p;
                 }
 
                 inline MidiGenrePresetPtr post_rock() {
                     auto p = std::make_shared<MidiGenrePreset>(wauvio::music::genre::presets::post_rock());
-                    p->percussion_kit = [] { return std::make_shared<instruments::StudioKit>(); };
-                    p->melodic_program_overrides[26] = [] { return std::make_shared<instruments::CleanElectricGuitar>(); };
-                    p->melodic_program_overrides[27] = [] { return std::make_shared<instruments::CleanElectricGuitar>(); };
+                    p->percussion_kit = wauvio::music::new_drum_kit<instruments::StudioKit>;
+                    p->melodic_program_overrides[26] = wauvio::music::new_instrument<instruments::CleanElectricGuitar>;
+                    p->melodic_program_overrides[27] = wauvio::music::new_instrument<instruments::CleanElectricGuitar>;
                     return p;
                 }
 
                 inline MidiGenrePresetPtr emo() {
                     auto p = std::make_shared<MidiGenrePreset>(wauvio::music::genre::presets::emo());
-                    p->percussion_kit = [] { return std::make_shared<instruments::RockKit>(); };
-                    p->melodic_program_overrides[27] = [] { return std::make_shared<instruments::CleanElectricGuitar>(); };
-                    p->melodic_program_overrides[29] = [] { return std::make_shared<instruments::OverdrivenElectricGuitar>(); };
+                    p->percussion_kit = wauvio::music::new_drum_kit<instruments::RockKit>;
+                    p->melodic_program_overrides[27] = wauvio::music::new_instrument<instruments::CleanElectricGuitar>;
+                    p->melodic_program_overrides[29] = wauvio::music::new_instrument<instruments::OverdrivenElectricGuitar>;
                     return p;
                 }
 
                 inline MidiGenrePresetPtr new_wave() {
                     auto p = std::make_shared<MidiGenrePreset>(wauvio::music::genre::presets::new_wave());
-                    p->percussion_kit = [] { return std::make_shared<instruments::VintageKit>(); };
-                    p->melodic_program_overrides[38] = [] { return std::make_shared<instruments::SynthBass>(); };
-                    p->melodic_program_overrides[39] = [] { return std::make_shared<instruments::SynthBass>(); };
-                    p->melodic_program_overrides[80] = [] { return std::make_shared<instruments::SquareLead>(); };
-                    p->melodic_program_overrides[81] = [] { return std::make_shared<instruments::SawLead>(); };
+                    p->percussion_kit = wauvio::music::new_drum_kit<instruments::VintageKit>;
+                    p->melodic_program_overrides[38] = wauvio::music::new_instrument<instruments::SynthBass>;
+                    p->melodic_program_overrides[39] = wauvio::music::new_instrument<instruments::SynthBass>;
+                    p->melodic_program_overrides[80] = wauvio::music::new_instrument<instruments::SquareLead>;
+                    p->melodic_program_overrides[81] = wauvio::music::new_instrument<instruments::SawLead>;
                     return p;
                 }
 
                 inline MidiGenrePresetPtr surf_rock() {
                     auto p = std::make_shared<MidiGenrePreset>(wauvio::music::genre::presets::surf_rock());
-                    p->percussion_kit = [] { return std::make_shared<instruments::VintageKit>(); };
-                    p->melodic_program_overrides[26] = [] { return std::make_shared<instruments::CleanElectricGuitar>(); };
-                    p->melodic_program_overrides[27] = [] { return std::make_shared<instruments::CleanElectricGuitar>(); };
+                    p->percussion_kit = wauvio::music::new_drum_kit<instruments::VintageKit>;
+                    p->melodic_program_overrides[26] = wauvio::music::new_instrument<instruments::CleanElectricGuitar>;
+                    p->melodic_program_overrides[27] = wauvio::music::new_instrument<instruments::CleanElectricGuitar>;
                     return p;
                 }
 
                 inline MidiGenrePresetPtr psychedelic_rock() {
                     auto p = std::make_shared<MidiGenrePreset>(wauvio::music::genre::presets::psychedelic_rock());
-                    p->percussion_kit = [] { return std::make_shared<instruments::VintageKit>(); };
-                    p->melodic_program_overrides[16] = [] { return std::make_shared<instruments::HammondOrgan>(); };
-                    p->melodic_program_overrides[18] = [] { return std::make_shared<instruments::FarfisaOrgan>(); };
-                    p->melodic_program_overrides[104] = [] { return std::make_shared<instruments::ElectricSitar>(); };
+                    p->percussion_kit = wauvio::music::new_drum_kit<instruments::VintageKit>;
+                    p->melodic_program_overrides[16] = wauvio::music::new_instrument<instruments::HammondOrgan>;
+                    p->melodic_program_overrides[18] = wauvio::music::new_instrument<instruments::FarfisaOrgan>;
+                    p->melodic_program_overrides[104] = wauvio::music::new_instrument<instruments::ElectricSitar>;
                     return p;
                 }
 
                 inline MidiGenrePresetPtr power_metal() {
                     auto p = std::make_shared<MidiGenrePreset>(wauvio::music::genre::presets::power_metal());
-                    p->percussion_kit = [] { return std::make_shared<instruments::RockKit>(); };
-                    p->melodic_program_overrides[26] = [] { return std::make_shared<instruments::DistortedElectricGuitar>(); };
-                    p->melodic_program_overrides[27] = [] { return std::make_shared<instruments::DistortedElectricGuitar>(); };
-                    p->melodic_program_overrides[29] = [] { return std::make_shared<instruments::DistortedElectricGuitar>(); };
-                    p->melodic_program_overrides[30] = [] { return std::make_shared<instruments::DistortedElectricGuitar>(); };
-                    p->melodic_program_overrides[48] = [] { return std::make_shared<instruments::StringEnsemble>(); };
+                    p->percussion_kit = wauvio::music::new_drum_kit<instruments::RockKit>;
+                    p->melodic_program_overrides[26] = wauvio::music::new_instrument<instruments::DistortedElectricGuitar>;
+                    p->melodic_program_overrides[27] = wauvio::music::new_instrument<instruments::DistortedElectricGuitar>;
+                    p->melodic_program_overrides[29] = wauvio::music::new_instrument<instruments::DistortedElectricGuitar>;
+                    p->melodic_program_overrides[30] = wauvio::music::new_instrument<instruments::DistortedElectricGuitar>;
+                    p->melodic_program_overrides[48] = wauvio::music::new_instrument<instruments::StringEnsemble>;
                     return p;
                 }
 
                 inline MidiGenrePresetPtr thrash_metal() {
                     auto p = std::make_shared<MidiGenrePreset>(wauvio::music::genre::presets::thrash_metal());
-                    p->percussion_kit = [] { return std::make_shared<instruments::RockKit>(); };
-                    p->melodic_program_overrides[26] = [] { return std::make_shared<instruments::PalmMutedElectricGuitar>(); };
-                    p->melodic_program_overrides[27] = [] { return std::make_shared<instruments::PalmMutedElectricGuitar>(); };
-                    p->melodic_program_overrides[29] = [] { return std::make_shared<instruments::DistortedElectricGuitar>(); };
-                    p->melodic_program_overrides[30] = [] { return std::make_shared<instruments::DistortedElectricGuitar>(); };
+                    p->percussion_kit = wauvio::music::new_drum_kit<instruments::RockKit>;
+                    p->melodic_program_overrides[26] = wauvio::music::new_instrument<instruments::PalmMutedElectricGuitar>;
+                    p->melodic_program_overrides[27] = wauvio::music::new_instrument<instruments::PalmMutedElectricGuitar>;
+                    p->melodic_program_overrides[29] = wauvio::music::new_instrument<instruments::DistortedElectricGuitar>;
+                    p->melodic_program_overrides[30] = wauvio::music::new_instrument<instruments::DistortedElectricGuitar>;
                     return p;
                 }
 
                 inline MidiGenrePresetPtr death_metal() {
                     auto p = std::make_shared<MidiGenrePreset>(wauvio::music::genre::presets::death_metal());
-                    p->percussion_kit = [] { return std::make_shared<instruments::RockKit>(); };
-                    p->melodic_program_overrides[26] = [] { return std::make_shared<instruments::DistortedElectricGuitar>(); };
-                    p->melodic_program_overrides[27] = [] { return std::make_shared<instruments::DistortedElectricGuitar>(); };
-                    p->melodic_program_overrides[29] = [] { return std::make_shared<instruments::DistortedElectricGuitar>(); };
-                    p->melodic_program_overrides[30] = [] { return std::make_shared<instruments::DistortedElectricGuitar>(); };
+                    p->percussion_kit = wauvio::music::new_drum_kit<instruments::RockKit>;
+                    p->melodic_program_overrides[26] = wauvio::music::new_instrument<instruments::DistortedElectricGuitar>;
+                    p->melodic_program_overrides[27] = wauvio::music::new_instrument<instruments::DistortedElectricGuitar>;
+                    p->melodic_program_overrides[29] = wauvio::music::new_instrument<instruments::DistortedElectricGuitar>;
+                    p->melodic_program_overrides[30] = wauvio::music::new_instrument<instruments::DistortedElectricGuitar>;
                     return p;
                 }
 
                 inline MidiGenrePresetPtr black_metal() {
                     auto p = std::make_shared<MidiGenrePreset>(wauvio::music::genre::presets::black_metal());
-                    p->percussion_kit = [] { return std::make_shared<instruments::RockKit>(); };
-                    p->melodic_program_overrides[26] = [] { return std::make_shared<instruments::DistortedElectricGuitar>(); };
-                    p->melodic_program_overrides[27] = [] { return std::make_shared<instruments::DistortedElectricGuitar>(); };
-                    p->melodic_program_overrides[29] = [] { return std::make_shared<instruments::DistortedElectricGuitar>(); };
-                    p->melodic_program_overrides[30] = [] { return std::make_shared<instruments::DistortedElectricGuitar>(); };
+                    p->percussion_kit = wauvio::music::new_drum_kit<instruments::RockKit>;
+                    p->melodic_program_overrides[26] = wauvio::music::new_instrument<instruments::DistortedElectricGuitar>;
+                    p->melodic_program_overrides[27] = wauvio::music::new_instrument<instruments::DistortedElectricGuitar>;
+                    p->melodic_program_overrides[29] = wauvio::music::new_instrument<instruments::DistortedElectricGuitar>;
+                    p->melodic_program_overrides[30] = wauvio::music::new_instrument<instruments::DistortedElectricGuitar>;
                     return p;
                 }
 
                 inline MidiGenrePresetPtr doom_metal() {
                     auto p = std::make_shared<MidiGenrePreset>(wauvio::music::genre::presets::doom_metal());
-                    p->percussion_kit = [] { return std::make_shared<instruments::RockKit>(); };
-                    p->melodic_program_overrides[26] = [] { return std::make_shared<instruments::DistortedElectricGuitar>(); };
-                    p->melodic_program_overrides[27] = [] { return std::make_shared<instruments::DistortedElectricGuitar>(); };
-                    p->melodic_program_overrides[29] = [] { return std::make_shared<instruments::DistortedElectricGuitar>(); };
-                    p->melodic_program_overrides[30] = [] { return std::make_shared<instruments::DistortedElectricGuitar>(); };
+                    p->percussion_kit = wauvio::music::new_drum_kit<instruments::RockKit>;
+                    p->melodic_program_overrides[26] = wauvio::music::new_instrument<instruments::DistortedElectricGuitar>;
+                    p->melodic_program_overrides[27] = wauvio::music::new_instrument<instruments::DistortedElectricGuitar>;
+                    p->melodic_program_overrides[29] = wauvio::music::new_instrument<instruments::DistortedElectricGuitar>;
+                    p->melodic_program_overrides[30] = wauvio::music::new_instrument<instruments::DistortedElectricGuitar>;
                     return p;
                 }
 
                 inline MidiGenrePresetPtr metalcore() {
                     auto p = std::make_shared<MidiGenrePreset>(wauvio::music::genre::presets::metalcore());
-                    p->percussion_kit = [] { return std::make_shared<instruments::RockKit>(); };
-                    p->melodic_program_overrides[26] = [] { return std::make_shared<instruments::PalmMutedElectricGuitar>(); };
-                    p->melodic_program_overrides[27] = [] { return std::make_shared<instruments::DistortedElectricGuitar>(); };
-                    p->melodic_program_overrides[29] = [] { return std::make_shared<instruments::DistortedElectricGuitar>(); };
-                    p->melodic_program_overrides[30] = [] { return std::make_shared<instruments::DistortedElectricGuitar>(); };
+                    p->percussion_kit = wauvio::music::new_drum_kit<instruments::RockKit>;
+                    p->melodic_program_overrides[26] = wauvio::music::new_instrument<instruments::PalmMutedElectricGuitar>;
+                    p->melodic_program_overrides[27] = wauvio::music::new_instrument<instruments::DistortedElectricGuitar>;
+                    p->melodic_program_overrides[29] = wauvio::music::new_instrument<instruments::DistortedElectricGuitar>;
+                    p->melodic_program_overrides[30] = wauvio::music::new_instrument<instruments::DistortedElectricGuitar>;
                     return p;
                 }
 
                 inline MidiGenrePresetPtr country() {
                     auto p = std::make_shared<MidiGenrePreset>(wauvio::music::genre::presets::country());
-                    p->percussion_kit = [] { return std::make_shared<instruments::StudioKit>(); };
-                    p->melodic_program_overrides[24] = [] { return std::make_shared<instruments::SteelStringGuitar>(); };
-                    p->melodic_program_overrides[25] = [] { return std::make_shared<instruments::SteelStringGuitar>(); };
-                    p->melodic_program_overrides[26] = [] { return std::make_shared<instruments::CleanElectricGuitar>(); };
-                    p->melodic_program_overrides[27] = [] { return std::make_shared<instruments::CleanElectricGuitar>(); };
-                    p->melodic_program_overrides[105] = [] { return std::make_shared<instruments::Banjo>(); };
-                    p->melodic_program_overrides[110] = [] { return std::make_shared<instruments::FolkFiddle>(); };
+                    p->percussion_kit = wauvio::music::new_drum_kit<instruments::StudioKit>;
+                    p->melodic_program_overrides[24] = wauvio::music::new_instrument<instruments::SteelStringGuitar>;
+                    p->melodic_program_overrides[25] = wauvio::music::new_instrument<instruments::SteelStringGuitar>;
+                    p->melodic_program_overrides[26] = wauvio::music::new_instrument<instruments::CleanElectricGuitar>;
+                    p->melodic_program_overrides[27] = wauvio::music::new_instrument<instruments::CleanElectricGuitar>;
+                    p->melodic_program_overrides[105] = wauvio::music::new_instrument<instruments::Banjo>;
+                    p->melodic_program_overrides[110] = wauvio::music::new_instrument<instruments::FolkFiddle>;
                     return p;
                 }
 
                 inline MidiGenrePresetPtr bluegrass() {
                     auto p = std::make_shared<MidiGenrePreset>(wauvio::music::genre::presets::bluegrass());
-                    p->percussion_kit = [] { return std::make_shared<instruments::FolkKit>(); };
-                    p->melodic_program_overrides[24] = [] { return std::make_shared<instruments::SteelStringGuitar>(); };
-                    p->melodic_program_overrides[25] = [] { return std::make_shared<instruments::SteelStringGuitar>(); };
-                    p->melodic_program_overrides[32] = [] { return std::make_shared<instruments::UprightBassPluck>(); };
-                    p->melodic_program_overrides[33] = [] { return std::make_shared<instruments::UprightBassPluck>(); };
-                    p->melodic_program_overrides[105] = [] { return std::make_shared<instruments::Banjo>(); };
-                    p->melodic_program_overrides[110] = [] { return std::make_shared<instruments::FolkFiddle>(); };
+                    p->percussion_kit = wauvio::music::new_drum_kit<instruments::FolkKit>;
+                    p->melodic_program_overrides[24] = wauvio::music::new_instrument<instruments::SteelStringGuitar>;
+                    p->melodic_program_overrides[25] = wauvio::music::new_instrument<instruments::SteelStringGuitar>;
+                    p->melodic_program_overrides[32] = wauvio::music::new_instrument<instruments::UprightBassPluck>;
+                    p->melodic_program_overrides[33] = wauvio::music::new_instrument<instruments::UprightBassPluck>;
+                    p->melodic_program_overrides[105] = wauvio::music::new_instrument<instruments::Banjo>;
+                    p->melodic_program_overrides[110] = wauvio::music::new_instrument<instruments::FolkFiddle>;
                     return p;
                 }
 
                 inline MidiGenrePresetPtr folk() {
                     auto p = std::make_shared<MidiGenrePreset>(wauvio::music::genre::presets::folk());
-                    p->percussion_kit = [] { return std::make_shared<instruments::FolkKit>(); };
-                    p->melodic_program_overrides[22] = [] { return std::make_shared<instruments::Harmonica>(); };
-                    p->melodic_program_overrides[24] = [] { return std::make_shared<instruments::SteelStringGuitar>(); };
-                    p->melodic_program_overrides[25] = [] { return std::make_shared<instruments::SteelStringGuitar>(); };
-                    p->melodic_program_overrides[110] = [] { return std::make_shared<instruments::FolkFiddle>(); };
+                    p->percussion_kit = wauvio::music::new_drum_kit<instruments::FolkKit>;
+                    p->melodic_program_overrides[22] = wauvio::music::new_instrument<instruments::Harmonica>;
+                    p->melodic_program_overrides[24] = wauvio::music::new_instrument<instruments::SteelStringGuitar>;
+                    p->melodic_program_overrides[25] = wauvio::music::new_instrument<instruments::SteelStringGuitar>;
+                    p->melodic_program_overrides[110] = wauvio::music::new_instrument<instruments::FolkFiddle>;
                     return p;
                 }
 
                 inline MidiGenrePresetPtr celtic() {
                     auto p = std::make_shared<MidiGenrePreset>(wauvio::music::genre::presets::celtic());
-                    p->percussion_kit = [] { return std::make_shared<instruments::FolkKit>(); };
-                    p->melodic_program_overrides[24] = [] { return std::make_shared<instruments::SteelStringGuitar>(); };
-                    p->melodic_program_overrides[25] = [] { return std::make_shared<instruments::SteelStringGuitar>(); };
-                    p->melodic_program_overrides[73] = [] { return std::make_shared<instruments::IrishWhistle>(); };
-                    p->melodic_program_overrides[109] = [] { return std::make_shared<instruments::GreatHighlandBagpipe>(); };
-                    p->melodic_program_overrides[110] = [] { return std::make_shared<instruments::FolkFiddle>(); };
+                    p->percussion_kit = wauvio::music::new_drum_kit<instruments::FolkKit>;
+                    p->melodic_program_overrides[24] = wauvio::music::new_instrument<instruments::SteelStringGuitar>;
+                    p->melodic_program_overrides[25] = wauvio::music::new_instrument<instruments::SteelStringGuitar>;
+                    p->melodic_program_overrides[73] = wauvio::music::new_instrument<instruments::IrishWhistle>;
+                    p->melodic_program_overrides[109] = wauvio::music::new_instrument<instruments::GreatHighlandBagpipe>;
+                    p->melodic_program_overrides[110] = wauvio::music::new_instrument<instruments::FolkFiddle>;
                     return p;
                 }
 
                 inline MidiGenrePresetPtr gospel() {
                     auto p = std::make_shared<MidiGenrePreset>(wauvio::music::genre::presets::gospel());
-                    p->percussion_kit = [] { return std::make_shared<instruments::StudioKit>(); };
-                    p->melodic_program_overrides[16] = [] { return std::make_shared<instruments::HammondOrgan>(); };
-                    p->melodic_program_overrides[17] = [] { return std::make_shared<instruments::HammondOrgan>(); };
-                    p->melodic_program_overrides[18] = [] { return std::make_shared<instruments::HammondOrgan>(); };
-                    p->melodic_program_overrides[19] = [] { return std::make_shared<instruments::ChurchOrgan>(); };
+                    p->percussion_kit = wauvio::music::new_drum_kit<instruments::StudioKit>;
+                    p->melodic_program_overrides[16] = wauvio::music::new_instrument<instruments::HammondOrgan>;
+                    p->melodic_program_overrides[17] = wauvio::music::new_instrument<instruments::HammondOrgan>;
+                    p->melodic_program_overrides[18] = wauvio::music::new_instrument<instruments::HammondOrgan>;
+                    p->melodic_program_overrides[19] = wauvio::music::new_instrument<instruments::ChurchOrgan>;
                     return p;
                 }
 
                 inline MidiGenrePresetPtr ska() {
                     auto p = std::make_shared<MidiGenrePreset>(wauvio::music::genre::presets::ska());
-                    p->percussion_kit = [] { return std::make_shared<instruments::StudioKit>(); };
-                    p->melodic_program_overrides[27] = [] { return std::make_shared<instruments::CleanElectricGuitar>(); };
-                    p->melodic_program_overrides[56] = [] { return std::make_shared<instruments::Trumpet>(); };
-                    p->melodic_program_overrides[57] = [] { return std::make_shared<instruments::Trombone>(); };
-                    p->melodic_program_overrides[65] = [] { return std::make_shared<instruments::AltoSaxophone>(); };
-                    p->melodic_program_overrides[66] = [] { return std::make_shared<instruments::TenorSaxophone>(); };
+                    p->percussion_kit = wauvio::music::new_drum_kit<instruments::StudioKit>;
+                    p->melodic_program_overrides[27] = wauvio::music::new_instrument<instruments::CleanElectricGuitar>;
+                    p->melodic_program_overrides[56] = wauvio::music::new_instrument<instruments::Trumpet>;
+                    p->melodic_program_overrides[57] = wauvio::music::new_instrument<instruments::Trombone>;
+                    p->melodic_program_overrides[65] = wauvio::music::new_instrument<instruments::AltoSaxophone>;
+                    p->melodic_program_overrides[66] = wauvio::music::new_instrument<instruments::TenorSaxophone>;
                     return p;
                 }
 
                 inline MidiGenrePresetPtr rockabilly() {
                     auto p = std::make_shared<MidiGenrePreset>(wauvio::music::genre::presets::rockabilly());
-                    p->percussion_kit = [] { return std::make_shared<instruments::VintageKit>(); };
-                    p->melodic_program_overrides[26] = [] { return std::make_shared<instruments::CleanElectricGuitar>(); };
-                    p->melodic_program_overrides[27] = [] { return std::make_shared<instruments::CleanElectricGuitar>(); };
-                    p->melodic_program_overrides[32] = [] { return std::make_shared<instruments::UprightBassPluck>(); };
-                    p->melodic_program_overrides[33] = [] { return std::make_shared<instruments::UprightBassPluck>(); };
+                    p->percussion_kit = wauvio::music::new_drum_kit<instruments::VintageKit>;
+                    p->melodic_program_overrides[26] = wauvio::music::new_instrument<instruments::CleanElectricGuitar>;
+                    p->melodic_program_overrides[27] = wauvio::music::new_instrument<instruments::CleanElectricGuitar>;
+                    p->melodic_program_overrides[32] = wauvio::music::new_instrument<instruments::UprightBassPluck>;
+                    p->melodic_program_overrides[33] = wauvio::music::new_instrument<instruments::UprightBassPluck>;
                     return p;
                 }
 
                 inline MidiGenrePresetPtr polka() {
                     auto p = std::make_shared<MidiGenrePreset>(wauvio::music::genre::presets::polka());
-                    p->percussion_kit = [] { return std::make_shared<instruments::FolkKit>(); };
-                    p->melodic_program_overrides[21] = [] { return std::make_shared<instruments::Accordion>(); };
-                    p->melodic_program_overrides[23] = [] { return std::make_shared<instruments::Accordion>(); };
-                    p->melodic_program_overrides[58] = [] { return std::make_shared<instruments::Tuba>(); };
-                    p->melodic_program_overrides[110] = [] { return std::make_shared<instruments::FolkFiddle>(); };
+                    p->percussion_kit = wauvio::music::new_drum_kit<instruments::FolkKit>;
+                    p->melodic_program_overrides[21] = wauvio::music::new_instrument<instruments::Accordion>;
+                    p->melodic_program_overrides[23] = wauvio::music::new_instrument<instruments::Accordion>;
+                    p->melodic_program_overrides[58] = wauvio::music::new_instrument<instruments::Tuba>;
+                    p->melodic_program_overrides[110] = wauvio::music::new_instrument<instruments::FolkFiddle>;
                     return p;
                 }
 
                 inline MidiGenrePresetPtr swing() {
                     auto p = std::make_shared<MidiGenrePreset>(wauvio::music::genre::presets::swing());
-                    p->percussion_kit = [] { return std::make_shared<instruments::JazzKit>(); };
-                    p->melodic_program_overrides[32] = [] { return std::make_shared<instruments::UprightBassPluck>(); };
-                    p->melodic_program_overrides[33] = [] { return std::make_shared<instruments::UprightBassPluck>(); };
-                    p->melodic_program_overrides[56] = [] { return std::make_shared<instruments::Trumpet>(); };
-                    p->melodic_program_overrides[57] = [] { return std::make_shared<instruments::Trombone>(); };
-                    p->melodic_program_overrides[65] = [] { return std::make_shared<instruments::AltoSaxophone>(); };
-                    p->melodic_program_overrides[66] = [] { return std::make_shared<instruments::TenorSaxophone>(); };
-                    p->melodic_program_overrides[67] = [] { return std::make_shared<instruments::BaritoneSaxophone>(); };
+                    p->percussion_kit = wauvio::music::new_drum_kit<instruments::JazzKit>;
+                    p->melodic_program_overrides[32] = wauvio::music::new_instrument<instruments::UprightBassPluck>;
+                    p->melodic_program_overrides[33] = wauvio::music::new_instrument<instruments::UprightBassPluck>;
+                    p->melodic_program_overrides[56] = wauvio::music::new_instrument<instruments::Trumpet>;
+                    p->melodic_program_overrides[57] = wauvio::music::new_instrument<instruments::Trombone>;
+                    p->melodic_program_overrides[65] = wauvio::music::new_instrument<instruments::AltoSaxophone>;
+                    p->melodic_program_overrides[66] = wauvio::music::new_instrument<instruments::TenorSaxophone>;
+                    p->melodic_program_overrides[67] = wauvio::music::new_instrument<instruments::BaritoneSaxophone>;
                     return p;
                 }
 
                 inline MidiGenrePresetPtr bebop() {
                     auto p = std::make_shared<MidiGenrePreset>(wauvio::music::genre::presets::bebop());
-                    p->percussion_kit = [] { return std::make_shared<instruments::JazzKit>(); };
-                    p->melodic_program_overrides[32] = [] { return std::make_shared<instruments::UprightBassPluck>(); };
-                    p->melodic_program_overrides[33] = [] { return std::make_shared<instruments::UprightBassPluck>(); };
-                    p->melodic_program_overrides[56] = [] { return std::make_shared<instruments::Trumpet>(); };
-                    p->melodic_program_overrides[65] = [] { return std::make_shared<instruments::AltoSaxophone>(); };
-                    p->melodic_program_overrides[66] = [] { return std::make_shared<instruments::TenorSaxophone>(); };
+                    p->percussion_kit = wauvio::music::new_drum_kit<instruments::JazzKit>;
+                    p->melodic_program_overrides[32] = wauvio::music::new_instrument<instruments::UprightBassPluck>;
+                    p->melodic_program_overrides[33] = wauvio::music::new_instrument<instruments::UprightBassPluck>;
+                    p->melodic_program_overrides[56] = wauvio::music::new_instrument<instruments::Trumpet>;
+                    p->melodic_program_overrides[65] = wauvio::music::new_instrument<instruments::AltoSaxophone>;
+                    p->melodic_program_overrides[66] = wauvio::music::new_instrument<instruments::TenorSaxophone>;
                     return p;
                 }
 
                 inline MidiGenrePresetPtr latin_jazz() {
                     auto p = std::make_shared<MidiGenrePreset>(wauvio::music::genre::presets::latin_jazz());
-                    p->percussion_kit = [] { return std::make_shared<instruments::LatinKit>(); };
-                    p->melodic_program_overrides[32] = [] { return std::make_shared<instruments::UprightBassPluck>(); };
-                    p->melodic_program_overrides[33] = [] { return std::make_shared<instruments::UprightBassPluck>(); };
-                    p->melodic_program_overrides[56] = [] { return std::make_shared<instruments::Trumpet>(); };
-                    p->melodic_program_overrides[65] = [] { return std::make_shared<instruments::AltoSaxophone>(); };
+                    p->percussion_kit = wauvio::music::new_drum_kit<instruments::LatinKit>;
+                    p->melodic_program_overrides[32] = wauvio::music::new_instrument<instruments::UprightBassPluck>;
+                    p->melodic_program_overrides[33] = wauvio::music::new_instrument<instruments::UprightBassPluck>;
+                    p->melodic_program_overrides[56] = wauvio::music::new_instrument<instruments::Trumpet>;
+                    p->melodic_program_overrides[65] = wauvio::music::new_instrument<instruments::AltoSaxophone>;
                     return p;
                 }
 
                 inline MidiGenrePresetPtr smooth_jazz() {
                     auto p = std::make_shared<MidiGenrePreset>(wauvio::music::genre::presets::smooth_jazz());
-                    p->percussion_kit = [] { return std::make_shared<instruments::StudioKit>(); };
-                    p->melodic_program_overrides[4] = [] { return std::make_shared<instruments::RhodesMarkI>(); };
-                    p->melodic_program_overrides[5] = [] { return std::make_shared<instruments::RhodesMarkII>(); };
-                    p->melodic_program_overrides[27] = [] { return std::make_shared<instruments::CleanElectricGuitar>(); };
-                    p->melodic_program_overrides[65] = [] { return std::make_shared<instruments::SopranoSaxophone>(); };
-                    p->melodic_program_overrides[66] = [] { return std::make_shared<instruments::TenorSaxophone>(); };
+                    p->percussion_kit = wauvio::music::new_drum_kit<instruments::StudioKit>;
+                    p->melodic_program_overrides[4] = wauvio::music::new_instrument<instruments::RhodesMarkI>;
+                    p->melodic_program_overrides[5] = wauvio::music::new_instrument<instruments::RhodesMarkII>;
+                    p->melodic_program_overrides[27] = wauvio::music::new_instrument<instruments::CleanElectricGuitar>;
+                    p->melodic_program_overrides[65] = wauvio::music::new_instrument<instruments::SopranoSaxophone>;
+                    p->melodic_program_overrides[66] = wauvio::music::new_instrument<instruments::TenorSaxophone>;
                     return p;
                 }
 
                 inline MidiGenrePresetPtr soul() {
                     auto p = std::make_shared<MidiGenrePreset>(wauvio::music::genre::presets::soul());
-                    p->percussion_kit = [] { return std::make_shared<instruments::StudioKit>(); };
-                    p->melodic_program_overrides[4] = [] { return std::make_shared<instruments::Wurlitzer200A>(); };
-                    p->melodic_program_overrides[5] = [] { return std::make_shared<instruments::Wurlitzer200A>(); };
-                    p->melodic_program_overrides[16] = [] { return std::make_shared<instruments::HammondOrgan>(); };
+                    p->percussion_kit = wauvio::music::new_drum_kit<instruments::StudioKit>;
+                    p->melodic_program_overrides[4] = wauvio::music::new_instrument<instruments::Wurlitzer200A>;
+                    p->melodic_program_overrides[5] = wauvio::music::new_instrument<instruments::Wurlitzer200A>;
+                    p->melodic_program_overrides[16] = wauvio::music::new_instrument<instruments::HammondOrgan>;
                     return p;
                 }
 
                 inline MidiGenrePresetPtr motown() {
                     auto p = std::make_shared<MidiGenrePreset>(wauvio::music::genre::presets::motown());
-                    p->percussion_kit = [] { return std::make_shared<instruments::VintageKit>(); };
-                    p->melodic_program_overrides[4] = [] { return std::make_shared<instruments::Wurlitzer200A>(); };
-                    p->melodic_program_overrides[33] = [] { return std::make_shared<instruments::PickBass>(); };
-                    p->melodic_program_overrides[34] = [] { return std::make_shared<instruments::PickBass>(); };
-                    p->melodic_program_overrides[48] = [] { return std::make_shared<instruments::StringEnsemble>(); };
+                    p->percussion_kit = wauvio::music::new_drum_kit<instruments::VintageKit>;
+                    p->melodic_program_overrides[4] = wauvio::music::new_instrument<instruments::Wurlitzer200A>;
+                    p->melodic_program_overrides[33] = wauvio::music::new_instrument<instruments::PickBass>;
+                    p->melodic_program_overrides[34] = wauvio::music::new_instrument<instruments::PickBass>;
+                    p->melodic_program_overrides[48] = wauvio::music::new_instrument<instruments::StringEnsemble>;
                     return p;
                 }
 
                 inline MidiGenrePresetPtr disco() {
                     auto p = std::make_shared<MidiGenrePreset>(wauvio::music::genre::presets::disco());
-                    p->percussion_kit = [] { return std::make_shared<instruments::StudioKit>(); };
-                    p->melodic_program_overrides[36] = [] { return std::make_shared<instruments::SlapBass>(); };
-                    p->melodic_program_overrides[37] = [] { return std::make_shared<instruments::SlapBass>(); };
-                    p->melodic_program_overrides[48] = [] { return std::make_shared<instruments::StringEnsemble>(); };
-                    p->melodic_program_overrides[61] = [] { return std::make_shared<instruments::BrassSection>(); };
+                    p->percussion_kit = wauvio::music::new_drum_kit<instruments::StudioKit>;
+                    p->melodic_program_overrides[36] = wauvio::music::new_instrument<instruments::SlapBass>;
+                    p->melodic_program_overrides[37] = wauvio::music::new_instrument<instruments::SlapBass>;
+                    p->melodic_program_overrides[48] = wauvio::music::new_instrument<instruments::StringEnsemble>;
+                    p->melodic_program_overrides[61] = wauvio::music::new_instrument<instruments::BrassSection>;
                     return p;
                 }
 
                 inline MidiGenrePresetPtr rnb() {
                     auto p = std::make_shared<MidiGenrePreset>(wauvio::music::genre::presets::rnb());
-                    p->percussion_kit = [] { return std::make_shared<instruments::Kit808>(); };
-                    p->melodic_program_overrides[4] = [] { return std::make_shared<instruments::RhodesMarkII>(); };
-                    p->melodic_program_overrides[5] = [] { return std::make_shared<instruments::RhodesMarkII>(); };
-                    p->melodic_program_overrides[38] = [] { return std::make_shared<instruments::SubBass>(); };
-                    p->melodic_program_overrides[39] = [] { return std::make_shared<instruments::SubBass>(); };
-                    p->melodic_program_overrides[89] = [] { return std::make_shared<instruments::WarmPad>(); };
+                    p->percussion_kit = wauvio::music::new_drum_kit<instruments::Kit808>;
+                    p->melodic_program_overrides[4] = wauvio::music::new_instrument<instruments::RhodesMarkII>;
+                    p->melodic_program_overrides[5] = wauvio::music::new_instrument<instruments::RhodesMarkII>;
+                    p->melodic_program_overrides[38] = wauvio::music::new_instrument<instruments::SubBass>;
+                    p->melodic_program_overrides[39] = wauvio::music::new_instrument<instruments::SubBass>;
+                    p->melodic_program_overrides[89] = wauvio::music::new_instrument<instruments::WarmPad>;
                     return p;
                 }
 
                 inline MidiGenrePresetPtr hip_hop() {
                     auto p = std::make_shared<MidiGenrePreset>(wauvio::music::genre::presets::hip_hop());
-                    p->percussion_kit = [] { return std::make_shared<instruments::VintageKit>(); };
-                    p->melodic_program_overrides[33] = [] { return std::make_shared<instruments::SubBass>(); };
-                    p->melodic_program_overrides[38] = [] { return std::make_shared<instruments::SubBass>(); };
-                    p->melodic_program_overrides[39] = [] { return std::make_shared<instruments::SubBass>(); };
+                    p->percussion_kit = wauvio::music::new_drum_kit<instruments::VintageKit>;
+                    p->melodic_program_overrides[33] = wauvio::music::new_instrument<instruments::SubBass>;
+                    p->melodic_program_overrides[38] = wauvio::music::new_instrument<instruments::SubBass>;
+                    p->melodic_program_overrides[39] = wauvio::music::new_instrument<instruments::SubBass>;
                     return p;
                 }
 
                 inline MidiGenrePresetPtr trap() {
                     auto p = std::make_shared<MidiGenrePreset>(wauvio::music::genre::presets::trap());
-                    p->percussion_kit = [] { return std::make_shared<instruments::TrapKit>(); };
-                    p->melodic_program_overrides[33] = [] { return std::make_shared<instruments::SubBass>(); };
-                    p->melodic_program_overrides[38] = [] { return std::make_shared<instruments::SubBass>(); };
-                    p->melodic_program_overrides[39] = [] { return std::make_shared<instruments::SubBass>(); };
-                    p->melodic_program_overrides[80] = [] { return std::make_shared<instruments::SquareLead>(); };
-                    p->melodic_program_overrides[81] = [] { return std::make_shared<instruments::SawLead>(); };
+                    p->percussion_kit = wauvio::music::new_drum_kit<instruments::TrapKit>;
+                    p->melodic_program_overrides[33] = wauvio::music::new_instrument<instruments::SubBass>;
+                    p->melodic_program_overrides[38] = wauvio::music::new_instrument<instruments::SubBass>;
+                    p->melodic_program_overrides[39] = wauvio::music::new_instrument<instruments::SubBass>;
+                    p->melodic_program_overrides[80] = wauvio::music::new_instrument<instruments::SquareLead>;
+                    p->melodic_program_overrides[81] = wauvio::music::new_instrument<instruments::SawLead>;
                     return p;
                 }
 
                 inline MidiGenrePresetPtr lofi_hip_hop() {
                     auto p = std::make_shared<MidiGenrePreset>(wauvio::music::genre::presets::lofi_hip_hop());
-                    p->percussion_kit = [] { return std::make_shared<instruments::LoFiKit>(); };
-                    p->melodic_program_overrides[0] = [] { return std::make_shared<instruments::FeltPiano>(); };
-                    p->melodic_program_overrides[1] = [] { return std::make_shared<instruments::FeltPiano>(); };
-                    p->melodic_program_overrides[4] = [] { return std::make_shared<instruments::RhodesMarkI>(); };
-                    p->melodic_program_overrides[5] = [] { return std::make_shared<instruments::RhodesMarkI>(); };
-                    p->melodic_program_overrides[33] = [] { return std::make_shared<instruments::SubBass>(); };
+                    p->percussion_kit = wauvio::music::new_drum_kit<instruments::LoFiKit>;
+                    p->melodic_program_overrides[0] = wauvio::music::new_instrument<instruments::FeltPiano>;
+                    p->melodic_program_overrides[1] = wauvio::music::new_instrument<instruments::FeltPiano>;
+                    p->melodic_program_overrides[4] = wauvio::music::new_instrument<instruments::RhodesMarkI>;
+                    p->melodic_program_overrides[5] = wauvio::music::new_instrument<instruments::RhodesMarkI>;
+                    p->melodic_program_overrides[33] = wauvio::music::new_instrument<instruments::SubBass>;
                     return p;
                 }
 
                 inline MidiGenrePresetPtr uk_garage() {
                     auto p = std::make_shared<MidiGenrePreset>(wauvio::music::genre::presets::uk_garage());
-                    p->percussion_kit = [] { return std::make_shared<instruments::ElectronicKit>(); };
-                    p->melodic_program_overrides[33] = [] { return std::make_shared<instruments::SubBass>(); };
-                    p->melodic_program_overrides[38] = [] { return std::make_shared<instruments::SubBass>(); };
-                    p->melodic_program_overrides[39] = [] { return std::make_shared<instruments::SubBass>(); };
+                    p->percussion_kit = wauvio::music::new_drum_kit<instruments::ElectronicKit>;
+                    p->melodic_program_overrides[33] = wauvio::music::new_instrument<instruments::SubBass>;
+                    p->melodic_program_overrides[38] = wauvio::music::new_instrument<instruments::SubBass>;
+                    p->melodic_program_overrides[39] = wauvio::music::new_instrument<instruments::SubBass>;
                     return p;
                 }
 
                 inline MidiGenrePresetPtr breakbeat() {
                     auto p = std::make_shared<MidiGenrePreset>(wauvio::music::genre::presets::breakbeat());
-                    p->percussion_kit = [] { return std::make_shared<instruments::VintageKit>(); };
-                    p->melodic_program_overrides[38] = [] { return std::make_shared<instruments::SynthBass>(); };
-                    p->melodic_program_overrides[39] = [] { return std::make_shared<instruments::SynthBass>(); };
+                    p->percussion_kit = wauvio::music::new_drum_kit<instruments::VintageKit>;
+                    p->melodic_program_overrides[38] = wauvio::music::new_instrument<instruments::SynthBass>;
+                    p->melodic_program_overrides[39] = wauvio::music::new_instrument<instruments::SynthBass>;
                     return p;
                 }
 
                 inline MidiGenrePresetPtr jungle() {
                     auto p = std::make_shared<MidiGenrePreset>(wauvio::music::genre::presets::jungle());
-                    p->percussion_kit = [] { return std::make_shared<instruments::ElectronicKit>(); };
-                    p->melodic_program_overrides[33] = [] { return std::make_shared<instruments::SubBass>(); };
-                    p->melodic_program_overrides[38] = [] { return std::make_shared<instruments::ReeseBass>(); };
-                    p->melodic_program_overrides[39] = [] { return std::make_shared<instruments::SubBass>(); };
+                    p->percussion_kit = wauvio::music::new_drum_kit<instruments::ElectronicKit>;
+                    p->melodic_program_overrides[33] = wauvio::music::new_instrument<instruments::SubBass>;
+                    p->melodic_program_overrides[38] = wauvio::music::new_instrument<instruments::ReeseBass>;
+                    p->melodic_program_overrides[39] = wauvio::music::new_instrument<instruments::SubBass>;
                     return p;
                 }
 
                 inline MidiGenrePresetPtr electro() {
                     auto p = std::make_shared<MidiGenrePreset>(wauvio::music::genre::presets::electro());
-                    p->percussion_kit = [] { return std::make_shared<instruments::Kit808>(); };
-                    p->melodic_program_overrides[38] = [] { return std::make_shared<instruments::SynthBass>(); };
-                    p->melodic_program_overrides[39] = [] { return std::make_shared<instruments::SynthBass>(); };
-                    p->melodic_program_overrides[80] = [] { return std::make_shared<instruments::SawLead>(); };
-                    p->melodic_program_overrides[81] = [] { return std::make_shared<instruments::SawLead>(); };
+                    p->percussion_kit = wauvio::music::new_drum_kit<instruments::Kit808>;
+                    p->melodic_program_overrides[38] = wauvio::music::new_instrument<instruments::SynthBass>;
+                    p->melodic_program_overrides[39] = wauvio::music::new_instrument<instruments::SynthBass>;
+                    p->melodic_program_overrides[80] = wauvio::music::new_instrument<instruments::SawLead>;
+                    p->melodic_program_overrides[81] = wauvio::music::new_instrument<instruments::SawLead>;
                     return p;
                 }
 
                 inline MidiGenrePresetPtr synthwave() {
                     auto p = std::make_shared<MidiGenrePreset>(wauvio::music::genre::presets::synthwave());
-                    p->percussion_kit = [] { return std::make_shared<instruments::ElectronicKit>(); };
-                    p->melodic_program_overrides[38] = [] { return std::make_shared<instruments::SynthBass>(); };
-                    p->melodic_program_overrides[39] = [] { return std::make_shared<instruments::SynthBass>(); };
-                    p->melodic_program_overrides[80] = [] { return std::make_shared<instruments::SawLead>(); };
-                    p->melodic_program_overrides[81] = [] { return std::make_shared<instruments::SupersawLead>(); };
-                    p->melodic_program_overrides[89] = [] { return std::make_shared<instruments::PolySynth>(); };
-                    p->melodic_program_overrides[90] = [] { return std::make_shared<instruments::PolySynth>(); };
+                    p->percussion_kit = wauvio::music::new_drum_kit<instruments::ElectronicKit>;
+                    p->melodic_program_overrides[38] = wauvio::music::new_instrument<instruments::SynthBass>;
+                    p->melodic_program_overrides[39] = wauvio::music::new_instrument<instruments::SynthBass>;
+                    p->melodic_program_overrides[80] = wauvio::music::new_instrument<instruments::SawLead>;
+                    p->melodic_program_overrides[81] = wauvio::music::new_instrument<instruments::SupersawLead>;
+                    p->melodic_program_overrides[89] = wauvio::music::new_instrument<instruments::PolySynth>;
+                    p->melodic_program_overrides[90] = wauvio::music::new_instrument<instruments::PolySynth>;
                     return p;
                 }
 
                 inline MidiGenrePresetPtr vaporwave() {
                     auto p = std::make_shared<MidiGenrePreset>(wauvio::music::genre::presets::vaporwave());
-                    p->percussion_kit = [] { return std::make_shared<instruments::LoFiKit>(); };
-                    p->melodic_program_overrides[4] = [] { return std::make_shared<instruments::RhodesMarkI>(); };
-                    p->melodic_program_overrides[5] = [] { return std::make_shared<instruments::RhodesMarkI>(); };
-                    p->melodic_program_overrides[89] = [] { return std::make_shared<instruments::WarmPad>(); };
-                    p->melodic_program_overrides[90] = [] { return std::make_shared<instruments::WarmPad>(); };
+                    p->percussion_kit = wauvio::music::new_drum_kit<instruments::LoFiKit>;
+                    p->melodic_program_overrides[4] = wauvio::music::new_instrument<instruments::RhodesMarkI>;
+                    p->melodic_program_overrides[5] = wauvio::music::new_instrument<instruments::RhodesMarkI>;
+                    p->melodic_program_overrides[89] = wauvio::music::new_instrument<instruments::WarmPad>;
+                    p->melodic_program_overrides[90] = wauvio::music::new_instrument<instruments::WarmPad>;
                     return p;
                 }
 
                 inline MidiGenrePresetPtr synthpop() {
                     auto p = std::make_shared<MidiGenrePreset>(wauvio::music::genre::presets::synthpop());
-                    p->percussion_kit = [] { return std::make_shared<instruments::Kit808>(); };
-                    p->melodic_program_overrides[38] = [] { return std::make_shared<instruments::SynthBass>(); };
-                    p->melodic_program_overrides[39] = [] { return std::make_shared<instruments::SynthBass>(); };
-                    p->melodic_program_overrides[81] = [] { return std::make_shared<instruments::SawLead>(); };
-                    p->melodic_program_overrides[90] = [] { return std::make_shared<instruments::PolySynth>(); };
+                    p->percussion_kit = wauvio::music::new_drum_kit<instruments::Kit808>;
+                    p->melodic_program_overrides[38] = wauvio::music::new_instrument<instruments::SynthBass>;
+                    p->melodic_program_overrides[39] = wauvio::music::new_instrument<instruments::SynthBass>;
+                    p->melodic_program_overrides[81] = wauvio::music::new_instrument<instruments::SawLead>;
+                    p->melodic_program_overrides[90] = wauvio::music::new_instrument<instruments::PolySynth>;
                     return p;
                 }
 
                 inline MidiGenrePresetPtr italo_disco() {
                     auto p = std::make_shared<MidiGenrePreset>(wauvio::music::genre::presets::italo_disco());
-                    p->percussion_kit = [] { return std::make_shared<instruments::ElectronicKit>(); };
-                    p->melodic_program_overrides[38] = [] { return std::make_shared<instruments::SynthBass>(); };
-                    p->melodic_program_overrides[39] = [] { return std::make_shared<instruments::SynthBass>(); };
-                    p->melodic_program_overrides[80] = [] { return std::make_shared<instruments::SquareLead>(); };
-                    p->melodic_program_overrides[81] = [] { return std::make_shared<instruments::SawLead>(); };
+                    p->percussion_kit = wauvio::music::new_drum_kit<instruments::ElectronicKit>;
+                    p->melodic_program_overrides[38] = wauvio::music::new_instrument<instruments::SynthBass>;
+                    p->melodic_program_overrides[39] = wauvio::music::new_instrument<instruments::SynthBass>;
+                    p->melodic_program_overrides[80] = wauvio::music::new_instrument<instruments::SquareLead>;
+                    p->melodic_program_overrides[81] = wauvio::music::new_instrument<instruments::SawLead>;
                     return p;
                 }
 
                 inline MidiGenrePresetPtr eurobeat() {
                     auto p = std::make_shared<MidiGenrePreset>(wauvio::music::genre::presets::eurobeat());
-                    p->percussion_kit = [] { return std::make_shared<instruments::Kit909>(); };
-                    p->melodic_program_overrides[33] = [] { return std::make_shared<instruments::SynthBass>(); };
-                    p->melodic_program_overrides[38] = [] { return std::make_shared<instruments::SynthBass>(); };
-                    p->melodic_program_overrides[39] = [] { return std::make_shared<instruments::SynthBass>(); };
-                    p->melodic_program_overrides[80] = [] { return std::make_shared<instruments::SupersawLead>(); };
-                    p->melodic_program_overrides[81] = [] { return std::make_shared<instruments::SupersawLead>(); };
+                    p->percussion_kit = wauvio::music::new_drum_kit<instruments::Kit909>;
+                    p->melodic_program_overrides[33] = wauvio::music::new_instrument<instruments::SynthBass>;
+                    p->melodic_program_overrides[38] = wauvio::music::new_instrument<instruments::SynthBass>;
+                    p->melodic_program_overrides[39] = wauvio::music::new_instrument<instruments::SynthBass>;
+                    p->melodic_program_overrides[80] = wauvio::music::new_instrument<instruments::SupersawLead>;
+                    p->melodic_program_overrides[81] = wauvio::music::new_instrument<instruments::SupersawLead>;
                     return p;
                 }
 
                 inline MidiGenrePresetPtr future_bass() {
                     auto p = std::make_shared<MidiGenrePreset>(wauvio::music::genre::presets::future_bass());
-                    p->percussion_kit = [] { return std::make_shared<instruments::TrapKit>(); };
-                    p->melodic_program_overrides[38] = [] { return std::make_shared<instruments::SubBass>(); };
-                    p->melodic_program_overrides[39] = [] { return std::make_shared<instruments::SubBass>(); };
-                    p->melodic_program_overrides[80] = [] { return std::make_shared<instruments::SupersawLead>(); };
-                    p->melodic_program_overrides[81] = [] { return std::make_shared<instruments::SupersawLead>(); };
-                    p->melodic_program_overrides[89] = [] { return std::make_shared<instruments::SupersawLead>(); };
+                    p->percussion_kit = wauvio::music::new_drum_kit<instruments::TrapKit>;
+                    p->melodic_program_overrides[38] = wauvio::music::new_instrument<instruments::SubBass>;
+                    p->melodic_program_overrides[39] = wauvio::music::new_instrument<instruments::SubBass>;
+                    p->melodic_program_overrides[80] = wauvio::music::new_instrument<instruments::SupersawLead>;
+                    p->melodic_program_overrides[81] = wauvio::music::new_instrument<instruments::SupersawLead>;
+                    p->melodic_program_overrides[89] = wauvio::music::new_instrument<instruments::SupersawLead>;
                     return p;
                 }
 
                 inline MidiGenrePresetPtr big_room() {
                     auto p = std::make_shared<MidiGenrePreset>(wauvio::music::genre::presets::big_room());
-                    p->percussion_kit = [] { return std::make_shared<instruments::Kit909>(); };
-                    p->melodic_program_overrides[38] = [] { return std::make_shared<instruments::SynthBass>(); };
-                    p->melodic_program_overrides[39] = [] { return std::make_shared<instruments::SynthBass>(); };
-                    p->melodic_program_overrides[80] = [] { return std::make_shared<instruments::SupersawLead>(); };
-                    p->melodic_program_overrides[81] = [] { return std::make_shared<instruments::SupersawLead>(); };
+                    p->percussion_kit = wauvio::music::new_drum_kit<instruments::Kit909>;
+                    p->melodic_program_overrides[38] = wauvio::music::new_instrument<instruments::SynthBass>;
+                    p->melodic_program_overrides[39] = wauvio::music::new_instrument<instruments::SynthBass>;
+                    p->melodic_program_overrides[80] = wauvio::music::new_instrument<instruments::SupersawLead>;
+                    p->melodic_program_overrides[81] = wauvio::music::new_instrument<instruments::SupersawLead>;
                     return p;
                 }
 
                 inline MidiGenrePresetPtr psytrance() {
                     auto p = std::make_shared<MidiGenrePreset>(wauvio::music::genre::presets::psytrance());
-                    p->percussion_kit = [] { return std::make_shared<instruments::Kit909>(); };
-                    p->melodic_program_overrides[38] = [] { return std::make_shared<instruments::SynthBass>(); };
-                    p->melodic_program_overrides[39] = [] { return std::make_shared<instruments::SynthBass>(); };
-                    p->melodic_program_overrides[80] = [] { return std::make_shared<instruments::SawLead>(); };
+                    p->percussion_kit = wauvio::music::new_drum_kit<instruments::Kit909>;
+                    p->melodic_program_overrides[38] = wauvio::music::new_instrument<instruments::SynthBass>;
+                    p->melodic_program_overrides[39] = wauvio::music::new_instrument<instruments::SynthBass>;
+                    p->melodic_program_overrides[80] = wauvio::music::new_instrument<instruments::SawLead>;
                     return p;
                 }
 
                 inline MidiGenrePresetPtr happy_hardcore() {
                     auto p = std::make_shared<MidiGenrePreset>(wauvio::music::genre::presets::happy_hardcore());
-                    p->percussion_kit = [] { return std::make_shared<instruments::Kit909>(); };
-                    p->melodic_program_overrides[38] = [] { return std::make_shared<instruments::SynthBass>(); };
-                    p->melodic_program_overrides[39] = [] { return std::make_shared<instruments::SynthBass>(); };
-                    p->melodic_program_overrides[80] = [] { return std::make_shared<instruments::SupersawLead>(); };
-                    p->melodic_program_overrides[81] = [] { return std::make_shared<instruments::SupersawLead>(); };
+                    p->percussion_kit = wauvio::music::new_drum_kit<instruments::Kit909>;
+                    p->melodic_program_overrides[38] = wauvio::music::new_instrument<instruments::SynthBass>;
+                    p->melodic_program_overrides[39] = wauvio::music::new_instrument<instruments::SynthBass>;
+                    p->melodic_program_overrides[80] = wauvio::music::new_instrument<instruments::SupersawLead>;
+                    p->melodic_program_overrides[81] = wauvio::music::new_instrument<instruments::SupersawLead>;
                     return p;
                 }
 
                 inline MidiGenrePresetPtr industrial() {
                     auto p = std::make_shared<MidiGenrePreset>(wauvio::music::genre::presets::industrial());
-                    p->percussion_kit = [] { return std::make_shared<instruments::IndustrialKit>(); };
-                    p->melodic_program_overrides[38] = [] { return std::make_shared<instruments::SynthBass>(); };
-                    p->melodic_program_overrides[39] = [] { return std::make_shared<instruments::SynthBass>(); };
-                    p->melodic_program_overrides[80] = [] { return std::make_shared<instruments::SawLead>(); };
+                    p->percussion_kit = wauvio::music::new_drum_kit<instruments::IndustrialKit>;
+                    p->melodic_program_overrides[38] = wauvio::music::new_instrument<instruments::SynthBass>;
+                    p->melodic_program_overrides[39] = wauvio::music::new_instrument<instruments::SynthBass>;
+                    p->melodic_program_overrides[80] = wauvio::music::new_instrument<instruments::SawLead>;
                     return p;
                 }
 
                 inline MidiGenrePresetPtr downtempo() {
                     auto p = std::make_shared<MidiGenrePreset>(wauvio::music::genre::presets::downtempo());
-                    p->percussion_kit = [] { return std::make_shared<instruments::LoFiKit>(); };
-                    p->melodic_program_overrides[4] = [] { return std::make_shared<instruments::RhodesMarkI>(); };
-                    p->melodic_program_overrides[38] = [] { return std::make_shared<instruments::SubBass>(); };
-                    p->melodic_program_overrides[89] = [] { return std::make_shared<instruments::WarmPad>(); };
+                    p->percussion_kit = wauvio::music::new_drum_kit<instruments::LoFiKit>;
+                    p->melodic_program_overrides[4] = wauvio::music::new_instrument<instruments::RhodesMarkI>;
+                    p->melodic_program_overrides[38] = wauvio::music::new_instrument<instruments::SubBass>;
+                    p->melodic_program_overrides[89] = wauvio::music::new_instrument<instruments::WarmPad>;
                     return p;
                 }
 
                 inline MidiGenrePresetPtr idm() {
                     auto p = std::make_shared<MidiGenrePreset>(wauvio::music::genre::presets::idm());
-                    p->percussion_kit = [] { return std::make_shared<instruments::ElectronicKit>(); };
-                    p->melodic_program_overrides[38] = [] { return std::make_shared<instruments::SynthBass>(); };
-                    p->melodic_program_overrides[80] = [] { return std::make_shared<instruments::SquareLead>(); };
+                    p->percussion_kit = wauvio::music::new_drum_kit<instruments::ElectronicKit>;
+                    p->melodic_program_overrides[38] = wauvio::music::new_instrument<instruments::SynthBass>;
+                    p->melodic_program_overrides[80] = wauvio::music::new_instrument<instruments::SquareLead>;
                     return p;
                 }
 
                 inline MidiGenrePresetPtr baroque() {
                     auto p = std::make_shared<MidiGenrePreset>(wauvio::music::genre::presets::baroque());
-                    p->percussion_kit = [] { return std::make_shared<instruments::OrchestralPercussionKit>(); };
-                    p->melodic_program_overrides[0] = [] { return std::make_shared<instruments::Harpsichord>(); };
-                    p->melodic_program_overrides[1] = [] { return std::make_shared<instruments::Harpsichord>(); };
-                    p->melodic_program_overrides[6] = [] { return std::make_shared<instruments::Harpsichord>(); };
-                    p->melodic_program_overrides[7] = [] { return std::make_shared<instruments::Clavichord>(); };
-                    p->melodic_program_overrides[19] = [] { return std::make_shared<instruments::ChurchOrgan>(); };
+                    p->percussion_kit = wauvio::music::new_drum_kit<instruments::OrchestralPercussionKit>;
+                    p->melodic_program_overrides[0] = wauvio::music::new_instrument<instruments::Harpsichord>;
+                    p->melodic_program_overrides[1] = wauvio::music::new_instrument<instruments::Harpsichord>;
+                    p->melodic_program_overrides[6] = wauvio::music::new_instrument<instruments::Harpsichord>;
+                    p->melodic_program_overrides[7] = wauvio::music::new_instrument<instruments::Clavichord>;
+                    p->melodic_program_overrides[19] = wauvio::music::new_instrument<instruments::ChurchOrgan>;
                     return p;
                 }
 
                 inline MidiGenrePresetPtr romantic() {
                     auto p = std::make_shared<MidiGenrePreset>(wauvio::music::genre::presets::romantic());
-                    p->percussion_kit = [] { return std::make_shared<instruments::OrchestralPercussionKit>(); };
+                    p->percussion_kit = wauvio::music::new_drum_kit<instruments::OrchestralPercussionKit>;
                     return p;
                 }
 
                 inline MidiGenrePresetPtr film_score() {
                     auto p = std::make_shared<MidiGenrePreset>(wauvio::music::genre::presets::film_score());
-                    p->percussion_kit = [] { return std::make_shared<instruments::OrchestralPercussionKit>(); };
-                    p->melodic_program_overrides[48] = [] { return std::make_shared<instruments::FullStringSection>(); };
-                    p->melodic_program_overrides[49] = [] { return std::make_shared<instruments::FullStringSection>(); };
-                    p->melodic_program_overrides[61] = [] { return std::make_shared<instruments::BrassSection>(); };
+                    p->percussion_kit = wauvio::music::new_drum_kit<instruments::OrchestralPercussionKit>;
+                    p->melodic_program_overrides[48] = wauvio::music::new_instrument<instruments::FullStringSection>;
+                    p->melodic_program_overrides[49] = wauvio::music::new_instrument<instruments::FullStringSection>;
+                    p->melodic_program_overrides[61] = wauvio::music::new_instrument<instruments::BrassSection>;
                     return p;
                 }
 
                 inline MidiGenrePresetPtr epic_orchestral() {
                     auto p = std::make_shared<MidiGenrePreset>(wauvio::music::genre::presets::epic_orchestral());
-                    p->percussion_kit = [] { return std::make_shared<instruments::OrchestralPercussionKit>(); };
-                    p->melodic_program_overrides[48] = [] { return std::make_shared<instruments::FullStringSection>(); };
-                    p->melodic_program_overrides[60] = [] { return std::make_shared<instruments::FrenchHornEnsemble>(); };
-                    p->melodic_program_overrides[61] = [] { return std::make_shared<instruments::BrassSection>(); };
+                    p->percussion_kit = wauvio::music::new_drum_kit<instruments::OrchestralPercussionKit>;
+                    p->melodic_program_overrides[48] = wauvio::music::new_instrument<instruments::FullStringSection>;
+                    p->melodic_program_overrides[60] = wauvio::music::new_instrument<instruments::FrenchHornEnsemble>;
+                    p->melodic_program_overrides[61] = wauvio::music::new_instrument<instruments::BrassSection>;
                     return p;
                 }
 
                 inline MidiGenrePresetPtr medieval() {
                     auto p = std::make_shared<MidiGenrePreset>(wauvio::music::genre::presets::medieval());
-                    p->percussion_kit = [] { return std::make_shared<instruments::FolkKit>(); };
-                    p->melodic_program_overrides[24] = [] { return std::make_shared<instruments::Lute>(); };
-                    p->melodic_program_overrides[25] = [] { return std::make_shared<instruments::Lute>(); };
-                    p->melodic_program_overrides[73] = [] { return std::make_shared<instruments::SopranoRecorder>(); };
-                    p->melodic_program_overrides[74] = [] { return std::make_shared<instruments::SopranoRecorder>(); };
-                    p->melodic_program_overrides[109] = [] { return std::make_shared<instruments::Crumhorn>(); };
-                    p->melodic_program_overrides[110] = [] { return std::make_shared<instruments::HurdyGurdy>(); };
+                    p->percussion_kit = wauvio::music::new_drum_kit<instruments::FolkKit>;
+                    p->melodic_program_overrides[24] = wauvio::music::new_instrument<instruments::Lute>;
+                    p->melodic_program_overrides[25] = wauvio::music::new_instrument<instruments::Lute>;
+                    p->melodic_program_overrides[73] = wauvio::music::new_instrument<instruments::SopranoRecorder>;
+                    p->melodic_program_overrides[74] = wauvio::music::new_instrument<instruments::SopranoRecorder>;
+                    p->melodic_program_overrides[109] = wauvio::music::new_instrument<instruments::Crumhorn>;
+                    p->melodic_program_overrides[110] = wauvio::music::new_instrument<instruments::HurdyGurdy>;
                     return p;
                 }
 
                 inline MidiGenrePresetPtr march() {
                     auto p = std::make_shared<MidiGenrePreset>(wauvio::music::genre::presets::march());
-                    p->percussion_kit = [] { return std::make_shared<instruments::MarchingKit>(); };
-                    p->melodic_program_overrides[56] = [] { return std::make_shared<instruments::Trumpet>(); };
-                    p->melodic_program_overrides[57] = [] { return std::make_shared<instruments::Trombone>(); };
-                    p->melodic_program_overrides[58] = [] { return std::make_shared<instruments::Tuba>(); };
-                    p->melodic_program_overrides[60] = [] { return std::make_shared<instruments::FrenchHorn>(); };
-                    p->melodic_program_overrides[72] = [] { return std::make_shared<instruments::Piccolo>(); };
+                    p->percussion_kit = wauvio::music::new_drum_kit<instruments::MarchingKit>;
+                    p->melodic_program_overrides[56] = wauvio::music::new_instrument<instruments::Trumpet>;
+                    p->melodic_program_overrides[57] = wauvio::music::new_instrument<instruments::Trombone>;
+                    p->melodic_program_overrides[58] = wauvio::music::new_instrument<instruments::Tuba>;
+                    p->melodic_program_overrides[60] = wauvio::music::new_instrument<instruments::FrenchHorn>;
+                    p->melodic_program_overrides[72] = wauvio::music::new_instrument<instruments::Piccolo>;
                     return p;
                 }
 
                 inline MidiGenrePresetPtr waltz() {
                     auto p = std::make_shared<MidiGenrePreset>(wauvio::music::genre::presets::waltz());
-                    p->percussion_kit = [] { return std::make_shared<instruments::OrchestralPercussionKit>(); };
+                    p->percussion_kit = wauvio::music::new_drum_kit<instruments::OrchestralPercussionKit>;
                     return p;
                 }
 
                 inline MidiGenrePresetPtr lullaby() {
                     auto p = std::make_shared<MidiGenrePreset>(wauvio::music::genre::presets::lullaby());
-                    p->percussion_kit = [] { return std::make_shared<instruments::OrchestralPercussionKit>(); };
-                    p->melodic_program_overrides[0] = [] { return std::make_shared<instruments::MusicBox>(); };
-                    p->melodic_program_overrides[8] = [] { return std::make_shared<instruments::MusicBox>(); };
-                    p->melodic_program_overrides[10] = [] { return std::make_shared<instruments::MusicBox>(); };
+                    p->percussion_kit = wauvio::music::new_drum_kit<instruments::OrchestralPercussionKit>;
+                    p->melodic_program_overrides[0] = wauvio::music::new_instrument<instruments::MusicBox>;
+                    p->melodic_program_overrides[8] = wauvio::music::new_instrument<instruments::MusicBox>;
+                    p->melodic_program_overrides[10] = wauvio::music::new_instrument<instruments::MusicBox>;
                     return p;
                 }
 
                 inline MidiGenrePresetPtr salsa() {
                     auto p = std::make_shared<MidiGenrePreset>(wauvio::music::genre::presets::salsa());
-                    p->percussion_kit = [] { return std::make_shared<instruments::LatinKit>(); };
-                    p->melodic_program_overrides[32] = [] { return std::make_shared<instruments::UprightBassPluck>(); };
-                    p->melodic_program_overrides[33] = [] { return std::make_shared<instruments::UprightBassPluck>(); };
-                    p->melodic_program_overrides[56] = [] { return std::make_shared<instruments::Trumpet>(); };
-                    p->melodic_program_overrides[57] = [] { return std::make_shared<instruments::Trombone>(); };
+                    p->percussion_kit = wauvio::music::new_drum_kit<instruments::LatinKit>;
+                    p->melodic_program_overrides[32] = wauvio::music::new_instrument<instruments::UprightBassPluck>;
+                    p->melodic_program_overrides[33] = wauvio::music::new_instrument<instruments::UprightBassPluck>;
+                    p->melodic_program_overrides[56] = wauvio::music::new_instrument<instruments::Trumpet>;
+                    p->melodic_program_overrides[57] = wauvio::music::new_instrument<instruments::Trombone>;
                     return p;
                 }
 
                 inline MidiGenrePresetPtr samba() {
                     auto p = std::make_shared<MidiGenrePreset>(wauvio::music::genre::presets::samba());
-                    p->percussion_kit = [] { return std::make_shared<instruments::SambaKit>(); };
-                    p->melodic_program_overrides[24] = [] { return std::make_shared<instruments::NylonGuitar>(); };
-                    p->melodic_program_overrides[25] = [] { return std::make_shared<instruments::NylonGuitar>(); };
-                    p->melodic_program_overrides[26] = [] { return std::make_shared<instruments::NylonGuitar>(); };
+                    p->percussion_kit = wauvio::music::new_drum_kit<instruments::SambaKit>;
+                    p->melodic_program_overrides[24] = wauvio::music::new_instrument<instruments::NylonGuitar>;
+                    p->melodic_program_overrides[25] = wauvio::music::new_instrument<instruments::NylonGuitar>;
+                    p->melodic_program_overrides[26] = wauvio::music::new_instrument<instruments::NylonGuitar>;
                     return p;
                 }
 
                 inline MidiGenrePresetPtr tango() {
                     auto p = std::make_shared<MidiGenrePreset>(wauvio::music::genre::presets::tango());
-                    p->percussion_kit = [] { return std::make_shared<instruments::OrchestralPercussionKit>(); };
-                    p->melodic_program_overrides[21] = [] { return std::make_shared<instruments::Bandoneon>(); };
-                    p->melodic_program_overrides[23] = [] { return std::make_shared<instruments::Bandoneon>(); };
-                    p->melodic_program_overrides[24] = [] { return std::make_shared<instruments::ClassicalGuitar>(); };
-                    p->melodic_program_overrides[40] = [] { return std::make_shared<instruments::SoloViolin>(); };
+                    p->percussion_kit = wauvio::music::new_drum_kit<instruments::OrchestralPercussionKit>;
+                    p->melodic_program_overrides[21] = wauvio::music::new_instrument<instruments::Bandoneon>;
+                    p->melodic_program_overrides[23] = wauvio::music::new_instrument<instruments::Bandoneon>;
+                    p->melodic_program_overrides[24] = wauvio::music::new_instrument<instruments::ClassicalGuitar>;
+                    p->melodic_program_overrides[40] = wauvio::music::new_instrument<instruments::SoloViolin>;
                     return p;
                 }
 
                 inline MidiGenrePresetPtr flamenco() {
                     auto p = std::make_shared<MidiGenrePreset>(wauvio::music::genre::presets::flamenco());
-                    p->percussion_kit = [] { return std::make_shared<instruments::LatinKit>(); };
-                    p->melodic_program_overrides[24] = [] { return std::make_shared<instruments::ClassicalGuitar>(); };
-                    p->melodic_program_overrides[25] = [] { return std::make_shared<instruments::ClassicalGuitar>(); };
-                    p->melodic_program_overrides[26] = [] { return std::make_shared<instruments::ClassicalGuitar>(); };
+                    p->percussion_kit = wauvio::music::new_drum_kit<instruments::LatinKit>;
+                    p->melodic_program_overrides[24] = wauvio::music::new_instrument<instruments::ClassicalGuitar>;
+                    p->melodic_program_overrides[25] = wauvio::music::new_instrument<instruments::ClassicalGuitar>;
+                    p->melodic_program_overrides[26] = wauvio::music::new_instrument<instruments::ClassicalGuitar>;
                     return p;
                 }
 
                 inline MidiGenrePresetPtr cumbia() {
                     auto p = std::make_shared<MidiGenrePreset>(wauvio::music::genre::presets::cumbia());
-                    p->percussion_kit = [] { return std::make_shared<instruments::LatinKit>(); };
-                    p->melodic_program_overrides[32] = [] { return std::make_shared<instruments::UprightBassPluck>(); };
-                    p->melodic_program_overrides[33] = [] { return std::make_shared<instruments::UprightBassPluck>(); };
+                    p->percussion_kit = wauvio::music::new_drum_kit<instruments::LatinKit>;
+                    p->melodic_program_overrides[32] = wauvio::music::new_instrument<instruments::UprightBassPluck>;
+                    p->melodic_program_overrides[33] = wauvio::music::new_instrument<instruments::UprightBassPluck>;
                     return p;
                 }
 
                 inline MidiGenrePresetPtr bachata() {
                     auto p = std::make_shared<MidiGenrePreset>(wauvio::music::genre::presets::bachata());
-                    p->percussion_kit = [] { return std::make_shared<instruments::LatinKit>(); };
-                    p->melodic_program_overrides[24] = [] { return std::make_shared<instruments::SteelStringGuitar>(); };
-                    p->melodic_program_overrides[25] = [] { return std::make_shared<instruments::SteelStringGuitar>(); };
-                    p->melodic_program_overrides[26] = [] { return std::make_shared<instruments::CleanElectricGuitar>(); };
-                    p->melodic_program_overrides[27] = [] { return std::make_shared<instruments::CleanElectricGuitar>(); };
+                    p->percussion_kit = wauvio::music::new_drum_kit<instruments::LatinKit>;
+                    p->melodic_program_overrides[24] = wauvio::music::new_instrument<instruments::SteelStringGuitar>;
+                    p->melodic_program_overrides[25] = wauvio::music::new_instrument<instruments::SteelStringGuitar>;
+                    p->melodic_program_overrides[26] = wauvio::music::new_instrument<instruments::CleanElectricGuitar>;
+                    p->melodic_program_overrides[27] = wauvio::music::new_instrument<instruments::CleanElectricGuitar>;
                     return p;
                 }
 
                 inline MidiGenrePresetPtr dancehall() {
                     auto p = std::make_shared<MidiGenrePreset>(wauvio::music::genre::presets::dancehall());
-                    p->percussion_kit = [] { return std::make_shared<instruments::Kit808>(); };
-                    p->melodic_program_overrides[33] = [] { return std::make_shared<instruments::SubBass>(); };
-                    p->melodic_program_overrides[38] = [] { return std::make_shared<instruments::SubBass>(); };
-                    p->melodic_program_overrides[39] = [] { return std::make_shared<instruments::SubBass>(); };
+                    p->percussion_kit = wauvio::music::new_drum_kit<instruments::Kit808>;
+                    p->melodic_program_overrides[33] = wauvio::music::new_instrument<instruments::SubBass>;
+                    p->melodic_program_overrides[38] = wauvio::music::new_instrument<instruments::SubBass>;
+                    p->melodic_program_overrides[39] = wauvio::music::new_instrument<instruments::SubBass>;
                     return p;
                 }
 
                 inline MidiGenrePresetPtr reggaeton() {
                     auto p = std::make_shared<MidiGenrePreset>(wauvio::music::genre::presets::reggaeton());
-                    p->percussion_kit = [] { return std::make_shared<instruments::TrapKit>(); };
-                    p->melodic_program_overrides[33] = [] { return std::make_shared<instruments::SubBass>(); };
-                    p->melodic_program_overrides[38] = [] { return std::make_shared<instruments::SubBass>(); };
-                    p->melodic_program_overrides[39] = [] { return std::make_shared<instruments::SubBass>(); };
+                    p->percussion_kit = wauvio::music::new_drum_kit<instruments::TrapKit>;
+                    p->melodic_program_overrides[33] = wauvio::music::new_instrument<instruments::SubBass>;
+                    p->melodic_program_overrides[38] = wauvio::music::new_instrument<instruments::SubBass>;
+                    p->melodic_program_overrides[39] = wauvio::music::new_instrument<instruments::SubBass>;
                     return p;
                 }
 
                 inline MidiGenrePresetPtr bollywood() {
                     auto p = std::make_shared<MidiGenrePreset>(wauvio::music::genre::presets::bollywood());
-                    p->percussion_kit = [] { return std::make_shared<instruments::IndianKit>(); };
-                    p->melodic_program_overrides[48] = [] { return std::make_shared<instruments::FullStringSection>(); };
-                    p->melodic_program_overrides[104] = [] { return std::make_shared<instruments::Sitar>(); };
-                    p->melodic_program_overrides[110] = [] { return std::make_shared<instruments::Sarangi>(); };
-                    p->melodic_program_overrides[111] = [] { return std::make_shared<instruments::Shehnai>(); };
+                    p->percussion_kit = wauvio::music::new_drum_kit<instruments::IndianKit>;
+                    p->melodic_program_overrides[48] = wauvio::music::new_instrument<instruments::FullStringSection>;
+                    p->melodic_program_overrides[104] = wauvio::music::new_instrument<instruments::Sitar>;
+                    p->melodic_program_overrides[110] = wauvio::music::new_instrument<instruments::Sarangi>;
+                    p->melodic_program_overrides[111] = wauvio::music::new_instrument<instruments::Shehnai>;
                     return p;
                 }
 
                 inline MidiGenrePresetPtr afrobeat() {
                     auto p = std::make_shared<MidiGenrePreset>(wauvio::music::genre::presets::afrobeat());
-                    p->percussion_kit = [] { return std::make_shared<instruments::AfroKit>(); };
-                    p->melodic_program_overrides[27] = [] { return std::make_shared<instruments::CleanElectricGuitar>(); };
-                    p->melodic_program_overrides[56] = [] { return std::make_shared<instruments::Trumpet>(); };
-                    p->melodic_program_overrides[65] = [] { return std::make_shared<instruments::AltoSaxophone>(); };
-                    p->melodic_program_overrides[66] = [] { return std::make_shared<instruments::TenorSaxophone>(); };
+                    p->percussion_kit = wauvio::music::new_drum_kit<instruments::AfroKit>;
+                    p->melodic_program_overrides[27] = wauvio::music::new_instrument<instruments::CleanElectricGuitar>;
+                    p->melodic_program_overrides[56] = wauvio::music::new_instrument<instruments::Trumpet>;
+                    p->melodic_program_overrides[65] = wauvio::music::new_instrument<instruments::AltoSaxophone>;
+                    p->melodic_program_overrides[66] = wauvio::music::new_instrument<instruments::TenorSaxophone>;
                     return p;
                 }
 
                 inline MidiGenrePresetPtr j_pop() {
                     auto p = std::make_shared<MidiGenrePreset>(wauvio::music::genre::presets::j_pop());
-                    p->percussion_kit = [] { return std::make_shared<instruments::StudioKit>(); };
-                    p->melodic_program_overrides[26] = [] { return std::make_shared<instruments::CleanElectricGuitar>(); };
-                    p->melodic_program_overrides[27] = [] { return std::make_shared<instruments::CleanElectricGuitar>(); };
-                    p->melodic_program_overrides[29] = [] { return std::make_shared<instruments::OverdrivenElectricGuitar>(); };
+                    p->percussion_kit = wauvio::music::new_drum_kit<instruments::StudioKit>;
+                    p->melodic_program_overrides[26] = wauvio::music::new_instrument<instruments::CleanElectricGuitar>;
+                    p->melodic_program_overrides[27] = wauvio::music::new_instrument<instruments::CleanElectricGuitar>;
+                    p->melodic_program_overrides[29] = wauvio::music::new_instrument<instruments::OverdrivenElectricGuitar>;
                     return p;
                 }
 
                 inline MidiGenrePresetPtr city_pop() {
                     auto p = std::make_shared<MidiGenrePreset>(wauvio::music::genre::presets::city_pop());
-                    p->percussion_kit = [] { return std::make_shared<instruments::StudioKit>(); };
-                    p->melodic_program_overrides[4] = [] { return std::make_shared<instruments::RhodesMarkII>(); };
-                    p->melodic_program_overrides[5] = [] { return std::make_shared<instruments::RhodesMarkII>(); };
-                    p->melodic_program_overrides[36] = [] { return std::make_shared<instruments::SlapBass>(); };
-                    p->melodic_program_overrides[37] = [] { return std::make_shared<instruments::SlapBass>(); };
-                    p->melodic_program_overrides[48] = [] { return std::make_shared<instruments::StringEnsemble>(); };
-                    p->melodic_program_overrides[61] = [] { return std::make_shared<instruments::BrassSection>(); };
+                    p->percussion_kit = wauvio::music::new_drum_kit<instruments::StudioKit>;
+                    p->melodic_program_overrides[4] = wauvio::music::new_instrument<instruments::RhodesMarkII>;
+                    p->melodic_program_overrides[5] = wauvio::music::new_instrument<instruments::RhodesMarkII>;
+                    p->melodic_program_overrides[36] = wauvio::music::new_instrument<instruments::SlapBass>;
+                    p->melodic_program_overrides[37] = wauvio::music::new_instrument<instruments::SlapBass>;
+                    p->melodic_program_overrides[48] = wauvio::music::new_instrument<instruments::StringEnsemble>;
+                    p->melodic_program_overrides[61] = wauvio::music::new_instrument<instruments::BrassSection>;
                     return p;
                 }
 
                 inline MidiGenrePresetPtr anime_rock() {
                     auto p = std::make_shared<MidiGenrePreset>(wauvio::music::genre::presets::anime_rock());
-                    p->percussion_kit = [] { return std::make_shared<instruments::RockKit>(); };
-                    p->melodic_program_overrides[26] = [] { return std::make_shared<instruments::OverdrivenElectricGuitar>(); };
-                    p->melodic_program_overrides[27] = [] { return std::make_shared<instruments::OverdrivenElectricGuitar>(); };
-                    p->melodic_program_overrides[29] = [] { return std::make_shared<instruments::OverdrivenElectricGuitar>(); };
-                    p->melodic_program_overrides[81] = [] { return std::make_shared<instruments::SawLead>(); };
+                    p->percussion_kit = wauvio::music::new_drum_kit<instruments::RockKit>;
+                    p->melodic_program_overrides[26] = wauvio::music::new_instrument<instruments::OverdrivenElectricGuitar>;
+                    p->melodic_program_overrides[27] = wauvio::music::new_instrument<instruments::OverdrivenElectricGuitar>;
+                    p->melodic_program_overrides[29] = wauvio::music::new_instrument<instruments::OverdrivenElectricGuitar>;
+                    p->melodic_program_overrides[81] = wauvio::music::new_instrument<instruments::SawLead>;
                     return p;
                 }
 
                 inline MidiGenrePresetPtr vocaloid() {
                     auto p = std::make_shared<MidiGenrePreset>(wauvio::music::genre::presets::vocaloid());
-                    p->percussion_kit = [] { return std::make_shared<instruments::ElectronicKit>(); };
-                    p->melodic_program_overrides[26] = [] { return std::make_shared<instruments::OverdrivenElectricGuitar>(); };
-                    p->melodic_program_overrides[38] = [] { return std::make_shared<instruments::SynthBass>(); };
-                    p->melodic_program_overrides[80] = [] { return std::make_shared<instruments::SupersawLead>(); };
-                    p->melodic_program_overrides[81] = [] { return std::make_shared<instruments::SupersawLead>(); };
+                    p->percussion_kit = wauvio::music::new_drum_kit<instruments::ElectronicKit>;
+                    p->melodic_program_overrides[26] = wauvio::music::new_instrument<instruments::OverdrivenElectricGuitar>;
+                    p->melodic_program_overrides[38] = wauvio::music::new_instrument<instruments::SynthBass>;
+                    p->melodic_program_overrides[80] = wauvio::music::new_instrument<instruments::SupersawLead>;
+                    p->melodic_program_overrides[81] = wauvio::music::new_instrument<instruments::SupersawLead>;
                     return p;
                 }
 
                 inline MidiGenrePresetPtr sixteen_bit() {
                     auto p = std::make_shared<MidiGenrePreset>(wauvio::music::genre::presets::sixteen_bit());
-                    p->percussion_kit = [] { return std::make_shared<instruments::LoFiKit>(); };
-                    p->melodic_program_overrides[38] = [] { return std::make_shared<instruments::SynthBass>(); };
-                    p->melodic_program_overrides[80] = [] { return std::make_shared<instruments::SquareLead>(); };
-                    p->melodic_program_overrides[81] = [] { return std::make_shared<instruments::SawLead>(); };
-                    p->melodic_program_overrides[89] = [] { return std::make_shared<instruments::WarmPad>(); };
+                    p->percussion_kit = wauvio::music::new_drum_kit<instruments::LoFiKit>;
+                    p->melodic_program_overrides[38] = wauvio::music::new_instrument<instruments::SynthBass>;
+                    p->melodic_program_overrides[80] = wauvio::music::new_instrument<instruments::SquareLead>;
+                    p->melodic_program_overrides[81] = wauvio::music::new_instrument<instruments::SawLead>;
+                    p->melodic_program_overrides[89] = wauvio::music::new_instrument<instruments::WarmPad>;
                     return p;
                 }
 
                 inline MidiGenrePresetPtr ballad() {
                     auto p = std::make_shared<MidiGenrePreset>(wauvio::music::genre::presets::ballad());
-                    p->percussion_kit = [] { return std::make_shared<instruments::StudioKit>(); };
+                    p->percussion_kit = wauvio::music::new_drum_kit<instruments::StudioKit>;
                     return p;
                 }
 

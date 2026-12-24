@@ -275,7 +275,9 @@ namespace wauvio {
                 if (!samples.empty()) {
                     const double vel = dynamics_to_velocity(note.dynamics);
                     if (const SampleZone* z = samples.find_zone(note.midi_note, vel, note.articulation)) {
-                        return SamplePlayer::render(*z, note, sample_rate, InterpolationQuality::Cubic);
+                        StereoBuffer out = SamplePlayer::render(*z, note, sample_rate, InterpolationQuality::Cubic);
+                        SamplePlayer::apply_pan(out, note.pan);
+                        return out;
                     }
                 }
                 return make_stereo(note.duration, sample_rate);

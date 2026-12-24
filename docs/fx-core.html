@@ -10,7 +10,7 @@
 <h2>Effect (abstract base)</h2>
 <p>Header <code>fx/core/fx_effect.hpp</code>. Pure virtuals: <code>name()</code>, <code>reset()</code>, <code>process(float* L, float* R, size_t n)</code> (in place, streaming). Overridable: <code>tail_seconds()</code> (how long the output rings after silence), <code>latency_samples()</code> (lookahead delay), <code>on_prepare()</code>.</p>
 <ul>
-<li><code>bypass</code> — honoured by <code>Chain</code>, which then ignores the effect's latency and tail.</li>
+<li><code>bypass</code> — honoured by <code>Chain</code>, which then ignores the effect's latency and tail, and by the whole-buffer <code>process()</code>.</li>
 <li><code>prepare(sr)</code> — allocate for a sample rate and reset; mandatory before calling the raw-pointer <code>process()</code>. <code>ensure_prepared(sr)</code>, <code>sample_rate()</code>, <code>prepared()</code>.</li>
 <li><code>process(StereoBuffer&amp;, sr)</code> — whole buffer, in place, auto-prepares; no tail extension, latency <em>not</em> compensated. <code>process(Buffer&amp;, sr)</code> runs as dual-mono and returns the channel average.</li>
 </ul>
@@ -30,7 +30,7 @@
 class Effect
 public:
     virtual ~Effect() = default;
-    bool bypass = false;                          ///&lt; honoured by Chain (skips the effect and its latency/tail)
+    bool bypass = false;                          ///&lt; honoured by Chain (skips the effect and its latency/tail) and by the whole-buffer process()
     virtual std::string name() const = 0;
     virtual void reset() = 0;                     ///&lt; clear internal state (keeps parameters)
     virtual void process(float* L, float* R, size_t n) = 0;   ///&lt; in place, streaming
@@ -135,4 +135,4 @@ inline std::vector&lt;float&gt; resample_linear(const std::vector&lt;float&gt;&a
 </section>
 <div class="pager"><a href="fx"><small>Previous</small>FX suite overview</a><a class="r" href="fx-eq-dynamics"><small>Next</small>EQ and dynamics</a></div></div><aside class="toc" id="toc" aria-label="On this page"></aside></main>
 </div>
-<script src="nav.js?v=2.17.1"></script></body></html>
+<script src="nav.js?v=2.17.2"></script></body></html>

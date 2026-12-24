@@ -1,15 +1,26 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>What’s new (v2.17.1) · Wauvio Docs</title><meta name="description" content="Changes in Wauvio 2.17.1 (synth, MIDI playback and stem fixes), 2.17.0 (hum a tune and get a whole song, living backgrounds, more realistic drums and instruments), 2.16.2 (stronger audio watermark), 2.16.1 (more realistic emoji sounds), 2.16.0 (more realistic instruments, emoji sound effects in scores, Yune 3.10), 2.15.1 (sing a hummed tune with Yune), 2.15.0 (bug fixes and performance), 2.14.0–2.14.2 (audio analysis &amp; MIR, real-time streaming engine, sidechain/tempo-sync FX, WAV sampler/slicer, .wscore expressive upgrades, and .wscore &lt;-&gt; .mvp/.mid interoperability) and earlier updates.">
+<title>What’s new (v2.17.2) · Wauvio Docs</title><meta name="description" content="Changes in Wauvio 2.17.2 (SoundFont playback, note panning and faster compiling), 2.17.1 (synth, MIDI playback and stem fixes), 2.17.0 (hum a tune and get a whole song, living backgrounds, more realistic drums and instruments), 2.16.2 (stronger audio watermark), 2.16.1 (more realistic emoji sounds), 2.16.0 (more realistic instruments, emoji sound effects in scores, Yune 3.10), 2.15.1 (sing a hummed tune with Yune), 2.15.0 (bug fixes and performance), 2.14.0–2.14.2 (audio analysis &amp; MIR, real-time streaming engine, sidechain/tempo-sync FX, WAV sampler/slicer, .wscore expressive upgrades, and .wscore &lt;-&gt; .mvp/.mid interoperability) and earlier updates.">
 <script>try{var t=localStorage.getItem("wauvio-docs:theme");if(t)document.documentElement.setAttribute("data-theme",t)}catch(e){}</script>
 <link rel="stylesheet" href="style.css"></head><body>
 <div class="layout">
 <nav class="side" id="sidebar" aria-label="Documentation"><noscript><a href="./">Documentation index</a></noscript></nav>
-<main><div class="content"><div class="crumbs">Overview</div><h1>What’s new in Wauvio 2.17.1</h1>
+<main><div class="content"><div class="crumbs">Overview</div><h1>What’s new in Wauvio 2.17.2</h1>
 
+<p><strong>Wauvio 2.17.2</strong> lets SoundFont notes ring out, pans single notes on every instrument, and compiles programs that use instruments, MIDI or scores much faster. The built-in instruments and Yune sound exactly as in 2.17.1.</p>
+
+<h2 id="v2-17-2">New in 2.17.2</h2>
+<table><thead><tr><th>Area</th><th>Change</th><th>Docs</th></tr></thead><tbody>
+<tr><td><strong>Compile times</strong></td><td>With GCC 13, <code>ext.hpp</code> compiles in 2.4 s instead of 6.7 s, <code>midi.hpp</code> in 3.8 s instead of 8.7 s, and <code>score.hpp</code> in 8.3 s instead of 13.2 s.</td><td></td></tr>
+<tr><td><strong>SoundFonts and samples</strong></td><td>Notes ring out after note-off instead of being cut off, and loops no longer click. SoundFont decays, releases, filter resonance and “loop until release” samples follow the SoundFont definition.</td><td><a href="sf2">SoundFont</a></td></tr>
+<tr><td><strong>Panning a note</strong></td><td><code>Note::pan</code>, and <code>pan=</code> after a note in <code>.wscore</code>, now work on every melodic instrument and on the sampler.</td><td><a href="score">Score DSL (.wscore)</a></td></tr>
+<tr><td><strong>MIDI</strong></td><td>Files with padding after the end of a track load. Swells inside a note follow the tempo of the genre you set.</td><td><a href="midi-track">MIDI</a></td></tr>
+<tr><td><strong>Effects and mixer</strong></td><td>A bypassed effect also leaves the sound alone when you call it directly on a buffer. <code>Mixer::render()</code> uses less memory.</td><td></td></tr>
+<tr><td><strong>Presets and projects</strong></td><td><code>.winst</code> and <code>.wmgp</code> presets find built-in instruments even when they are the first thing a program loads. <code>.mvp</code> projects can be up to 512 MiB instead of 16 MiB, so long songs with scenes can be exported.</td><td><a href="melovio">Melovio Studio</a></td></tr>
+</tbody></table>
+
+<h2 id="v2-17-1">Wauvio 2.17.1</h2>
 <p><strong>Wauvio 2.17.1</strong> fixes pads that stopped dead, synths that played sharp and stems that clipped, and plays MIDI files with the dynamics they were written with. The acoustic drums and Yune sound exactly as in 2.17.0.</p>
-
-<h2 id="v2-17-1">New in 2.17.1</h2>
 <table><thead><tr><th>Area</th><th>Change</th><th>Docs</th></tr></thead><tbody>
 <tr><td><strong>Synths</strong></td><td>Synths with a long release (pads, drones) ring out instead of being cut off at note-off. Supersaw Lead, Reese Bass, Synth Stab, Sweep Pad and Poly Synth no longer play sharp, and Supersaw Lead is 2.5 dB quieter. <code>osc::Supersaw</code> no longer aliases or spikes at the start.</td><td><a href="core-osc">Oscillators</a></td></tr>
 <tr><td><strong>Bells and machine hats</strong></td><td>Loud bells and mallets round off instead of clipping. Drum-machine hats, crash and ride no longer build up a whistle when repeated.</td><td></td></tr>
@@ -225,4 +236,4 @@
 
 <div class="pager"><a href="tools"><small>Previous</small>Tools</a><a class="r" href="guide-concepts"><small>Next</small>Concepts for beginners</a></div></div><aside class="toc" id="toc" aria-label="On this page"></aside></main>
 </div>
-<script src="nav.js?v=2.17.1"></script></body></html>
+<script src="nav.js?v=2.17.2"></script></body></html>

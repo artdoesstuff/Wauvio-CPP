@@ -3,6 +3,9 @@
 #include "../core/core.hpp"
 #include "../core/model_instruments.hpp"
 #include "../core/instrument_registry.hpp"
+#ifndef WAUVIO_NO_BUILTIN_INSTRUMENTS
+#  include "../core/builtin_registry.hpp"
+#endif
 #include "../samples/sampler.hpp"
 
 #include <algorithm>
@@ -217,7 +220,7 @@ namespace wauvio {
                         else if (key == "description" || key == "desc") out.description = unquote(val);
                         else if (key == "extends" || key == "base") {
                             out.extends_name = unquote(val);
-                            auto parent = wauvio::instruments::registry().create_instrument(out.extends_name);
+                            auto parent = wauvio::instruments::create_by_name(out.extends_name);
                             if (auto* mi = dynamic_cast<ModeledInstrument*>(parent.get())) {
                                 out.recipe        = mi->recipe;
                                 out.gain          = mi->gain;

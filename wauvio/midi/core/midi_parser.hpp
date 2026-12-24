@@ -155,6 +155,7 @@ namespace wauvio {
                         ev.meta_data = std::move(data);
 
                         track.events.push_back(std::move(ev));
+                        if (meta_type == 0x2F) break;   // end of track; some files pad the chunk after it
                         continue;
                     }
 

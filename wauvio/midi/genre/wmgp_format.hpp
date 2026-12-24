@@ -4,6 +4,9 @@
 #include "genre_midi_registry.hpp"
 #include "../../ext/genre/wgp_format.hpp"
 #include "../../ext/core/instrument_registry.hpp"
+#ifndef WAUVIO_NO_BUILTIN_INSTRUMENTS
+#  include "../../ext/core/builtin_registry.hpp"
+#endif
 
 #include <algorithm>
 #include <cctype>
@@ -189,13 +192,13 @@ namespace wauvio {
                     if (!spec.percussion_kit_name.empty()) {
                         const std::string kit_name = spec.percussion_kit_name;
                         mp->percussion_kit = [kit_name]() {
-                            return wauvio::instruments::registry().create_drum_kit(kit_name);
+                            return wauvio::instruments::create_kit_by_name(kit_name);
                         };
                     }
                     for (const auto& [prog, inst_name] : spec.program_overrides) {
                         const std::string iname = inst_name;
                         mp->melodic_program_overrides[prog] = [iname]() {
-                            return wauvio::instruments::registry().create_instrument(iname);
+                            return wauvio::instruments::create_by_name(iname);
                         };
                     }
                     return mp;

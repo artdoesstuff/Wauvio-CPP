@@ -14,7 +14,7 @@ namespace wauvio {
         using InstrumentPtr = std::shared_ptr<wauvio::music::Instrument>;
 
         template <typename T>
-        inline InstrumentPtr make_instrument() { return std::make_shared<T>(); }
+        inline InstrumentPtr make_instrument() { return wauvio::music::new_instrument<T>(); }
 
 #ifndef WAUVIO_NO_BUILTIN_INSTRUMENTS
         /// A crash played backwards: it swells through the note and ends with the hit at note-off.

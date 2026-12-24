@@ -49,6 +49,7 @@ inline InterpolationQuality&amp; default_interpolation_quality()</code></pre>
     LoopMode loop_mode = LoopMode::None;
     size_t loop_start = 0, loop_end = 0;
     size_t loop_crossfade_samples = 0;
+    bool   loop_until_release = false;   ///&lt; after note-off, leave the loop and play on to the end of the sample
     double coarse_tune_semitones = 0.0;
     double fine_tune_cents       = 0.0;
     double pan                   = 0.0;
@@ -56,7 +57,8 @@ inline InterpolationQuality&amp; default_interpolation_quality()</code></pre>
     double filter_cutoff_hz      = 20000.0;
     double filter_q              = 0.7;
     double scale_tuning          = 1.0;
-    wauvio::env::DAHDSR envelope { 0.0, 0.0, 0.0, 0.0, 1.0, 0.005 };
+    wauvio::env::DAHDSR envelope { 0.0, 0.0, 0.0, 0.0, 1.0, 0.005 };   ///&lt; the release starts at note-off and rings on after it
+    bool         decibel_envelope = false;   ///&lt; decay and release fall evenly in dB, 100 dB in their full time (as SoundFonts define them)
     int          round_robin_group = 0;
     int          exclusive_class   = 0;
     Articulation articulation      = Articulation::Sustain;
@@ -100,4 +102,4 @@ public:
 <div class="note"><strong>SamplerInstrument &amp; Loop Slicer (<code>wauvio/ext/samples/sampler.hpp</code>):</strong> Built on <code>SampledInstrument</code>, <code>SamplerInstrument</code> (alias <code>SampleInstrument</code>) adds single-call <code>from_wav()</code> / <code>from_buffer()</code>, <code>reverse()</code>, <code>set_loop()</code>, <code>set_envelope()</code>, <code>set_filter()</code>, equal-division slicing (<code>slice_equal()</code>), manual slicing (<code>slice_at_times()</code>), and automatic transient onset slicing via <code>wauvio::analyze::detect_onsets()</code> (<code>slice_by_onsets()</code>). Also configurable via <code>sample.*</code> keys in <code>.winst</code> presets.</div>
 <div class="pager"><a href="ext-modeling"><small>Previous</small>Modeled instruments</a><a class="r" href="ext-render"><small>Next</small>Rendering and WAV output</a></div></div><aside class="toc" id="toc" aria-label="On this page"></aside></main>
 </div>
-<script src="nav.js?v=2.17.1"></script></body></html>
+<script src="nav.js?v=2.17.2"></script></body></html>
