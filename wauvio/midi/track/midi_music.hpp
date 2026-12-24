@@ -192,6 +192,18 @@ namespace wauvio {
                             for (const auto& n : other.notes) if (is_hat(n.midi_note) && std::isfinite(n.t) && std::isfinite(n.dur) && n.dur > 0.0) hat_times.push_back(n.t);
                         }
                     std::sort(hat_times.begin(), hat_times.end());
+                    // A drum the kit does not have is played by its closest relative in the kit, or else by the General MIDI
+                    // sound. Map a note to nullptr to keep it silent.
+                    std::shared_ptr<wauvio::music::DrumKit> kit = p.drum_kit;
+                    if (p.is_percussion && kit)
+                        for (const auto& n : p.notes) {
+                            if (n.midi_note < 35 || n.midi_note > 81 || kit->has(n.midi_note)) continue;
+                            if (kit == p.drum_kit) kit = std::make_shared<wauvio::music::DrumKit>(*kit);
+                            static constexpr int relatives[][2] = { { 35, 36 }, { 38, 40 }, { 42, 44 }, { 49, 57 }, { 51, 59 } };
+                            int relative = -1;
+                            for (const auto& r : relatives) if (n.midi_note == r[0] || n.midi_note == r[1]) relative = r[0] + r[1] - n.midi_note;
+                            kit->map(n.midi_note, relative >= 0 && p.drum_kit->has(relative) ? p.drum_kit->get(relative) : midi::make_gm_percussion_instrument(n.midi_note));
+                        }
                     uint32_t take = 0;
                     for (const auto& n : p.notes) {
                         if (!std::isfinite(n.dur) || n.dur <= 0.0 || !std::isfinite(n.t) || n.t < 0.0) continue;
@@ -201,8 +213,8 @@ namespace wauvio {
 
                         StereoBuffer note_audio;
                         if (p.is_percussion) {
-                            if (!p.drum_kit) continue;
-                            wauvio::music::PlayedNote pn = p.drum_kit->play(n.midi_note, n.dyn,
+                            if (!kit) continue;
+                            wauvio::music::PlayedNote pn = kit->play(n.midi_note, n.dyn,
                                                                      std::min(0.5, std::max(0.08, n.dur)),
                                                                      sample_rate, take, n.strength);
                             note_audio = std::move(pn.audio);

@@ -163,6 +163,24 @@ namespace {
         CHECK(energy(midi::track::render_to_buffer(load_tracks({ both })).L, 0.35, 0.5) < free_ring - 10.0);
     }
 
+    void kits_fill_in_missing_drums() {
+        const auto with_kit = [](int note, std::shared_ptr<music::DrumKit> kit) {
+            Bytes t; after(t, 0, { 0x99, static_cast<uint8_t>(note), 100 }); after(t, 240, { 0x89, static_cast<uint8_t>(note), 0 });
+            auto music = load_tracks({ t });
+            music.set_drum_kit(0, kit);
+            return first_part(music).L;
+        };
+        const auto rock = std::make_shared<instruments::RockKit>();
+        CHECK(!rock->has(57) && !rock->has(56));
+        CHECK(peak(with_kit(57, rock)) > 0.01);
+        CHECK(near(energy(with_kit(44, rock), 0.0, 0.1), energy(with_kit(42, rock), 0.0, 0.1), 1.5));   // pedal hat: the kit's own closed hat
+        CHECK(peak(with_kit(56, rock)) > 0.01);                  // cowbell: General MIDI sound
+        CHECK(!rock->has(57) && !rock->has(56));                 // the kit itself stays as it was
+        auto quiet = std::make_shared<instruments::RockKit>();
+        quiet->map(56, nullptr);
+        CHECK(peak(with_kit(56, quiet)) == 0.0);                 // left out on purpose
+    }
+
     void stems_do_not_clip() {
         for (int notes : { 1, 8 }) {
             Bytes t, soft;
@@ -241,6 +259,7 @@ int main() {
     controllers_move_held_notes();
     reset_and_all_notes_off();
     a_closed_hat_stops_an_open_one();
+    kits_fill_in_missing_drums();
     stems_do_not_clip();
     other_paths_keep_velocities();
     a_ringing_end_fades();
