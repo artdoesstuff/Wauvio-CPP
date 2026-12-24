@@ -1,12 +1,12 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Modulation, delay and stereo · Wauvio Docs</title><meta name="description" content="Tremolo, auto-pan, stereo chorus, delay, imager, utility.">
+<title>Modulation, delay, stereo and vocoder · Wauvio Docs</title><meta name="description" content="Tremolo, auto-pan, stereo chorus, delay, imager, utility, vocoder.">
 <script>try{var t=localStorage.getItem("wauvio-docs:theme");if(t)document.documentElement.setAttribute("data-theme",t)}catch(e){}</script>
 <link rel="stylesheet" href="style.css"></head><body>
 <div class="layout">
 <nav class="side" id="sidebar" aria-label="Documentation"><noscript><a href="./">Documentation index</a></noscript></nav>
-<main><div class="content"><div class="crumbs">FX suite (wauvio/fx)</div><h1>Modulation, delay and stereo</h1>
-<div class="tryit"><strong>See it in action:</strong> <a href="guide-fx#fx_05_creative">Creative effects</a></div>
+<main><div class="content"><div class="crumbs">FX suite (wauvio/fx)</div><h1>Modulation, delay, stereo and vocoder</h1>
+<div class="tryit"><strong>See it in action:</strong> <a href="guide-fx#fx_05_creative">Creative effects</a> &middot; <a href="guide-fx#fx_06_vocoder">A vocoder</a></div>
 <h2>Modulation (<code>effects/modulation.hpp</code>)</h2>
 <ul>
 <li><code>FracDelay</code> — ring-buffer delay with Catmull-Rom fractional reads: <code>init(max_samples)</code>, <code>push</code>, <code>read(d)</code> (<code>d ≥ 1</code>), <code>at(back)</code>, <code>clear</code>, <code>capacity</code>.</li>
@@ -20,6 +20,14 @@
 <ul>
 <li><code>StereoImager</code> — <code>width</code> (0 mono, 1 unchanged, 2 double), <code>mid_gain_db</code>, <code>side_gain_db</code>, <code>mono_below_hz</code> (4th-order high-pass on the side signal), <code>balance</code>.</li>
 <li><code>Utility</code> — <code>gain_db</code>, <code>pan</code> (equal power), <code>mute</code>, <code>invert_left</code>, <code>invert_right</code>, <code>swap_channels</code>, <code>mono</code>, <code>remove_dc</code>.</li>
+</ul>
+<h2 id="vocoder">Vocoder (<code>effects/vocoder.hpp</code>)</h2>
+<p>Makes an instrument say what a voice sings: you hear the instrument’s notes and the voice’s words. Use <code>process(instrument, voice, sr)</code> on two <code>StereoBuffer</code>s, or <a href="fx-mixer"><code>Mixer::vocode()</code></a> in a mix. It needs two inputs, so it isn’t an <code>Effect</code> and can’t go into a <code>Chain</code>.</p><table><thead><tr><th>Field</th><th>Default</th><th>Meaning</th></tr></thead><tbody><tr><td><code>bands</code></td><td>40</td><td>8..64. More gives clearer vowels, fewer sounds more robotic</td></tr><tr><td><code>low_hz</code>, <code>high_hz</code></td><td>110, 11500</td><td>Centres of the lowest and highest band</td></tr><tr><td><code>follow_hz</code></td><td>45</td><td>How fast the instrument follows the voice. Lower is smoother, but words blur</td></tr><tr><td><code>even</code></td><td>1</td><td>0..1. Evens out the instrument’s own tone, so dark instruments can speak too. 0 keeps its tone</td></tr><tr><td><code>breath</code></td><td>1</td><td>Noise for s, sh, t and k, which instruments can’t play. 0 = off</td></tr><tr><td><code>gain_db</code></td><td>0</td><td>Level of the result. At 0 (and <code>even</code> 1) it is about as loud as the voice</td></tr><tr><td><code>mix</code></td><td>1</td><td>Below 1, the plain instrument is blended in</td></tr></tbody></table>
+<ul>
+<li><strong>Clearest words:</strong> let the voice sing on one low note (around A3) and leave the melody to the instrument. A high voice has too few harmonics to show the vowels.</li>
+<li>Let the instrument’s notes start slightly before the words and overlap a little. Where the instrument is silent, only the breath noise is heard.</li>
+<li>Add reverb after the vocoder, not on the instrument before it.</li>
+<li>Render Yune with <code>render_stereo()</code>. The result then keeps Yune’s singer tag, and the export is watermarked as Yune. The streaming overload only sees raw audio, so there you copy <code>sub_flags</code> and <code>singers</code> yourself.</li>
 </ul>
 <h2>Full API listing</h2><section class="file" id="wauvio-fx-effects-modulation-hpp"><h3><code>wauvio/fx/effects/modulation.hpp</code></h3>
 <h4 id="wauvio-fx-effects-modulation-hpp-wauvio-fx-fracdelay"><span class="ns">wauvio::fx::</span>class FracDelay</h4>
@@ -136,6 +144,27 @@ public:
     void reset() override { dc_[0].reset(); dc_[1].reset(); }
     using Effect::process;
     void process(float* L, float* R, size_t n) override</code></pre>
+</section>
+<section class="file" id="wauvio-fx-effects-vocoder-hpp"><h3><code>wauvio/fx/effects/vocoder.hpp</code></h3>
+<h4 id="wauvio-fx-effects-vocoder-hpp-wauvio-fx-vocoder"><span class="ns">wauvio::fx::</span>class Vocoder</h4>
+<pre><code>class Vocoder
+public:
+    static constexpr int kMaxBands = 64;
+    int    bands     = 40;
+    double low_hz    = 110.0;
+    double high_hz   = 11500.0;
+    double follow_hz = 45.0;
+    double even      = 1.0;
+    double breath    = 1.0;
+    double gain_db   = 0.0;
+    double mix       = 1.0;
+    void prepare(int sr)
+    int  sample_rate() const noexcept { return sr_; }
+    void reset()
+    /// Streaming, in place on the instrument; call prepare() first.
+    void process(float* L, float* R, const float* voiceL, const float* voiceR, size_t n)
+    /// Whole buffers, from a clean state: `instrument` becomes the result and keeps its length.
+    void process(StereoBuffer&amp; instrument, const StereoBuffer&amp; voice, int sr = 0)</code></pre>
 </section>
 <div class="note"><strong>v2.9.0 updates:</strong> <code>FracDelay</code> sizes its ring buffer to a power of two using bitmask indexing, guards empty/uninitialized reads, and provides a fast integer <code>read_int(size_t d)</code> method.</div>
 <div class="pager"><a href="fx-saturation"><small>Previous</small>Saturation and bitcrushing</a><a class="r" href="fx-reverb"><small>Next</small>Reverb</a></div></div><aside class="toc" id="toc" aria-label="On this page"></aside></main>

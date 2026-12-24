@@ -12,6 +12,7 @@
 #include "fx/effects/delay.hpp"
 #include "fx/effects/sidechain.hpp"
 #include "fx/effects/stereo.hpp"
+#include "fx/effects/vocoder.hpp"
 
 #include "fx/core/fx_io.hpp"
 

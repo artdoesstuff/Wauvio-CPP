@@ -134,7 +134,41 @@ int main() {
 
     c.process(audio, 44100);
     fx::write_wav(audio, &quot;fx_05_creative.wav&quot;);
-}</code></pre><p class="muted"><a href="examples/fx_05_creative.cpp" download>Download fx_05_creative.cpp</a></p><p><strong>Try this:</strong> set the bitcrusher to 6 bits for a lo-fi sound.</p><h2>Next</h2><p>See every effect’s parameters in the <a href="fx">FX reference</a>.</p>
+}</code></pre><p class="muted"><a href="examples/fx_05_creative.cpp" download>Download fx_05_creative.cpp</a></p><p><strong>Try this:</strong> set the bitcrusher to 6 bits for a lo-fi sound.</p><h2 id="fx_06_vocoder">6. A vocoder: make an instrument sing</h2><p>Yune sings the words, the strings play the notes, and the vocoder makes the strings say the words. Any instrument works, and so does any voice, including a recording.</p><pre><code>// A vocoder: Yune sings the words, the strings play the notes, and the strings end up saying the words.
+#include &quot;wauvio/fx/ext.hpp&quot;
+#include &quot;wauvio/vocal/v3.hpp&quot;
+using namespace wauvio;
+
+int main() {
+    const int sr = global_config().sample_rate;
+
+    // The voice stays on one low note: the melody comes from the strings, and a low voice gives clearer vowels.
+    vocal::v3::VoiceProfile voice;
+    if (!vocal::v3::make_voice(&quot;yune&quot;, voice)) return 1;      // run it from the Wauvio folder, where the voicebanks are
+    vocal::v3::Singer yune(voice);
+    const char* words[] = {&quot;し&quot;, &quot;ず&quot;, &quot;か&quot;, &quot;な&quot;, &quot;う&quot;, &quot;み&quot;};
+    yune.rest_sec(0.5);
+    for (int i = 0; i &lt; 6; ++i) yune.note_sec(57, i == 5 ? 2.0 : 0.5, words[i]);
+
+    instruments::StringEnsemble strings; music::Arrangement a;
+    a.add(strings, {{69, 1.0}, {69, 0.5}, {67, 0.5}, {64, 0.5}, {66, 0.5}, {67, 2.2}});
+    a.add(strings, {{52, 3.0}, {48, 2.2}});
+    a.add(strings, {{59, 3.0}, {55, 2.2}});
+
+    fx::Mixer mix(sr);
+    size_t iStrings = mix.add_source({&quot;strings&quot;, a.render(), 0.0, 1.0f});
+    size_t iVoice   = mix.add_source({&quot;yune&quot;, yune.render_stereo(sr), 0.0, 0.0f});   // gain 0: only heard through the strings
+
+    fx::Vocoder v;                     // the defaults are tuned for clear words
+    v.mix = 0.9;                       // a little of the plain strings underneath
+    mix.vocode(iStrings, iVoice, v);
+
+    size_t hall = mix.add_bus(&quot;hall&quot;);
+    mix.bus(hall).add&lt;fx::FdnReverb&gt;().mix = 1.0;
+    mix.send(iStrings, hall, 0.2);
+    mix.set_mastering(fx::master_for_genre(&quot;ambient&quot;));
+    fx::write_wav(mix.render(), &quot;fx_06_vocoder.wav&quot;);
+}</code></pre><p class="muted"><a href="examples/fx_06_vocoder.cpp" download>Download fx_06_vocoder.cpp</a></p><p><strong>Try this:</strong> swap <code>StringEnsemble</code> for <code>SupersawLead</code> or <code>ChurchOrgan</code>, or set <code>v.bands = 12</code> for an old robot voice.</p><h2>Next</h2><p>See every effect’s parameters in the <a href="fx">FX reference</a>.</p>
 <div class="pager"><a href="guide-music"><small>Previous</small>Music layer guide</a><a class="r" href="guide-midi"><small>Next</small>MIDI &amp; SoundFont guide</a></div></div><aside class="toc" id="toc" aria-label="On this page"></aside></main>
 </div>
 <script src="nav.js?v=2.17.2"></script></body></html>

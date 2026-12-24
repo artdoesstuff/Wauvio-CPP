@@ -1,5 +1,6 @@
 #pragma once
 #include "../mastering/master.hpp"
+#include "../effects/vocoder.hpp"
 
 namespace wauvio {
     namespace fx {
@@ -60,6 +61,14 @@ namespace wauvio {
                 sidechain_bus(bus_index(bus_name), trigger_src, s);
             }
 
+            /// Make `instrument` say what `voice` sings (both post-insert, pre-fader; before any sidechain). The voice is still
+            /// heard as well: set source(voice).gain = 0 to hear only the instrument. Put reverb on a bus or the
+            /// master, because an insert on the instrument runs before the vocoder.
+            void vocode(size_t instrument, size_t voice, const Vocoder& v = Vocoder()) {
+                if (instrument >= srcs_.size() || voice >= srcs_.size() || instrument == voice) throw std::out_of_range("Mixer::vocode: bad index");
+                voc_.push_back(Voc{instrument, voice, v});
+            }
+
             struct NamedStem {
                 std::string  name;
                 StereoBuffer audio;
@@ -78,10 +87,10 @@ namespace wauvio {
             bool has_mastering() const noexcept { return do_mastering_; }
             const MasterReport& last_master_report() const noexcept { return report_; }
 
-            /// One-pass stem + master render (inserts -> sidechain -> sends/buses -> bus sidechain -> sum -> master).
+            /// One-pass stem + master render (inserts -> vocoder -> sidechain -> sends/buses -> bus sidechain -> sum -> master).
             StemMixResult render_stems() { return mix(true); }
 
-            /// Renders the mix (inserts -> sidechain -> sends/buses -> sum -> master chain -> mastering).
+            /// Renders the mix (inserts -> vocoder -> sidechain -> sends/buses -> sum -> master chain -> mastering).
             /// The result is NOT normalised or clamped; write it with a level-preserving writer
             /// (see fx::write_wav in wauvio/fx/ext.hpp) when mastering to a loudness target.
             StereoBuffer render() { return mix(false).master; }
@@ -94,6 +103,24 @@ namespace wauvio {
                 for (size_t i = 0; i < N; ++i) {
                     buf[i] = srcs_[i].src.audio;
                     srcs_[i].chain.process(buf[i], sr_, true);
+                }
+                // 1b) vocoders, all voices taken from stage-1 signals
+                if (!voc_.empty()) {
+                    std::vector<StereoBuffer> spoken = buf;
+                    for (Voc& vc : voc_) {
+                        const StereoBuffer& voice = buf[vc.voice];
+                        StereoBuffer aligned(spoken[vc.instrument].size());
+                        const long long shift = static_cast<long long>(off_of(vc.instrument)) - static_cast<long long>(off_of(vc.voice));
+                        for (size_t j = 0; j < aligned.size(); ++j) {
+                            const long long k = static_cast<long long>(j) + shift;
+                            if (k >= 0 && static_cast<size_t>(k) < voice.size()) { aligned.L[j] = voice.L[static_cast<size_t>(k)]; aligned.R[j] = voice.R[static_cast<size_t>(k)]; }
+                        }
+                        aligned.provenance = voice.provenance;
+                        aligned.sub_flags  = voice.sub_flags;
+                        aligned.singers    = voice.singers;
+                        vc.fx.process(spoken[vc.instrument], aligned, sr_);
+                    }
+                    buf = std::move(spoken);
                 }
                 // 2) source-to-source sidechain ducking, all keys taken from stage-1 signals
                 if (!sc_.empty()) {
@@ -224,12 +251,14 @@ namespace wauvio {
             struct Bus   { std::string name; Chain chain; };
             struct Send  { size_t src, bus; float amount; bool post; };
             struct Sc    { size_t target, trigger; SidechainSettings s; };
+            struct Voc   { size_t instrument, voice; Vocoder fx; };
             size_t off_of(size_t i) const { return static_cast<size_t>(std::llround(std::max(0.0, srcs_[i].src.start_sec) * sr_)); }
 
             int sr_;
             std::vector<Entry> srcs_;
             std::vector<Bus> buses_;
             std::vector<Send> sends_;
+            std::vector<Voc> voc_;
             std::vector<Sc> sc_;
             std::vector<Sc> bus_sc_;
             Chain master_;
