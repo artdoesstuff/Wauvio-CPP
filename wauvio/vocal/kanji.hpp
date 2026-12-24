@@ -14,6 +14,8 @@
 //
 // Not covered: choosing a reading from context (this is a dictionary, not a morphological analyser) and Shift-JIS kanji in
 // MIDI lyric events (use UTF-8 lyrics for kanji).
+#include "utf8.hpp"
+
 #include <algorithm>
 #include <cstdint>
 #include <fstream>
@@ -27,29 +29,8 @@ namespace wauvio {
         namespace kanji {
 
             namespace kanji_detail {
-                inline bool next_cp(const std::string& s, size_t& i, uint32_t& cp) {
-                    if (i >= s.size()) return false;
-                    const unsigned char c = static_cast<unsigned char>(s[i]);
-                    if (c < 0x80) { cp = c; ++i; return true; }
-                    const int n = (c >= 0xF0) ? 3 : (c >= 0xE0) ? 2 : (c >= 0xC0) ? 1 : 0;
-                    if (n == 0 || i + static_cast<size_t>(n) >= s.size()) { cp = 0xFFFD; ++i; return true; }
-                    cp = (n == 1) ? (c & 0x1Fu) : (n == 2) ? (c & 0x0Fu) : (c & 0x07u);
-                    for (int k = 1; k <= n; ++k) {
-                        const unsigned char cc = static_cast<unsigned char>(s[i + static_cast<size_t>(k)]);
-                        if ((cc & 0xC0) != 0x80) { cp = 0xFFFD; ++i; return true; }
-                        cp = (cp << 6) | (cc & 0x3Fu);
-                    }
-                    i += static_cast<size_t>(n) + 1;
-                    return true;
-                }
-                inline std::string put_cp(uint32_t cp) {
-                    std::string o;
-                    if (cp < 0x80) o += static_cast<char>(cp);
-                    else if (cp < 0x800) { o += static_cast<char>(0xC0 | (cp >> 6)); o += static_cast<char>(0x80 | (cp & 0x3F)); }
-                    else if (cp < 0x10000) { o += static_cast<char>(0xE0 | (cp >> 12)); o += static_cast<char>(0x80 | ((cp >> 6) & 0x3F)); o += static_cast<char>(0x80 | (cp & 0x3F)); }
-                    else { o += static_cast<char>(0xF0 | (cp >> 18)); o += static_cast<char>(0x80 | ((cp >> 12) & 0x3F)); o += static_cast<char>(0x80 | ((cp >> 6) & 0x3F)); o += static_cast<char>(0x80 | (cp & 0x3F)); }
-                    return o;
-                }
+                using utf8::next_cp;
+                using utf8::put_cp;
                 inline std::vector<uint32_t> decode(const std::string& s) { std::vector<uint32_t> v; size_t i = 0; uint32_t cp; while (next_cp(s, i, cp)) v.push_back(cp); return v; }
                 inline std::string encode(const std::vector<uint32_t>& v, size_t a, size_t b) { std::string o; for (size_t i = a; i < b; ++i) o += put_cp(v[i]); return o; }
                 // CJK ideographs plus the iteration mark 々
@@ -159,7 +140,8 @@ namespace wauvio {
                 if (!needs_kanji_pass(text)) return text;
                 const std::vector<uint32_t> cps = decode(text);
                 const size_t n = cps.size();
-                std::string out, last;           // `last`: reading of the previous single kanji, for 々
+                std::string out, last;           // `last`: reading of the previous kanji, for 々 (empty: not known)
+                std::string word_rd; size_t word_len = 0;   // the dictionary word just read, for 々々
                 auto find_close = [&](size_t from) { for (size_t k = from + 1; k < n; ++k) if (cps[k] == RUBY_CLOSE) return k; return n; };
                 size_t i = 0;
                 while (i < n) {
@@ -175,19 +157,29 @@ namespace wauvio {
                         const size_t c = find_close(r);
                         if (c < n) { last = hira_text(cps, r + 1, c); out += last; i = c + 1; continue; }
                     }
-                    size_t pos = i; int pieces = 0; bool any_single = false;
+                    size_t pos = i; int pieces = 0; bool any_single = false; word_len = 0;
                     while (pos < r) {
                         if (cps[pos] == 0x3005) {                            // 々 repeats the previous kanji's reading
+                            size_t marks = 1; while (pos + marks < r && cps[pos + marks] == 0x3005) ++marks;
+                            if (marks > 1 && marks == word_len) {            // 一歩々々: the whole word again
+                                out += word_rd; pos += marks; word_len = 0; continue;
+                            }
                             if (!last.empty()) out += last; else if (notes) notes->push_back("no reading for 々 here");
-                            ++pos; continue;
+                            ++pos; word_len = 0; continue;
                         }
                         size_t len = 0; const std::string* rd = nullptr;
                         if (dict.longest(cps, pos, &len, &rd)) {
-                            out += *rd; ++pieces; if (len == 1) { any_single = true; last = *rd; } else last.clear();
+                            out += *rd; ++pieces; word_rd = *rd; word_len = len;
+                            if (len == 1) { any_single = true; last = *rd; }
+                            else {                                           // the last kanji's share of the word, if its own reading ends it
+                                const std::string* one = dict.find(put_cp(cps[pos + len - 1]));
+                                const bool ends = one && rd->size() > one->size() && rd->compare(rd->size() - one->size(), one->size(), *one) == 0;
+                                last = ends ? *one : std::string();
+                            }
                             pos += len;
                         } else {
                             if (notes) notes->push_back("no reading for " + put_cp(cps[pos]) + "  (add it to the dictionary or write " + put_cp(cps[pos]) + "《よみ》)");
-                            last.clear(); ++pos;
+                            last.clear(); word_len = 0; ++pos;
                         }
                     }
                     if (notes && pieces >= 2 && any_single) {

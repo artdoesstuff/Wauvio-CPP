@@ -2,6 +2,7 @@
 
 #include "pitch.hpp"
 #include "expr.hpp"
+#include "../../core/fft.hpp"
 #include "../../ext/core/core.hpp"   // wauvio::music::Articulation
 
 #include <array>
@@ -54,36 +55,12 @@ namespace wauvio {
             private:
                 std::array<std::array<std::array<float, N>, NL>, NR> tab_;
 
-                // In-place radix-2 FFT (inverse = conjugate trick done by the caller).
-                static void fft(std::vector<double>& re, std::vector<double>& im) {
-                    const size_t n = re.size();
-                    for (size_t i = 1, j = 0; i < n; ++i) {
-                        size_t bit = n >> 1;
-                        for (; j & bit; bit >>= 1) j ^= bit;
-                        j ^= bit;
-                        if (i < j) { std::swap(re[i], re[j]); std::swap(im[i], im[j]); }
-                    }
-                    for (size_t len = 2; len <= n; len <<= 1) {
-                        const double ang = -2.0 * PI / static_cast<double>(len);
-                        const double wr = std::cos(ang), wi = std::sin(ang);
-                        for (size_t i = 0; i < n; i += len) {
-                            double cr = 1.0, ci = 0.0;
-                            for (size_t k = 0; k < len / 2; ++k) {
-                                const size_t u = i + k, v = i + k + len / 2;
-                                const double xr = re[v] * cr - im[v] * ci, xi = re[v] * ci + im[v] * cr;
-                                re[v] = re[u] - xr; im[v] = im[u] - xi;
-                                re[u] += xr;        im[u] += xi;
-                                const double nr = cr * wr - ci * wi; ci = cr * wi + ci * wr; cr = nr;
-                            }
-                        }
-                    }
-                }
                 // Keep harmonics 1..H (H = (N/2) >> level) with a short raised-cosine taper at the top, drop the rest.
                 static void bandlimit(const std::array<float, N>& src, int level, std::array<float, N>& dst) {
                     if (level == 0) { dst = src; return; }
-                    std::vector<double> re(N), im(N, 0.0);
-                    for (int i = 0; i < N; ++i) re[static_cast<size_t>(i)] = src[static_cast<size_t>(i)];
-                    fft(re, im);
+                    std::vector<std::complex<double>> a(N);
+                    for (int i = 0; i < N; ++i) a[static_cast<size_t>(i)] = src[static_cast<size_t>(i)];
+                    wauvio::detail::fft(a);
                     const int H = (N / 2) >> level;
                     const int Ht = std::max(1, static_cast<int>(H * 0.85));
                     for (int h = 0; h <= N / 2; ++h) {
@@ -91,12 +68,11 @@ namespace wauvio {
                         if (h == 0) w = 0.0;
                         else if (h > H) w = 0.0;
                         else if (h > Ht) { const double u = static_cast<double>(h - Ht) / static_cast<double>(H - Ht); w = 0.5 + 0.5 * std::cos(PI * u); }
-                        re[static_cast<size_t>(h)] *= w; im[static_cast<size_t>(h)] *= w;
-                        if (h > 0 && h < N / 2) { re[static_cast<size_t>(N - h)] *= w; im[static_cast<size_t>(N - h)] *= w; }
+                        a[static_cast<size_t>(h)] *= w;
+                        if (h > 0 && h < N / 2) a[static_cast<size_t>(N - h)] *= w;
                     }
-                    for (auto& x : im) x = -x;               // inverse FFT via conjugation
-                    fft(re, im);
-                    for (int i = 0; i < N; ++i) dst[static_cast<size_t>(i)] = static_cast<float>(re[static_cast<size_t>(i)] / N);
+                    wauvio::detail::fft(a, true);
+                    for (int i = 0; i < N; ++i) dst[static_cast<size_t>(i)] = static_cast<float>(a[static_cast<size_t>(i)].real());
                 }
 
                 static void make(double Rd, std::array<float, N>& out) {

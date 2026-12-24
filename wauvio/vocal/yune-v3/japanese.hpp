@@ -134,32 +134,8 @@ namespace wauvio {
 
             namespace jp_detail {
 
-                inline bool next_cp(const std::string& s, size_t& i, uint32_t& cp) {
-                    if (i >= s.size()) return false;
-                    const unsigned char c = static_cast<unsigned char>(s[i]);
-                    if (c < 0x80) { cp = c; i += 1; return true; }
-                    int n = (c >= 0xF0) ? 3 : (c >= 0xE0) ? 2 : (c >= 0xC0) ? 1 : 0;
-                    if (n == 0 || i + static_cast<size_t>(n) >= s.size()) {
-                        cp = 0xFFFD; i += 1; return true;
-                    }
-                    cp = (n == 1) ? (c & 0x1Fu) : (n == 2) ? (c & 0x0Fu) : (c & 0x07u);
-                    for (int k = 1; k <= n; ++k) {
-                        const unsigned char cc = static_cast<unsigned char>(s[i + static_cast<size_t>(k)]);
-                        if ((cc & 0xC0) != 0x80) { cp = 0xFFFD; i += 1; return true; }
-                        cp = (cp << 6) | (cc & 0x3Fu);
-                    }
-                    i += static_cast<size_t>(n) + 1;
-                    return true;
-                }
-
-                inline std::string cp_to_utf8(uint32_t cp) {
-                    std::string o;
-                    if (cp < 0x80) o += static_cast<char>(cp);
-                    else if (cp < 0x800) { o += static_cast<char>(0xC0 | (cp >> 6)); o += static_cast<char>(0x80 | (cp & 0x3F)); }
-                    else if (cp < 0x10000) { o += static_cast<char>(0xE0 | (cp >> 12)); o += static_cast<char>(0x80 | ((cp >> 6) & 0x3F)); o += static_cast<char>(0x80 | (cp & 0x3F)); }
-                    else if (cp <= 0x10FFFF) { o += static_cast<char>(0xF0 | (cp >> 18)); o += static_cast<char>(0x80 | ((cp >> 12) & 0x3F)); o += static_cast<char>(0x80 | ((cp >> 6) & 0x3F)); o += static_cast<char>(0x80 | (cp & 0x3F)); }
-                    return o;
-                }
+                using utf8::next_cp;
+                inline std::string cp_to_utf8(uint32_t cp) { return utf8::put_cp(cp); }
 
                 inline bool valid_utf8(const std::string& s) {
                     size_t i = 0; uint32_t cp;

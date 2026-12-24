@@ -38,8 +38,8 @@ namespace wauvio {
                 Style&   style()                       { return n_.style; }
 
                 // V2: expression and automation. Names: volume, brightness, breathiness, tension, formant,
-                // mouth, growl, tremor, fry, air, register, plus "pitch" (semitones). Curve time = seconds
-                // from the note start.
+                // mouth, growl, tremor, fry, air, register, vib_depth, vib_rate (0 = unchanged, 1 = doubled, -1 = none), plus "pitch"
+                // (semitones). Curve time = seconds from the note start.
                 NoteRef& lane(const std::string& name, const Curve& c) {
                     if (name == "pitch") { n_.bend = curve_add(n_.bend, c); return *this; }
                     Ch ch; if (channel_from_name(name, ch)) n_.lanes.push_back({ ch, c });
@@ -263,7 +263,7 @@ namespace wauvio {
                 double cursor() const { return cursor_; }
                 double ticks_to_sec(int ticks) const { return static_cast<double>(ticks) / ppq_ * 60.0 / bpm_; }
 
-                // Debug/listening hook: when set (tests/wavtap.hpp), every finished render is passed to it.
+                // Debug/listening hook: when set, every finished render is passed to it. Set it before rendering from several threads.
                 using TapFn = std::function<void(const Buffer&, int)>;
                 static TapFn& render_tap() { static TapFn f; return f; }
 
@@ -300,6 +300,7 @@ namespace wauvio {
                         p.style = ns[i].style; p.bend = ns[i].bend; p.glide_from = ns[i].glide_from; p.index = static_cast<int>(i); p.vel = ns[i].vel;
                         p.connected = i > 0 && (ns[i].start - (ns[i - 1].start + ns[i - 1].dur)) < 0.012 && ns[i].start >= ns[i - 1].start;
                         p.followed_by_gap = (i + 1 >= ns.size()) || (ns[i + 1].start - p.end) > 0.03;
+                        add_vibrato_lanes(p, ns[i].lanes, lanes_, p.start);
                         pn.push_back(p);
                     }
                     const double total = end_time + 0.5;

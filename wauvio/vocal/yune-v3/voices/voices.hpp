@@ -22,7 +22,10 @@ namespace wauvio {
                         if (id_or_path.size() >= 4 && id_or_path.substr(id_or_path.size() - 4) == ".wvc") {
                             path = id_or_path;
                         } else {
-                            if (err) *err = "voicebank '" + id_or_path + "' not found on disk; pass a .wvc file path or call set_voicebank_dir()";
+                            if (err) {
+                                *err = "voicebank '" + id_or_path + "' not found; pass a .wvc file path, call set_voicebank_dir() or set WAUVIO_VOICEBANKS_DIR. Looked in:";
+                                for (const fs::path& d : voicebank_search_dirs()) *err += "\n  " + fs::absolute(d, ec).string();
+                            }
                             return false;
                         }
                     }
