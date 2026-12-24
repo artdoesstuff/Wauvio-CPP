@@ -2415,5 +2415,10 @@ namespace wauvio {
         protected:
             std::unordered_map<int, std::shared_ptr<Instrument>> mapping_;
         };
+
+        /// Create an instrument or a drum kit as a pointer to its base class. Much lighter to compile than
+        /// std::make_shared<T>(), which builds its own shared_ptr machinery for each of the 400+ classes.
+        template <class T> InstrumentPtr new_instrument() { return InstrumentPtr(static_cast<Instrument*>(new T())); }
+        template <class T> std::shared_ptr<DrumKit> new_drum_kit() { return std::shared_ptr<DrumKit>(static_cast<DrumKit*>(new T())); }
     }
 }

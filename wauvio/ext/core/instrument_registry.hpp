@@ -196,29 +196,37 @@ namespace wauvio {
                 if constexpr (std::is_base_of<wauvio::music::Instrument, T>::value &&
                               std::is_default_constructible<T>::value &&
                               !std::is_abstract<T>::value) {
-                    InstrumentEntry e;
-                    e.class_name   = cls;
-                    e.id           = registry_detail::camel_to_snake(cls);
-                    e.display_name = registry_detail::camel_to_display(cls);
-                    e.family       = family;
-                    e.base_type    = base;
-                    e.is_builtin   = true;
-                    e.factory      = []() -> wauvio::music::InstrumentPtr { return std::make_shared<T>(); };
-                    register_instrument(std::move(e));
+                    register_builtin_instrument(family, cls, base, &wauvio::music::new_instrument<T>);
                 } else if constexpr (std::is_base_of<wauvio::music::DrumKit, T>::value &&
                                      std::is_default_constructible<T>::value &&
                                      !std::is_abstract<T>::value) {
-                    DrumKitEntry e;
-                    e.class_name   = cls;
-                    e.id           = registry_detail::camel_to_snake(cls);
-                    e.display_name = registry_detail::camel_to_display(cls);
-                    e.is_builtin   = true;
-                    e.factory      = []() -> std::shared_ptr<wauvio::music::DrumKit> { return std::make_shared<T>(); };
-                    register_drum_kit(std::move(e));
+                    register_builtin_kit(cls, &wauvio::music::new_drum_kit<T>);
                 }
             }
 
         private:
+            // Kept out of the template above, which is compiled once per built-in class
+            void register_builtin_instrument(const char* family, const char* cls, const char* base, wauvio::music::InstrumentPtr (*create)()) {
+                InstrumentEntry e;
+                e.class_name   = cls;
+                e.id           = registry_detail::camel_to_snake(cls);
+                e.display_name = registry_detail::camel_to_display(cls);
+                e.family       = family;
+                e.base_type    = base;
+                e.is_builtin   = true;
+                e.factory      = create;
+                register_instrument(std::move(e));
+            }
+            void register_builtin_kit(const char* cls, std::shared_ptr<wauvio::music::DrumKit> (*create)()) {
+                DrumKitEntry e;
+                e.class_name   = cls;
+                e.id           = registry_detail::camel_to_snake(cls);
+                e.display_name = registry_detail::camel_to_display(cls);
+                e.is_builtin   = true;
+                e.factory      = create;
+                register_drum_kit(std::move(e));
+            }
+
             std::vector<InstrumentEntry>            instruments_;
             std::unordered_map<std::string, size_t> inst_index_;
             std::vector<DrumKitEntry>               kits_;
