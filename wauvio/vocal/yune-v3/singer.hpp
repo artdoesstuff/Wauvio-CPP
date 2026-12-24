@@ -159,6 +159,9 @@ namespace wauvio {
                 Singer& micro_prosody(float amount = 0.60f)    { style_.micro_prosody    = clamp01(amount); return *this; }
                 // V3.10: takes the buzz off held notes by turning part of the sound above ~2.5 kHz into breath noise (0 = off, the default).
                 Singer& noise_blend(float amount = 0.70f)       { style_.noise_blend      = clamp01(amount); return *this; }
+                // Yune 3.11: breaths, softer phrase endings and a livelier voice, see realism.hpp. realism(Realism{}) turns it off again.
+                // It applies to every note of this Singer; set_profile() and set_voice() reset it.
+                Singer& realism(const Realism& r = Realism::tuned()) { voice_.realism = r; return *this; }
                 Singer& phrasing_preset(const std::string& name, float amount = 1.f) {
                     apply_singer_phrasing_preset(style_, name, amount); return *this;
                 }

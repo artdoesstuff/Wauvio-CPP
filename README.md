@@ -18,7 +18,7 @@ A header-only C++17 audio engine: synthesis, a large instrument library, effects
 | Score | `wauvio/score.hpp` | Compact `.wscore` text-score & pattern DSL (chords, glides, Euclidean drums, inline Yune lyrics, FX & SFX, emoji sound effects) |
 | Analysis | `wauvio/analyze.hpp` | Loudness, pitch, humming to notes, tempo and beats, chords and key |
 | Streaming | `wauvio/stream.hpp` | Real-time playback engine and stem export |
-| Vocal | `wauvio/vocal/v3.hpp` (recommended), `wauvio/vocal/v4.hpp` (optional) | Japanese singing and speech synthesis (Yune v3.10 formant + vocal elision, phrase shaping, fast-passage clarity, warmth & phrasing shortcuts; v1–v2 legacy; v4 optional hybrid spectral `.wvb`), kanji lyrics |
+| Vocal | `wauvio/vocal/v3.hpp` (recommended), `wauvio/vocal/v4.hpp` (optional) | Japanese singing and speech synthesis (Yune v3.11 formant + vocal elision, phrase shaping, fast-passage clarity, warmth & phrasing shortcuts; v1–v2 legacy; v4 optional hybrid spectral `.wvb`), kanji lyrics |
 | Melovio | `wauvio/melovio.hpp` | Load, render, and export Melovio Studio `.mvp` projects and `.mvc` derived voicebanks |
 
 ## Checking a file

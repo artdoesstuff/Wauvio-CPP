@@ -1,5 +1,6 @@
 #pragma once
 
+#include "realism.hpp"
 #include "japanese.hpp"
 #include "../../../wauvio.hpp"
 
@@ -43,6 +44,7 @@ namespace wauvio {
             struct VoiceModel {
                 std::string name = "Neutral Generic";
                 Tune tune;
+                Realism realism;              // Yune 3.11, see realism.hpp (not saved in voicebanks)
 
                 // Range (MIDI notes)
                 int range_low = 48, range_high = 84;
