@@ -79,7 +79,15 @@ namespace wauvio {
             const MasterReport& last_master_report() const noexcept { return report_; }
 
             /// One-pass stem + master render (inserts -> sidechain -> sends/buses -> bus sidechain -> sum -> master).
-            StemMixResult render_stems() {
+            StemMixResult render_stems() { return mix(true); }
+
+            /// Renders the mix (inserts -> sidechain -> sends/buses -> sum -> master chain -> mastering).
+            /// The result is NOT normalised or clamped; write it with a level-preserving writer
+            /// (see fx::write_wav in wauvio/fx/ext.hpp) when mastering to a loudness target.
+            StereoBuffer render() { return mix(false).master; }
+
+        private:
+            StemMixResult mix(bool keep_stems) {
                 const size_t N = srcs_.size();
                 // 1) insert chains (extend each source by its tail)
                 std::vector<StereoBuffer> buf(N);
@@ -161,20 +169,21 @@ namespace wauvio {
 
                 for (size_t i = 0; i < N; ++i) {
                     const size_t off = off_of(i); const float g = srcs_[i].src.gain;
-                    StereoBuffer stem(total);
+                    StereoBuffer stem(keep_stems ? total : 0);
                     for (size_t j = 0; j < buf[i].size(); ++j) {
                         const float sl = buf[i].L[j] * g;
                         const float sr_v = buf[i].R[j] * g;
-                        stem.L[off + j] = sl;
-                        stem.R[off + j] = sr_v;
+                        if (keep_stems) { stem.L[off + j] = sl; stem.R[off + j] = sr_v; }
                         res.master.L[off + j] += sl;
                         res.master.R[off + j] += sr_v;
                     }
-                    stem.provenance  = buf[i].provenance;
-                    stem.watermarked = buf[i].watermarked;
-                    stem.sub_flags   = buf[i].sub_flags;
-                    stem.singers     = buf[i].singers;
-                    res.source_stems.push_back({srcs_[i].src.name.empty() ? ("track_" + std::to_string(i + 1)) : srcs_[i].src.name, std::move(stem)});
+                    if (keep_stems) {
+                        stem.provenance  = buf[i].provenance;
+                        stem.watermarked = buf[i].watermarked;
+                        stem.sub_flags   = buf[i].sub_flags;
+                        stem.singers     = buf[i].singers;
+                        res.source_stems.push_back({srcs_[i].src.name.empty() ? ("track_" + std::to_string(i + 1)) : srcs_[i].src.name, std::move(stem)});
+                    }
 
                     res.master.provenance = static_cast<uint8_t>(res.master.provenance | buf[i].provenance);
                     marks.add(buf[i]);
@@ -183,18 +192,19 @@ namespace wauvio {
                 }
                 for (size_t i = 0; i < busbuf.size(); ++i) {
                     StereoBuffer& b = busbuf[i];
-                    StereoBuffer bstem(total);
+                    StereoBuffer bstem(keep_stems ? total : 0);
                     for (size_t j = 0; j < b.size(); ++j) {
-                        bstem.L[j] = b.L[j];
-                        bstem.R[j] = b.R[j];
+                        if (keep_stems) { bstem.L[j] = b.L[j]; bstem.R[j] = b.R[j]; }
                         res.master.L[j] += b.L[j];
                         res.master.R[j] += b.R[j];
                     }
-                    bstem.provenance  = b.provenance;
-                    bstem.watermarked = b.watermarked;
-                    bstem.sub_flags   = b.sub_flags;
-                    bstem.singers     = b.singers;
-                    res.bus_stems.push_back({buses_[i].name.empty() ? ("bus_" + std::to_string(i + 1)) : buses_[i].name, std::move(bstem)});
+                    if (keep_stems) {
+                        bstem.provenance  = b.provenance;
+                        bstem.watermarked = b.watermarked;
+                        bstem.sub_flags   = b.sub_flags;
+                        bstem.singers     = b.singers;
+                        res.bus_stems.push_back({buses_[i].name.empty() ? ("bus_" + std::to_string(i + 1)) : buses_[i].name, std::move(bstem)});
+                    }
 
                     res.master.provenance = static_cast<uint8_t>(res.master.provenance | b.provenance);
                     marks.add(b);
@@ -210,14 +220,6 @@ namespace wauvio {
                 return res;
             }
 
-            /// Renders the mix (inserts -> sidechain -> sends/buses -> sum -> master chain -> mastering).
-            /// The result is NOT normalised or clamped; write it with a level-preserving writer
-            /// (see fx::write_wav in wauvio/fx/ext.hpp) when mastering to a loudness target.
-            StereoBuffer render() {
-                return render_stems().master;
-            }
-
-        private:
             struct Entry { Source src; Chain chain; };
             struct Bus   { std::string name; Chain chain; };
             struct Send  { size_t src, bus; float amount; bool post; };

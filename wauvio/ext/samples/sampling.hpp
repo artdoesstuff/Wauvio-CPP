@@ -52,6 +52,7 @@ namespace wauvio {
             LoopMode loop_mode = LoopMode::None;
             size_t loop_start = 0, loop_end = 0;
             size_t loop_crossfade_samples = 0;
+            bool   loop_until_release = false;   ///< after note-off, leave the loop and play on to the end of the sample
 
             double coarse_tune_semitones = 0.0;
             double fine_tune_cents       = 0.0;
@@ -60,7 +61,8 @@ namespace wauvio {
             double filter_cutoff_hz      = 20000.0;
             double filter_q              = 0.7;
             double scale_tuning          = 1.0;
-            wauvio::env::DAHDSR envelope { 0.0, 0.0, 0.0, 0.0, 1.0, 0.005 };
+            wauvio::env::DAHDSR envelope { 0.0, 0.0, 0.0, 0.0, 1.0, 0.005 };   ///< the release starts at note-off and rings on after it
+            bool         decibel_envelope = false;   ///< decay and release fall evenly in dB, 100 dB in their full time (as SoundFonts define them)
 
             /// Zones that match the same note and share a group take turns; zones in different groups
             /// sound together (layers, or the left and right half of a stereo sample).
@@ -191,10 +193,12 @@ namespace wauvio {
                                         InterpolationQuality quality = InterpolationQuality::Linear)
             {
                 if (sample_rate <= 0) sample_rate = global_config().sample_rate;
-                const size_t n_out = static_cast<size_t>(std::max(0.0, note.duration) * sample_rate);
-                StereoBuffer out(n_out);
+                const size_t n_note = static_cast<size_t>(std::max(0.0, note.duration) * sample_rate);
                 const StereoBuffer& src = zone.buffer();
-                if (n_out == 0 || src.empty()) return out;
+                if (n_note == 0 || src.empty()) return StereoBuffer(n_note);
+                // The release follows the note, so what is returned rings on past note.duration
+                const size_t n_out = n_note + static_cast<size_t>(std::clamp(zone.envelope.release, 0.0, 30.0) * sample_rate);
+                StereoBuffer out(n_out);
 
                 const double sr_ratio  = static_cast<double>(zone.sample_rate) / static_cast<double>(sample_rate);
                 const double expr_gain = std::max(0.0, std::min(1.0, note.expression));
@@ -217,6 +221,12 @@ namespace wauvio {
                     size_t requested = zone.loop_crossfade_samples > 0 ? zone.loop_crossfade_samples : 32;
                     crossfade = std::min(requested, loop_len / 4);
                 }
+                // The end of the loop fades into what comes just before its start, so the jump back is seamless. A loop
+                // without anything before it fades into its own start instead, and jumps back to where that fade ended.
+                const size_t lead_in = loop_s > start ? loop_s - start : 0;
+                const bool fade_from_lead_in = lead_in >= std::min<size_t>(crossfade, 8);
+                if (fade_from_lead_in) crossfade = std::min(crossfade, lead_in);
+                const double loop_back = static_cast<double>(loop_e - std::min(loop_s, loop_e)) - (fade_from_lead_in ? 0.0 : static_cast<double>(crossfade));
 
                 const size_t zone_min = std::min(start, src.size() - 1);
                 const size_t zone_max = (end > start && end <= src.size()) ? (end - 1) : (src.size() - 1);
@@ -254,11 +264,12 @@ namespace wauvio {
                     }
                 };
 
+                bool looping = can_loop;
                 auto read_ch = [&](double pos, int ch) -> float {
-                    if (crossfade > 0 && pos >= static_cast<double>(loop_e) - static_cast<double>(crossfade) &&
+                    if (looping && crossfade > 0 && pos >= static_cast<double>(loop_e) - static_cast<double>(crossfade) &&
                         pos < static_cast<double>(loop_e)) {
                         double tail_pos = pos;
-                        double head_pos = static_cast<double>(loop_s) + (pos - (static_cast<double>(loop_e) - static_cast<double>(crossfade)));
+                        double head_pos = pos - loop_back;
                         double fade = (pos - (static_cast<double>(loop_e) - static_cast<double>(crossfade))) / static_cast<double>(crossfade);
                         float tail_v = interp_at(tail_pos, ch);
                         float head_v = interp_at(head_pos, ch);
@@ -280,12 +291,12 @@ namespace wauvio {
                     double t = static_cast<double>(i) / sample_rate;
                     double read_step = has_continuous_bend ? (base_step * std::pow(2.0, note.bend_at(t) / 12.0)) : const_step;
 
-                    if (can_loop) {
+                    // Leave the loop only outside its crossfade, which would jump otherwise
+                    if (looping && zone.loop_until_release && i >= n_note && pos < static_cast<double>(loop_e - crossfade)) looping = false;
+                    if (looping) {
                         if (loop_mode == LoopMode::Forward) {
-                            if (pos >= static_cast<double>(loop_e)) {
-                                double loop_len = static_cast<double>(loop_e - loop_s);
-                                pos = static_cast<double>(loop_s) + std::fmod(pos - static_cast<double>(loop_e), loop_len);
-                            }
+                            if (pos >= static_cast<double>(loop_e))
+                                pos = static_cast<double>(loop_e) - loop_back + std::fmod(pos - static_cast<double>(loop_e), loop_back);
                         } else if (loop_mode == LoopMode::PingPong) {
                             double loop_len = static_cast<double>(loop_e - loop_s);
                             if (forward_dir && pos >= static_cast<double>(loop_e)) {
@@ -299,6 +310,7 @@ namespace wauvio {
                             }
                         }
                     } else if (pos >= static_cast<double>(end)) {
+                        out.resize(std::max(i, n_note));
                         break;
                     }
 
@@ -315,14 +327,36 @@ namespace wauvio {
                     pos += step;
                 }
 
-                zone.envelope.apply(out.L, note.duration, -1.0, sample_rate);
-                zone.envelope.apply(out.R, note.duration, -1.0, sample_rate);
+                if (zone.decibel_envelope) {
+                    apply_decibel_envelope(out, zone.envelope, n_note, sample_rate);
+                } else {
+                    zone.envelope.apply(out.L, note.duration, note.duration, sample_rate);
+                    zone.envelope.apply(out.R, note.duration, note.duration, sample_rate);
+                }
                 fade_in(out, 0.002, sample_rate);
                 apply_pan(out, zone.pan);
                 out.provenance = static_cast<uint8_t>(out.provenance | src.provenance);
                 out.sub_flags  = static_cast<uint8_t>(out.sub_flags | src.sub_flags);
                 merge_singers(out.singers, src.singers);
                 return out;
+            }
+
+        private:
+            static void apply_decibel_envelope(StereoBuffer& buf, const wauvio::env::DAHDSR& e, size_t note_off, int sample_rate) {
+                const double sr = sample_rate;
+                const double attack_at = e.pre_delay * sr, hold_at = attack_at + e.attack * sr, decay_at = hold_at + e.hold * sr;
+                const auto falloff = [sr](double seconds) { return std::pow(10.0, -5.0 / std::max(1.0, seconds * sr)); };   // 100 dB in that time
+                const double decay = falloff(e.decay), release = falloff(e.release);
+                double level = 0.0;
+                for (size_t i = 0; i < buf.size(); ++i) {
+                    const double at = static_cast<double>(i);
+                    if (i >= note_off)      level *= release;
+                    else if (at < attack_at) level = 0.0;
+                    else if (at < hold_at)  level = (at - attack_at) / (hold_at - attack_at);
+                    else if (at < decay_at) level = 1.0;
+                    else                    level = std::max(e.sustain, (at - 1.0 < decay_at ? 1.0 : level) * decay);
+                    buf.L[i] *= static_cast<float>(level); buf.R[i] *= static_cast<float>(level);
+                }
             }
         };
 
@@ -350,8 +384,9 @@ namespace wauvio {
                         return out;
                     }
                 }
-                if (fallback_model) return fallback_model(note, sample_rate);
-                return render_fallback(note, sample_rate);
+                StereoBuffer out = fallback_model ? fallback_model(note, sample_rate) : render_fallback(note, sample_rate);
+                SamplePlayer::apply_pan(out, note.pan);
+                return out;
             }
 
         protected:

@@ -89,13 +89,13 @@ inline constexpr const char* LIBRARY_VERSION = "1.0.0";
 inline constexpr std::uint16_t FORMAT_VERSION = 0x0001u;
 
 #ifndef CASK_MAX_FILE_BYTES
-inline constexpr std::size_t MAX_FILE_BYTES = 16u * 1024u * 1024u;  // 16 MiB
+inline constexpr std::size_t MAX_FILE_BYTES = 512u * 1024u * 1024u;  // 512 MiB: projects carry their audio clips uncompressed
 #else
 inline constexpr std::size_t MAX_FILE_BYTES = static_cast<std::size_t>(CASK_MAX_FILE_BYTES);
 #endif
 
 #ifndef CASK_MAX_COLLECTION_ELEMENTS
-inline constexpr std::uint64_t MAX_COLLECTION_ELEMENTS = 16u * 1024u * 1024u;
+inline constexpr std::uint64_t MAX_COLLECTION_ELEMENTS = 64u * 1024u * 1024u;
 #else
 inline constexpr std::uint64_t MAX_COLLECTION_ELEMENTS =
     static_cast<std::uint64_t>(CASK_MAX_COLLECTION_ELEMENTS);

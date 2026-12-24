@@ -4,6 +4,7 @@
 #include "wauvio/fx/ext.hpp"
 #include "wauvio/melovio.hpp"
 #include "wauvio/midi.hpp"
+#include "wauvio/score.hpp"
 
 #include <fstream>
 #include <vector>
@@ -238,6 +239,34 @@ namespace {
         CHECK(peak(Buffer(b.end() - 100, b.end())) < 1e-3 * peak(b));
     }
 
+    void padded_tracks_load() {
+        for (int padding : { 1, 4 }) {
+            Bytes t; after(t, 0, { 0x90, 60, 100 }); after(t, 480, { 0x80, 60, 0 });
+            after(t, 0, { 0xFF, 0x2F, 0 });
+            t.insert(t.end(), static_cast<size_t>(padding), 0);
+            CHECK(load_tracks({ t }).parts.at(0).notes.size() == 1);
+        }
+    }
+
+    void swells_follow_the_genre_tempo() {
+        Bytes t; after(t, 0, { 0xB0, 11, 20 }); after(t, 0, { 0x90, 60, 100 });
+        after(t, 240, { 0xB0, 11, 120 }); after(t, 240, { 0x80, 60, 0 });
+        auto music = load_tracks({ t });
+        const double before = music.parts.at(0).notes.at(0).level_curve.back().first;
+        const auto punk = midi::genre::presets::punk();
+        music.setGenre(punk);
+        CHECK(near(music.parts.at(0).notes.at(0).level_curve.back().first, before / punk->base->tempo_scale));
+    }
+
+    void long_scenes_fit_in_a_melovio_project() {
+        const auto sc = score::parse("tempo 60\nscene \"rainy street at night\"\ntrack a : Flute {\n [C4/1]*15\n}\n");
+        const std::string path = temp_file("scene.mvp");
+        score::export_mvp(sc, path, 44100);
+        const auto back = ::melovio::format::loadMvpDocument(path);
+        CHECK(back && !back.value().embedded_assets.empty() && back.value().embedded_assets[0].left.size() > 50 * 44100);
+        std::filesystem::remove(path);
+    }
+
     void melovio_midi_tracks_sound() {
         for (const char* name : { "AcousticGrandPiano", "Kit808", "no such instrument" }) {
             mvp::Document doc;
@@ -263,6 +292,9 @@ int main() {
     stems_do_not_clip();
     other_paths_keep_velocities();
     a_ringing_end_fades();
+    padded_tracks_load();
+    swells_follow_the_genre_tempo();
+    long_scenes_fit_in_a_melovio_project();
     melovio_midi_tracks_sound();
     return finish();
 }

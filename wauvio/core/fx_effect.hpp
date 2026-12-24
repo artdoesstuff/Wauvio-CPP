@@ -20,7 +20,7 @@ namespace wauvio {
         class Effect {
         public:
             virtual ~Effect() = default;
-            bool bypass = false;                          ///< honoured by Chain (skips the effect and its latency/tail)
+            bool bypass = false;                          ///< honoured by Chain (skips the effect and its latency/tail) and by the whole-buffer process()
 
             virtual std::string name() const = 0;
             virtual void reset() = 0;                     ///< clear internal state (keeps parameters)
@@ -36,12 +36,14 @@ namespace wauvio {
 
             /// Convenience: whole-buffer, in place, no tail extension, latency NOT compensated.
             void process(StereoBuffer& b, int sr = 0) {
+                if (bypass) return;
                 ensure_prepared(sr);
                 process(b.L.data(), b.R.data(), b.size());
-                if (!bypass) b.sub_flags = static_cast<uint8_t>(b.sub_flags | SUB_FX);
+                b.sub_flags = static_cast<uint8_t>(b.sub_flags | SUB_FX);
             }
             /// Mono convenience: runs as dual-mono and returns the channel average.
             void process(Buffer& m, int sr = 0) {
+                if (bypass) return;
                 ensure_prepared(sr);
                 Buffer r = m;
                 process(m.data(), r.data(), m.size());
