@@ -1317,7 +1317,9 @@ namespace wauvio {
                     const double llo = std::log(dlo), lhi = std::log(std::max(dlo * 1.1, p.dense_hi_hz));
                     for (int i = 0; i < p.dense_n; ++i) {
                         const double u = (i + 0.5) / p.dense_n + p.dense_jitter * (g.next() - 0.5) / p.dense_n;
-                        const double lf = llo + (lhi - llo) * std::max(0.0, std::min(1.0, u)), f = std::exp(lf);
+                        double lf = llo + (lhi - llo) * std::max(0.0, std::min(1.0, u));
+                        lf += 0.06 * take.amount * detail_nuance::hash11(take.seed, 57u, static_cast<uint32_t>(i));   // no two hits share the same partials, so repeats never add up to a tone
+                        const double f = std::exp(lf);
                         if (f > 0.45 * sr) continue;
                         const double rel = f / dlo, ratio = f / std::max(1.0, f_ref);
                         double A = p.dense_level * std::pow(rel, -p.dense_tilt) * (0.4 + 1.2 * g.next());
@@ -1510,6 +1512,12 @@ namespace wauvio {
                 for (size_t i = 0; i < fd; ++i) {
                     const float g = static_cast<float>(0.5 - 0.5 * std::cos(wauvio::PI * static_cast<double>(i) / static_cast<double>(std::max<size_t>(1, fd))));
                     out.L[out.L.size() - 1 - i] *= g; out.R[out.R.size() - 1 - i] *= g;
+                }
+                // the many steady tones of a machine hat or cymbal begin mid-swing; struck drums keep the snap of their first sample
+                const size_t fi = (p.dense_n > 0 && !washed) ? std::min(out.L.size() / 4, static_cast<size_t>(0.0005 * sample_rate)) : 0;
+                for (size_t i = 0; i < fi; ++i) {
+                    const float g = static_cast<float>(0.5 - 0.5 * std::cos(wauvio::PI * static_cast<double>(i) / static_cast<double>(fi)));
+                    out.L[i] *= g; out.R[i] *= g;
                 }
                 detail_nuance::trim(out, static_cast<size_t>(duration * sample_rate));
                 return out;
@@ -1768,7 +1776,11 @@ namespace wauvio {
             for (const auto& md : r.modes) slowest = std::max(slowest, 1.1 * md.t60);
             slowest *= decay_scale * std::max(0.25, std::min(4.0, std::pow(261.6256 / std::max(20.0, base_freq), r.mode_decay_pitch_exp)));
             const detail_nuance::Tail tail(r.nuance, duration, 1.0, modal ? std::max(0.0, slowest - duration) : 0.0);
-            const size_t n = static_cast<size_t>((duration + tail.length) * sample_rate);
+            // A release that does not fit in the note rings on after it instead of being cut off
+            const double release_s = r.envelope.release * decay_scale;
+            const double release_at = std::max(duration - release_s, 0.5 * duration);
+            const double ring = (percussive || modal || tail.length > 0.0) ? 0.0 : std::max(0.0, release_at + release_s - duration);
+            const size_t n = static_cast<size_t>((duration + tail.length + ring) * sample_rate);
             if (n == 0) return StereoBuffer();
 
             const bool has_glide = (note.glide_from_midi >= 0 && r.fixed_pitch_hz < 0.0);
@@ -1872,8 +1884,10 @@ namespace wauvio {
                 if (mod_pitch_semi != 0.0) pitch_mult *= std::pow(2.0, mod_pitch_semi / 12.0);
 
                 const double detune_mult = (r.detune_cents == 0.0) ? 1.0 : std::exp2(r.detune_cents / 1200.0);
-                osc1.frequency = base_freq * pitch_mult;
-                osc2.frequency = base_freq * r.osc2_ratio * detune_mult * pitch_mult;
+                // two oscillators on the same note spread around it, weighted by loudness, so the pair stays in tune
+                const double centre = (r.osc2_ratio == 1.0 && r.detune_cents != 0.0 && !r.use_fm) ? std::exp2(-r.detune_cents * r.osc_mix / 1200.0) : 1.0;
+                osc1.frequency = base_freq * pitch_mult * centre;
+                osc2.frequency = base_freq * r.osc2_ratio * detune_mult * pitch_mult * centre;
 
                 float sample;
                 if (art_click_only) {
@@ -1915,7 +1929,7 @@ namespace wauvio {
                 if ((i & 15u) == 0u) {
                     double mod_filter_hz = eval_mod_sum(ModTarget::FilterCutoff, t);
                     if (r.filter_env_amount != 0.0 || mod_filter_hz != 0.0) {
-                        double sweep = r.filter_env_amount * (1.0 - t / duration) + mod_filter_hz;
+                        double sweep = r.filter_env_amount * std::max(0.0, 1.0 - t / duration) + mod_filter_hz;
                         filt.cutoff = std::clamp(r.filter_cutoff * filter_scale + sweep, 60.0, 0.45 * static_cast<double>(sample_rate));
                         filt.update_coeffs(sample_rate);
                     }
@@ -1940,7 +1954,7 @@ namespace wauvio {
                 env.sustain = 0.04;
                 env.release = duration * 0.28 * decay_scale;
             }
-            env.apply(mono, duration + tail.length, -1.0, sample_rate);
+            env.apply(mono, duration + tail.length, ring > 0.0 ? release_at : -1.0, sample_rate);
 
             if (r.formant1_gain_db != 0.0) {
                 wauvio::filter::BiquadEQ f1(wauvio::filter::BiquadEQ::Type::Peak, r.formant1_hz, r.formant1_gain_db, r.formant1_q);
@@ -1952,6 +1966,10 @@ namespace wauvio {
             }
 
             apply_gain(mono, static_cast<float>(r.gain));
+            for (auto& v : mono) {                                   // round off what would go over full scale instead of cutting it flat; quieter sounds are untouched
+                const float over = std::fabs(v) - 0.8f;
+                if (over > 0.0f) v = std::copysign(0.8f + 0.2f * std::tanh(over / 0.2f), v);
+            }
             clamp_buffer(mono);
 
             StereoBuffer out = pan_mono(mono, 0.0f, sample_rate);
@@ -2365,13 +2383,14 @@ namespace wauvio {
             }
 
             PlayedNote play(int midi_note, Dynamics dyn = Dynamics::mf, double duration = 0.4,
-                            int sample_rate = 0, uint32_t take = 0) const
+                            int sample_rate = 0, uint32_t take = 0, double expression = 1.0) const
             {
                 auto it = mapping_.find(midi_note);
                 if (it == mapping_.end() || !it->second)
                     return PlayedNote{ StereoBuffer(), sample_rate > 0 ? sample_rate : global_config().sample_rate };
                 Note n(midi_note, duration, dyn, Articulation::Sustain);
                 n.take = take;
+                n.expression = expression;
                 return it->second->play(n, sample_rate);
             }
 

@@ -3,7 +3,9 @@
 #include "midi_music.hpp"
 
 #include <algorithm>
+#include <atomic>
 #include <cctype>
+#include <cmath>
 #include <filesystem>
 #include <memory>
 #include <mutex>
@@ -80,8 +82,19 @@ namespace wauvio {
                 std::vector<std::string> written_paths(n_parts);
                 unsigned workers = wauvio::render_detail::resolve_worker_count(opts.worker_threads);
 
-                auto render_and_write = [&](size_t i) {
-                    StereoBuffer buf = music.render_part(i, sample_rate, total);
+                // Files cannot hold more than full scale. If any part goes over it, every stem is turned down by the same
+                // amount, so none is cut flat and they still add up to the song. That amount is known once every part has
+                // been rendered, so parts are kept until then; what does not fit in `room` is rendered again if it has to be.
+                std::vector<std::unique_ptr<MidiMusic::PartAudio>> kept(n_parts);
+                std::vector<float> peaks(n_parts, 0.0f);
+                std::atomic<size_t> room{ size_t(512) << 20 };   // bytes
+                std::atomic<bool> too_loud{ false };
+
+                auto write = [&](size_t i, const MidiMusic::PartAudio& part, float gain) {
+                    StereoBuffer buf(total, 0.0f);
+                    buf.sub_flags = SUB_MIDI;
+                    part.add_to(buf);
+                    if (gain != 1.0f) apply_gain(buf, gain);
                     const MidiPart& p = music.part(i);
                     std::string base = detail::sanitize_filename(p.name.empty() ? ("part" + std::to_string(i)) : p.name);
                     std::string filename = std::to_string(i) + "_" + base + ".wav";
@@ -92,7 +105,22 @@ namespace wauvio {
                     written_paths[i] = full_path;
                 };
 
-                wauvio::render_detail::parallel_for(n_parts, workers, opts.interpolation, render_and_write);
+                wauvio::render_detail::parallel_for(n_parts, workers, opts.interpolation, [&](size_t i) {
+                    auto part = std::make_unique<MidiMusic::PartAudio>(music.render_part_span(i, sample_rate, total));
+                    peaks[i] = wauvio::render_detail::peak_of(part->audio);
+                    if (wauvio::render_detail::file_safe_gain(peaks[i]) < 1.0f) too_loud = true;
+                    const size_t bytes = part->audio.size() * 2 * sizeof(float);
+                    size_t left = room;
+                    while (left >= bytes && !room.compare_exchange_weak(left, left - bytes)) {}
+                    if (left >= bytes) kept[i] = std::move(part);
+                    else if (!too_loud) write(i, *part, 1.0f);
+                });
+
+                const float gain = n_parts ? wauvio::render_detail::file_safe_gain(*std::max_element(peaks.begin(), peaks.end())) : 1.0f;
+                wauvio::render_detail::parallel_for(n_parts, workers, opts.interpolation, [&](size_t i) {
+                    if (kept[i]) { write(i, *kept[i], gain); kept[i].reset(); }
+                    else if (gain != 1.0f) write(i, music.render_part_span(i, sample_rate, total), gain);
+                });
                 return written_paths;
             }
 

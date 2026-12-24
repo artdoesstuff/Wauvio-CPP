@@ -16,6 +16,29 @@ namespace wauvio {
         template <typename T>
         inline InstrumentPtr make_instrument() { return std::make_shared<T>(); }
 
+#ifndef WAUVIO_NO_BUILTIN_INSTRUMENTS
+        /// A crash played backwards: it swells through the note and ends with the hit at note-off.
+        class ReverseCymbal : public wauvio::instruments::CrashCymbal {
+        public:
+            ReverseCymbal() { name = "Reverse Cymbal"; }
+
+        protected:
+            StereoBuffer render_fallback(const wauvio::music::Note& note, int sample_rate) const override {
+                const StereoBuffer hit = CrashCymbal::render_fallback(note, sample_rate);
+                const size_t n = static_cast<size_t>(note.duration * sample_rate), m = std::min(n, hit.size());
+                StereoBuffer out(n, 0.0f);
+                out.sub_flags = hit.sub_flags;
+                const size_t fade = std::min(m / 4, static_cast<size_t>(0.02 * sample_rate));
+                for (size_t i = 0; i < m; ++i) {
+                    const size_t left = m - 1 - i;                                   // samples since the swell began
+                    const float g = left < fade ? static_cast<float>(left) / static_cast<float>(fade) : 1.0f;
+                    out.L[n - 1 - i] = hit.L[i] * g; out.R[n - 1 - i] = hit.R[i] * g;
+                }
+                return out;
+            }
+        };
+#endif
+
         inline InstrumentPtr make_gm_instrument(int program) {
 #ifdef WAUVIO_NO_BUILTIN_INSTRUMENTS
             (void)program;
@@ -82,7 +105,7 @@ namespace wauvio {
                 case 56: return make_instrument<Trumpet>();
                 case 57: return make_instrument<Trombone>();
                 case 58: return make_instrument<Tuba>();
-                case 59: return make_instrument<Trumpet>();
+                case 59: return make_instrument<MutedTrumpet>();
                 case 60: return make_instrument<FrenchHorn>();
                 case 61: return make_instrument<BrassSection>();
                 case 62: return make_instrument<BrassSynth>();
@@ -142,7 +165,7 @@ namespace wauvio {
                 case 116: return make_instrument<Taiko>();
                 case 117: return make_instrument<Tom>();
                 case 118: return make_instrument<Kick>();
-                case 119: return make_instrument<CrashCymbal>();
+                case 119: return make_instrument<ReverseCymbal>();
                 case 120: return make_instrument<FoundPercussion>();
                 case 121: return make_instrument<Breath>();
                 case 122: return make_instrument<RainStick>();
@@ -175,18 +198,22 @@ namespace wauvio {
                 case 36: return make_instrument<Kick>();
                 case 37: return make_instrument<Rimshot>();
                 case 38: return make_instrument<Snare>();
-                case 39: return make_instrument<Tambourine>();
+                case 39: {   // Hand Clap, made the way the Trap kit makes it
+                    auto clap = machine::snare(); clap->name = "Hand Clap";
+                    clap->recipe.filter_cutoff = 7000.0; clap->recipe.noise_mix = 0.95; clap->recipe.envelope.decay = 0.18;
+                    return clap;
+                }
                 case 40: return make_instrument<Snare>();
                 case 41: return make_instrument<FloorTom>();
                 case 42: return make_instrument<ClosedHiHat>();
-                case 43: return make_instrument<FloorTom>();
+                case 43: return kit_piece::tuned<FloorTom>(1.18);
                 case 44: return make_instrument<ClosedHiHat>();
-                case 45: return make_instrument<Tom>();
+                case 45: return make_instrument<Tom>();   // toms climb in pitch from 41 to 50
                 case 46: return make_instrument<OpenHiHat>();
-                case 47: return make_instrument<Tom>();
-                case 48: return make_instrument<Tom>();
+                case 47: return kit_piece::tuned<Tom>(1.12);
+                case 48: return kit_piece::tuned<Tom>(1.25);
                 case 49: return make_instrument<CrashCymbal>();
-                case 50: return make_instrument<Tom>();
+                case 50: return kit_piece::tuned<Tom>(1.4);
                 case 51: return make_instrument<RideCymbal>();
                 case 52: return make_instrument<ChinaCymbal>();
                 case 53: return make_instrument<RideBell>();
@@ -196,15 +223,15 @@ namespace wauvio {
                 case 57: return make_instrument<CrashCymbal>();
                 case 58: return make_instrument<Guiro>();
                 case 59: return make_instrument<RideCymbal>();
-                case 60: return make_instrument<Bongo>();
-                case 61: return make_instrument<Bongo>();
-                case 62: return make_instrument<Conga>();
+                case 60: return kit_piece::tuned<Bongo>(1.1);   // pairs are high and low, tuned as in LatinKit
+                case 61: return kit_piece::tuned<Bongo>(0.82);
+                case 62: return kit_piece::muted<Conga>(1.05);
                 case 63: return make_instrument<Conga>();
-                case 64: return make_instrument<Conga>();
-                case 65: return make_instrument<Timbales>();
-                case 66: return make_instrument<Timbales>();
-                case 67: return make_instrument<Agogo>();
-                case 68: return make_instrument<Agogo>();
+                case 64: return kit_piece::tuned<Conga>(0.76);
+                case 65: return kit_piece::tuned<Timbales>(1.1);
+                case 66: return kit_piece::tuned<Timbales>(0.82);
+                case 67: return kit_piece::tuned<Agogo>(1.25);
+                case 68: return kit_piece::tuned<Agogo>(0.9);
                 case 69: return make_instrument<Cabasa>();
                 case 70: return make_instrument<Maracas>();
                 case 71: return make_instrument<Triangle>();
@@ -213,7 +240,7 @@ namespace wauvio {
                 case 74: return make_instrument<Guiro>();
                 case 75: return make_instrument<Claves>();
                 case 76: return make_instrument<Woodblock>();
-                case 77: return make_instrument<Woodblock>();
+                case 77: return kit_piece::tuned<Woodblock>(0.76);
                 case 78: return make_instrument<Cuica>();
                 case 79: return make_instrument<Cuica>();
                 case 80: return make_instrument<Triangle>();

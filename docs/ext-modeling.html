@@ -28,6 +28,7 @@
 <tr><td><code>PercussionModelInstrument</code></td><td><code>PercussionInstrument</code></td><td><code>recipe.perc</code></td><td>Kicks, snares, toms, cymbals, hi-hats, orchestral &amp; Latin drums</td></tr>
 <tr><td><code>VocalModelInstrument</code></td><td><code>VocalInstrument</code></td><td><code>recipe.vocal</code></td><td>Solo &amp; ensemble choir/vowel voices (distinct from the Yune engines)</td></tr>
 </tbody></table>
+<p>Drums keep their own pitch, whatever note is written. Set <code>recipe.perc.pitch_follow = 1.0</code> to make one follow the notes, for example for a tuned taiko or tom line; it then has its usual pitch (<code>recipe.perc.f_ref</code>) on middle C (60).</p>
 <h3 id="wash">Percussion wash</h3>
 <p>Snare wires, the shimmer of a cymbal and the room around a drum are noise, not tones. <code>recipe.perc.wash</code> describes them with nine points, one per octave from 63 Hz to 16 kHz: <code>{ db, tau_ms, tail_db, tail_ms }</code>, the level and fade of the hit itself and of what lingers after it (0 dB is as loud as a mode of level 1). It is off until <code>wash_db</code> (overall level, normally 0) is set. <code>wash_rise_ms</code> lets the tail build up after the hit, as in a crash; <code>wash_vel</code> makes hard hits brighter; <code>wash_tone_db</code> lets the dense cymbal tones (<code>dense_n</code>, <code>dense_lo_hz</code>, <code>dense_hi_hz</code>) follow the same curve instead of <code>dense_tilt</code> and <code>dense_tau_ms</code>. <code>stereo_width</code> sets how different the wash is in each ear.</p>
 <p><code>recipe.perc.bow_ms</code> plays the same metal with a bow instead of a stick: the sound takes that long to speak, lasts for the whole note and rings on afterwards (<code>BowedCymbal</code>, <code>BowedGong</code>).</p>
@@ -147,7 +148,7 @@ public:
     std::shared_ptr&lt;Instrument&gt; get(int midi_note) const
     std::vector&lt;int&gt; mapped_notes() const
     PlayedNote play(int midi_note, Dynamics dyn = Dynamics::mf, double duration = 0.4,
-                    int sample_rate = 0, uint32_t take = 0) const
+                    int sample_rate = 0, uint32_t take = 0, double expression = 1.0) const
 
     StereoBuffer render_pattern(const std::vector&lt;std::pair&lt;double,int&gt;&gt;&amp; hits,
                                 double total_duration, Dynamics dyn = Dynamics::mf,
@@ -157,4 +158,4 @@ public:
 <div class="note"><strong>v2.9.0 updates:</strong> <code>ModeledInstrument</code> overrides <code>SampledInstrument::render_fallback()</code> instead of capturing <code>[this]</code> in <code>fallback_model</code> (safe to copy/move across all 442 instruments). <code>detail_wind::bp_noise_calib()</code> uses an O(1) analytical Parseval/Jury RMS formula, Chebyshev harmonic loops prune partials below <code>-80 dB</code>, <code>render_timbre()</code> updates <code>SVFilter</code> coefficients at 16-sample block rate, and all <code>M_PI</code> macros were replaced with <code>wauvio::PI</code>.</div>
 <div class="pager"><a href="ext-core"><small>Previous</small>Core types — notes, instruments, arrangements</a><a class="r" href="ext-sampling"><small>Next</small>Sampling</a></div></div><aside class="toc" id="toc" aria-label="On this page"></aside></main>
 </div>
-<script src="nav.js?v=2.17.0"></script></body></html>
+<script src="nav.js?v=2.17.1"></script></body></html>

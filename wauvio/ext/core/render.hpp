@@ -167,6 +167,16 @@ namespace wauvio {
                              meta_chunks.empty() ? nullptr : &meta_chunks, channels);
         }
 
+        inline float peak_of(const StereoBuffer& b) {
+            float p = 0.0f;
+            for (size_t k = 0; k < b.size(); ++k) p = std::max({ p, std::fabs(b.L[k]), std::fabs(b.R[k]) });
+            return p;
+        }
+
+        /// The gain that keeps audio with this peak whole in a file, which cannot hold more than full scale. The last 0.4 dB
+        /// stay free for the watermark. 1 if it already fits.
+        inline float file_safe_gain(float peak) { return peak > 0.95f ? 0.95f / peak : 1.0f; }
+
         /// Runs `job(i)` for every i below `count` on up to `workers` threads, with `interp` as each
         /// thread's interpolation quality (that setting is per thread). Rethrows the first error.
         template <class Job>

@@ -173,18 +173,25 @@ namespace wauvio {
             std::vector<std::string> written;
             const std::string pre = prefix.empty() ? "" : (prefix + "_");
 
+            // Files cannot hold more than full scale. Stems that go over it are all turned down by the same amount,
+            // so none is cut flat and their balance stays; the master is only turned down if it goes over itself.
+            float loudest = 0.0f;
+            for (const auto& st : pack.stems) loudest = std::max(loudest, render_detail::peak_of(st.audio));
+            const float stem_gain = render_detail::file_safe_gain(loudest);
+            const auto turned = [](StereoBuffer b, float g) { if (g != 1.0f) apply_gain(b, g); return b; };
+
             for (size_t i = 0; i < pack.stems.size(); ++i) {
                 std::ostringstream oss;
                 oss << pre << std::setw(2) << std::setfill('0') << (i + 1) << "_"
                     << stem_detail::sanitize_stem_name(pack.stems[i].name, i) << ".wav";
                 const std::string path = (fs::path(out_dir) / oss.str()).string();
-                stem_detail::write_watermarked_stem_wav(pack.stems[i].audio, path, sr, opts);
+                stem_detail::write_watermarked_stem_wav(turned(pack.stems[i].audio, stem_gain), path, sr, opts);
                 written.push_back(path);
             }
 
             if (write_master && !pack.master.empty()) {
                 const std::string path = (fs::path(out_dir) / (pre + "master.wav")).string();
-                stem_detail::write_watermarked_stem_wav(pack.master, path, sr, opts);
+                stem_detail::write_watermarked_stem_wav(turned(pack.master, render_detail::file_safe_gain(render_detail::peak_of(pack.master))), path, sr, opts);
                 written.push_back(path);
             }
             return written;

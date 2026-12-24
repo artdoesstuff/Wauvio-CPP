@@ -129,9 +129,10 @@ namespace wauvio {
                         tb_.add_control_change(0, channel_, 38, 0);
                     }
 
-                    void before_note(uint64_t tick, double expression, double pan, double bend_semitones) {
-                        const int expr = std::clamp(static_cast<int>(std::lround(expression * 127.0)), 0, 127);
-                        if (expr != expression_) { tb_.add_control_change(tick, channel_, 11, expr); expression_ = expr; }
+                    void before_note(uint64_t tick, double level, double pan, double bend_semitones, double volume = 1.0) {
+                        const int vol = std::clamp(static_cast<int>(std::lround(volume * 127.0)), 0, 127);
+                        if (vol != volume_) { tb_.add_control_change(tick, channel_, 7, vol); volume_ = vol; }
+                        expression(tick, level);
                         const int p = std::clamp(64 + static_cast<int>(std::lround(pan * 63.0)), 0, 127);
                         if (p != pan_) { tb_.add_control_change(tick, channel_, 10, p); pan_ = p; }
                         bend(tick, bend_semitones);
@@ -142,12 +143,29 @@ namespace wauvio {
                         if (value != bend_) { tb_.add_pitch_bend(tick, channel_, value); bend_ = value; }
                     }
 
+                    void expression(uint64_t tick, double value) {
+                        const int expr = std::clamp(static_cast<int>(std::lround(value * 127.0)), 0, 127);
+                        if (expr != expression_) { tb_.add_control_change(tick, channel_, 11, expr); expression_ = expr; }
+                    }
+
                     /// A bend curve (seconds from the note start, semitones), in steps of at most 20 ms.
                     /// `tick_at` turns seconds from the note start into a tick.
                     template <class TickAt>
                     void bend_curve(const std::vector<std::pair<double, double>>& curve, double duration, TickAt tick_at) {
+                        steps(curve, duration, [&](double t, double value) { bend(tick_at(t), value); });
+                    }
+
+                    /// A ResolvedNote::level_curve, written as moves of `peak` expression.
+                    template <class TickAt>
+                    void level_curve(const std::vector<std::pair<double, double>>& curve, double peak, double duration, TickAt tick_at) {
+                        steps(curve, duration, [&](double t, double value) { expression(tick_at(t), peak * value); });
+                    }
+
+                private:
+                    template <class Send>
+                    static void steps(const std::vector<std::pair<double, double>>& curve, double duration, Send send) {
                         for (size_t i = 0; i < curve.size() && curve[i].first <= duration; ++i) {
-                            bend(tick_at(curve[i].first), curve[i].second);
+                            send(curve[i].first, curve[i].second);
                             if (i + 1 >= curve.size()) break;
                             const double span  = curve[i + 1].first - curve[i].first;
                             const int    steps = std::clamp(static_cast<int>(std::ceil(span / 0.02)), 1, 5000);
@@ -155,16 +173,16 @@ namespace wauvio {
                                 const double f = static_cast<double>(k) / steps;
                                 const double t = curve[i].first + f * span;
                                 if (t > duration) break;
-                                bend(tick_at(t), curve[i].second + f * (curve[i + 1].second - curve[i].second));
+                                send(t, curve[i].second + f * (curve[i + 1].second - curve[i].second));
                             }
                         }
                     }
 
-                private:
                     MidiTrackBuilder& tb_;
                     int channel_;
                     int range_      = 2;
                     int expression_ = 127;
+                    int volume_     = 127;
                     int pan_        = 64;
                     int bend_       = 8192;
                 };
@@ -304,12 +322,13 @@ namespace wauvio {
                     for (auto& n : p.notes) {
                         uint64_t onset_tick = tempo_map.seconds_to_ticks(n.t);
                         uint64_t end_tick = tempo_map.seconds_to_ticks(n.t + n.dur);
-                        int vel = static_cast<int>(std::lround(wauvio::music::dynamics_to_velocity(n.dyn) * 127.0));
-                        expression.before_note(onset_tick, n.expression, n.pan,
-                                               n.pitch_bend_curve.empty() ? n.pitch_bend_semitones : n.pitch_bend_curve.front().second);
+                        int vel = static_cast<int>(std::lround(wauvio::music::dynamics_to_velocity(n.dyn) * n.strength * 127.0));
+                        const auto tick_at = [&](double sec) { return static_cast<uint64_t>(tempo_map.seconds_to_ticks(n.t + sec)); };
+                        expression.before_note(onset_tick, n.expression * (n.level_curve.empty() ? 1.0 : n.level_curve.front().second), n.pan,
+                                               n.pitch_bend_curve.empty() ? n.pitch_bend_semitones : n.pitch_bend_curve.front().second, n.volume);
                         tb.add_note_on(onset_tick, channel, n.midi_note, vel);
-                        expression.bend_curve(n.pitch_bend_curve, n.dur,
-                                              [&](double sec) { return static_cast<uint64_t>(tempo_map.seconds_to_ticks(n.t + sec)); });
+                        expression.bend_curve(n.pitch_bend_curve, n.dur, tick_at);
+                        expression.level_curve(n.level_curve, n.expression, n.dur, tick_at);
                         tb.add_note_off(end_tick, channel, n.midi_note);
                     }
                     chunks.push_back(tb.serialize());
