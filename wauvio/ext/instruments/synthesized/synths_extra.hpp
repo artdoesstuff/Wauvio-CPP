@@ -9,7 +9,7 @@ namespace wauvio {
         public:
             SupersawLead() : SynthInstrument("Supersaw Lead") {
                 recipe.osc2_shape = wauvio::osc::WaveShape::BL_Sawtooth; recipe.osc2_ratio = 1.0; recipe.osc_mix = 0.9; recipe.detune_cents = 24.0;
-                recipe.stereo_width = 0.6; recipe.filter_cutoff = 6500.0; recipe.filter_env_amount = 800.0;
+                recipe.stereo_width = 0.6; recipe.filter_cutoff = 6500.0; recipe.filter_env_amount = 800.0; recipe.gain = 0.675;
                 recipe.envelope = wauvio::env::DAHDSR{0.0, 0.005, 0.0, 0.1, 0.85, 0.2};
             }
         };

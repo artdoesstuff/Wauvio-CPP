@@ -221,10 +221,10 @@ namespace wauvio {
                     const double freq      = frequency * std::pow(2.0, detune_st);
                     const double gain      = (i == v / 2) ? mix_center : (1.0 - mix_center) / (v - 1);
 
-                    double phase = 0.0;
-                    const double inc = TWO_PI * freq / sample_rate;
+                    double phase = TWO_PI * wave::wrap01(i * 0.6180339887498949);   // spread the voices: starting together makes a spike
+                    const double inc = TWO_PI * freq / sample_rate, dt = freq / sample_rate;
                     for (size_t s = 0; s < n; ++s) {
-                        out[s] += static_cast<float>(wave::sawtooth(phase) * gain * amplitude);
+                        out[s] += static_cast<float>(wave_bl::sawtooth(phase, dt) * gain * amplitude);
                         phase += inc;
                     }
                 }
@@ -252,10 +252,10 @@ namespace wauvio {
                     const float  gainL = static_cast<float>(gain * std::cos(pan * PI * 0.5));
                     const float  gainR = static_cast<float>(gain * std::sin(pan * PI * 0.5));
 
-                    double phase = 0.0;
-                    const double inc = TWO_PI * freq / sample_rate;
+                    double phase = TWO_PI * wave::wrap01(i * 0.6180339887498949);   // spread the voices: starting together makes a spike
+                    const double inc = TWO_PI * freq / sample_rate, dt = freq / sample_rate;
                     for (size_t s = 0; s < n; ++s) {
-                        const float samp = static_cast<float>(wave::sawtooth(phase) * amplitude);
+                        const float samp = static_cast<float>(wave_bl::sawtooth(phase, dt) * amplitude);
                         out.L[s] += samp * gainL;
                         out.R[s] += samp * gainR;
                         phase += inc;

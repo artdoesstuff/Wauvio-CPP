@@ -161,6 +161,52 @@ namespace {
         CHECK(tone_level(tine, 6.27 * f, sr) > 3.0 * tone_level(string, 6.27 * f, sr));
     }
 
+    void machine_hats_do_not_whistle() {
+        const auto hat = instruments::machine::closed_hat();
+        Buffer pattern(4 * 44100, 0.0f);
+        for (uint32_t k = 0; k < 28; ++k) {
+            Note n(42, 0.07); n.take = k + 1;
+            const Buffer b = hat->render_note(n, 44100).L;
+            CHECK(b[0] == 0.0f);
+            for (size_t i = 0, at = k * 6300; i < b.size() && at + i < pattern.size(); ++i) pattern[at + i] += b[i];
+        }
+        pattern.resize(2 * 44100);
+        std::vector<double> levels;
+        for (double f = 7000.0; f < 13000.0; f += 4.0) levels.push_back(tone_level(pattern, f, 44100));
+        std::sort(levels.begin(), levels.end());
+        CHECK(levels.back() < 25.0 * levels[levels.size() / 2]);   // it was about 70 times when every hit had the same tones
+    }
+
+    void long_releases_ring_past_the_note() {
+        for (const char* name : { "SynthPad", "AtmosphericSynth", "Drone" }) {
+            const Buffer b = play(name, Note(60, 1.0)).L;
+            CHECK(level(b, 1.005, 1.02) > 0.3 * level(b, 0.98, 1.0));
+            CHECK(level(b, static_cast<double>(b.size()) / sr - 0.005, 1e9) < 0.02 * peak(b));   // and fade out by themselves
+        }
+        CHECK(play("SynthPad", Note(60, 4.0)).size() == static_cast<size_t>(4 * sr));   // the release fits: nothing changes
+    }
+
+    void paired_oscillators_are_in_tune() {
+        for (const char* name : { "SupersawLead", "ReeseBass", "SweepPad" }) {
+            const Buffer b = play(name, Note(72, 3.0)).L;
+            const Buffer held(b.begin() + sr / 2, b.begin() + 2 * sr);
+            double best = 0.0, at = -99.0;
+            for (double cents = -30.0; cents <= 30.0; cents += 1.0) {
+                const double l = tone_level(held, theory::midi_to_freq(72) * std::exp2(cents / 1200.0), sr);
+                if (l > best) { best = l; at = cents; }
+            }
+            CHECK(std::fabs(at) <= 4.0);
+        }
+    }
+
+    void loud_bells_are_not_cut_flat() {
+        for (const char* name : { "TubularBells", "Kalimba", "SteelPan" }) {
+            const Buffer b = play(name, Note(60, 1.0, music::Dynamics::ff)).L;
+            const double top = peak(b);
+            CHECK(std::count_if(b.begin(), b.end(), [&](float x) { return std::fabs(x) > 0.99999 * top; }) < 10);
+        }
+    }
+
     void bowed_metal_keeps_sounding() {
         for (const char* name : { "BowedCymbal", "BowedGong" }) {
             const Buffer b = play(name, Note(60, 3.0)).L;
@@ -213,6 +259,10 @@ int main() {
     paired_drums_are_high_and_low();
     electric_pianos_bark();
     electric_pianos_are_not_strings();
+    machine_hats_do_not_whistle();
+    long_releases_ring_past_the_note();
+    paired_oscillators_are_in_tune();
+    loud_bells_are_not_cut_flat();
     bowed_metal_keeps_sounding();
     every_instrument_sounds();
     return finish();
