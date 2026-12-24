@@ -148,7 +148,7 @@ public:
     std::shared_ptr&lt;Instrument&gt; get(int midi_note) const
     std::vector&lt;int&gt; mapped_notes() const
     PlayedNote play(int midi_note, Dynamics dyn = Dynamics::mf, double duration = 0.4,
-                    int sample_rate = 0, uint32_t take = 0) const
+                    int sample_rate = 0, uint32_t take = 0, double expression = 1.0) const
 
     StereoBuffer render_pattern(const std::vector&lt;std::pair&lt;double,int&gt;&gt;&amp; hits,
                                 double total_duration, Dynamics dyn = Dynamics::mf,

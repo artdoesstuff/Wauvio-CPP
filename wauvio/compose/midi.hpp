@@ -44,7 +44,7 @@ namespace wauvio {
                         const auto& n = t.entry_note(ei);
                         if (n.is_rest()) continue;
                         uint64_t end_tick = std::max(onset_tick + 1, static_cast<uint64_t>(std::max(0LL, std::llround((onset_sec + std::max(0.0, n.duration)) * ticks_per_sec))));
-                        int vel = std::clamp(static_cast<int>(std::lround(wauvio::music::dynamics_to_velocity(n.dynamics) * 127.0)), 1, 127);
+                        int vel = std::clamp(static_cast<int>(std::lround(wauvio::music::dynamics_to_velocity(n.dynamics) * n.expression * 127.0)), 1, 127);
                         tb.add_note_on(onset_tick, ch, std::clamp(n.midi_note, 0, 127), vel);
                         tb.add_note_off(end_tick, ch, std::clamp(n.midi_note, 0, 127));
                     }

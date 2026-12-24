@@ -39,6 +39,15 @@ namespace wauvio {
             return Dynamics::fff;
         }
 
+        /// Splits an exact velocity (0..1) into the softest dynamic that reaches it and what is left of it: `dyn` is set, and
+        /// `dynamics_to_velocity(dyn)` times the result (at most 1, so it fits Note::expression) is the velocity again.
+        inline double split_velocity(double velocity, Dynamics& dyn) noexcept {
+            const double v = std::max(0.0, std::min(1.0, velocity));
+            dyn = Dynamics::ppp;
+            while (dyn != Dynamics::fff && v > dynamics_to_velocity(dyn) + 0.5 / 127.0) dyn = static_cast<Dynamics>(static_cast<int>(dyn) + 1);   // half a MIDI step of room, so a saved dynamic loads as itself
+            return std::min(1.0, v / dynamics_to_velocity(dyn));
+        }
+
         enum class Articulation {
             Sustain,
             Legato,
@@ -162,10 +171,9 @@ namespace wauvio {
                 if (hz < 1.0) return Note(REST_NOTE, dur);
                 const double exact = wauvio::theory::freq_to_midi(hz);
                 const int    nearest = std::clamp(static_cast<int>(std::llround(exact)), 0, 127);
-                Note n(nearest, dur, velocity_to_dynamics(std::clamp(amplitude, 0.0, 1.0)));
+                Note n(nearest, dur);
+                n.expression = split_velocity(amplitude, n.dynamics);
                 n.pitch_bend_semitones = exact - static_cast<double>(nearest);
-                const double dv = dynamics_to_velocity(n.dynamics);
-                if (dv > 1e-6) n.expression = std::clamp(amplitude / dv, 0.0, 2.0);
                 return n;
             }
 

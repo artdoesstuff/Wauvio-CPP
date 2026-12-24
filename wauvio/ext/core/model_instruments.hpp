@@ -2383,13 +2383,14 @@ namespace wauvio {
             }
 
             PlayedNote play(int midi_note, Dynamics dyn = Dynamics::mf, double duration = 0.4,
-                            int sample_rate = 0, uint32_t take = 0) const
+                            int sample_rate = 0, uint32_t take = 0, double expression = 1.0) const
             {
                 auto it = mapping_.find(midi_note);
                 if (it == mapping_.end() || !it->second)
                     return PlayedNote{ StereoBuffer(), sample_rate > 0 ? sample_rate : global_config().sample_rate };
                 Note n(midi_note, duration, dyn, Articulation::Sustain);
                 n.take = take;
+                n.expression = expression;
                 return it->second->play(n, sample_rate);
             }
 

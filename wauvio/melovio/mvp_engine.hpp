@@ -230,12 +230,11 @@ namespace wauvio {
                     ++take;
                     if (n.duration_sec <= 0.0 || n.velocity <= 0.0f || n.midi_note < 0 || n.midi_note > 127) continue;
                     const double velocity = std::min(1.0, static_cast<double>(n.velocity));
-                    const auto   dynamics = wauvio::music::velocity_to_dynamics(velocity);
-                    const double level    = velocity / wauvio::music::dynamics_to_velocity(dynamics);
+                    wauvio::music::Dynamics dynamics;
+                    const double level = wauvio::music::split_velocity(velocity, dynamics);
                     StereoBuffer audio;
                     if (kit) {
-                        audio = kit->play(n.midi_note, dynamics, std::max(0.35, n.duration_sec), sr, take).audio;
-                        apply_gain(audio, static_cast<float>(level));
+                        audio = kit->play(n.midi_note, dynamics, std::max(0.35, n.duration_sec), sr, take, level).audio;
                     } else {
                         wauvio::music::Note note(n.midi_note, n.duration_sec, dynamics);
                         note.expression = level;

@@ -28,7 +28,9 @@
 <h4 id="wauvio-ext-core-core-hpp-wauvio-music-dynamics"><span class="ns">wauvio::music::</span>enum class Dynamics</h4>
 <pre><code>enum class Dynamics { ppp, pp, p, mp, mf, f, ff, fff };
 inline double dynamics_to_velocity(Dynamics d) noexcept
-inline Dynamics velocity_to_dynamics(double v) noexcept</code></pre>
+inline Dynamics velocity_to_dynamics(double v) noexcept
+// Splits an exact velocity (0..1) into the softest dynamic that reaches it and what is left of it
+inline double split_velocity(double velocity, Dynamics&amp; dyn) noexcept</code></pre>
 <h4 id="wauvio-ext-core-core-hpp-wauvio-music-articulation"><span class="ns">wauvio::music::</span>enum class Articulation</h4>
 <pre><code>enum class Articulation
     Sustain,

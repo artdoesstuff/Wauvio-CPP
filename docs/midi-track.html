@@ -10,19 +10,19 @@
 <h2>MidiMusic and MidiPart</h2>
 <p>Header <code>midi/track/midi_music.hpp</code>, namespace <code>wauvio::midi::track</code>.</p>
 <ul>
-<li><code>ResolvedNote</code> — absolute time <code>t</code>, <code>dur</code>, <code>midi_note</code>, <code>dyn</code>, <code>articulation</code>, <code>expression</code>, <code>pitch_bend_semitones</code>, <code>pitch_bend_curve</code>, <code>glide_from_midi</code>.</li>
+<li><code>ResolvedNote</code> — absolute time <code>t</code>, <code>dur</code>, <code>midi_note</code>, <code>dyn</code>, <code>articulation</code>, <code>strength</code> (with <code>dyn</code>, the exact velocity), <code>expression</code> (CC 11), <code>volume</code> (CC 7), <code>level_curve</code> (how both move while the note sounds), <code>pitch_bend_semitones</code>, <code>pitch_bend_curve</code>, <code>glide_from_midi</code>.</li>
 <li><code>MidiPart</code> — one playable part: <code>name</code>, <code>source_track_index</code>, <code>channel</code>, <code>gm_program</code>, <code>bank_msb</code>/<code>bank_lsb</code>, <code>is_percussion</code>, <code>program_from_midi_file</code>, <code>instrument_pinned</code>, <code>instrument</code> or <code>drum_kit</code>, and <code>notes</code>.</li>
 <li><code>MidiMusic</code> — <code>parts</code>, <code>duration_seconds</code>, <code>initial_bpm</code>, <code>ticks_per_quarter</code>, <code>smpte_timing</code>, <code>source_path</code>, <code>time_signatures</code>, <code>key_signatures</code>, <code>raw_midi</code>. Methods: <code>part_count()</code>, <code>part(i)</code>, <code>set_instrument&lt;T&gt;(i)</code> / <code>set_instrument(i, ptr)</code>, <code>set_drum_kit(i, kit)</code>, <code>pin_instrument(i)</code> / <code>unpin_instrument(i)</code> (protects an instrument from genre instrumentation), <code>setGenre(preset[, options])</code>, <code>clearGenre()</code>, <code>has_genre()</code>, <code>current_genre()</code>, <code>total_samples(sr)</code>, <code>render_part(i, sr, total_len)</code>, <code>render(sr)</code>.</li>
 </ul>
 <h2>Loader</h2>
 <p><code>load_midi(path, LoadOptions)</code> in <code>midi/track/loader.hpp</code>.</p><table><thead><tr><th>LoadOptions field</th><th>Default</th><th>Meaning</th></tr></thead><tbody><tr><td><code>resolver</code></td><td>—</td><td><code>InstrumentResolver</code> used to assign instruments</td></tr><tr><td><code>honor_sustain_pedal</code></td><td>true</td><td>CC64 extends held notes until pedal release</td></tr><tr><td><code>honor_portamento</code></td><td>true</td><td>Portamento on/off controller creates glides (<code>glide_from_midi</code>)</td></tr><tr><td><code>pitch_bend_range_semitones</code></td><td>2.0</td><td>Initial bend range (RPN changes update it per channel)</td></tr><tr><td><code>default_glide_time</code></td><td>0.08</td><td>Glide duration in seconds</td></tr><tr><td><code>retain_raw_midi</code></td><td>true</td><td>Keep the <code>ParsedMidiFile</code> in <code>MidiMusic::raw_midi</code></td></tr></tbody></table>
-<p>The loader tracks per-channel state (program, bank select, sustain, portamento, pitch bend, expression and volume CCs, RPN) and converts note-on velocity to <code>Dynamics</code> and expression.</p>
+<p>The loader tracks per-channel state (program, bank select, sustain, portamento, pitch bend, expression and volume CCs, RPN) and splits each velocity into <code>Dynamics</code> and <code>strength</code>, so all 127 levels count. Volume works like a mixer fader; expression changes how hard a note is played. Both can move while a note is held. All sound off (CC 120), reset all controllers (CC 121) and all notes off (CC 123) are followed. On the drum channel, the next closed, pedal or open hi-hat stops an open one that still rings.</p>
 <h2>Rendering</h2>
 <ul>
 <li><code>MidiMusic::render(sr)</code> mixes all parts to a stereo buffer.</li>
 <li><code>midi::track::render_to_buffer(music, RenderOptions)</code> applies the <a href="ext-render">render options</a>.</li>
 <li><code>wauvio::render(music, path, opts)</code> writes a WAV.</li>
-<li><code>render_stems(music, output_dir, opts)</code> writes one WAV per part (filenames sanitised from part names) and returns the paths.</li>
+<li><code>render_stems(music, output_dir, opts)</code> writes one WAV per part (filenames sanitised from part names) and returns the paths. If a part is too loud for a file, all stems are turned down by the same amount.</li>
 <li><code>wauvio::play(music, sr)</code> / <code>play_async(music, sr)</code> (<code>midi/playback.hpp</code>) render then play through the core playback API.</li>
 </ul>
 <h2>Writing MIDI</h2>
@@ -40,7 +40,11 @@
     double pan = 0.0;   // channel pan (CC 10) when the note started, -1..1
     wauvio::music::Dynamics dyn = wauvio::music::Dynamics::mf;
     wauvio::music::Articulation articulation = wauvio::music::Articulation::Sustain;
-    double expression = 1.0;
+    double strength = 1.0;     // the exact velocity is that of `dyn` times this (0..1)
+    double expression = 1.0;   // CC 11: how hard the note is played, on top of its velocity
+    double volume = 1.0;       // CC 7: turns the finished sound up or down, never how hard it is played
+    // CC 11 and CC 7 moves while the note sounds: (seconds from its start, factor on `expression` and `volume`). Empty = none.
+    std::vector&lt;std::pair&lt;double,double&gt;&gt; level_curve;
     double pitch_bend_semitones = 0.0;
     std::vector&lt;std::pair&lt;double,double&gt;&gt; pitch_bend_curve;
     int glide_from_midi = -1;</code></pre>
@@ -122,7 +126,6 @@ public:
         int bank_msb_at_onset = 0;
         int bank_lsb_at_onset = 0;
         bool pending_pedal_release = false;
-    inline wauvio::music::Dynamics velocity_to_dynamics_u8(uint8_t v)
 inline MidiMusic load_midi(const std::string&amp; path, const LoadOptions&amp; opts = LoadOptions())</code></pre>
 </section>
 <section class="file" id="wauvio-midi-track-render-hpp"><h3><code>wauvio/midi/track/render.hpp</code></h3>

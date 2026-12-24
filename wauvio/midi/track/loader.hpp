@@ -39,7 +39,7 @@ namespace wauvio {
                     double volume = 1.0;
                     double pan = 0.0;
                     bool saw_program_change = false;
-                    std::vector<std::pair<uint64_t,double>> bend_history;
+                    std::vector<std::pair<uint64_t,double>> bend_history, expression_history, volume_history;
                     int last_note_on_pitch = -1;
                     int rpn_msb = 0x7F;
                     int rpn_lsb = 0x7F;
@@ -49,6 +49,7 @@ namespace wauvio {
                     uint64_t start_tick = 0;
                     uint8_t velocity = 64;
                     double expression_at_onset = 1.0;
+                    double volume_at_onset = 1.0;
                     double pan_at_onset = 0.0;
                     double bend_at_onset = 0.0;
                     int glide_from_midi = -1;
@@ -58,8 +59,31 @@ namespace wauvio {
                     bool pending_pedal_release = false;
                 };
 
-                inline wauvio::music::Dynamics velocity_to_dynamics_u8(uint8_t v) {
-                    return wauvio::music::velocity_to_dynamics(static_cast<double>(v) / 127.0);
+                /// Turns the moves of expression (CC 11) and volume (CC 7) during a note into one curve. Expression becomes its
+                /// average over the note, so a swell is not played with the bright tone of its loudest moment throughout.
+                inline std::vector<std::pair<double,double>> level_curve(const std::vector<std::pair<double,double>>& expression_curve, double& expression,
+                                                                         const std::vector<std::pair<double,double>>& volume_curve, double& volume, double dur) {
+                    std::vector<std::pair<double,double>> out;
+                    if (expression_curve.empty() && volume_curve.empty()) return out;
+                    if (!expression_curve.empty()) {
+                        double peak = 0.0, sum = 0.0;
+                        for (size_t i = 0; i < expression_curve.size(); ++i) {
+                            const auto& a = expression_curve[i];
+                            const auto  b = i + 1 < expression_curve.size() ? expression_curve[i + 1] : std::make_pair(std::max(dur, a.first), a.second);
+                            peak = std::max(peak, a.second);
+                            sum += 0.5 * (a.second + b.second) * (b.first - a.first);
+                        }
+                        expression = std::max(0.5 * peak, sum / dur);
+                    }
+                    for (const auto& p : volume_curve)     volume     = std::max(volume, p.second);
+                    for (const auto* curve : { &expression_curve, &volume_curve }) for (const auto& p : *curve) out.emplace_back(p.first, 1.0);
+                    std::stable_sort(out.begin(), out.end(), [](const auto& a, const auto& b) { return a.first < b.first; });
+                    out.erase(std::unique(out.begin(), out.end(), [](const auto& a, const auto& b) { return a.first == b.first; }), out.end());
+                    for (auto& p : out) {
+                        if (!expression_curve.empty() && expression > 0.0) p.second *= curve_at(expression_curve, p.first) / expression;
+                        if (!volume_curve.empty() && volume > 0.0)         p.second *= curve_at(volume_curve, p.first) / volume;
+                    }
+                    return out;
                 }
 
             }
@@ -127,22 +151,26 @@ namespace wauvio {
                 std::array<std::map<HeldKey, detail::HeldNote>, 16> held_notes{};
                 std::vector<std::map<PartKey, std::vector<ResolvedNote>>> notes_by_track(parsed.tracks.size());
 
-                auto build_bend_curve = [&](const detail::ChannelState& cs, uint64_t start_tick, uint64_t end_tick, double onset_bend) {
+                // How a controller moved during a note: (seconds from its start, value), read with straight lines in between.
+                // Empty if it stayed where it was.
+                auto build_curve = [&](const std::vector<std::pair<uint64_t,double>>& hist, uint64_t start_tick, uint64_t end_tick, double at_onset) {
                     std::vector<std::pair<double,double>> curve;
-                    const auto& hist = cs.bend_history;
                     if (hist.empty()) return curve;
 
                     auto it = std::lower_bound(hist.begin(), hist.end(), start_tick,
                         [](const std::pair<uint64_t,double>& e, uint64_t tick) { return e.first < tick; });
 
                     double t0 = tempo_map.tick_to_seconds(start_tick);
-                    curve.emplace_back(0.0, onset_bend);
+                    curve.emplace_back(0.0, at_onset);
                     bool changed = false;
                     for (; it != hist.end() && it->first <= end_tick; ++it) {
                         double rel = tempo_map.tick_to_seconds(it->first) - t0;
-                        if (rel < 0.0) rel = 0.0;
-                        curve.emplace_back(rel, it->second);
+                        if (it->second == curve.back().second) continue;
                         changed = true;
+                        if (rel <= curve.back().first) { curve.back().second = it->second; continue; }   // same moment: the last one counts
+                        // a lone message holds the old value until it arrives; only a stream of them is one smooth move
+                        if (rel - curve.back().first > 0.1) curve.emplace_back(rel - 0.01, curve.back().second);
+                        curve.emplace_back(rel, it->second);
                     }
                     if (!changed) curve.clear();
                     return curve;
@@ -157,15 +185,33 @@ namespace wauvio {
                     rn.t = t0;
                     rn.dur = dur;
                     rn.midi_note = note;
-                    rn.dyn = detail::velocity_to_dynamics_u8(held.velocity);
+                    rn.strength = wauvio::music::split_velocity(held.velocity / 127.0, rn.dyn);
+                    const detail::ChannelState& cs = channels_for(ti)[static_cast<size_t>(channel)];
                     rn.expression = held.expression_at_onset;
+                    rn.volume = held.volume_at_onset;
+                    rn.level_curve = detail::level_curve(build_curve(cs.expression_history, held.start_tick, end_tick, rn.expression), rn.expression,
+                                                         build_curve(cs.volume_history, held.start_tick, end_tick, rn.volume), rn.volume, dur);
                     rn.pan = held.pan_at_onset;
                     rn.pitch_bend_semitones = held.bend_at_onset;
-                    rn.pitch_bend_curve = build_bend_curve(channels_for(ti)[static_cast<size_t>(channel)], held.start_tick, end_tick, held.bend_at_onset);
+                    rn.pitch_bend_curve = build_curve(cs.bend_history, held.start_tick, end_tick, held.bend_at_onset);
                     rn.glide_from_midi = held.glide_from_midi;
                     PartKey key{channel, held.bank_msb_at_onset, held.bank_lsb_at_onset, held.program_at_onset};
                     notes_by_track[ti][key].push_back(std::move(rn));
                 };
+
+                // Ends the notes of a channel that `ends` picks.
+                auto end_held_notes = [&](size_t ti, int channel, uint64_t tick, auto ends) {
+                    auto& held = held_notes[static_cast<size_t>(channel)];
+                    for (auto it = held.begin(); it != held.end();) {
+                        if (shares_channels(it->first.first, ti) && ends(it->second)) {
+                            finalize_note(it->first.first, channel, it->first.second, tick, it->second);
+                            it = held.erase(it);
+                        } else {
+                            ++it;
+                        }
+                    }
+                };
+                const auto released_by_pedal = [](const detail::HeldNote& n) { return n.pending_pedal_release; };
 
                 // Walk all tracks together in time order. At the same tick, a track about to change a channel
                 // goes before one about to play on it; the order inside a track never changes.
@@ -208,25 +254,31 @@ namespace wauvio {
                             } else if (ev.data1 == 64) {
                                 bool was_on = cs.sustain_on;
                                 cs.sustain_on = ev.data2 >= 64;
-                                if (opts.honor_sustain_pedal && was_on && !cs.sustain_on) {
-                                    for (auto it = held.begin(); it != held.end();) {
-                                        const size_t note_track = it->first.first;
-                                        if (it->second.pending_pedal_release && shares_channels(note_track, ti)) {
-                                            finalize_note(note_track, ev.channel, it->first.second, ev.abs_tick, it->second);
-                                            it = held.erase(it);
-                                        } else {
-                                            ++it;
-                                        }
-                                    }
-                                }
+                                if (opts.honor_sustain_pedal && was_on && !cs.sustain_on)
+                                    end_held_notes(ti, ev.channel, ev.abs_tick, released_by_pedal);
                             } else if (ev.data1 == 65) {
                                 cs.portamento_on = ev.data2 >= 64;
                             } else if (ev.data1 == 11) {
                                 cs.expression = static_cast<double>(ev.data2) / 127.0;
+                                cs.expression_history.emplace_back(ev.abs_tick, cs.expression);
                             } else if (ev.data1 == 7) {
                                 cs.volume = static_cast<double>(ev.data2) / 127.0;
+                                cs.volume_history.emplace_back(ev.abs_tick, cs.volume);
                             } else if (ev.data1 == 10) {
                                 cs.pan = std::clamp((static_cast<int>(ev.data2) - 64) / 63.0, -1.0, 1.0);
+                            } else if (ev.data1 == 98 || ev.data1 == 99) {
+                                cs.rpn_msb = cs.rpn_lsb = 0x7F;   // the data that follows sets something else, not the bend range
+                            } else if (ev.data1 == 120) {
+                                end_held_notes(ti, ev.channel, ev.abs_tick, [](const detail::HeldNote&) { return true; });   // all sound off
+                            } else if (ev.data1 == 121) {   // reset all controllers; volume, pan and program stay
+                                if (opts.honor_sustain_pedal && cs.sustain_on) end_held_notes(ti, ev.channel, ev.abs_tick, released_by_pedal);
+                                cs.sustain_on = cs.portamento_on = false;
+                                cs.rpn_msb = cs.rpn_lsb = 0x7F;
+                                if (cs.expression != 1.0) cs.expression_history.emplace_back(ev.abs_tick, cs.expression = 1.0);
+                                if (cs.pitch_bend_semitones != 0.0) cs.bend_history.emplace_back(ev.abs_tick, cs.pitch_bend_semitones = 0.0);
+                            } else if (ev.data1 >= 123) {   // all notes off, and the mode changes that imply it: the pedal still holds them
+                                const bool pedal = opts.honor_sustain_pedal && cs.sustain_on;
+                                end_held_notes(ti, ev.channel, ev.abs_tick, [pedal](detail::HeldNote& n) { n.pending_pedal_release = pedal; return !pedal; });
                             } else if (ev.data1 == 101) {
                                 cs.rpn_msb = ev.data2;
                             } else if (ev.data1 == 100) {
@@ -257,7 +309,8 @@ namespace wauvio {
                             detail::HeldNote hn;
                             hn.start_tick = ev.abs_tick;
                             hn.velocity = ev.data2;
-                            hn.expression_at_onset = cs.expression * cs.volume;
+                            hn.expression_at_onset = cs.expression;
+                            hn.volume_at_onset = cs.volume;
                             hn.pan_at_onset = cs.pan;
                             hn.bend_at_onset = cs.pitch_bend_semitones;
                             hn.program_at_onset = cs.program;
