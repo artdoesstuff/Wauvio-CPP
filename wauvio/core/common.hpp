@@ -92,7 +92,8 @@ namespace wauvio {
     inline bool is_official_singer_id(const std::string& id) {
         const std::string k = to_lower_ascii(id);
         return k == "yune" || k == "yune-old" || k == "reiha" ||
-               k == "koharu" || k == "itsuki" || k == "akari" || k == "mio";
+               k == "koharu" || k == "itsuki" || k == "akari" || k == "mio" ||
+               k == "kyouka";
     }
 
     inline SingerTag make_singer_tag(const std::string& id, uint8_t gen) {

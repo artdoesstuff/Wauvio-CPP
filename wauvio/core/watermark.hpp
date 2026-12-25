@@ -200,6 +200,9 @@ inline std::string to_lower_ascii_wm(const std::string& s) {
     return out;
 }
 
+// Bits are part of the mark: add new singers at the end (16 fit) and never renumber or reuse one.
+inline constexpr int kOfficialSingerCount = 8;
+
 inline int official_singer_bit(const std::string& id) noexcept {
     const std::string k = to_lower_ascii_wm(id);
     if (k == "yune")     return 0;
@@ -209,6 +212,7 @@ inline int official_singer_bit(const std::string& id) noexcept {
     if (k == "itsuki")   return 4;
     if (k == "akari")    return 5;
     if (k == "mio")      return 6;
+    if (k == "kyouka")   return 7;
     return -1;
 }
 
@@ -225,6 +229,7 @@ inline const char* official_singer_id(int bit) noexcept {
         case 4: return "itsuki";
         case 5: return "akari";
         case 6: return "mio";
+        case 7: return "kyouka";
         default: return "";
     }
 }
@@ -238,6 +243,7 @@ inline const char* official_singer_display_name(int bit) noexcept {
         case 4: return "Itsuki";
         case 5: return "Akari";
         case 6: return "Mio";
+        case 7: return "Kyouka";
         default: return "";
     }
 }
@@ -360,7 +366,7 @@ inline std::string format_singers_list(const std::vector<SingerInfo>& singers,
 //   [39..36] 4-bit sub_flags (FX=1, SFX=2, MIDI=4, VOCAL=8)
 //   [35..33] 3-bit vocal_gen_mask (bit0=V2, bit1=V3, bit2=V4)
 //   [32]     1-bit has_custom_singer
-//   [31..16] 16-bit official_singer_mask (bit0=yune..bit6=mio)
+//   [31..16] 16-bit official_singer_mask (bit0=yune..bit7=kyouka)
 //   [15.. 0] 16-bit creator_track_id (low 16 bits)
 inline uint64_t pack_extended_payload(uint16_t engine_version,
                                       uint8_t sub_flags,
@@ -412,7 +418,7 @@ inline void populate_singers_from_dsp_masks(uint16_t official_mask,
     else if (gen_mask == kVocalGenMaskV3) single_gen = kVocalGenV3;
     else if (gen_mask == kVocalGenMaskV4) single_gen = kVocalGenV4;
 
-    for (int bit = 0; bit < 7; ++bit) {
+    for (int bit = 0; bit < kOfficialSingerCount; ++bit) {
         if ((official_mask & (1u << static_cast<unsigned>(bit))) != 0u) {
             SingerInfo s;
             s.id       = official_singer_id(bit);
