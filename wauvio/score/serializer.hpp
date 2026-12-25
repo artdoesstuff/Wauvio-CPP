@@ -114,6 +114,8 @@ namespace wauvio {
                     return " " + key + "=" + name + (amount != 1.0f ? "," + number(amount) : "");
                 };
                 if (ev.expression != 1.0) out += " expr=" + number(ev.expression);
+                if (ev.start_shift_ms != 0.0 || ev.end_shift_ms != 0.0)
+                    out += " timing=" + number(ev.start_shift_ms) + (ev.end_shift_ms != 0.0 ? ":" + number(ev.end_shift_ms) : "");
                 if (ev.pan != 0.0)        out += " pan=" + number(ev.pan);
                 if (!vocal) return out;
                 if (ev.vibrato_depth == 0.0f) out += " novib";
@@ -141,6 +143,20 @@ namespace wauvio {
                         std::all_of(onsets.begin(), onsets.end(), [&](double b) { return on_grid(b, st.beats); })) return st;
                 }
                 return {};
+            }
+
+            inline std::string drum_name(int m) {
+                switch (m) {
+                    case 35: return "kick2"; case 36: return "kick"; case 37: return "rim";
+                    case 38: return "snare"; case 39: return "clap"; case 40: return "snare2";
+                    case 41: return "ftom";  case 42: return "hat";  case 43: return "ftom2";
+                    case 44: return "pedal"; case 45: return "ltom"; case 46: return "ohat";
+                    case 47: return "mtom";  case 48: return "mtom2";case 49: return "crash";
+                    case 50: return "htom";  case 51: return "ride"; case 52: return "china";
+                    case 53: return "bell";  case 54: return "tamb"; case 55: return "splash";
+                    case 56: return "cowbell"; case 57: return "crash2"; case 59: return "ride2";
+                    default: return "n" + std::to_string(std::clamp(m, 0, 127));
+                }
             }
 
             inline std::string dynamics_token(wauvio::music::Dynamics d) {
@@ -280,7 +296,7 @@ namespace wauvio {
             for (const auto& me : sc.meter_events) o << "meter " << me.num << "/" << me.den << " at " << number(me.beat) << "b\n";
             for (const auto& ke : sc.key_events)   o << "key " << ke.key_name << " at " << number(ke.beat) << "b\n";
             if (sc.swing > 1e-4)      o << "swing " << sc.swing << "\n";
-            if (!sc.genre.empty())    o << "genre \"" << sc.genre << "\"\n";
+            if (!sc.genre.empty())    o << "genre \"" << sc.genre << "\"" << (sc.genre_strength < 1.0 ? " strength=" + number(sc.genre_strength) : "") << "\n";
             if (std::fabs(sc.master_gain - 1.0f) > 1e-3f) o << "master_gain " << sc.master_gain << "\n";
             if (!sc.emoji_sounds) o << "emoji off\n";
             for (const auto& [emoji, rule] : sc.emoji_rules) {
@@ -341,6 +357,7 @@ namespace wauvio {
                 if (tr.mute) o << " mute";
                 if (tr.solo) o << " solo";
                 if (tr.swing >= 0.0) o << " swing=" << number(tr.swing);
+                if (!tr.genre_style) o << " genre=off";
                 if (!tr.sf2_path.empty()) {
                     o << " bank=" << tr.sf2_bank << " program=" << tr.sf2_program;
                 }
@@ -391,19 +408,11 @@ namespace wauvio {
                                  [](const NoteEvent& a, const NoteEvent& b) { return a.start_beat < b.start_beat; });
 
                 if (tr.kind == TrackKind::Drums) {
-                    auto drum_name = [](int m) -> std::string {
-                        switch (m) {
-                            case 35: return "kick2"; case 36: return "kick"; case 37: return "rim";
-                            case 38: return "snare"; case 39: return "clap"; case 40: return "snare2";
-                            case 41: return "ftom";  case 42: return "hat";  case 43: return "ftom2";
-                            case 44: return "pedal"; case 45: return "ltom"; case 46: return "ohat";
-                            case 47: return "mtom";  case 48: return "mtom2";case 49: return "crash";
-                            case 50: return "htom";  case 51: return "ride"; case 52: return "china";
-                            case 53: return "bell";  case 54: return "tamb"; case 55: return "splash";
-                            case 56: return "cowbell"; case 57: return "crash2"; case 59: return "ride2";
-                            default: return "n" + std::to_string(std::clamp(m, 0, 127));
-                        }
-                    };
+                    if (!tr.drum_levels.empty()) {
+                        o << "    levels";
+                        for (const auto& [piece, level] : tr.drum_levels) o << " " << drum_name(piece) << "=" << number(level);
+                        o << "\n";
+                    }
                     // The grid characters stand for four dynamics; the others get a lane of their own with @dyn.
                     auto dyn_char = [](wauvio::music::Dynamics d) -> char {
                         using D = wauvio::music::Dynamics;
@@ -470,6 +479,7 @@ namespace wauvio {
                     wauvio::music::Dynamics last_dyn = wauvio::music::Dynamics::mf;
                     std::ostringstream line_buf;
                     int items_on_line = 0;
+                    double gate = 1.0;
 
                     auto flush_line = [&]() {
                         if (items_on_line > 0) {
@@ -494,6 +504,12 @@ namespace wauvio {
                                 o << "    at " << number(ev.start_beat) << "\n";
                             }
                             cursor = ev.start_beat;
+                        }
+
+                        if (ev.gate != gate) {
+                            flush_line();
+                            o << "    gate " << number(ev.gate) << "\n";
+                            gate = ev.gate;
                         }
 
                         if (ev.dynamics != last_dyn) {
@@ -660,13 +676,20 @@ namespace wauvio {
                 tb.add_control_change(0, ch, 7, std::clamp(static_cast<int>(std::llround(tr.gain * 100.0f)), 0, 127));
                 tb.add_control_change(0, ch, 10, std::clamp(static_cast<int>(std::llround((tr.pan + 1.0f) * 63.5f)), 0, 127));
 
-                for (const auto& ev : tr.events) {
+                // Swing stays out of the file, as before; `timing` and `gate` go in
+                TrackDef straight = tr;
+                straight.swing = 0.0;
+                const auto times = sc.note_times(straight);
+                const bool shifted = std::any_of(tr.events.begin(), tr.events.end(),
+                    [](const NoteEvent& e) { return e.gate < 1.0 || e.start_shift_ms != 0.0 || e.end_shift_ms != 0.0; });
+                for (size_t i = 0; i < tr.events.size(); ++i) {
+                    const NoteEvent& ev = tr.events[i];
                     if (ev.is_rest() || ev.duration_beats <= 0.0) continue;
-                    const uint64_t t0 = beat_to_tick(ev.start_beat);
-                    const uint64_t t1 = std::max(t0 + 1, beat_to_tick(ev.start_beat + ev.duration_beats));
-                    const int vel = std::clamp(
-                        static_cast<int>(std::llround(wauvio::music::dynamics_to_velocity(ev.dynamics) * ev.expression * 127.0)),
-                        1, 127);
+                    const uint64_t t0 = beat_to_tick(shifted ? sc.seconds_to_beat(times[i].on) : ev.start_beat);
+                    const uint64_t t1 = std::max(t0 + 1, beat_to_tick(shifted ? sc.seconds_to_beat(times[i].off) : ev.start_beat + ev.duration_beats));
+                    const auto velocity = [&](double level) {
+                        return std::clamp(static_cast<int>(std::llround(wauvio::music::dynamics_to_velocity(ev.dynamics) * ev.expression * level * 127.0)), 1, 127);
+                    };
 
                     if (tr.kind == TrackKind::Vocal && !ev.lyric.empty()) {
                         std::vector<uint8_t> lyr{0xFF, 0x05};
@@ -675,7 +698,8 @@ namespace wauvio {
                         tb.add(t0, std::move(lyr));
                     }
                     for (int m : ev.midi_notes) {
-                        tb.add_note_on(t0, ch, m, vel);
+                        const auto level = tr.drum_levels.find(m);
+                        tb.add_note_on(t0, ch, m, velocity(level == tr.drum_levels.end() ? 1.0 : level->second));
                         tb.add_note_off(t1, ch, m);
                     }
                 }

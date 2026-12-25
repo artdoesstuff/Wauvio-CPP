@@ -140,15 +140,6 @@ namespace wauvio {
                 return out;
             }
 
-            inline double apply_swing_beat(double beat, double swing) noexcept {
-                if (swing <= 0.0) return beat;
-                const double pos = std::fmod(beat, 1.0);
-                if (pos > 0.35 && pos < 0.65) {
-                    return beat + swing * (1.0 / 6.0);
-                }
-                return beat;
-            }
-
             /// Expand `[ ... ]*N` repeat groups (supports nesting).
             inline std::vector<std::string> expand_repeats(const std::vector<std::string>& toks, int line_no) {
                 struct Frame { std::vector<std::string> items; };
@@ -506,6 +497,7 @@ namespace wauvio {
                 wauvio::music::Dynamics     dyn = wauvio::music::Dynamics::mf;
                 wauvio::music::Articulation art = wauvio::music::Articulation::Sustain;
                 double expression     = 1.0;
+                double gate           = 1.0;
                 double drum_step      = 0.25; // 16th note
             };
 
@@ -526,6 +518,18 @@ namespace wauvio {
             /// Level of an emoji written with a dynamic (`📸@p`), relative to mf.
             inline float emoji_gain(wauvio::music::Dynamics d) {
                 return static_cast<float>(wauvio::music::dynamics_to_velocity(d) / wauvio::music::dynamics_to_velocity(wauvio::music::Dynamics::mf));
+            }
+
+            /// `12` = 12 ms late, `-8` = early, `12:-30` = also released 30 ms sooner.
+            inline void parse_timing(const std::string& s, NoteEvent& ev, int line_no) {
+                const size_t colon = s.find(':');
+                const auto ms = [&](const std::string& v) {
+                    const double x = to_double(v, line_no);
+                    if (!std::isfinite(x) || std::fabs(x) > 10000.0) throw ScoreError("wscore line " + std::to_string(line_no) + ": bad timing '" + s + "'");
+                    return x;
+                };
+                ev.start_shift_ms = ms(s.substr(0, colon));
+                ev.end_shift_ms   = colon == std::string::npos ? 0.0 : ms(s.substr(colon + 1));
             }
 
             inline void parse_melodic_token(const std::string& raw_tok,
@@ -558,6 +562,7 @@ namespace wauvio {
                     }
                     if (lx.rfind("porta=", 0) == 0) { ev.portamento = to_float(ex.substr(6), line_no); return true; }
                     if (lx.rfind("expr=", 0) == 0)  { ev.expression = to_double(ex.substr(5), line_no); return true; }
+                    if (lx.rfind("timing=", 0) == 0) { parse_timing(ex.substr(7), ev, line_no); return true; }
                     if (lx.rfind("pan=", 0) == 0)   { ev.pan = std::clamp(to_double(ex.substr(4), line_no), -1.0, 1.0); return true; }
                     if (lx.rfind("orn=", 0) == 0) {
                         const std::string v = ex.substr(4);
@@ -726,6 +731,7 @@ namespace wauvio {
                 ev.dynamics       = note_dyn;
                 ev.articulation   = note_art;
                 ev.expression     = cur.expression;
+                ev.gate           = cur.gate;
                 ev.lyric          = lyric;
 
                 // Explicit chord `(C4 E4 G4)`
@@ -1232,6 +1238,8 @@ namespace wauvio {
                         else if (k == "pan")                    tr.pan = std::clamp(std::stof(v), -1.0f, 1.0f);
                         else if (k == "oct" || k == "octave")   tr.default_octave = std::stoi(v);
                         else if (k == "transpose" || k == "tr") tr.transpose = std::stoi(v);
+                        else if (k == "gate")                   tr.gate = std::clamp(std::stod(v), 0.01, 1.0);
+                        else if (k == "genre")                  tr.genre_style = (lower_ascii(v) != "off");
                         else if (k == "swing")                  tr.swing = std::clamp(std::stod(v), 0.0, 1.0);
                         else if (k == "bank")                   tr.sf2_bank = std::stoi(v);
                         else if (k == "program" || k == "prog") tr.sf2_program = std::clamp(std::stoi(v), 0, 127);
@@ -1297,6 +1305,7 @@ namespace wauvio {
                 if (depth > 12) throw ScoreError("wscore: pattern recursion limit exceeded");
                 double drum_lane_base = cur.beat;
                 double drum_lane_max  = 0.0;
+                size_t line_from = tr.events.size();   // the notes of the line above, for `expr` and `timing`
                 auto flush_drum_lanes = [&]() {
                     if (drum_lane_max > 0.0) {
                         cur.beat = drum_lane_base + drum_lane_max;
@@ -1328,6 +1337,29 @@ namespace wauvio {
                     if (lhead == "gain" || lhead == "vol") { tr.gain = to_float(rest, ln); continue; }
                     if (lhead == "pan")       { tr.pan = std::clamp(to_float(rest, ln), -1.0f, 1.0f); continue; }
                     if (lhead == "oct" || lhead == "octave") { cur.default_octave = to_int(rest, ln); tr.default_octave = cur.default_octave; continue; }
+                    if (lhead == "gate")      { cur.gate = std::clamp(to_double(rest, ln), 0.01, 1.0); continue; }
+                    if ((lhead == "expr" || lhead == "timing") && tr.kind != TrackKind::Drums) {
+                        const auto values = tokenize_expr(rest);
+                        const size_t notes = tr.events.size() - line_from;
+                        if (values.size() != notes)
+                            sc.warnings.push_back("line " + std::to_string(ln) + ": '" + lhead + "' has " + std::to_string(values.size()) + " values for the " +
+                                                  std::to_string(notes) + " notes above it");
+                        for (size_t k = 0; k < std::min(values.size(), notes); ++k) {
+                            NoteEvent& ev = tr.events[line_from + k];
+                            if (lhead == "expr") ev.expression = to_double(values[k], ln);
+                            else parse_timing(values[k], ev, ln);
+                        }
+                        continue;
+                    }
+                    if (lhead == "levels" && tr.kind == TrackKind::Drums) {
+                        for (const auto& t : tokenize_expr(rest)) {
+                            const size_t eq = t.find('=');
+                            const int piece = eq == std::string::npos ? -1 : resolve_drum_note(t.substr(0, eq));
+                            if (piece < 0) throw ScoreError("wscore line " + std::to_string(ln) + ": levels expects drum=level, such as: levels snare=0.8 hat=0.4");
+                            tr.drum_levels[piece] = to_float(t.substr(eq + 1), ln);
+                        }
+                        continue;
+                    }
                     if (lhead == "transpose") { cur.transpose = to_int(rest, ln); continue; }
                     if (lhead == "swing")     { tr.swing = std::clamp(to_double(rest, ln), 0.0, 1.0); continue; }
                     if (lhead == "len" || lhead == "length") {
@@ -1404,7 +1436,9 @@ namespace wauvio {
                         flush_drum_lanes();
                         std::string active_key = sc.key_name;
                         for (const auto& ke : sc.key_events) if (ke.beat <= cur.beat) active_key = ke.key_name;
+                        const size_t composed = tr.events.size();
                         apply_compose_directive(tr, rest, cur, active_key, bar_beats, ln);
+                        for (size_t k = composed; k < tr.events.size(); ++k) tr.events[k].gate = cur.gate;
                         drum_lane_base = cur.beat;
                         continue;
                     }
@@ -1558,6 +1592,7 @@ namespace wauvio {
 
                     // Melodic / vocal note sequence line
                     auto toks = expand_repeats(tokenize_expr(line), ln);
+                    line_from = tr.events.size();
                     for (const auto& t : toks) {
                         parse_melodic_token(t, tr, cur, ctx.emojis, ln);
                     }
@@ -1790,6 +1825,7 @@ namespace wauvio {
                         cur.beat           = base_beat_offset;
                         cur.default_octave = tr->default_octave;
                         cur.transpose      = tr->transpose;
+                        cur.gate           = tr->gate;
                         parse_track_body_lines(sc, *tr, body, ctx, cur, base_beat_offset, bar_beats_at(sc, base_beat_offset));
                         max_end = std::max(max_end, std::max(cur.beat, tr->end_beat()));
                         continue;
@@ -1811,7 +1847,7 @@ namespace wauvio {
                     "reverb", "rev", "delay", "echo", "syncdelay", "tempo_delay", "duck", "pump", "sidechain_duck",
                     "syncmod", "autofilt", "syncgate", "synctrem", "syncpan", "chorus", "eq", "comp", "compressor",
                     "limiter", "lim", "gate", "sat", "saturator", "drive", "crush", "bitcrusher", "trem", "tremolo",
-                    "autopan", "width", "imager", "utility", "gain"
+                    "autopan", "width", "imager", "utility", "gain", "room", "softlimit"
                 };
                 return names.count(name) != 0;
             }
@@ -1986,7 +2022,15 @@ namespace wauvio {
                     continue;
                 }
                 if (lcmd == "swing")       { sc.swing = std::clamp(to_double(rest, ln), 0.0, 1.0); continue; }
-                if (lcmd == "genre")       { sc.genre = unquote(rest); continue; }
+                if (lcmd == "genre") {                                   // genre Lo-Fi Hip Hop strength=0.7
+                    const size_t at = lower_ascii(rest).rfind("strength=");
+                    if (at != std::string::npos && (at == 0 || rest[at - 1] == ' ' || rest[at - 1] == '\t')) {
+                        sc.genre_strength = std::clamp(to_double(rest.substr(at + 9), ln), 0.0, 1.0);
+                        rest = trim(rest.substr(0, at));
+                    }
+                    sc.genre = unquote(rest);
+                    continue;
+                }
                 if (lcmd == "emoji")       { parse_emoji_line(sc, rest, ln); continue; }
                 if (lcmd == "master_gain") { sc.master_gain = to_float(rest, ln); continue; }
                 if (lcmd == "master") {

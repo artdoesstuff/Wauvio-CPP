@@ -382,10 +382,17 @@ namespace wauvio {
             wauvio::music::Melody counter;
         };
 
+        /// Where a note stands on paper, in seconds from the start of its track, before a genre's feel moved it.
+        struct WrittenNote { double start = 0.0, duration = 0.0; };
+
         struct ComposedSong {
             ComposeConfig config;
             std::vector<ComposedSection> sections;
             wauvio::music::Arrangement arrangement;
+
+            /// For each track of `arrangement` that a genre gave its timing: its notes as written, rests left out. Empty for
+            /// tracks that play exactly what is written. Used by save_wscore().
+            std::vector<std::vector<WrittenNote>> written;
 
             std::vector<wauvio::music::InstrumentPtr> owned_instruments;
             std::shared_ptr<wauvio::music::DrumKit>   owned_kit;
@@ -792,6 +799,15 @@ namespace wauvio {
                 // With a tune the lead is collected here and becomes a track at the end, because a pickup begins in the
                 // section before it. A song that starts with the tune waits for the pickup first.
                 std::vector<compose_detail::LeadNote> lead_notes;
+                song.written.resize(8);                              // one per track below
+                const auto write_down = [&song](size_t track, const wauvio::music::Melody& m, double t) {
+                    for (const auto& n : m) { if (!n.is_rest()) song.written[track].push_back({ t, n.duration }); t += n.duration; }
+                };
+                const auto perform = [&](size_t track, wauvio::music::Melody& m, wauvio::music::genre::Role role, const wauvio::music::Instrument* on, uint64_t seed) {
+                    wauvio::music::genre::apply_to_melody(m, *genre_preset, role, on, seed);
+                    write_down(track, m, cursor_sec);
+                    wauvio::music::genre::apply_timing_to_melody(m, genre_preset->profile_for(role), cfg_.bpm, seed);
+                };
                 const auto plays_tune = [&](const SectionSpec& s) { return has_tune && s.enable_melody && s.use_tune; };
                 if (!specs.empty() && plays_tune(specs.front()) && tune.pickup_beats() > 0.0) {
                     cursor_sec = std::ceil(tune.pickup_beats() - 1e-6) * sec_per_beat;
@@ -871,8 +887,7 @@ namespace wauvio {
                         mo.seed = cfg_.seed + si * 17 + 3;
                         cs.melody = generate_melody(cfg_.key, sec_prog, sec_motif, mo);
                         if (genre_preset && !has_tune)
-                            wauvio::music::genre::apply_to_melody(cs.melody, *genre_preset,
-                                wauvio::music::genre::Role::Melodic, lead_in.get(), cfg_.seed + si, cfg_.bpm);
+                            perform(0, cs.melody, wauvio::music::genre::Role::Melodic, lead_in.get(), cfg_.seed + si);
                         if (has_tune) {
                             double t = cursor_sec;
                             for (const auto& n : cs.melody) { if (!n.is_rest()) lead_notes.push_back({ t, n }); t += n.duration; }
@@ -891,8 +906,12 @@ namespace wauvio {
                         {
                             auto voicings = voice_lead_progression(cs.chords, 48, 72, 4);
                             auto dyn = (sp.energy > 0.7) ? wauvio::music::Dynamics::mf : wauvio::music::Dynamics::mp;
+                            double at = cursor_sec;
                             for (size_t i = 0; i < cs.chords.size(); ++i) {
-                                wauvio::music::Chord c(voicings[i], cs.chords[i].duration_beats * sec_per_beat, dyn);
+                                const double held = cs.chords[i].duration_beats * sec_per_beat;
+                                if (genre_preset) song.written[1].push_back({ at, held });
+                                at += held;
+                                wauvio::music::Chord c(voicings[i], held, dyn);
                                 chord_track.add_chord(c);
                             }
                         } else {
@@ -900,8 +919,7 @@ namespace wauvio {
                             cs.accompaniment = pattern_detail::generate_arp_track(
                                 cs.chords, accompaniment, cfg_.bpm, 52, 76, dyn);
                             if (genre_preset)
-                                wauvio::music::genre::apply_to_melody(cs.accompaniment, *genre_preset,
-                                    wauvio::music::genre::Role::Melodic, chord_in.get(), cfg_.seed + 200 + si, cfg_.bpm);
+                                perform(1, cs.accompaniment, wauvio::music::genre::Role::Melodic, chord_in.get(), cfg_.seed + 200 + si);
                             chord_track.add(cs.accompaniment);
                         }
                     } else {
@@ -916,8 +934,7 @@ namespace wauvio {
                         auto dyn = (sp.energy > 0.65) ? wauvio::music::Dynamics::f : wauvio::music::Dynamics::mf;
                         cs.bass = pattern_detail::generate_bass_track(cfg_.key, cs.chords, bp, cfg_.bpm, 33, 52, dyn, rng);
                         if (genre_preset)
-                            wauvio::music::genre::apply_to_melody(cs.bass, *genre_preset,
-                                wauvio::music::genre::Role::Bass, bass_in.get(), cfg_.seed + 300 + si, cfg_.bpm);
+                            perform(2, cs.bass, wauvio::music::genre::Role::Bass, bass_in.get(), cfg_.seed + 300 + si);
                         bass_track.add(cs.bass);
                     } else {
                         bass_track.rest(sec_len);
@@ -955,8 +972,10 @@ namespace wauvio {
 
                 if (has_tune) {
                     wauvio::music::Melody line = compose_detail::line_of(std::move(lead_notes), cursor_sec);
-                    if (genre_preset)                                // its swing and feel, but every note of the tune stays
+                    if (genre_preset) {                              // its swing and feel, but every note of the tune stays
+                        write_down(0, line, 0.0);
                         wauvio::music::genre::apply_timing_to_melody(line, genre_preset->profile_for(wauvio::music::genre::Role::Melodic), cfg_.bpm, cfg_.seed);
+                    }
                     lead_track.add(line);
                 }
 

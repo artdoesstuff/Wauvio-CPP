@@ -48,7 +48,20 @@ namespace wauvio {
                 return p;
             }
 
-            using detail::apply_swing_beat;
+            /// The limiter of music::Arrangement as an effect.
+            class SoftLimit : public wauvio::fx::Effect {
+            public:
+                float ceiling = 0.92f;
+                std::string name() const override { return "SoftLimit"; }
+                void reset() override {}
+                using Effect::process;
+                void process(float* L, float* R, size_t n) override {
+                    for (size_t i = 0; i < n; ++i) {
+                        L[i] = wauvio::fx::basic::distortion::soft_limit(L[i], ceiling);
+                        R[i] = wauvio::fx::basic::distortion::soft_limit(R[i], ceiling);
+                    }
+                }
+            };
 
             /// Knows the names listed in the parser's is_known_fx(); others are skipped.
             inline void append_fx_specs(wauvio::fx::Chain& chain, const std::vector<FxSpec>& specs, double score_bpm = 120.0) {
@@ -62,6 +75,13 @@ namespace wauvio {
                         e.size        = std::clamp(s.get("size", 2, 1.0), 0.3, 2.0);
                         e.damping_hz  = std::clamp(s.get("damp", 3, 6000.0), 500.0, 18000.0);
                         e.predelay_ms = std::max(0.0, s.get("predelay", 4, 10.0));
+                    } else if (n == "room") {
+                        auto& e = chain.add<basic::Reverb>();
+                        e.room_size = static_cast<float>(std::clamp(s.get("size", 0, 0.5), 0.0, 0.98));
+                        e.wet       = static_cast<float>(std::clamp(s.get("mix", 1, 0.2), 0.0, 1.0));
+                        e.damping   = static_cast<float>(std::clamp(s.get("damp", 2, 0.5), 0.0, 1.0));
+                    } else if (n == "softlimit") {
+                        chain.add<SoftLimit>().ceiling = static_cast<float>(std::clamp(s.get("ceiling", 0, 0.92), 0.05, 1.0));
                     } else if (n == "delay" || n == "echo") {
                         auto& e = chain.add<StereoDelay>();
                         e.time_ms   = std::max(5.0, s.get("ms", 0, s.get("time", 0, 250.0)));
@@ -314,7 +334,7 @@ namespace wauvio {
                 }
 
                 // Apply optional score-level genre styling (built-in name or external .wgp file)
-                if (!sc.genre.empty()) {
+                if (!sc.genre.empty() && tr.genre_style) {
                     wauvio::music::genre::GenrePresetPtr gp = wauvio::music::genre::find(sc.genre);
                     if (!gp) {
                         const std::string gpath = resolve_relative_path(sc.genre, sc.base_dir);
@@ -323,6 +343,7 @@ namespace wauvio {
                         }
                     }
                     if (gp) {
+                        gp = wauvio::music::genre::scaled(gp, sc.genre_strength);
                         const auto role = (detail::lower_ascii(tr.name).find("bass") != std::string::npos)
                             ? wauvio::music::genre::Role::Bass
                             : wauvio::music::genre::Role::Melodic;
@@ -330,16 +351,15 @@ namespace wauvio {
                     }
                 }
 
-                const double sw = (tr.swing >= 0.0) ? tr.swing : sc.swing;
+                const auto times = sc.note_times(tr);
                 wauvio::seq::MasterBus bus(sr);
 
                 uint32_t take = 0;
-                for (const auto& ev : tr.events) {
+                for (size_t i = 0; i < tr.events.size(); ++i) {
+                    const NoteEvent& ev = tr.events[i];
                     if (ev.is_rest() || ev.duration_beats <= 0.0) continue;
                     ++take;
-                    const double b0        = apply_swing_beat(ev.start_beat, sw);
-                    const double onset_sec = sc.beat_to_seconds(b0);
-                    const double end_sec   = sc.beat_to_seconds(b0 + ev.duration_beats);
+                    const auto [onset_sec, end_sec] = times[i];
                     const double dur_sec   = std::max(0.01, end_sec - onset_sec);
 
                     if (ev.is_chord()) {
@@ -379,21 +399,21 @@ namespace wauvio {
                     throw ScoreError("wscore: unknown drum kit '" + tr.source + "' on drums track '" + tr.name + "'");
                 }
 
-                const double sw = (tr.swing >= 0.0) ? tr.swing : sc.swing;
+                const auto times = sc.note_times(tr);
                 wauvio::seq::MasterBus bus(sr);
 
                 uint32_t take = 0;
-                for (const auto& ev : tr.events) {
+                for (size_t i = 0; i < tr.events.size(); ++i) {
+                    const NoteEvent& ev = tr.events[i];
                     if (ev.is_rest() || ev.duration_beats <= 0.0) continue;
                     ++take;
-                    const double b0        = apply_swing_beat(ev.start_beat, sw);
-                    const double onset_sec = sc.beat_to_seconds(b0);
-                    const double end_sec   = sc.beat_to_seconds(b0 + ev.duration_beats);
+                    const auto [onset_sec, end_sec] = times[i];
                     const double hit_dur   = std::max(0.35, end_sec - onset_sec);
                     for (int m : ev.midi_notes) {
                         StereoBuffer nb = kit->play(m, ev.dynamics, hit_dur, sr, take).audio;
                         if (ev.expression != 1.0) apply_gain(nb, static_cast<float>(ev.expression));
-                        bus.schedule(std::move(nb), onset_sec, 1.0f);
+                        const auto level = tr.drum_levels.find(m);
+                        bus.schedule(std::move(nb), onset_sec, level == tr.drum_levels.end() ? 1.0f : level->second);
                     }
                 }
 
@@ -426,13 +446,13 @@ namespace wauvio {
                     if (float Style::* fm = style_field(k)) singer.style().*fm = v;
                 }
 
-                const double sw = (tr.swing >= 0.0) ? tr.swing : sc.swing;
+                const auto times = sc.note_times(tr);
 
-                for (const auto& ev : tr.events) {
+                for (size_t i = 0; i < tr.events.size(); ++i) {
+                    const NoteEvent& ev = tr.events[i];
                     if (ev.is_rest() || ev.duration_beats <= 0.0) continue;
-                    const double b0        = apply_swing_beat(ev.start_beat, sw);
-                    const double start_sec = sc.beat_to_seconds(b0);
-                    const double dur_sec   = std::max(0.02, sc.beat_to_seconds(b0 + ev.duration_beats) - start_sec);
+                    const double start_sec = times[i].on;
+                    const double dur_sec   = std::max(0.02, times[i].off - start_sec);
                     const float vel = static_cast<float>(wauvio::music::dynamics_to_velocity(ev.dynamics) * ev.expression);
                     const std::string lyr = ev.lyric.empty() ? "あ" : ev.lyric;
                     NoteRef ref = singer.note_at(start_sec, ev.midi_notes[0], dur_sec, lyr, std::clamp(vel, 0.05f, 1.0f));

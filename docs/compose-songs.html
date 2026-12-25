@@ -7,7 +7,7 @@
 <nav class="side" id="sidebar" aria-label="Documentation"><noscript><a href="./">Documentation index</a></noscript></nav>
 <main><div class="content"><div class="crumbs">Compose engine (wauvio/compose)</div><h1>Composer, sections and songs</h1>
 
-<p>Header <code>compose/arrangement/song.hpp</code>. The <code>Composer</code> is a fluent builder around <code>ComposeConfig</code>; <code>compose()</code> returns a <code>ComposedSong</code>.</p><div class="tryit"><strong>See it in action:</strong> <a href="guide-compose#compose_02_composer">The Composer</a> &middot; <a href="guide-compose#compose_03_sections">Song structure</a> &middot; <a href="guide-compose#compose_06_hum_to_song">A song from a hummed tune</a></div>
+<p>Header <code>compose/arrangement/song.hpp</code>. The <code>Composer</code> is a fluent builder around <code>ComposeConfig</code>; <code>compose()</code> returns a <code>ComposedSong</code>.</p><div class="tryit"><strong>See it in action:</strong> <a href="guide-compose#compose_02_composer">The Composer</a> &middot; <a href="guide-compose#compose_03_sections">Song structure</a> &middot; <a href="guide-compose#compose_06_hum_to_song">A song from a hummed tune</a> &middot; <a href="guide-compose#compose_07_song_to_score">A song as a score</a></div>
 <h2>Composer</h2><table><thead><tr><th>Method</th><th>Meaning</th></tr></thead><tbody><tr><td><code>key(root, scale)</code>, <code>tempo(bpm)</code>, <code>meter(n, d)</code></td><td>Musical basics (defaults: C major, 120 BPM, 4/4)</td></tr><tr><td><code>mood(Mood)</code></td><td>Chooses default instruments, drum pattern and feel (see below)</td></tr><tr><td><code>genre(name, strength = 0.7)</code></td><td>Looks up a <a href="ext-genre">genre</a> (any name or alias) and restyles the instruments at that strength</td></tr><tr><td><code>progression(ChordProgression | name)</code>, <code>motif(Motif | name)</code></td><td>Use a built-in (by name) or your own; <code>use_wcp(bank, prog, motif)</code> takes both from a <a href="compose-wcp">.wcp bank</a></td></tr><tr><td><code>accompaniment(pattern)</code>, <code>bass_pattern(pattern)</code>, <code>drum_pattern(pattern)</code></td><td>Pattern choices (enums below). Drums default to <code>Auto</code> (from the mood; waltz for 3 beats per bar)</td></tr><tr><td><code>tune(HumTune | HumTake)</code>, <code>chords(text)</code>, <code>lead_plays_tune(bool)</code></td><td>Build the song around <a href="#tune">a hummed tune</a>, with chords by name</td></tr><tr><td><code>add_section(SectionSpec)</code>, <code>clear_sections()</code></td><td>Define the song structure</td></tr><tr><td><code>quick_draft(bars = 8)</code></td><td>One short section instead of a full song</td></tr><tr><td><code>lead_instrument</code>, <code>chord_instrument</code>, <code>bass_instrument</code>, <code>counter_instrument</code>, <code>drum_kit</code></td><td>Override the mood’s instruments (shared pointers)</td></tr><tr><td><code>seed(n)</code></td><td>Everything random derives from it (default 42)</td></tr><tr><td><code>compose()</code></td><td>Generate the <code>ComposedSong</code> (const; the Composer can be reused)</td></tr></tbody></table>
 <p>Shortcuts: <code>compose_draft(root, scale, bpm, mood, bars, seed)</code> and <code>compose_from_wcp(path, prog, motif, mood, seed)</code>.</p>
 <h2>Sections</h2>
@@ -32,8 +32,17 @@ std::cout &lt;&lt; chords_to_text(song.config.progression, song.config.key, song
 <ul>
 <li><code>config</code> (the resolved <code>ComposeConfig</code>), <code>sections</code> (<code>ComposedSection</code>: spec, <code>start_sec</code>, <code>duration_sec</code>, <code>chords</code>, <code>melody</code>, <code>bass</code>, <code>accompaniment</code>, <code>counter</code>), and <code>arrangement</code> (a normal <a href="ext-core"><code>music::Arrangement</code></a>).</li>
 <li><code>total_duration_seconds()</code>, <code>render(sample_rate, RenderOptions)</code> → <code>StereoBuffer</code>, <code>save(wav_path, RenderOptions)</code>, <code>summary()</code> (a readable description: key, tempo, sections and chords).</li>
+<li><code>written</code>: with a genre, where each note stood before the genre’s feel moved it, per track; empty for tracks that play as written. <code>save_wscore()</code> uses it to write clean note values.</li>
 <li>The song owns its instruments (<code>owned_instruments</code>, <code>owned_kit</code>), so it is safe to return and keep. The drum parts use <code>DrumKitInstrument</code>, an <code>Instrument</code> adapter around a <code>DrumKit</code>.</li>
 <li>Because the arrangement is ordinary, you can add tracks, change gains, or hand it to <code>fx::mixer_from_arrangement</code> before rendering.</li>
+</ul>
+<h2 id="score">A song as a score you can edit</h2>
+<p>Header <code>compose/score.hpp</code> (not part of <code>compose.hpp</code>, because it includes the score engine). <code>save_wscore(song, path)</code> writes a song as a <a href="score">.wscore</a> text file, and <code>to_wscore(song)</code> returns the text. Change the notes, chords, instruments or sections in any text editor and play it with <code>wauvio_score</code>, instead of composing again until it fits. See <a href="guide-compose#compose_07_song_to_score">example 7</a>.</p>
+<ul>
+<li>The score has the same instruments, volumes, genre, reverb and limiter. Each section is written once with its chord names above it, <code>arrange</code> puts them in order, and a drum bar that keeps coming back becomes a <code>pattern</code>. The loudness and timing of the notes are in <a href="score#rows">rows under them</a>.</li>
+<li>Played back unchanged it sounds like the song, but not bit for bit: every rendering gives each note its own small variation, the reverb rings out at the end, and the overall volume can differ by about 1 dB.</li>
+<li><code>ScoreExportOptions</code>: <code>title</code>, <code>author</code>, and <code>voices</code> (<code>ScoreVoice</code>: a singer’s notes and words). <code>left_out</code> adds your own remarks.</li>
+<li>Anything a score can’t hold, such as an instrument of your own class, is listed at the top of the file and in <code>left_out</code>, which <code>save_wscore()</code> returns.</li>
 </ul>
 <h2>Full API listing</h2><section class="file" id="wauvio-compose-arrangement-song-hpp"><h3><code>wauvio/compose/arrangement/song.hpp</code></h3>
 <h4 id="wauvio-compose-arrangement-song-hpp-wauvio-compose-drumkitinstrument"><span class="ns">wauvio::compose::</span>class DrumKitInstrument</h4>
@@ -148,6 +157,7 @@ inline const char* section_role_name(SectionRole r) noexcept
     ComposeConfig config;
     std::vector&lt;ComposedSection&gt; sections;
     wauvio::music::Arrangement arrangement;
+    std::vector&lt;std::vector&lt;WrittenNote&gt;&gt; written;
     std::vector&lt;wauvio::music::InstrumentPtr&gt; owned_instruments;
     std::shared_ptr&lt;wauvio::music::DrumKit&gt;   owned_kit;
     double total_duration_seconds() const noexcept
@@ -253,4 +263,4 @@ inline Motif motif_from_tune(const HumTune&amp; tune, double beats = 0.0)</code>
 <div class="note"><strong>v2.10.0 updates:</strong> Compound and cut-time meters (such as <code>6/8</code> and <code>2/2</code>) keep drums synchronized with melody/chords using <code>Meter::bar_beats()</code>, and custom section progressions are always fitted to the section’s beat length.</div>
 <div class="pager"><a href="compose-wcp"><small>Previous</small>The .wcp format</a><a class="r" href="compose-tools"><small>Next</small>MIDI export, mastering and the example</a></div></div><aside class="toc" id="toc" aria-label="On this page"></aside></main>
 </div>
-<script src="nav.js?v=2.18.0"></script></body></html>
+<script src="nav.js?v=2.19.0"></script></body></html>

@@ -1,7 +1,7 @@
 // hum_to_song: hum a tune and get a whole song around it: chords, bass, drums and accompaniment.
 // usage: hum_to_song hum.wav song.wav [--mood NAME] [--chords "C | Am | F:2 G:2 | C"] [--bpm N] [--beats 3|4] [--pickup N]
 //                    [--key "A minor"] [--genre NAME] [--seed N] [--lyrics "text"|lyrics.txt] [--voice id|file.wvc]
-//                    [--midi song.mid] [--check]
+//                    [--midi song.mid] [--wscore song.wscore] [--check]
 //
 //   Hum on "la la la" (or "da"), one syllable per note, alone and close to the microphone. Phone recordings
 //   (.m4a, .mp3, ...) need ffmpeg; .wav does not.
@@ -11,9 +11,12 @@
 //   --beats     beats per bar, --pickup beats before the first strong beat, if the bars came out wrong
 //   --lyrics    Japanese lyrics: Yune sings the tune with your slides and dynamics. One line per breath; an empty
 //               line starts the words for the next time the tune comes round.
+//   --wscore    also write the song as text to edit; play it with wauvio_score. With --lyrics, Yune sings the same notes
+//               and words there, but without the slides of your voice.
 //   --check     only print the tune and the chords
 #include "../../compose.hpp"
 #include "../midi.hpp"
+#include "../score.hpp"
 #include "../../analyze.hpp"
 #include "../../vocal/v3_fx.hpp"
 #include "../../ext/files/converter.hpp"
@@ -65,12 +68,12 @@ static std::vector<std::string> verses(const std::string& text) {
 
 int main(int argc, char** argv) {
     if (argc < 3) {
-        std::fprintf(stderr, "usage: %s hum.wav song.wav [--mood NAME] [--chords \"C | Am | F:2 G:2 | C\"] [--bpm N] [--beats 3|4] [--pickup N] [--key \"A minor\"] [--genre NAME] [--seed N] [--lyrics \"text\"|lyrics.txt] [--voice id|file.wvc] [--midi song.mid] [--check]\n", argv[0]);
+        std::fprintf(stderr, "usage: %s hum.wav song.wav [--mood NAME] [--chords \"C | Am | F:2 G:2 | C\"] [--bpm N] [--beats 3|4] [--pickup N] [--key \"A minor\"] [--genre NAME] [--seed N] [--lyrics \"text\"|lyrics.txt] [--voice id|file.wvc] [--midi song.mid] [--wscore song.wscore] [--check]\n", argv[0]);
         return 1;
     }
     try {
         const std::string in = argv[1], out = argv[2];
-        std::string chords, genre, lyrics, voice = "yune", midi;
+        std::string chords, genre, lyrics, voice = "yune", midi, wscore;
         bool check = false, sing = false;
         Mood mood = Mood::Bright;
         uint64_t seed = 42;
@@ -98,6 +101,7 @@ int main(int argc, char** argv) {
             else if (a == "--lyrics") { lyrics = v; sing = true; }
             else if (a == "--voice") voice = v;
             else if (a == "--midi") midi = v;
+            else if (a == "--wscore") wscore = v;
             else throw ComposeError("unknown option '" + a + "'");
         }
         if (lyrics.size() > 4 && lyrics.compare(lyrics.size() - 4, 4, ".txt") == 0) {
@@ -127,6 +131,10 @@ int main(int argc, char** argv) {
         std::printf("\nchords: %s\n", chords_to_text(song.config.progression, song.config.key, song.config.meter).c_str());
         if (check) return 0;
 
+        const auto gain_for = [](const StereoBuffer& voice_audio) {     // where the lead would be
+            return static_cast<float>(std::pow(10.0, (-17.0 - analyze::measure_audio(voice_audio).integrated_lufs) / 20.0));
+        };
+        ScoreVoice sung;
         if (sing) {
             using namespace wauvio::vocal::v3;
             VoiceProfile p; std::string err;
@@ -139,17 +147,46 @@ int main(int argc, char** argv) {
                 for (double at = 0.0; at < s.duration_sec - 1e-6; at += once, ++round) {
                     const double begin = s.start_sec + at - lead_in;
                     Singer singer(p);
-                    const HumFit fit = sing_hum(singer, on_beat(hum, tune, lead_in), words[std::min(round, words.size() - 1)]);
+                    const analyze::HumTake take = on_beat(hum, tune, lead_in);
+                    const HumFit fit = sing_hum(singer, take, words[std::min(round, words.size() - 1)]);
+                    for (size_t i = 0; i < fit.lyrics.size(); ++i) {
+                        score::NoteEvent n;
+                        n.start_beat = (begin + take.notes[i].start_sec) * tune.bpm / 60.0;
+                        n.duration_beats = tune.notes[i].beats;
+                        n.midi_notes = { take.notes[i].midi + fit.transpose };
+                        n.expression = tune.notes[i].level;
+                        n.lyric = fit.lyrics[i];
+                        sung.notes.push_back(n);
+                    }
                     if (round < words.size()) for (const std::string& w : fit.warnings) std::fprintf(stderr, "warning: %s\n", w.c_str());
                     auto clip = std::make_shared<music::StaticAudioInstrument>(process_vocal(singer.render_stereo(), "pop"), "Voice");
                     const double length = static_cast<double>(clip->clip.size()) / global_config().sample_rate;
-                    const float gain = static_cast<float>(std::pow(10.0, (-17.0 - analyze::measure_audio(clip->clip).integrated_lufs) / 20.0));   // where the lead would be
-                    song.arrangement.add(clip, music::Melody{ music::Note(60, length) }, begin, gain);
+                    song.arrangement.add(clip, music::Melody{ music::Note(60, length) }, begin, gain_for(clip->clip));
                 }
             }
         }
         song.save(out);
         std::printf("wrote %s\n", out.c_str());
+        if (!wscore.empty()) {
+            ScoreExportOptions so;
+            so.title = std::filesystem::path(out).stem().string();
+            if (sing) {
+                sung.voice = voice;
+                score::Score alone;
+                alone.tempo = tune.bpm;
+                score::TrackDef line;
+                line.kind = score::TrackKind::Vocal;
+                line.source = sung.voice;
+                line.vocal_chain = sung.chain;
+                line.events = sung.notes;
+                sung.gain = gain_for(score::render_detail::render_vocal_track(line, alone, global_config().sample_rate));
+                so.voices = { sung };
+                so.left_out = { "the slides of your voice and its loud and soft inside a note; Yune sings the same notes and words" };
+            }
+            // the song without the recorded voice, which the score sings itself
+            save_wscore(composer.compose(), wscore, so);
+            std::printf("wrote %s\n", wscore.c_str());
+        }
         if (!midi.empty()) { save_midi(composer.lead_plays_tune(true).compose(), midi); std::printf("wrote %s\n", midi.c_str()); }
     } catch (const std::exception& e) { std::fprintf(stderr, "%s\n", e.what()); return 1; }
     return 0;
