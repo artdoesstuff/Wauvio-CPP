@@ -27,6 +27,19 @@ namespace wauvio {
             explicit ScoreError(const std::string& msg) : std::runtime_error(msg) {}
         };
 
+        namespace detail {
+
+            inline double apply_swing_beat(double beat, double swing) noexcept {
+                if (swing <= 0.0) return beat;
+                const double pos = std::fmod(beat, 1.0);
+                if (pos > 0.35 && pos < 0.65) {
+                    return beat + swing * (1.0 / 6.0);
+                }
+                return beat;
+            }
+
+        } // namespace detail
+
         /// Lightweight FX specification parsed from track or master `fx` directives.
         /// Examples: `reverb(decay=1.8,mix=0.25)`, `delay(ms=250,fb=0.35,mix=0.2)`, `duck(depth=14,div=1)`
         struct FxSpec {
@@ -121,6 +134,9 @@ namespace wauvio {
             wauvio::music::Articulation articulation = wauvio::music::Articulation::Sustain;
             double expression = 1.0;
             double pan        = 0.0;
+            double gate       = 1.0;                 ///< part of its length the note is held for, 0..1
+            double start_shift_ms = 0.0;             ///< `timing 12`: played this much later (<0 = earlier) than written
+            double end_shift_ms   = 0.0;             ///< `timing 12:-30`: released this much later than it otherwise would be
 
             // Optional vocal fields (used on Vocal tracks)
             std::string lyric;
@@ -170,6 +186,9 @@ namespace wauvio {
             bool   mute      = false;
             bool   solo      = false;
             int    transpose = 0;
+            double gate      = 1.0;                  ///< NoteEvent::gate of the notes to come, until a `gate` line changes it
+            bool   genre_style = true;               ///< `genre=off` keeps the score's genre away from this instrument
+            std::map<int, float> drum_levels;        ///< `levels hat=0.4`: gain by drum note, on top of `gain`
             int    default_octave = 4;
             double swing     = -1.0;                 ///< <0 inherits score swing
 
@@ -257,6 +276,7 @@ namespace wauvio {
             std::string key_name  = "C major";
             double      swing     = 0.0;             ///< 0..1 eighth-note swing
             std::string genre;                       ///< optional genre preset name or .wgp path
+            double      genre_strength = 1.0;        ///< 0..1, how much of the genre's sound the instruments take on
             std::string master_preset;               ///< clean|streaming|warm|club|loud|gentle|lofi
             double      master_lufs   = -14.0;
             bool        has_master_lufs = false;
@@ -346,6 +366,33 @@ namespace wauvio {
                     t_sec += (target_beat - cur_b) * 60.0 / std::max(10.0, cur_bpm);
                 }
                 return t_sec;
+            }
+
+            struct NoteTime { double on = 0.0, off = 0.0; };   ///< seconds
+
+            /// When each event of `tr` sounds, with swing, `timing` and `gate`. A note that is written up to the next one still
+            /// reaches it when that one comes early or late.
+            std::vector<NoteTime> note_times(const TrackDef& tr) const {
+                const double sw = tr.swing >= 0.0 ? tr.swing : swing;
+                std::vector<NoteTime> out;
+                out.reserve(tr.events.size());
+                for (const NoteEvent& e : tr.events) {
+                    const double b0 = detail::apply_swing_beat(e.start_beat, sw);
+                    out.push_back({ beat_to_seconds(b0), beat_to_seconds(b0 + e.duration_beats) });
+                }
+                std::vector<double> late(out.size(), 0.0);
+                for (size_t i = 0; i < out.size(); ++i) {
+                    late[i] = std::max(0.0, out[i].on + tr.events[i].start_shift_ms / 1000.0) - out[i].on;
+                    if (late[i] != 0.0) out[i].on += late[i];
+                }
+                for (size_t i = 0; i < out.size(); ++i) {
+                    const NoteEvent& e = tr.events[i];
+                    if (i + 1 < out.size() && late[i + 1] != 0.0 && std::fabs(tr.events[i + 1].start_beat - e.start_beat - e.duration_beats) < 1e-6)
+                        out[i].off += late[i + 1];
+                    if (e.gate < 1.0) out[i].off = out[i].on + (out[i].off - out[i].on) * e.gate;
+                    if (e.end_shift_ms != 0.0) out[i].off += e.end_shift_ms / 1000.0;
+                }
+                return out;
             }
 
             /// Exact inverse of `beat_to_seconds()`: walks the same tempo steps and ramps.

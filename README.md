@@ -13,7 +13,7 @@ A header-only C++17 audio engine: synthesis, a large instrument library, effects
 | FX suite | `wauvio/fx.hpp` | EQ, dynamics, saturation, reverb, vocoder, mixer, loudness mastering (unified `fx::Effect` / `fx::Chain` with core FX) |
 | MIDI | `wauvio/midi.hpp` | Load, restyle, render and write MIDI files, `.wmgp` MIDI genre presets |
 | SoundFont | `wauvio/sf2.hpp` | Use `.sf2` files as instrument banks |
-| Compose | `wauvio/compose.hpp` | Generate chords, melodies and full songs from a key, tempo and mood (`.wcp`), or around a tune you hum |
+| Compose | `wauvio/compose.hpp` | Generate chords, melodies and full songs from a key, tempo and mood (`.wcp`), or around a tune you hum; edit the result as a `.wscore` |
 | SFX | `wauvio/sfx.hpp` | Sound-effect engine with a 369-preset catalog, `.wsfx` recipes/presets and CLI |
 | Score | `wauvio/score.hpp` | Compact `.wscore` text-score & pattern DSL (chords, glides, Euclidean drums, inline Yune lyrics, FX & SFX, emoji sound effects) |
 | Analysis | `wauvio/analyze.hpp` | Loudness, pitch, humming to notes, tempo and beats, chords and key |

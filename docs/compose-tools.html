@@ -17,13 +17,14 @@
 </ul>
 <p>These two headers are separate because they pull in <code>fx</code> and <code>midi</code>, which many compose users do not need.</p>
 <h2 id="hum_to_song">hum_to_song</h2>
-<p>Hum a tune, get a whole song. Source: <code>wauvio/compose/tools/hum_to_song.cpp</code>. Usage: <code>hum_to_song hum.wav song.wav [--mood NAME] [--chords "C | Am | F:2 G:2 | C"] [--bpm N] [--beats 3|4] [--pickup N] [--key "A minor"] [--genre NAME] [--seed N] [--lyrics "text"|lyrics.txt] [--voice id|file.wvc] [--midi song.mid] [--check]</code></p>
+<p>Hum a tune, get a whole song. Source: <code>wauvio/compose/tools/hum_to_song.cpp</code>. Usage: <code>hum_to_song hum.wav song.wav [--mood NAME] [--chords "C | Am | F:2 G:2 | C"] [--bpm N] [--beats 3|4] [--pickup N] [--key "A minor"] [--genre NAME] [--seed N] [--lyrics "text"|lyrics.txt] [--voice id|file.wvc] [--midi song.mid] [--wscore song.wscore] [--check]</code></p>
 <ul>
 <li>Hum on “la la la” or “da”, alone and close to the microphone. WAV is read directly; phone recordings and videos need FFmpeg.</li>
 <li>It prints the key, tempo, bars, notes and chords. <code>--check</code> stops there. Copy the chords, change any of them and give them back with <code>--chords</code>.</li>
 <li><code>--mood</code> is any <a href="compose-songs#moods">mood</a>. Epic takes longest, because of its string section.</li>
 <li>If the song sounds like it starts in the wrong place, set <code>--pickup</code> (beats before the first strong beat), <code>--beats</code> or <code>--bpm</code>.</li>
 <li><code>--lyrics</code> lets Yune sing the tune in Japanese with your slides and dynamics. One line per breath; an empty line starts the words for the next time the tune comes round. Run it from the repository folder, or pass a <code>.wvc</code> file with <code>--voice</code>.</li>
+<li><code>--wscore</code> also writes the song as a <a href="compose-songs#score">.wscore</a> to edit and play with <code>wauvio_score</code>. With <code>--lyrics</code>, Yune sings the same notes and words there, but without the slides of your voice.</li>
 </ul>
 <h2>Example program</h2>
 <p><code>wauvio/compose/examples/compose.cpp</code> builds a quick draft, a full jazz song with MIDI export and mastering, and a song from <code>examples.wcp</code>; build it with <code>g++ -std=c++17 -O2 compose.cpp -o compose</code> from that folder.</p>

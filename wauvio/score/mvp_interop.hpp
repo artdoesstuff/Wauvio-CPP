@@ -107,6 +107,19 @@ namespace wauvio {
                     out.params[3] = static_cast<float>(s.get("mono_below", 1, 120.0));
                     return true;
                 }
+                if (n == "softlimit") {                 // Melovio's own limiter at the same ceiling
+                    out.type = 3u;
+                    out.params[0] = static_cast<float>(20.0 * std::log10(std::clamp(s.get("ceiling", 0, 0.92), 0.05, 1.0)));
+                    out.params[2] = 80.0f;
+                    return true;
+                }
+                if (n == "room") {                      // the nearest Melovio has: its reverb, about as long and as loud
+                    out.type = 14u;
+                    out.params[0] = static_cast<float>(0.4 + 3.2 * std::clamp(s.get("size", 0, 0.5), 0.0, 0.98));
+                    out.params[2] = 1.0f;
+                    out.params[5] = static_cast<float>(s.get("mix", 1, 0.2));
+                    return true;
+                }
                 if (n == "reverb" || n == "rev") {
                     out.type = 14u;
                     out.params[0] = static_cast<float>(s.get("decay", 0, 1.8));
@@ -273,7 +286,7 @@ namespace wauvio {
                     if (mvp_detail::fx_spec_to_mvp_slot(fx, slot)) mt.fx_chain.push_back(std::move(slot));
                 }
 
-                const double sw = (tr.swing >= 0.0) ? tr.swing : sc.swing;
+                const auto times = sc.note_times(tr);
 
                 if (tr.kind == TrackKind::Vocal) {
                     mt.type = 1u; // VocalSynth
@@ -300,11 +313,10 @@ namespace wauvio {
                         mt.vocal.ensemble_harmony_gain      = tr.vocal_harmonies[0].gain;
                     }
 
-                    for (const auto& ev : tr.events) {
+                    for (size_t i = 0; i < tr.events.size(); ++i) {
+                        const NoteEvent& ev = tr.events[i];
                         if (ev.is_rest() || ev.duration_beats <= 0.0) continue;
-                        const double b0 = render_detail::apply_swing_beat(ev.start_beat, sw);
-                        const double t0 = sc.beat_to_seconds(b0);
-                        const double t1 = sc.beat_to_seconds(b0 + ev.duration_beats);
+                        const auto [t0, t1] = times[i];
                         MvpVocalNote vn;
                         vn.start_sec       = t0;
                         vn.duration_sec    = std::max(0.02, t1 - t0);
@@ -346,13 +358,14 @@ namespace wauvio {
                         mt.midi.sf2_bank    = tr.sf2_bank;
                         mt.midi.sf2_program = tr.sf2_program;
                     }
-                    for (const auto& ev : tr.events) {
+                    for (size_t i = 0; i < tr.events.size(); ++i) {
+                        const NoteEvent& ev = tr.events[i];
                         if (ev.is_rest() || ev.duration_beats <= 0.0) continue;
-                        const double b0 = render_detail::apply_swing_beat(ev.start_beat, sw);
-                        const double t0 = sc.beat_to_seconds(b0);
-                        const double t1 = sc.beat_to_seconds(b0 + ev.duration_beats);
-                        const float vel = std::clamp(static_cast<float>(wauvio::music::dynamics_to_velocity(ev.dynamics) * ev.expression), 0.05f, 1.0f);
+                        const auto [t0, t1] = times[i];
                         for (int m : ev.midi_notes) {
+                            const auto level = tr.drum_levels.find(m);
+                            const double gain = ev.expression * (level == tr.drum_levels.end() ? 1.0 : level->second);
+                            const float vel = std::clamp(static_cast<float>(wauvio::music::dynamics_to_velocity(ev.dynamics) * gain), 0.05f, 1.0f);
                             MvpMidiNote mn;
                             mn.start_sec    = t0;
                             mn.duration_sec = std::max(0.02, t1 - t0);

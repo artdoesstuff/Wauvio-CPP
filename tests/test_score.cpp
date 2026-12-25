@@ -3,6 +3,7 @@
 #include "wauvio/score.hpp"
 
 using namespace wauvio::score;
+using wauvio::StereoBuffer;
 
 namespace {
     std::string error_of(const std::string& text) {
@@ -61,8 +62,38 @@ namespace {
         for (double beat = 0.0; beat < 40.0; beat += 0.31) CHECK(near(s.seconds_to_beat(s.beat_to_seconds(beat)), beat, 1e-9));
     }
 
+    void rows_under_the_notes() {
+        const Score s = parse("tempo 120\ngenre Lo-Fi Hip Hop strength=0.5\ntrack a : Piano genre=off {\n gate 0.5\n C4/4 D4 r E4 - | F4\n expr 0.5 0.6 0.7 0.8\n timing 10 -20 0:40 5\n G4/4\n}\n"
+                              "drums d : RockKit {\n levels hat=0.4 kick=0.9\n hat x.x.\n}");
+        CHECK(s.warnings.empty());
+        CHECK(s.genre == "Lo-Fi Hip Hop" && s.genre_strength == 0.5 && !s.tracks[0].genre_style);
+        const auto& e = s.tracks[0].events;
+        CHECK(e.size() == 5);
+        if (e.size() != 5) return;
+        CHECK(e[0].expression == 0.5 && e[1].expression == 0.6 && e[2].expression == 0.7 && e[3].expression == 0.8 && e[4].expression == 1.0);
+        const auto t = s.note_times(s.tracks[0]);
+        CHECK(near(t[0].on, 0.01) && near(t[1].on, 0.48));
+        CHECK(near(t[0].off, 0.01 + 0.5 * 0.47));                    // reaches for D4, which comes early, and lets go halfway
+        CHECK(near(t[2].on, 1.5) && near(t[2].off, 1.5 + 0.5 * 1.005 + 0.04));
+        CHECK(near(t[4].on, 3.0) && near(t[4].off, 3.25));
+        CHECK(near(s.tracks[1].drum_levels.at(42), 0.4, 1e-6) && near(s.tracks[1].drum_levels.at(36), 0.9, 1e-6));
+
+        CHECK(has_warning(parse("track a : Piano {\n C4/4 D4\n expr 0.5\n}"), "line 3"));
+        CHECK(!error_of("track a : Piano {\n C4/4\n timing x\n}").empty());
+        CHECK(!error_of("drums d {\n levels nosuch=1\n}").empty());
+        CHECK(parse("master_fx room(size=0.4,mix=0.1) softlimit(0.9)").warnings.empty());
+
+        StereoBuffer loud(2000);
+        for (size_t i = 0; i < loud.size(); ++i) loud.L[i] = loud.R[i] = 3.0f;
+        wauvio::fx::Chain chain;
+        render_detail::append_fx_specs(chain, parse("master_fx softlimit(0.5)").master_fx);
+        chain.process(loud, 44100);
+        CHECK(peak(loud.L) <= 0.5 && peak(loud.L) > 0.45);
+    }
+
     void text_round_trips() {
         const Score a = parse(R"(title "Round trip"
+genre "Jazz" strength=0.4
 tempo 100
 meter 6/8
 key D minor
@@ -72,8 +103,12 @@ key A at 12
 track lead : Piano gain=0.7 swing=0.6 sidechain=beat sc_th=-22 fx=reverb(decay=1.5) {
  automate gain 0:0.2 4:1:step 9:0.3:smooth 12:1
  C4/8t D4/8t E4/8t F4/16. G4/5 @ff (C4 E4)/4!stac expr=0.75 pan=-0.3 r/0.3b A4/0.7b
+ gate 0.8
+ C4/4 D4
+ timing 12 -7:30
 }
 drums beat : RockKit {
+ levels kick=0.8 hat=0.35
  step 16t
  kick E(3,18)
  step 16
@@ -103,6 +138,9 @@ sfx hit : "whoosh" at=3 dur=1 seed=9)");
             for (const auto& e : x.events) notes_x += e.midi_notes.size();
             for (const auto& e : y.events) notes_y += e.midi_notes.size();
             CHECK(notes_x == notes_y);
+            CHECK(x.drum_levels == y.drum_levels && x.genre_style == y.genre_style);
+            const auto p = a.note_times(x), q = b.note_times(y);
+            if (x.kind != TrackKind::Drums) for (size_t i = 0; i < std::min(p.size(), q.size()); ++i) CHECK(near(p[i].on, q[i].on) && near(p[i].off, q[i].off));
         }
     }
 }
@@ -113,6 +151,7 @@ int main() {
     repeated_sections();
     speech_keeps_its_place();
     tempo_map_inverts();
+    rows_under_the_notes();
     text_round_trips();
     return finish();
 }

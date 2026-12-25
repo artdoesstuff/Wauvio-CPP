@@ -173,7 +173,28 @@ int main(int argc, char** argv) {
     const std::string chords = chords_to_text(song.config.progression, song.config.key, song.config.meter);
     std::cout &lt;&lt; chords &lt;&lt; &quot;\n&quot;;
     composer.chords(chords).mood(Mood::Bright).compose().save(&quot;compose_06_other_band.wav&quot;);
-}</code></pre><p class="muted"><a href="examples/compose_06_hum_to_song.cpp" download>Download compose_06_hum_to_song.cpp</a></p><p><strong>Try this:</strong> replace one chord in the text and listen to what it does to the melody. The <a href="compose-tools#hum_to_song"><code>hum_to_song</code> tool</a> does the same from the command line, and can let Yune sing the tune.</p><h2>Next</h2><p>Polish the result with the <a href="guide-fx">FX guide</a>, or restyle it with <a href="ext-genre">genres</a>.</p>
+}</code></pre><p class="muted"><a href="examples/compose_06_hum_to_song.cpp" download>Download compose_06_hum_to_song.cpp</a></p><p><strong>Try this:</strong> replace one chord in the text and listen to what it does to the melody. The <a href="compose-tools#hum_to_song"><code>hum_to_song</code> tool</a> does the same from the command line, and can let Yune sing the tune.</p><h2 id="compose_07_song_to_score">7. A song as a score you can edit</h2><p>When a composed song is almost right, you don’t need to try other seeds: write it as a <a href="score">.wscore</a>, change the bars you don’t like in a text editor, and play it again.</p><pre><code>// A composed song as a .wscore file: read it, change a few notes in a text editor, and play it again.
+#include &quot;wauvio/compose/score.hpp&quot;
+#include &lt;cstdio&gt;
+
+using namespace wauvio;
+using namespace wauvio::compose;
+
+int main() {
+    ComposedSong song = Composer()
+        .key(PitchClass::A, ScaleType::NaturalMinor)
+        .tempo(84)
+        .mood(Mood::Chill)
+        .seed(7)
+        .compose();
+
+    ScoreExportOptions opt;
+    opt.title = &quot;Late Train&quot;;
+    for (const std::string&amp; missing : save_wscore(song, &quot;late_train.wscore&quot;, opt))   // usually nothing
+        std::printf(&quot;not in the score: %s\n&quot;, missing.c_str());
+
+    score::render_to_wav(&quot;late_train.wscore&quot;, &quot;late_train.wav&quot;);   // or: wauvio_score late_train.wscore late_train.wav
+}</code></pre><p class="muted"><a href="examples/compose_07_song_to_score.cpp" download>Download compose_07_song_to_score.cpp</a></p><p><strong>Try this:</strong> swap the lead’s <code>RhodesMarkI</code> for <code>Flute</code>, or play the chorus twice by writing <code>chorus_1*2</code> in the <code>arrange</code> line. <code>hum_to_song --wscore</code> does the same for a hummed tune.</p><h2>Next</h2><p>Polish the result with the <a href="guide-fx">FX guide</a>, or restyle it with <a href="ext-genre">genres</a>.</p>
 <div class="pager"><a href="guide-midi"><small>Previous</small>MIDI &amp; SoundFont guide</a><a class="r" href="guide-sfx"><small>Next</small>SFX guide</a></div></div><aside class="toc" id="toc" aria-label="On this page"></aside></main>
 </div>
 <script src="nav.js?v=2.18.0"></script></body></html>
