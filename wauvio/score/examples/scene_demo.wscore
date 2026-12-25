@@ -14,8 +14,8 @@ section walk bars=2 {
 section song {
     track keys : RhodesMarkI gain=0.9 pan=-0.1 fx=reverb(decay=2,mix=0.25) {
         oct 3
-        @mp Fmaj7/1 | Em7/2 A7/2 | Dm7/1 | Cm7/2 F7/2
-        Bbmaj7/1 | Am7/2 D7/2 | Gm7/1 | C7/1
+        @mp Fmaj7/1 | Em7/2 Adom7/2 | Dm7/1 | Cm7/2 Fdom7/2
+        Bbmaj7/1 | Am7/2 Ddom7/2 | Gm7/1 | Cdom7/1
     }
     track bass : UprightBass gain=0.5 {
         oct 2
@@ -34,6 +34,6 @@ section home {
     scene "cabin with a fireplace, light rain"
     track keys : RhodesMarkI gain=0.9 pan=-0.1 fx=reverb(decay=2,mix=0.25) {
         oct 3
-        @p Bbmaj7/1 | C7/1 | Fmaj7/1 | Fmaj7/1
+        @p Bbmaj7/1 | Cdom7/1 | Fmaj7/1 | Fmaj7/1
     }
 }
