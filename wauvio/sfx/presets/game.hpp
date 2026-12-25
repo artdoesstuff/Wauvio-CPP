@@ -1,5 +1,5 @@
 #pragma once
-#include "extra_helpers.hpp"
+#include "natural_helpers.hpp"
 
 namespace wauvio {
     namespace sfx {
@@ -130,9 +130,11 @@ namespace wauvio {
                 d("Door Unlock", OneShot(), "A lock opening: a small click, a mechanical clunk and a bright confirming chime.",
                   {"unlock", "door", "key", "puzzle"}, {"duration=0.9", "pitch=84", "tail=0.5"},
                   [](Rc r, Cc c) {
-                      r.add("click").noise(NoiseColor::White).bp(2500, 2.0).shape(env_hit(0.001, 0.001)).len(0.03).gain(0.5).fade(0.05, 3);
-                      r.add("clunk").modal(modes_metal(), Traj(60.0), {0.0}).decay_scale(0.12).strike(1.0).at(0.09).len(0.2).gain(0.6);
-                      r.add("chime").modal(modes_bell(), Traj(c.p("pitch")), {0.0}).decay_scale(0.35).strike(1.0).at(0.3).len(c.duration - 0.3).ring(c.p("tail")).gain(0.6).reverb(0.8, 0.5, 0.2);
+                      const double p = c.p("pitch") - 84.0, t = c.p("tail"); r.punch = 1.3; room(r, 8, 0.6, 0.16, 0.4, t);
+                      r.add("key").hit({ { {900,-12,14}, {2000,-2,18}, {3800,0,18}, {7000,-5,13}, {13000,-16,8} }, 10, 0.3 }, { 0.0, 0.3, 0.55, 0.8 }).hit_levels({ 1.0, 0.5, 0.8, 0.6 }).vary(1.0).len(0.09).gain(0.4);
+                      r.add("bolt").hit(objects::latch(), { 0.0, 0.09, 0.17 }).hit_levels({ 1.0, 0.55, 0.25 }).hit_notes({ 0, 2, 4 }).vary(0.8).strike(0.3).at(0.09).len(0.3).gain(1.0);
+                      r.add("door").hit(objects::door()).strike(1).at(0.092).len(0.3).gain(0.45);
+                      r.add("chime").modal(modes_glass_chime(), 84 + p, { 0.0, 0.1 }).hit_notes({ 0, 7 }).vary(0.4, 5).decay_scale(0.7).strike(0.4).at(0.3).len(std::max(0.05, c.duration - 0.3)).ring(t).gain(0.4).place(0, 0.1).fade(0.2, 250);
                   });
 
                 d("Retro Laser", OneShot(), "A chip-style zap: a pulse wave swooping down very quickly, as heard in a 1980s arcade.",
@@ -144,8 +146,11 @@ namespace wauvio {
                 d("Shop Bell", OneShot(), "A counter bell: a bright metallic ding with a short, clear ring.",
                   {"shop", "bell", "ding", "store"}, {"duration=1.2", "tail=1", "pitch=88", "decay=0.5"},
                   [](Rc r, Cc c) {
-                      r.add("ding").modal(modes_bell(), Traj(c.p("pitch")), {0.0}).decay_scale(0.3 + 0.7 * c.p("decay")).strike(0.8).len(c.duration).ring(c.p("tail")).gain(0.9).reverb(0.6, 0.5, 0.15);
-                      r.add("click").noise(NoiseColor::White).bp(4500, 1.5).shape(env_hit(0.001, 0.001)).len(0.01).gain(0.2).fade(0.05, 2);
+                      const double p = c.p("pitch") - 88.0, d = c.p("decay"), t = c.p("tail"); r.punch = 1.1; room(r, 8, 0.7, 0.2, 0.4, t);
+                      r.add("plunger").modal({ {1,0.02,1}, {1.9,0.014,0.8}, {3.4,0.009,0.5} }, 80, { 0.0 }).strike(1.5).len(0.05).gain(0.3);
+                      r.add("ding").modal(modes_desk_bell(), 100.4 + p, { 0.0 }).vary(0.3, 6).decay_scale(0.5 + d).strike(0.5).at(0.012).len(c.duration).ring(t).gain(0.8).fade(0.2, 400);
+                      r.add("back").modal({ {1,0.012,1}, {2.1,0.009,0.6} }, 86, { 0.0 }).strike(0.8).at(0.13).len(0.04).gain(0.12);
+                      r.add("desk").modal({ {1,0.07,1}, {1.8,0.045,0.6} }, 50, { 0.0 }).strike(0).len(0.1).gain(0.2);
                   });
 
                 d("Achievement", OneShot(), "A trophy sound: a rising shimmer followed by a rich, ringing chord that sustains briefly.",
@@ -172,11 +177,11 @@ namespace wauvio {
                 d("Bounce", OneShot(), "A ball bouncing: a few quick, soft thuds that get closer together and quieter.",
                   {"bounce", "ball", "boing", "retro"}, {"duration=1.2", "pitch=50", "steps=5"},
                   [](Rc r, Cc c) {
-                      const int n = static_cast<int>(c.p("steps")); double t = 0.0, gap = c.duration * 0.28;
-                      for (int i = 0; i < n; ++i) {
-                          r.add("b" + std::to_string(i)).osc(Wave::Sine, Traj::linear(c.p("pitch") + 12, c.p("pitch"))).shape(env_hit(0.01, 0.002)).at(t).len(0.1).gain(std::pow(0.7, i)).fade(0.3, 8);
-                          t += gap; gap *= 0.72;
-                      }
+                      const int n = static_cast<int>(c.p("steps")); double t = 0.0, gap = c.duration * 0.28; const double p = c.p("pitch") - 50.0; Hits at, lv, nt; r.punch = 1.3; room(r, 12, 0.4, 0.1, 0.55);
+                      for (int i = 0; i < n && t < c.duration; ++i) { at.push_back(t / c.duration); lv.push_back(std::pow(0.62, i)); nt.push_back(0.35 * i); t += gap; gap *= 0.72; }
+                      r.add("thump").modal({ {1,0.11,1}, {1.58,0.07,0.5}, {2.9,0.04,0.25} }, 45 + p, at).shape(held(at, lv)).hit_notes(nt).hit_jitter(0.0, 0.05).vary(0.3).strike(3).gain(1.0);
+                      r.add("rubber").hit(tuned({ { {180,-6,22}, {420,0,26}, {800,-1,34}, {1500,-6,24}, {3000,-15,10}, {7000,-26,5} }, 5, 0.3 }, p), at).hit_levels(lv).hit_notes(nt).vary(0.5).strike(1.0).gain(0.4);
+                      r.add("floor").hit(objects::floor(), at).hit_levels(lv).vary(0.5).strike(1.2).gain(0.3);
                   });
             }
         }

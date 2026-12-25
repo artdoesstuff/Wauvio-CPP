@@ -1,5 +1,5 @@
 #pragma once
-#include "preset_helpers.hpp"
+#include "natural_helpers.hpp"
 
 namespace wauvio {
     namespace sfx {
@@ -27,16 +27,19 @@ namespace wauvio {
                 d("Reverse Cymbal", Evolving(), "A cymbal wash with a long decay rendered backwards: it swells and cuts off right on the beat.",
                   {"cymbal", "reverse", "swell", "transition"}, {"duration=2.2", "brightness=0.7", "decay=0.7", "width=1"},
                   [](Rc r, Cc c) {
-                      const double f = c.lg(c.p("brightness"), 4500, 9500);
-                      r.add("squares").osc(Wave::Square, 68).stack(cymbal_ratios()).hp(f * 0.8, 1.0, 4).shape(Traj::decay(0.002 + 0.01 * (1.0 - c.p("decay")))).reverse().place(0, c.p("width")).fade(2, 2);
-                      r.add("noise").noise(NoiseColor::White).hp(f * 0.7, 1.0, 4).shape(Traj::decay(0.002)).reverse().gain(0.7).place(0, 1).fade(2, 2);
+                      const double b = c.p("brightness"), d = c.p("decay"), w = c.p("width"); BodyShape bronze = tuned(objects::cymbal(), 0, 0.5 + 0.9 * d, 3.6 + 3.0 * (b - 0.7));
+                      r.add("cymbal").hit(bronze, { 0.0, 0.002 }).vary(0.4).strike(0.3).reverse().gain(1.0).place(0, 0.8 * w).fade(20, 2);
+                      r.add("wash").noise(NoiseColor::White).bp(c.lg(b, 5500, 10500), 0.4).flutter(7, 2.5).shape(Traj::decay(0.002 + 0.01 * (1.0 - d))).reverse().gain(0.35).place(0, w).fade(20, 2);
                   }, true);
 
                 d("Metallic Wash", Sustained(), "Dozens of inharmonic metal-mode strikes scattered over a few seconds: a shimmering, bell-metal wash.",
                   {"wash", "metallic", "shimmer", "cymbal-like"}, {"duration=3.5", "pitch=76", "density=0.7", "decay=0.5", "width=1"},
                   [](Rc r, Cc c) {
-                      r.add("hits").modal(modes_metal(), c.p("pitch"), c.scattered(static_cast<int>(20 + 50 * c.p("density")), 8, 0.0, 0.9)).hit_notes({ 0, 2, 5, 7, 12, 14 }).hit_jitter(0.0, 0.8).decay_scale(0.15 + 0.5 * c.p("decay")).strike(0.8).hp(2500)
-                          .shape(Traj(0.4).to(0.3, 1.0, Interp::Smooth).to(1.0, 0.003, Interp::Exp)).place(0, c.p("width")).fade(2, 25);
+                      const double p = c.p("pitch") - 76.0, dn = c.p("density"), d = c.p("decay"), w = c.p("width"); room(r, 18, 1.2, 0.24, 0.35);
+                      const Traj env = Traj(0.3).to(0.3, 1.0, Interp::Smooth).to(1.0, 0.01, Interp::Exp); const Hits t = c.scattered(static_cast<int>(20 + 50 * dn), 8, 0.0, 0.9);
+                      r.add("hits").modal(modes_chime_bar(), 88 + p, t).hit_notes({ 0, 2, 5, 7, 12, 14 }).hit_jitter(0.0, 0.8).vary(0.7, 8).decay_scale(0.3 + 0.8 * d).strike(0.3).shape(env).gain(0.6).place(0, w).fade(2, 300);
+                      r.add("bronze").hit(tuned(objects::cymbal(), p + 3, 0.3 + 0.7 * d, 2.5), c.scattered(static_cast<int>(14 + 30 * dn), 9, 0.0, 0.85)).hit_jitter(0.0, 0.7).vary(0.8).strike(0.8).shape(env).gain(0.7).place(0, w).fade(2, 300);
+                      r.add("glints").particles(ParticleKind::Ping, Traj(20.0 + 80.0 * dn), 3000, 9500).events(40, 260, 1.8, 0.2).shape(env).gain(0.2).place(0, w);
                   });
 
                 d("Synthetic Snare Fill", OneShot(), "Eight snare-like hits (band-passed noise over a pitched triangle tone) at accelerating gaps with rising pitch: a fill.",
@@ -79,7 +82,10 @@ namespace wauvio {
                 d("Metallic Percussion Hit", OneShot(), "A short inharmonic strike (high metal modes plus a noise click): a bell-metal tick with no sustain.",
                   {"percussion", "metallic", "hit", "short"}, {"duration=0.7", "pitch=70", "decay=0.4", "brightness=0.6"},
                   [](Rc r, Cc c) {
-                      r.add("metal").modal(modes_metal(), c.p("pitch"), { 0.0 }).decay_scale(0.15 + 0.7 * c.p("decay")).strike(1.5).hp(500).lp(c.lg(c.p("brightness"), 5000, 15000)).place(0, 0.3).fade(0.05, 15);
+                      const double p = c.p("pitch") - 70.0, d = c.p("decay"), b = c.p("brightness"); r.punch = 1.4; room(r, 8, 0.45, 0.12, 0.45);
+                      r.add("bar").hit(tuned(objects::blade(), p, 0.25 + 1.0 * d, 3.0 * (b - 0.6)), { 0.0 }).vary(0.6).strike(0.3).gain(1.0).place(0, 0.1).fade(0.05, 150);
+                      r.add("tone").modal({ {1,0.4,1}, {1.47,0.32,0.8}, {2.42,0.22,0.6}, {3.51,0.14,0.4}, {5.6,0.08,0.25} }, c.p("pitch") + 5, { 0.0 }).vary(0.7, 9).decay_scale(0.3 + 1.2 * d).strike(0.6).gain(0.45).fade(0.05, 150);
+                      r.add("contact").hit(tuned(objects::latch(), 5, 0.5)).vary(0.6).gain(0.4);
                   });
 
                 d("Percussive Click Cluster", OneShot(), "A dense, jittered cloud of very short high-passed noise clicks: a crackling percussive texture.",
@@ -98,8 +104,10 @@ namespace wauvio {
                 d("Percussion Reverse Swell", Evolving(), "A metallic strike and a noise burst with a reverb tail, reversed: percussion that builds up into the beat.",
                   {"percussion", "reverse", "swell", "metallic"}, {"duration=2", "pitch=64", "decay=0.6", "width=0.9"},
                   [](Rc r, Cc c) {
-                      r.add("metal").modal(modes_metal(), c.p("pitch"), { 0.0 }).decay_scale(0.4 + 1.2 * c.p("decay")).len(c.duration).reverb(1.8, 0.45, 0.8).reverse().place(0, c.p("width")).fade(2, 3);
-                      r.add("noise").noise(NoiseColor::White).bp(4500, 0.8).shape(env_hit(0.002, 0.002)).len(0.3).ring(std::max(0.0, c.duration - 0.3)).reverb(1.8, 0.4, 1.0).reverse().gain(0.6).place(0, 1).fade(2, 3);
+                      const double p = c.p("pitch") - 64.0, d = c.p("decay"), w = c.p("width"); r.reverse_all = true; r.fade_in_ms = 20.0; r.fade_out_ms = 3.0; room(r, 30, 1.0, 0.5, 0.45); const double len = std::max(0.05, c.duration - 1.0); r.duration = len;
+                      r.add("metal").hit(tuned(objects::plate(), p + 4, 0.8 + 2.0 * d, 1.0), { 0.0, 0.01 }).vary(0.6).strike(1.0).gain(0.9).place(0, 0.4 * w).fade(0.2, 100);
+                      r.add("bronze").hit(tuned(objects::cymbal(), p, 0.3 + 0.6 * d)).vary(0.4).gain(0.5).place(0, 0.8 * w).fade(0.2, 100);
+                      r.add("thump").hit(tuned(objects::floor(), -5, 1.5)).strike(1.5).len(std::min(len, 0.5)).gain(0.4);
                   }, true);
 
                 d("Resonant Percussion Tail", OneShot(), "A woody knock that excites a comb resonator and a feedback echo: the ring is longer than the strike.",
