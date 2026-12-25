@@ -348,6 +348,7 @@ namespace wauvio {
             if (sc.groove)            o << "groove " << format_groove(sc.groove.get()) << "\n";
             if (!sc.genre.empty())    o << "genre \"" << sc.genre << "\"" << (sc.genre_strength < 1.0 ? " strength=" + number(sc.genre_strength) : "") << "\n";
             if (std::fabs(sc.master_gain - 1.0f) > 1e-3f) o << "master_gain " << sc.master_gain << "\n";
+            if (sc.smart_duck > 0.0) o << "smart_duck " << number(sc.smart_duck) << "\n";
             if (!sc.emoji_sounds) o << "emoji off\n";
             for (const auto& [emoji, rule] : sc.emoji_rules) {
                 o << "emoji " << emoji;

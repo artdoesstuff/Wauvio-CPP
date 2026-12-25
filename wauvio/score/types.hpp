@@ -291,6 +291,7 @@ namespace wauvio {
             double      master_lufs   = -14.0;
             bool        has_master_lufs = false;
             float       master_gain   = 1.0f;
+            double      smart_duck    = 0.0;         ///< `smart_duck on`: the band makes room for the vocal tracks; 0..1, 0 = off
             std::string base_dir;                    ///< directory of source .wscore file for relative asset paths
 
             std::vector<TempoEvent>     tempo_events;

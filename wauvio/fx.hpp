@@ -14,6 +14,7 @@
 #include "fx/effects/modulation.hpp"
 #include "fx/effects/delay.hpp"
 #include "fx/effects/sidechain.hpp"
+#include "fx/effects/smart_duck.hpp"
 #include "fx/effects/stereo.hpp"
 #include "fx/effects/vocoder.hpp"
 

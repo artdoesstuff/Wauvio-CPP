@@ -29,7 +29,7 @@
 <ol>
 <li><strong>Notes → audio:</strong> <code>Melody</code> → <code>Arrangement</code> (instruments) → <code>render()</code> (WAV) → optional <code>files::convert()</code> / <code>convert_many()</code> (MP3, FLAC, AAC, Ogg, Opus).</li>
 <li><strong>MIDI → WAV:</strong> <code>load_midi</code> (resolver, optional SF2) → optional <code>setGenre</code> → <code>render()</code>.</li>
-<li><strong>Produced mix:</strong> <code>mixer_from_arrangement</code>/<code>mixer_from_midi</code> → inserts, vocoder, buses, sidechain, master chain → <code>set_mastering</code> → <code>render()</code> → <code>fx::write_wav</code>.</li>
+<li><strong>Produced mix:</strong> <code>mixer_from_arrangement</code>/<code>mixer_from_midi</code> → inserts, vocoder, sidechain, smart ducking, buses, master chain → <code>set_mastering</code> → <code>render()</code> → <code>fx::write_wav</code>.</li>
 <li><strong>Generated music:</strong> <code>Composer</code> (key, tempo, mood, genre) → <code>ComposedSong</code> → <code>save()</code>, <code>save_midi</code>, <code>save_mastered</code>.</li>
 <li><strong>Effects:</strong> <code>sfx::make(id)</code> → <code>set()</code> → <code>render()</code>; compose with <code>Layered</code>.</li>
 <li><strong>Vocals:</strong> <code>Singer</code> notes → <code>render()</code> or <code>Ensemble</code> → <code>process_vocal</code>.</li>

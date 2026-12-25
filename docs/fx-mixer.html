@@ -16,12 +16,26 @@
 <li><code>send(src, bus, amount, post_fader = true)</code> (index or bus name).</li>
 <li><code>vocode(instrument, voice, Vocoder)</code> makes the instrument say what the voice sings (<a href="fx-modulation-delay-stereo#vocoder">Vocoder</a>). Start times are lined up. Set the voice’s <code>gain</code> to 0 to hear only the instrument, and put reverb on a bus.</li>
 <li><code>sidechain(target, trigger, SidechainSettings)</code> ducks the target by the trigger's level (post-insert, pre-fader). Defaults: threshold −30 dB, ratio 6, attack 5 ms, release 150 ms, knee 4 dB, makeup 0.</li>
+<li><code>smart_duck(voice, amount = 0.5)</code> makes room for a voice: while it sings, everything else dips, only in the frequencies where it covers the voice (<a href="#smart-duck">Smart ducking</a>). Off unless you call it.</li>
 <li><code>sidechain_bus(bus, trigger_src, SidechainSettings)</code> ducks an entire send bus (e.g. reverb or pad bus) by a trigger source.</li>
 <li><code>master()</code> → master <code>Chain&amp;</code>; <code>set_mastering(MasterSettings)</code>, <code>clear_mastering()</code>, <code>has_mastering()</code>, <code>last_master_report()</code>.</li>
-<li><code>render()</code> / <code>render_stems()</code> — signal flow: <strong>inserts → vocoder → sidechain → sends/buses → bus sidechain → sum → master chain → mastering</strong>. <code>render_stems()</code> returns aligned <code>source_stems</code>, <code>bus_stems</code>, and <code>master</code> in one pass.</li>
+<li><code>render()</code> / <code>render_stems()</code> — signal flow: <strong>inserts → vocoder → sidechain → smart ducking → sends/buses → bus sidechain → sum → master chain → mastering</strong>. <code>render_stems()</code> returns aligned <code>source_stems</code>, <code>bus_stems</code>, and <code>master</code> in one pass.</li>
 <li>Standalone tempo-synced FX (<code>wauvio/fx/effects/sidechain.hpp</code>): <code>SidechainDuck</code> (beat-synced pump or external-key ducker), <code>TempoSyncMod</code> (beat-synced tremolo, autopan, auto-filter, gate), and <code>TempoSyncDelay</code> (beat-synced stereo / ping-pong delay). Also <code>Chain::prepare(sr)</code> / <code>Chain::process_block(L, R, n)</code> for real-time streaming.</li>
 </ul>
 <div class="note">Because <code>render()</code> keeps the mastered level, write it with <code>fx::write_wav</code> (clamps but never normalises) rather than a normalising writer.</div>
+<h2 id="smart-duck">Smart ducking</h2>
+<p>For a voice that gets lost in a busy mix. Instead of turning the whole band down, <code>smart_duck</code> compares the voice and the band in 16 frequency bands and lowers only the ones where the band covers the voice, only while the voice sings. Bass and kick keep their weight, and between phrases the band is back at full level.</p>
+<pre><code>fx::Mixer mix(sr);
+size_t iBand  = mix.add_source({"band", band, 0.0, 1.0f});
+size_t iVoice = mix.add_source({"yune", yune.render_stereo(sr), 0.0, 1.0f});
+mix.smart_duck(iVoice);          // or mix.smart_duck(iVoice, 0.8) for more</code></pre>
+<ul>
+<li><code>amount</code> is the only setting: 0 = off, 0.5 = dips of up to 6 dB, 1 = up to 12 dB.</li>
+<li>It listens after the faders, so a voice that is already clear changes little or nothing. A voice that is far too quiet still needs its fader turned up.</li>
+<li>For several voices, call it once for each. They don’t dip under each other.</li>
+<li>In a <a href="score">score</a>, write <code>smart_duck on</code>.</li>
+<li>Without a mixer: <code>fx::SmartDuck().process(band, voice, sr)</code> from <code>fx/effects/smart_duck.hpp</code>, with both buffers at the level they have in the mix.</li>
+</ul>
 <h2>Bridges</h2><table><thead><tr><th>Function</th><th>Header</th><th>Description</th></tr></thead><tbody><tr><td><code>mixer_from_arrangement(arr, opts)</code></td><td><code>fx/mixer/from_arrangement.hpp</code> (via <code>fx/ext.hpp</code>)</td><td>One <code>Source</code> per track with start time and gain preserved. The arrangement’s own <code>master_reverb()</code>/<code>limiter()</code> are <em>not</em> applied; use FX instead.</td></tr><tr><td><code>write_wav(buf, path, opts)</code></td><td>same</td><td>Writes the buffer as-is (clamped, never normalised) using the RenderOptions bit depth, dither and seed.</td></tr><tr><td><code>mixer_from_midi(music, opts)</code></td><td><code>fx/mixer/from_midi.hpp</code> (via <code>fx/midi.hpp</code>)</td><td>One <code>Source</code> per MIDI part, named from the file; all start at 0 and use the same instruments and genre settings as the normal MIDI render.</td></tr></tbody></table><h2>Full API listing</h2><section class="file" id="wauvio-fx-mixer-mixer-hpp"><h3><code>wauvio/fx/mixer/mixer.hpp</code></h3>
 <h4 id="wauvio-fx-mixer-mixer-hpp-wauvio-fx-source"><span class="ns">wauvio::fx::</span>struct Source</h4>
 <pre><code>struct Source
@@ -59,13 +73,15 @@ public:
     void sidechain(size_t target, size_t trigger, const SidechainSettings&amp; s = SidechainSettings())
     /// Make `instrument` say what `voice` sings (both post-insert, pre-fader; before any sidechain).
     void vocode(size_t instrument, size_t voice, const Vocoder&amp; v = Vocoder())
+    /// Make room for a voice: while `voice` sings, everything else dips, only in the frequencies where it covers the voice.
+    void smart_duck(size_t voice, double amount = 0.5)
     Chain&amp; master() { return master_; }
     /// Optional final stage: master the summed mix to a loudness target (after the master chain).
     void set_mastering(const MasterSettings&amp; s) { mastering_ = s; do_mastering_ = true; }
     void clear_mastering() { do_mastering_ = false; }
     bool has_mastering() const noexcept { return do_mastering_; }
     const MasterReport&amp; last_master_report() const noexcept { return report_; }
-    /// Renders the mix (inserts -&gt; vocoder -&gt; sidechain -&gt; sends/buses -&gt; sum -&gt; master chain -&gt; mastering).
+    /// Renders the mix (inserts -&gt; vocoder -&gt; sidechain -&gt; smart ducking -&gt; sends/buses -&gt; sum -&gt; master chain -&gt; mastering).
     /// The result is NOT normalised or clamped; write it with a level-preserving writer
     /// (see fx::write_wav in wauvio/fx/ext.hpp) when mastering to a loudness target.
     StereoBuffer render()</code></pre>

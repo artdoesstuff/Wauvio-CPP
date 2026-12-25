@@ -742,6 +742,7 @@ namespace wauvio {
                     const size_t idx = mixer.add_source(std::move(src));
                     append_fx_specs(mixer.insert(idx), tr.fx, sc.tempo);
                     name_to_src[detail::lower_ascii(tr.name)] = idx;
+                    if (tr.kind == TrackKind::Vocal && sc.smart_duck > 0.0) mixer.smart_duck(idx, sc.smart_duck);
                     if (!tr.sidechain_source.empty()) {
                         pending_sc.push_back({idx, &tr});
                     }

@@ -2178,6 +2178,8 @@ namespace wauvio {
                 check_lanes(sc.master_automation, "on the master");
                 if (!sc.master_preset.empty() && !is_known_master_preset(sc.master_preset))
                     sc.warnings.push_back("unknown master preset '" + sc.master_preset + "' is ignored");
+                if (sc.smart_duck > 0.0 && std::none_of(sc.tracks.begin(), sc.tracks.end(), [](const TrackDef& t) { return t.kind == TrackKind::Vocal; }))
+                    sc.warnings.push_back("smart_duck has no vocal track to make room for");
                 for (const auto& tr : sc.tracks) {
                     // `G7` is the note G in octave 7. Far above the chords around it, the chord was probably meant.
                     std::set<int> reported;
@@ -2296,6 +2298,11 @@ namespace wauvio {
                 }
                 if (lcmd == "emoji")       { parse_emoji_line(sc, rest, ln); continue; }
                 if (lcmd == "master_gain") { sc.master_gain = to_float(rest, ln); continue; }
+                if (lcmd == "smart_duck") {                              // smart_duck on | off | 0..1
+                    const std::string how = lower_ascii(rest);
+                    sc.smart_duck = how.empty() || how == "on" ? 0.5 : how == "off" ? 0.0 : std::clamp(to_double(rest, ln), 0.0, 1.0);
+                    continue;
+                }
                 if (lcmd == "master") {
                     auto t = tokenize_expr(rest);
                     if (!t.empty()) sc.master_preset = lower_ascii(unquote(t[0]));
