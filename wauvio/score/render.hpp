@@ -351,34 +351,32 @@ namespace wauvio {
                     }
                 }
 
-                const auto times = sc.note_times(tr);
                 wauvio::seq::MasterBus bus(sr);
 
                 uint32_t take = 0;
-                for (size_t i = 0; i < tr.events.size(); ++i) {
-                    const NoteEvent& ev = tr.events[i];
-                    if (ev.is_rest() || ev.duration_beats <= 0.0) continue;
+                for (const Score::Played& p : sc.performance(tr)) {
+                    const NoteEvent& ev = tr.events[p.event];
                     ++take;
-                    const auto [onset_sec, end_sec] = times[i];
-                    const double dur_sec   = std::max(0.01, end_sec - onset_sec);
+                    const double dur_sec = std::max(0.01, p.off - p.on);
 
-                    if (ev.is_chord()) {
-                        wauvio::music::Chord ch(ev.midi_notes, dur_sec, ev.dynamics, ev.articulation);
+                    StereoBuffer nb;
+                    if (p.midi_notes.size() > 1) {
+                        wauvio::music::Chord ch(p.midi_notes, dur_sec, p.dynamics, p.articulation);
                         ch.take = take;
-                        StereoBuffer nb = inst->play_chord(ch, sr).audio;
-                        if (ev.expression != 1.0) apply_gain(nb, static_cast<float>(ev.expression));
-                        bus.schedule(std::move(nb), onset_sec, 1.0f);
+                        ch.strikes = p.strikes;
+                        nb = inst->play_chord(ch, sr).audio;
+                        if (p.expression != 1.0) apply_gain(nb, static_cast<float>(p.expression));
                     } else {
-                        wauvio::music::Note n(ev.midi_notes[0], dur_sec, ev.dynamics, ev.articulation, ev.pan);
-                        n.expression = ev.expression;
+                        wauvio::music::Note n(p.midi_notes[0], dur_sec, p.dynamics, p.articulation, ev.pan);
+                        n.expression = p.expression;
                         if (ev.glide_from_midi >= 0) {
                             n.glide_from_midi = ev.glide_from_midi;
                             n.glide_time      = ev.glide_time_sec;
                         }
                         n.take = take;
-                        StereoBuffer nb = inst->play(n, sr).audio;
-                        bus.schedule(std::move(nb), onset_sec, 1.0f);
+                        nb = inst->play(n, sr).audio;
                     }
+                    bus.schedule(std::move(nb), p.on, 1.0f);
                 }
 
                 StereoBuffer out = bus.mix_stereo();
@@ -399,21 +397,17 @@ namespace wauvio {
                     throw ScoreError("wscore: unknown drum kit '" + tr.source + "' on drums track '" + tr.name + "'");
                 }
 
-                const auto times = sc.note_times(tr);
                 wauvio::seq::MasterBus bus(sr);
 
                 uint32_t take = 0;
-                for (size_t i = 0; i < tr.events.size(); ++i) {
-                    const NoteEvent& ev = tr.events[i];
-                    if (ev.is_rest() || ev.duration_beats <= 0.0) continue;
+                for (const Score::Played& p : sc.performance(tr)) {
                     ++take;
-                    const auto [onset_sec, end_sec] = times[i];
-                    const double hit_dur   = std::max(0.35, end_sec - onset_sec);
-                    for (int m : ev.midi_notes) {
-                        StereoBuffer nb = kit->play(m, ev.dynamics, hit_dur, sr, take).audio;
-                        if (ev.expression != 1.0) apply_gain(nb, static_cast<float>(ev.expression));
+                    const double hit_dur = std::max(0.35, p.off - p.on);
+                    for (int m : p.midi_notes) {
+                        StereoBuffer nb = kit->play(m, p.dynamics, hit_dur, sr, take).audio;
+                        if (p.expression != 1.0) apply_gain(nb, static_cast<float>(p.expression));
                         const auto level = tr.drum_levels.find(m);
-                        bus.schedule(std::move(nb), onset_sec, level == tr.drum_levels.end() ? 1.0f : level->second);
+                        bus.schedule(std::move(nb), p.on, level == tr.drum_levels.end() ? 1.0f : level->second);
                     }
                 }
 

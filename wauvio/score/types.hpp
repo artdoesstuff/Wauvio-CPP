@@ -1,11 +1,13 @@
 #pragma once
 
 #include "../ext/core/core.hpp"
+#include "feel.hpp"
 
 #include <algorithm>
 #include <cmath>
 #include <cstdint>
 #include <map>
+#include <memory>
 #include <stdexcept>
 #include <string>
 #include <unordered_map>
@@ -138,6 +140,10 @@ namespace wauvio {
             double start_shift_ms = 0.0;             ///< `timing 12`: played this much later (<0 = earlier) than written
             double end_shift_ms   = 0.0;             ///< `timing 12:-30`: released this much later than it otherwise would be
 
+            std::shared_ptr<const ChordStyle> chord_style;   ///< how a chord is strummed or broken up; null = all notes together
+            std::shared_ptr<const Groove>     groove;        ///< null = the score's
+            bool   straight = false;                 ///< written in a tuplet (`[...]5:4`): swing leaves it alone
+
             // Optional vocal fields (used on Vocal tracks)
             std::string lyric;
             float  vibrato_depth = -1.0f;            ///< <0 = voice default, 0 = novib
@@ -187,6 +193,9 @@ namespace wauvio {
             bool   solo      = false;
             int    transpose = 0;
             double gate      = 1.0;                  ///< NoteEvent::gate of the notes to come, until a `gate` line changes it
+            std::shared_ptr<const ChordStyle> chord_style;   ///< `strum=` or `arp=`, until a line changes it
+            std::shared_ptr<const Groove>     groove;        ///< `groove=`, until a `groove` line changes it; null = the score's
+            bool   guitar_shapes = false;            ///< `voicing=guitar`: chord names become the shapes a guitarist plays
             bool   genre_style = true;               ///< `genre=off` keeps the score's genre away from this instrument
             std::map<int, float> drum_levels;        ///< `levels hat=0.4`: gain by drum note, on top of `gain`
             int    default_octave = 4;
@@ -275,6 +284,7 @@ namespace wauvio {
             int         meter_den = 4;
             std::string key_name  = "C major";
             double      swing     = 0.0;             ///< 0..1 eighth-note swing
+            std::shared_ptr<const Groove> groove;    ///< for every note that has none of its own
             std::string genre;                       ///< optional genre preset name or .wgp path
             double      genre_strength = 1.0;        ///< 0..1, how much of the genre's sound the instruments take on
             std::string master_preset;               ///< clean|streaming|warm|club|loud|gentle|lofi
@@ -370,31 +380,249 @@ namespace wauvio {
 
             struct NoteTime { double on = 0.0, off = 0.0; };   ///< seconds
 
-            /// When each event of `tr` sounds, with swing, `timing` and `gate`. A note that is written up to the next one still
-            /// reaches it when that one comes early or late.
-            std::vector<NoteTime> note_times(const TrackDef& tr) const {
-                const double sw = tr.swing >= 0.0 ? tr.swing : swing;
+            const Groove* groove_of(const NoteEvent& e) const noexcept { return e.groove ? e.groove.get() : groove.get(); }
+
+            /// Beats since the start of the bar that `beat` is in.
+            double beat_in_bar(double beat) const noexcept {
+                double from = 0.0, bar = 4.0 * std::max(1, meter_num) / std::max(1, meter_den);
+                for (const auto& me : meter_events)
+                    if (me.beat <= beat + 1e-6 && me.beat >= from) { from = me.beat; bar = 4.0 * std::max(1, me.num) / std::max(1, me.den); }
+                return std::max(0.0, beat + 1e-6 - from - std::floor((beat + 1e-6 - from) / bar) * bar);
+            }
+
+            /// `beat` as played with the swing of the track or of the groove.
+            double swung_beat(const TrackDef& tr, double beat, const Groove* g, bool straight = false) const noexcept {
+                if (straight) return beat;
+                if (!g || !g->has_swing8()) {
+                    const double b = detail::apply_swing_beat(beat, tr.swing >= 0.0 ? tr.swing : swing);
+                    return g && b == beat ? g->swung(beat) : b;
+                }
+                return g->swung(beat);
+            }
+
+            /// Seconds a groove moves a note at `beat`, without its swing. `drum` is the drum note on a drums track.
+            /// Voices only follow the part as a whole, so that words stay clear.
+            double groove_shift(const TrackDef& tr, double beat, const Groove* g, int drum = -1) const noexcept {
+                if (!g) return 0.0;
+                double ms = g->late_ms;
+                if (tr.kind == TrackKind::Drums) if (const auto it = g->drum_ms.find(drum); it != g->drum_ms.end()) ms += it->second;
+                if (tr.kind != TrackKind::Vocal) {
+                    if (!g->timing_ms.empty()) ms += g->timing_ms[groove_step(beat, *g) % g->timing_ms.size()];
+                    if (g->loose_ms > 0.0) ms += g->loose_ms * feel_detail::steady_random(tr.name, beat, drum);
+                }
+                return ms * g->amount / 1000.0;
+            }
+
+            /// How much louder (>1) or softer a groove plays a note at `beat`.
+            double groove_level(const TrackDef& tr, double beat, const Groove* g, int drum = -1) const noexcept {
+                if (!g || tr.kind == TrackKind::Vocal) return 1.0;
+                double level = 1.0;
+                if (!g->level.empty()) level = 1.0 + (g->level[groove_step(beat, *g) % g->level.size()] - 1.0) * g->amount;
+                if (g->loose_level > 0.0) level *= 1.0 + g->loose_level * g->amount * feel_detail::steady_random(tr.name, beat, drum + 1000);
+                return std::max(0.0, level);
+            }
+
+            /// When each event of `tr` sounds, with swing, groove, `timing` and `gate`. A note that is written up to the next one
+            /// still reaches it when that one comes early or late.
+            std::vector<NoteTime> note_times(const TrackDef& tr) const { return note_times(tr, true); }
+
+            /// One thing played: a note, a chord, one stroke of a strum or one step of an arpeggio.
+            struct Played {
+                size_t              event = 0;               ///< index in TrackDef::events, which holds what is not repeated here
+                double              on = 0.0, off = 0.0;     ///< seconds
+                std::vector<int>    midi_notes;
+                std::vector<wauvio::music::Chord::Strike> strikes;   ///< by note; empty = together
+                wauvio::music::Dynamics     dynamics     = wauvio::music::Dynamics::mf;
+                wauvio::music::Articulation articulation = wauvio::music::Articulation::Sustain;
+                double              expression = 1.0;
+
+                NoteTime time_of(size_t note) const noexcept {
+                    if (note >= strikes.size()) return { on, off };
+                    const auto& s = strikes[note];
+                    return { on + s.delay, s.duration >= 0.0 ? on + s.delay + s.duration : off };
+                }
+                double level_of(size_t note) const noexcept { return expression * (note < strikes.size() ? strikes[note].level : 1.0); }
+            };
+
+            /// Everything `tr` plays, in the order it is written, with chords strummed and broken up. Rests are left out.
+            std::vector<Played> performance(const TrackDef& tr) const {
+                std::vector<Played> out;
+                const auto times = note_times(tr, true);
+                const bool styled = std::any_of(tr.events.begin(), tr.events.end(), [](const NoteEvent& e) { return e.chord_style && e.is_chord(); });
+                const auto held = styled ? note_times(tr, false) : std::vector<NoteTime>{};
+                for (size_t i = 0; i < tr.events.size(); ++i) {
+                    const NoteEvent& e = tr.events[i];
+                    if (e.is_rest() || e.duration_beats <= 0.0) continue;
+                    const Groove* g = groove_of(e);
+                    if (tr.kind != TrackKind::Instrument || !e.chord_style || !e.is_chord()) {
+                        Played p{ i, times[i].on, times[i].off, e.midi_notes, {}, e.dynamics, e.articulation, e.expression };
+                        if (g) p.expression *= groove_level(tr, e.start_beat, g, e.midi_notes[0]);
+                        out.push_back(std::move(p));
+                    } else if (e.chord_style->kind == ChordStyle::Kind::Arp) {
+                        play_arp(tr, i, held[i].off, out);
+                    } else {
+                        play_strum(tr, i, held[i].off, out);
+                    }
+                }
+                return out;
+            }
+
+        private:
+            size_t groove_step(double beat, const Groove& g) const noexcept {
+                return static_cast<size_t>(beat_in_bar(beat) / std::max(1.0 / 64.0, g.step_beats));
+            }
+
+            /// Start of something played at `beat` inside event `e`.
+            double onset(const TrackDef& tr, const NoteEvent& e, double beat) const noexcept {
+                const Groove* g = groove_of(e);
+                return std::max(0.0, beat_to_seconds(swung_beat(tr, beat, g, e.straight)) + groove_shift(tr, beat, g, e.midi_notes[0]) + e.start_shift_ms / 1000.0);
+            }
+
+            std::vector<NoteTime> note_times(const TrackDef& tr, bool gated) const {
                 std::vector<NoteTime> out;
                 out.reserve(tr.events.size());
-                for (const NoteEvent& e : tr.events) {
-                    const double b0 = detail::apply_swing_beat(e.start_beat, sw);
-                    out.push_back({ beat_to_seconds(b0), beat_to_seconds(b0 + e.duration_beats) });
+                std::vector<double> late(tr.events.size(), 0.0), groove_late(tr.events.size(), 0.0);
+                for (size_t i = 0; i < tr.events.size(); ++i) {
+                    const NoteEvent& e = tr.events[i];
+                    const Groove* g = groove_of(e);
+                    if (!g) {
+                        const double b0 = swung_beat(tr, e.start_beat, nullptr, e.straight);
+                        out.push_back({ beat_to_seconds(b0), beat_to_seconds(b0 + e.duration_beats) });
+                        continue;
+                    }
+                    out.push_back({ beat_to_seconds(e.start_beat), beat_to_seconds(e.start_beat + e.duration_beats) });
+                    groove_late[i] = beat_to_seconds(swung_beat(tr, e.start_beat, g, e.straight)) - out[i].on +
+                                     groove_shift(tr, e.start_beat, g, e.is_rest() ? -1 : e.midi_notes[0]);
                 }
-                std::vector<double> late(out.size(), 0.0);
                 for (size_t i = 0; i < out.size(); ++i) {
-                    late[i] = std::max(0.0, out[i].on + tr.events[i].start_shift_ms / 1000.0) - out[i].on;
+                    late[i] = std::max(0.0, out[i].on + groove_late[i] + tr.events[i].start_shift_ms / 1000.0) - out[i].on;
                     if (late[i] != 0.0) out[i].on += late[i];
                 }
                 for (size_t i = 0; i < out.size(); ++i) {
                     const NoteEvent& e = tr.events[i];
                     if (i + 1 < out.size() && late[i + 1] != 0.0 && std::fabs(tr.events[i + 1].start_beat - e.start_beat - e.duration_beats) < 1e-6)
                         out[i].off += late[i + 1];
-                    if (e.gate < 1.0) out[i].off = out[i].on + (out[i].off - out[i].on) * e.gate;
+                    else if (groove_late[i] != 0.0) out[i].off += groove_late[i];   // before a rest it keeps its length
+                    if (gated && e.gate < 1.0) out[i].off = out[i].on + (out[i].off - out[i].on) * e.gate;
                     if (e.end_shift_ms != 0.0) out[i].off += e.end_shift_ms / 1000.0;
                 }
                 return out;
             }
 
+            void play_strum(const TrackDef& tr, size_t index, double chord_off, std::vector<Played>& out) const {
+                using wauvio::music::Dynamics;
+                const NoteEvent&  e  = tr.events[index];
+                const ChordStyle& st = *e.chord_style;
+                const Groove*     g  = groove_of(e);
+                const double      step = std::max(1.0 / 32.0, st.step_beats);
+                std::vector<int>  strings = e.midi_notes;
+                std::sort(strings.begin(), strings.end());
+
+                // The strokes that fall on this chord
+                struct Stroke { double beat; char kind; bool up; };
+                std::vector<Stroke> strokes;
+                const auto step_at = [&](double beat) { return static_cast<long long>(std::ceil((beat - st.from_beat) / step - 1e-6)); };
+                const long long first = step_at(e.start_beat);
+                const auto odd = [](long long k) { return (k % 2) != 0; };
+                if (st.pattern.empty()) {
+                    const bool up = st.direction == ChordStyle::Direction::Up || (st.direction == ChordStyle::Direction::Alternate && odd(first));
+                    strokes.push_back({ e.start_beat, up && st.direction == ChordStyle::Direction::Alternate ? 'U' : 'D', up });
+                } else {
+                    const long long n = static_cast<long long>(st.pattern.size());
+                    const auto stroke = [&](long long k) { return st.pattern[static_cast<size_t>(((k % n) + n) % n)]; };
+                    for (long long k = first; k < step_at(e.start_beat + e.duration_beats); ++k) {
+                        const char c = stroke(k);
+                        if (c != '.') strokes.push_back({ st.from_beat + static_cast<double>(k) * step, c, c == 'U' || c == 'u' || (c == 'x' && odd(k)) });
+                    }
+                    // A change of chord is heard even where the pattern rests, unless it only plays between the beats
+                    bool on_beats = false;
+                    for (long long k = 0; k < n; k += 2) on_beats = on_beats || st.pattern[static_cast<size_t>(k)] != '.';
+                    if (strokes.empty() || (strokes.front().beat > e.start_beat + 1e-6 && on_beats))
+                        strokes.insert(strokes.begin(), { e.start_beat, odd(first) ? 'U' : 'D', odd(first) });
+                }
+
+                const size_t from = out.size();
+                for (size_t s = 0; s < strokes.size(); ++s) {
+                    const Stroke& stroke = strokes[s];
+                    Played p{ index, onset(tr, e, stroke.beat), chord_off, strings, {}, e.dynamics, e.articulation, e.expression };
+                    p.expression *= groove_level(tr, stroke.beat, g, strings[0]);
+                    const double next = s + 1 < strokes.size() ? onset(tr, e, strokes[s + 1].beat) : chord_off;
+                    const bool light = stroke.kind == 'U' || stroke.kind == 'u';
+                    if (light && p.midi_notes.size() > 4) p.midi_notes.erase(p.midi_notes.begin(), p.midi_notes.end() - 4);   // upstrokes catch the high strings
+                    if (light) p.expression *= 0.92;
+                    if (stroke.kind == 'd' || stroke.kind == 'u') { p.expression *= 0.9; if (p.dynamics != Dynamics::ppp) p.dynamics = static_cast<Dynamics>(static_cast<int>(p.dynamics) - 1); }
+                    if (stroke.kind == 'x') { p.articulation = wauvio::music::Articulation::Muted; p.off = std::min(next, p.on + 0.045); p.expression *= 0.6; }
+
+                    // From string to string, a little uneven like a hand
+                    const size_t n = p.midi_notes.size();
+                    const double spread = std::min(st.spread_ms / 1000.0 * (stroke.kind == 'x' ? 0.6 : 1.0), std::max(0.0, next - p.on) * 0.6) *
+                                          static_cast<double>(n) / static_cast<double>(strings.size());
+                    for (size_t k = 0; k < n; ++k) {
+                        const double x = n > 1 ? static_cast<double>(stroke.up ? n - 1 - k : k) / static_cast<double>(n - 1) : 0.0;
+                        const double uneven = feel_detail::steady_random(tr.name, stroke.beat, 2000 + static_cast<int>(k));
+                        const double bump = x > 0.0 && x < 1.0 ? 0.25 * uneven / static_cast<double>(n - 1) : 0.0;
+                        p.strikes.push_back({ spread * (x + bump), -1.0, (1.0 - 0.14 * x) * (1.0 + 0.06 * uneven) });
+                    }
+                    out.push_back(std::move(p));
+                }
+
+                // A string rings until it is struck again, muted, or the chord ends
+                for (size_t a = from; a < out.size(); ++a) {
+                    for (size_t k = 0; k < out[a].midi_notes.size(); ++k) {
+                        auto& strike = out[a].strikes[k];
+                        const double on = out[a].on + strike.delay;
+                        double off = out[a].off;
+                        for (size_t b = a + 1; b < out.size(); ++b) {
+                            const auto& notes = out[b].midi_notes;
+                            const auto it = std::find(notes.begin(), notes.end(), out[a].midi_notes[k]);
+                            if (it == notes.end()) continue;
+                            off = std::min(off, out[b].on + out[b].strikes[static_cast<size_t>(it - notes.begin())].delay);
+                            break;
+                        }
+                        strike.duration = std::max(0.02, (off - on) * std::min(1.0, e.gate));
+                    }
+                }
+            }
+
+            void play_arp(const TrackDef& tr, size_t index, double chord_off, std::vector<Played>& out) const {
+                const NoteEvent&  e  = tr.events[index];
+                const ChordStyle& st = *e.chord_style;
+                const Groove*     g  = groove_of(e);
+                const double      step = std::max(1.0 / 32.0, st.step_beats);
+                const auto cycle = feel_detail::arp_steps(st, e.midi_notes);
+                if (cycle.empty()) return;
+                const size_t from = out.size();
+                size_t last = cycle.size();
+                for (size_t k = 0; static_cast<double>(k) * step < e.duration_beats - 1e-6; ++k) {
+                    const double beat = e.start_beat + static_cast<double>(k) * step;
+                    size_t at = k % cycle.size();
+                    if (st.order == "random" && cycle.size() > 1) {   // any note but the one before
+                        const double r = 0.5 + 0.5 * feel_detail::steady_random(tr.name, beat, 3000 + static_cast<int>(st.seed % 100000));
+                        at = std::min(cycle.size() - 1, static_cast<size_t>(r * static_cast<double>(cycle.size())));
+                        if (at == last) at = (at + 1) % cycle.size();
+                        last = at;
+                    }
+                    std::vector<int> notes;
+                    for (int m : cycle[at]) if (m <= 127) notes.push_back(m);
+                    if (notes.empty()) continue;
+                    Played p{ index, onset(tr, e, beat), chord_off, std::move(notes), {}, e.dynamics, e.articulation, e.expression };
+                    p.expression *= groove_level(tr, beat, g, e.midi_notes[0]) * (st.ring ? 0.65 : 0.8);   // nearer to the level of the same chord
+                    if (!st.ring && static_cast<double>(k + 1) * step < e.duration_beats - 1e-6) p.off = std::min(p.off, onset(tr, e, beat + step));
+                    out.push_back(std::move(p));
+                }
+                for (size_t a = from; a < out.size(); ++a) {
+                    if (st.ring)   // a string that is plucked again stops first
+                        for (size_t b = a + 1; b < out.size(); ++b) {
+                            const auto& later = out[b].midi_notes;
+                            if (std::none_of(out[a].midi_notes.begin(), out[a].midi_notes.end(), [&](int m) { return std::find(later.begin(), later.end(), m) != later.end(); })) continue;
+                            out[a].off = out[b].on;
+                            break;
+                        }
+                    out[a].off = out[a].on + std::max(0.02, (out[a].off - out[a].on) * std::min(1.0, e.gate * st.gate));
+                }
+            }
+
+        public:
             /// Exact inverse of `beat_to_seconds()`: walks the same tempo steps and ramps.
             double seconds_to_beat(double target_sec) const noexcept {
                 if (target_sec <= 0.0) return 0.0;
