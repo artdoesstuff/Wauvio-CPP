@@ -1,15 +1,24 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>What’s new (v2.18.0) · Wauvio Docs</title><meta name="description" content="Changes in Wauvio 2.18.0 (Yune 3.11, a vocoder and level panning), 2.17.2 (SoundFont playback, note panning and faster compiling), 2.17.1 (synth, MIDI playback and stem fixes), 2.17.0 (hum a tune and get a whole song, living backgrounds, more realistic drums and instruments), 2.16.2 (stronger audio watermark), 2.16.1 (more realistic emoji sounds), 2.16.0 (more realistic instruments, emoji sound effects in scores, Yune 3.10), 2.15.1 (sing a hummed tune with Yune), 2.15.0 (bug fixes and performance), 2.14.0–2.14.2 (audio analysis &amp; MIR, real-time streaming engine, sidechain/tempo-sync FX, WAV sampler/slicer, .wscore expressive upgrades, and .wscore &lt;-&gt; .mvp/.mid interoperability) and earlier updates.">
+<title>What’s new (v2.19.0) · Wauvio Docs</title><meta name="description" content="Changes in Wauvio 2.19.0 (composed and hummed songs as scores you can edit), 2.18.0 (Yune 3.11, a vocoder and level panning), 2.17.2 (SoundFont playback, note panning and faster compiling), 2.17.1 (synth, MIDI playback and stem fixes), 2.17.0 (hum a tune and get a whole song, living backgrounds, more realistic drums and instruments), 2.16.2 (stronger audio watermark), 2.16.1 (more realistic emoji sounds), 2.16.0 (more realistic instruments, emoji sound effects in scores, Yune 3.10), 2.15.1 (sing a hummed tune with Yune), 2.15.0 (bug fixes and performance), 2.14.0–2.14.2 (audio analysis &amp; MIR, real-time streaming engine, sidechain/tempo-sync FX, WAV sampler/slicer, .wscore expressive upgrades, and .wscore &lt;-&gt; .mvp/.mid interoperability) and earlier updates.">
 <script>try{var t=localStorage.getItem("wauvio-docs:theme");if(t)document.documentElement.setAttribute("data-theme",t)}catch(e){}</script>
 <link rel="stylesheet" href="style.css"></head><body>
 <div class="layout">
 <nav class="side" id="sidebar" aria-label="Documentation"><noscript><a href="./">Documentation index</a></noscript></nav>
-<main><div class="content"><div class="crumbs">Overview</div><h1>What’s new in Wauvio 2.18.0</h1>
+<main><div class="content"><div class="crumbs">Overview</div><h1>What’s new in Wauvio 2.19.0</h1>
 
+<p><strong>Wauvio 2.19.0</strong> saves a composed or hummed song as a <code>.wscore</code>, so you can change single notes, chords and instruments and play it again instead of composing until it fits. Existing songs, scores and Yune sound exactly as in 2.18.0.</p>
+
+<h2 id="v2-19-0">New in 2.19.0</h2>
+<table><thead><tr><th>Area</th><th>Change</th><th>Docs</th></tr></thead><tbody>
+<tr><td><strong>Songs as scores</strong></td><td><code>compose::save_wscore()</code> writes a whole song as text to edit: every note, the instruments, volumes, genre, reverb and limiter, with chord names above each section. What a score can’t hold is listed at the top of the file.</td><td><a href="compose-songs#score">Composer</a>, <a href="guide-compose#compose_07_song_to_score">Example</a></td></tr>
+<tr><td><strong>Hummed songs</strong></td><td><code>hum_to_song --wscore</code> does the same for a tune you hum. With <code>--lyrics</code>, Yune’s notes and words are in the score too, without the slides of your voice.</td><td><a href="compose-tools#hum_to_song">hum_to_song</a></td></tr>
+<tr><td><strong>Loudness and timing in scores</strong></td><td><code>expr</code> and <code>timing</code> rows under a line of notes set how loud each note is and how many milliseconds late or early it plays. <code>gate</code> shortens notes.</td><td><a href="score#rows">Score DSL (.wscore)</a></td></tr>
+<tr><td><strong>Drums, genre and effects in scores</strong></td><td><code>levels</code> sets the volume of single drums, <code>genre … strength=</code> and <code>genre=off</code> control how much of a genre’s sound the instruments take on, and <code>room</code> and <code>softlimit</code> are the reverb and limiter of composed songs.</td><td><a href="score">Score DSL (.wscore)</a></td></tr>
+</tbody></table>
+
+<h2 id="v2-18-0">Wauvio 2.18.0</h2>
 <p><strong>Wauvio 2.18.0</strong> brings Yune 3.11, who can sing with breaths and softer phrase endings, and a vocoder that lets any instrument sing the words of a voice. Yune sounds exactly as before until you turn the new singing on. Songs that pan a whole instrument play that instrument 3 dB louder than in 2.17.2.</p>
-
-<h2 id="v2-18-0">New in 2.18.0</h2>
 <table><thead><tr><th>Area</th><th>Change</th><th>Docs</th></tr></thead><tbody>
 <tr><td><strong>Yune 3.11</strong></td><td><code>singer.realism()</code> turns on a more lifelike way of singing: a breath before phrases, last notes that run out into air, vibrato that also moves the vowel, consonants that follow the vowel, and a less regular voice above about 2.5&nbsp;kHz. It is off by default, and off sounds exactly like 3.10. It is set in C++; <code>.wscore</code>, <code>.wvc</code> and <code>.mvp</code> files can’t turn it on yet.</td><td><a href="vocal-v3-voices">Voices</a></td></tr>
 <tr><td><strong>Vibrato over time</strong></td><td>The new lanes <code>vib_depth</code> and <code>vib_rate</code> change the vibrato within a note or over a whole song, in Yune v3 and v4.</td><td><a href="vocal-v3">Singer API</a></td></tr>
@@ -246,4 +255,4 @@
 
 <div class="pager"><a href="tools"><small>Previous</small>Tools</a><a class="r" href="guide-concepts"><small>Next</small>Concepts for beginners</a></div></div><aside class="toc" id="toc" aria-label="On this page"></aside></main>
 </div>
-<script src="nav.js?v=2.18.0"></script></body></html>
+<script src="nav.js?v=2.19.0"></script></body></html>
