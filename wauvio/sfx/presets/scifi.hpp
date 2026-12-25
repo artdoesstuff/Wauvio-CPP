@@ -1,5 +1,5 @@
 #pragma once
-#include "extra_helpers.hpp"
+#include "natural_helpers.hpp"
 
 namespace wauvio {
     namespace sfx {
@@ -73,20 +73,25 @@ namespace wauvio {
                 d("Sci-Fi Door", OneShot(), "A pressurised door: a hiss of air, a short rising servo whine and a solid latch clunk.",
                   {"door", "airlock", "servo", "scifi"}, {"duration=1.2", "pitch=64", "intensity=0.6", "brightness=0.6"},
                   [](Rc r, Cc c) {
-                      r.add("hiss").noise(NoiseColor::White).hp(Traj(c.lg(c.p("brightness"), 2000, 5000))).shape(Traj(0.0).to(0.08, 1.0, Interp::Smooth).to(1.0, 0.001, Interp::Exp)).len(c.duration * 0.8).gain(0.5).place(0, 0.7);
-                      r.add("servo").osc(Wave::Saw, Traj(c.p("pitch") - 12).to(0.4, c.p("pitch") + 4, Interp::Smooth).to(1.0, c.p("pitch") - 6, Interp::Smooth)).lp(2200, 1.5).shape(Traj(0.0).to(0.1, 1.0).to(0.85, 0.8).to(1.0, 0.0)).at(0.05).len(c.duration * 0.7).gain(0.35).fade(5, 30);
-                      r.add("clunk").osc(Wave::Sine, Traj::linear(60, 38)).drive(2.0).shape(env_hit(0.003, 0.002)).at(c.duration * 0.75).len(0.2).gain(0.7).fade(0.3, 10);
-                      r.add("latch").noise(NoiseColor::White).bp(1800, 2.0).shape(env_hit(0.001, 0.001)).at(c.duration * 0.75).len(0.04).gain(0.4).fade(0.05, 4);
+                      const double p = c.p("pitch") - 64.0, i = c.p("intensity"), b = c.p("brightness"), at = 0.75 * c.duration; r.punch = 1.5; room(r, 14, 0.7, 0.18, 0.45);
+                      r.add("release").hit(objects::latch(), { 0.0, 0.03 }).hit_levels({ 1.0, 0.5 }).vary(0.8).len(0.3).gain(0.4);
+                      r.add("air").noise(NoiseColor::White).bp(Traj(c.lg(b, 2400, 5200)).to(1.0, c.lg(b, 1600, 3200)), 0.45).flutter(24, 5).shape(Traj(0.02).to(0.06, 1.0, Interp::Smooth).to(0.4, 0.3, Interp::Exp).to(1.0, 0.004, Interp::Exp)).len(0.85 * c.duration).gain(0.5).place(0, 0.5);
+                      const Traj run = Traj(0.02).to(0.12, 1.0, Interp::Smooth).to(0.9, 0.85).to(1.0, 0.02), hz = Traj(60).to(0.35, 118, Interp::Smooth).to(0.85, 108).to(1.0, 50, Interp::Smooth);
+                      r.add("motor").motor(hz.scaled(semis_to_ratio(p)), 7, 0.4, 0.3).wander(0.2, 9).bp(900, 0.5).through(tuned(objects::plate(), 2, 0.2), 0.4).shape(run).at(0.05).len(at - 0.03).gain(0.15 + 0.4 * i).place(0.1, 0.1).fade(5, 20);
+                      r.add("servo").osc(Wave::Saw, Traj(76 + p).to(0.35, 88 + p, Interp::Smooth).to(0.85, 87 + p).to(1.0, 72 + p, Interp::Smooth)).wander(0.15, 11).bp(2400, 1.2).flutter(20, 4).shape(run).at(0.05).len(at - 0.03).gain(0.06 + 0.16 * i).fade(5, 20);
+                      r.add("rail").particles(ParticleKind::Crackle, Traj(1500), 600, 4500).events(0.6, 4, 1.6, 0.2).through(tuned(objects::plate(), 0, 0.3), 0.7).flutter(17, 6).shape(run).at(0.06).len(at - 0.04).gain(0.2).place(0, 0.3);
+                      r.add("clunk").hit({ { {60,-3,110}, {120,0,100}, {260,-2,75}, {620,-5,45}, {1500,-10,26}, {4200,-17,12} }, 9, 0.4 }, { 0.0, 0.05 }).hit_levels({ 1.0, 0.4 }).vary(0.6).strike(1.0).at(at).len(0.4).gain(0.9);
+                      r.add("seal").noise(NoiseColor::White).bp(3600, 0.6).flutter(28, 5).shape(env_hit(0.1, 0.003)).at(at + 0.03).len(0.22).gain(0.14).place(0, 0.4);
                   });
 
                 d("Alarm Klaxon", Sustained(), "A harsh emergency alarm: a falling two-tone blare repeated, with a hard edge to the sound.",
                   {"alarm", "klaxon", "warning", "siren"}, {"duration=4", "pitch=69", "rate=2", "intensity=0.7"},
                   [](Rc r, Cc c) {
-                      const int swaps = std::max(2, static_cast<int>(std::round(c.duration * c.p("rate") * 2.0)));
-                      std::vector<double> hi, lo;
-                      for (int i = 0; i < swaps; ++i) { hi.push_back(i % 2 ? c.p("pitch") - 3 : c.p("pitch") + 4); lo.push_back(i % 2 ? c.p("pitch") - 15 : c.p("pitch") - 8); }
-                      r.add("blare").osc(Wave::Saw, stair(hi)).unison(2, 8).drive(2.0 + 3.0 * c.p("intensity"), DriveP::Hard).lp(3500).gain(0.8).fade(5, 20).trem(Traj(c.p("rate") * 2.0), Traj(0.15));
-                      r.add("under").osc(Wave::Square, stair(lo)).lp(1200).gain(0.3).fade(5, 20);
+                      const double p = c.p("pitch"), i = c.p("intensity"), rate = c.p("rate"); const int swaps = std::max(2, static_cast<int>(std::round(c.duration * rate * 2.0))); Hits hi; for (int k = 0; k < swaps; ++k) hi.push_back(k % 2 ? p - 3 : p + 4); r.punch = 1.5; room(r, 35, 1.2, 0.22, 0.5);
+                      r.add("horn").osc(Wave::Saw, stair(hi)).wander(0.05, 13).drive(1.8 + 2.5 * i, DriveP::Asym).bp(1500, 0.6).gain(1.0).fade(5, 40);
+                      r.add("cone").osc(Wave::Pulse, stair(hi).shifted(0.06)).pw(0.2).wander(0.05, 10).bp(2700, 1.1).drive(2.0).gain(0.2 + 0.3 * i).fade(5, 40);
+                      r.add("low").osc(Wave::Saw, stair(hi).shifted(-12)).wander(0.05, 9).drive(2.0).bp(900, 0.7).gain(0.35).fade(5, 40);
+                      r.add("rattle").particles(ParticleKind::Crackle, Traj(350), 1200, 6000).events(0.6, 3, 1.4, 0.1).trem(rate * 2.0, 0.4).through(tuned(objects::plate(), 6, 0.3), 0.7).gain(0.05 + 0.08 * i).fade(10, 40);
                   });
 
                 d("Radar Ping", OneShot(), "A sonar-style ping: a pure tone with a sharp attack that rings out and repeats in a long echo.",
@@ -166,9 +171,13 @@ namespace wauvio {
                 d("Transmission Static", Sustained(), "A bad radio link: crackling static that fades in and out, with bursts of garbled tones.",
                   {"static", "radio", "transmission", "noise"}, {"duration=5", "intensity=0.6", "brightness=0.6", "width=0.7"},
                   [](Rc r, Cc c) {
-                      r.add("static").noise(NoiseColor::White).bp(Traj(c.lg(c.p("brightness"), 1500, 4500)), 0.8).crush(Traj(6.0), Traj(2.0)).dropout(2.0 + 6.0 * c.p("intensity"), 20.0, 250.0, 1.0).gain(0.8).place(0, c.p("width")).fade(100, 300);
-                      r.add("tones").osc(Wave::Square, stair({70, 82, 66, 90, 75, 80})).bp(1600, 3.0).dropout(5.0, 20.0, 120.0, 1.0).gain(0.12 + 0.2 * c.p("intensity")).place(0, 0.3).fade(100, 300);
-                      r.add("crackle").noise(NoiseColor::Dust, Traj(40.0)).hp(2000).drive(3.0, DriveP::Hard).gain(0.5).fade(100, 300);
+                      const double b = c.p("brightness"), i = c.p("intensity"), w = c.p("width"); Rng g = c.rng(1);
+                      Traj tune(c.lg(b, 1300, 3000)); for (int k = 1; k <= 6; ++k) tune.to(k / 6.0, c.lg(b, 1100, 3200) * g.range(0.7, 1.35), Interp::Smooth);
+                      r.add("hiss").noise(NoiseColor::White).bp(tune, 0.35).flutter(14, 6).flutter(1.2, 5).dropout(1.5 + 4.0 * i, 8, 60, 0.75).hp(250).gain(0.55).place(0, 0.4 * w).fade(60, 300);
+                      r.add("crackle").particles(ParticleKind::Crackle, Traj(40.0 + 180.0 * i), 900, 6500).events(0.4, 5, 2.4, 0.7).hp(300).drive(2.0).gain(0.5).place(0, 0.3 * w).fade(40, 300);
+                      r.add("heterodyne").osc(Wave::Sine, Traj(96).to(0.12, 72, Interp::Smooth).to(0.2, 58).to(0.24, 58).to(0.4, 88, Interp::Smooth).to(0.55, 79, Interp::Smooth).to(0.75, 101, Interp::Smooth).to(1.0, 82, Interp::Smooth)).fm(0.4, 1).flutter(5, 12).bp(1600, 0.4).gain(0.04 + 0.12 * i).fade(100, 300);
+                      talker(r, "voice", c.duration, 47, 0.08, 0.7, g).bp(1500, 0.7).drive(2.5).crush(6, 4).dropout(2.0 + 6.0 * i, 15, 120, 0.9).flutter(6, 9).gain(0.4).place(0, 0.05).fade(150, 300);
+                      r.add("hum").osc(Wave::Saw, 35).bp(240, 0.6).gain(0.05).fade(100, 300);
                   });
             }
         }

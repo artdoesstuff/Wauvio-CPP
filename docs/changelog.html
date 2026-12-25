@@ -1,15 +1,24 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>What’s new (v2.20.1) · Wauvio Docs</title><meta name="description" content="Changes in Wauvio 2.20.1 (Kyouka joins the V3 voices), 2.20.0 (strums, arpeggios, tuplets and grooves in scores, album effects and smart ducking), 2.19.0 (composed and hummed songs as scores you can edit), 2.18.0 (Yune 3.11, a vocoder and level panning), 2.17.2 (SoundFont playback, note panning and faster compiling), 2.17.1 (synth, MIDI playback and stem fixes), 2.17.0 (hum a tune and get a whole song, living backgrounds, more realistic drums and instruments), 2.16.2 (stronger audio watermark), 2.16.1 (more realistic emoji sounds), 2.16.0 (more realistic instruments, emoji sound effects in scores, Yune 3.10), 2.15.1 (sing a hummed tune with Yune), 2.15.0 (bug fixes and performance), 2.14.0–2.14.2 (audio analysis &amp; MIR, real-time streaming engine, sidechain/tempo-sync FX, WAV sampler/slicer, .wscore expressive upgrades, and .wscore &lt;-&gt; .mvp/.mid interoperability) and earlier updates.">
+<title>What’s new (v2.21.0) · Wauvio Docs</title><meta name="description" content="Changes in Wauvio 2.21.0 (161 more realistic built-in sound effects), 2.20.1 (Kyouka joins the V3 voices), 2.20.0 (strums, arpeggios, tuplets and grooves in scores, album effects and smart ducking), 2.19.0 (composed and hummed songs as scores you can edit), 2.18.0 (Yune 3.11, a vocoder and level panning), 2.17.2 (SoundFont playback, note panning and faster compiling), 2.17.1 (synth, MIDI playback and stem fixes), 2.17.0 (hum a tune and get a whole song, living backgrounds, more realistic drums and instruments), 2.16.2 (stronger audio watermark), 2.16.1 (more realistic emoji sounds), 2.16.0 (more realistic instruments, emoji sound effects in scores, Yune 3.10), 2.15.1 (sing a hummed tune with Yune), 2.15.0 (bug fixes and performance), 2.14.0–2.14.2 (audio analysis &amp; MIR, real-time streaming engine, sidechain/tempo-sync FX, WAV sampler/slicer, .wscore expressive upgrades, and .wscore &lt;-&gt; .mvp/.mid interoperability) and earlier updates.">
 <script>try{var t=localStorage.getItem("wauvio-docs:theme");if(t)document.documentElement.setAttribute("data-theme",t)}catch(e){}</script>
 <link rel="stylesheet" href="style.css"></head><body>
 <div class="layout">
 <nav class="side" id="sidebar" aria-label="Documentation"><noscript><a href="./">Documentation index</a></noscript></nav>
-<main><div class="content"><div class="crumbs">Overview</div><h1>What’s new in Wauvio 2.20.1</h1>
+<main><div class="content"><div class="crumbs">Overview</div><h1>What’s new in Wauvio 2.21.0</h1>
 
+<p><strong>Wauvio 2.21.0</strong> retunes 161 of the 369 built-in sound effects, so that rain, doors, engines, swords and choirs sound as real as the newer <code>.wsfx</code> sounds. <strong>Songs and scores that use one of these presets by name sound different when you render them again.</strong> The other 208 presets, all emoji sounds, living backgrounds and Yune sound exactly as in 2.20.1.</p>
+
+<h2 id="v2-21-0">New in 2.21.0</h2>
+<table><thead><tr><th>Area</th><th>Change</th><th>Docs</th></tr></thead><tbody>
+<tr><td><strong>More realistic sound effects</strong></td><td>All nature, foley, machine, action and magic presets are retuned, most of the cinematic, ambience and cartoon ones, and the real-world sounds in the other categories. They are made of struck objects, particles, voices, motors and rooms, like the emoji sounds. Names, parameters and defaults are the same.</td><td><a href="sfx-catalog">Preset catalog</a></td></tr>
+<tr><td><strong>Longer endings</strong></td><td>Many of the retuned presets ring out in a room, so their audio is often 0.3 to 2 seconds longer.</td><td><a href="sfx-catalog">Preset catalog</a></td></tr>
+<tr><td><strong>Unchanged on purpose</strong></td><td>Electronic and abstract sounds stay as they were: risers, glitch, textures, bass, rhythmic, tonal, reverses, experimental, and presets such as Laser Shot and 8-Bit Explosion.</td><td><a href="sfx-catalog">Preset catalog</a></td></tr>
+<tr><td><strong>Typing Keys</strong></td><td><code>density</code> had no effect above its default. Now more is faster.</td><td><a href="sfx-cat-foley">Foley</a></td></tr>
+</tbody></table>
+
+<h2 id="v2-20-1">Wauvio 2.20.1</h2>
 <p><strong>Wauvio 2.20.1</strong> adds Kyouka (響花), Melovio Studio’s native singer, to the V3 voices. She is the youngest and highest voice of the cast. Existing songs, scores and the other singers sound exactly as in 2.20.0.</p>
-
-<h2 id="v2-20-1">New in 2.20.1</h2>
 <table><thead><tr><th>Area</th><th>Change</th><th>Docs</th></tr></thead><tbody>
 <tr><td><strong>Kyouka</strong></td><td><code>make_voice("kyouka", profile)</code> loads a bright, delicate and crystalline voice that is at home from A3 to A#6, above Akari and Koharu. In Melovio she shared Yune’s vowels, formants and range. Now all of them are her own.</td><td><a href="vocal-v3-voices">Voices</a></td></tr>
 <tr><td><strong>Official singers in watermarks</strong></td><td>Kyouka is recognised as an official singer, alone and together with others, in Wauvio and in the web verifier. Older marks read as before. Versions before 2.20.1 can’t name her.</td><td><a href="verify">Verify a file</a></td></tr>
@@ -276,4 +285,4 @@
 
 <div class="pager"><a href="tools"><small>Previous</small>Tools</a><a class="r" href="guide-concepts"><small>Next</small>Concepts for beginners</a></div></div><aside class="toc" id="toc" aria-label="On this page"></aside></main>
 </div>
-<script src="nav.js?v=2.20.1"></script></body></html>
+<script src="nav.js?v=2.21.0"></script></body></html>
