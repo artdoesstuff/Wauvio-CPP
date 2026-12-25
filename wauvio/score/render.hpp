@@ -184,6 +184,42 @@ namespace wauvio {
                         auto& e = chain.add<Utility>();
                         e.gain_db = s.get("db", 0, s.get("gain", 0, 0.0));
                         e.pan     = std::clamp(s.get("pan", 1, 0.0), -1.0, 1.0);
+                    } else if (n == "tape") {
+                        auto& e = chain.add<Tape>();
+                        e.wow_cents     = std::clamp(s.get("wow", 0, 7.0), 0.0, 100.0);
+                        e.flutter_cents = std::clamp(s.get("flutter", 1, 2.5), 0.0, 100.0);
+                        e.drive_db      = s.get("drive", 2, 8.0);
+                        e.tone_hz       = std::max(500.0, s.get("tone", 3, 11000.0));
+                        e.hiss_db       = std::min(-20.0, s.get("hiss", 4, -62.0));
+                        e.dropouts      = std::clamp(s.get("dropouts", 99, 0.0), 0.0, 1.0);
+                        e.mix           = std::clamp(s.get("mix", 99, 1.0), 0.0, 1.0);
+                    } else if (n == "vinyl") {
+                        auto& e = chain.add<Vinyl>();
+                        e.crackle    = std::clamp(s.get("crackle", 0, 0.4), 0.0, 1.0);
+                        e.pops       = std::clamp(s.get("pops", 1, 0.3), 0.0, 1.0);
+                        e.warp_cents = std::clamp(s.get("warp", 2, 4.0), 0.0, 100.0);
+                        e.tone_hz    = std::max(500.0, s.get("tone", 3, 9000.0));
+                        e.noise_db   = std::min(-20.0, s.get("noise", 4, -54.0));
+                        e.scratch    = std::clamp(s.get("scratch", 99, 0.0), 0.0, 1.0);
+                        e.width      = std::clamp(s.get("width", 99, 0.7), 0.0, 2.0);
+                    } else if (n == "shimmer") {
+                        auto& e = chain.add<ShimmerReverb>();
+                        e.shimmer   = std::clamp(s.get("amount", 0, 0.5), 0.0, 1.0);
+                        e.mix       = std::clamp(s.get("mix", 1, 0.35), 0.0, 1.0);
+                        e.decay_s   = std::max(0.1, s.get("decay", 2, 5.0));
+                        e.octaves   = static_cast<int>(std::lround(std::clamp(s.get("octaves", 3, 1.0), -2.0, 2.0)));
+                        e.tone_hz   = std::max(500.0, s.get("tone", 99, 6500.0));
+                    } else if (n == "deess" || n == "deesser") {
+                        auto& e = chain.add<DeEsser>();
+                        e.amount_db    = std::max(0.0, s.get("amount", 0, 8.0));
+                        e.freq_hz      = std::max(1000.0, s.get("freq", 1, 5000.0));
+                        e.threshold_db = s.get("th", 2, s.get("threshold", 2, -12.0));
+                    } else if (n == "transient") {
+                        auto& e = chain.add<TransientShaper>();
+                        e.attack_db  = s.get("attack", 0, 6.0);
+                        e.sustain_db = s.get("sustain", 1, 0.0);
+                        e.speed_ms   = s.get("speed", 2, 20.0);
+                        e.mix        = std::clamp(s.get("mix", 99, 1.0), 0.0, 1.0);
                     }
                 }
             }

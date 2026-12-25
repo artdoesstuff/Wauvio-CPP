@@ -27,6 +27,7 @@ namespace wauvio {
             virtual void process(float* L, float* R, size_t n) = 0;   ///< in place, streaming
             virtual double tail_seconds() const { return 0.0; }       ///< how long the output rings after silence
             virtual size_t latency_samples() const { return 0; }      ///< lookahead / FIR delay in samples
+            virtual bool keeps_watermark() const { return true; }     ///< false if a mark in the input may be unreadable afterwards: export then writes a new one
 
             /// Allocates for `sr` and resets. Must be called before the raw process().
             void prepare(int sr) { sr_ = sr > 0 ? sr : global_config().sample_rate; prepared_ = true; on_prepare(); reset(); }
@@ -40,6 +41,7 @@ namespace wauvio {
                 ensure_prepared(sr);
                 process(b.L.data(), b.R.data(), b.size());
                 b.sub_flags = static_cast<uint8_t>(b.sub_flags | SUB_FX);
+                if (!keeps_watermark()) b.watermarked = false;
             }
             /// Mono convenience: runs as dual-mono and returns the channel average.
             void process(Buffer& m, int sr = 0) {
@@ -122,6 +124,7 @@ namespace wauvio {
                     if (!e->bypass) {
                         e->process(buf.L.data(), buf.R.data(), buf.size());
                         ran_fx = true;
+                        if (!e->keeps_watermark()) buf.watermarked = false;
                     }
                 }
                 if (ran_fx) buf.sub_flags = static_cast<uint8_t>(buf.sub_flags | SUB_FX);

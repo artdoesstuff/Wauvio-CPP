@@ -2076,7 +2076,8 @@ namespace wauvio {
                     "reverb", "rev", "delay", "echo", "syncdelay", "tempo_delay", "duck", "pump", "sidechain_duck",
                     "syncmod", "autofilt", "syncgate", "synctrem", "syncpan", "chorus", "eq", "comp", "compressor",
                     "limiter", "lim", "gate", "sat", "saturator", "drive", "crush", "bitcrusher", "trem", "tremolo",
-                    "autopan", "width", "imager", "utility", "gain", "room", "softlimit"
+                    "autopan", "width", "imager", "utility", "gain", "room", "softlimit",
+                    "tape", "vinyl", "shimmer", "deess", "deesser", "transient"
                 };
                 return names.count(name) != 0;
             }
