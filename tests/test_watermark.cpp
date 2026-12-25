@@ -70,6 +70,28 @@ namespace {
               v.marks[0].flags4 == wm::known_mark(vocal).flags4);
     }
 
+    // Each official singer has a fixed bit in the mark. A new singer must not change what the older bits mean.
+    void official_singers_are_named(const std::vector<float>& pcm) {
+        const std::vector<std::string> cast = { "yune", "yune-old", "reiha", "koharu", "itsuki", "akari", "mio", "kyouka" };
+        CHECK(static_cast<int>(cast.size()) == wm::kOfficialSingerCount);
+        for (int bit = 0; bit < wm::kOfficialSingerCount; ++bit) {
+            const std::string& id = cast[static_cast<size_t>(bit)];
+            CHECK(wm::official_singer_bit(id) == bit && wm::official_singer_id(bit) == id && wauvio::is_official_singer_id(id));
+        }
+
+        auto heard = [&](const std::vector<std::string>& ids) {
+            wm::EmbedConfig cfg = with_id(88);
+            cfg.sub_flags = wm::kSubVocal;
+            for (const auto& id : ids) cfg.singers.push_back(wm::make_singer_info(id, wm::kVocalGenV3));
+            std::vector<std::string> out;
+            for (const auto& s : check(marked(pcm, cfg)).singers) if (s.official) out.push_back(s.id);
+            return out;
+        };
+        CHECK(heard({ "kyouka" }) == std::vector<std::string>({ "kyouka" }));
+        CHECK(heard({ "kyouka", "yune" }) == std::vector<std::string>({ "yune", "kyouka" }));
+        CHECK(heard(cast) == cast);
+    }
+
     void planar_and_interleaved_agree(const std::vector<float>& pcm) {
         std::vector<float> l(pcm.size() / 2), r(pcm.size() / 2);
         for (size_t i = 0; i < l.size(); ++i) { l[i] = pcm[2 * i]; r[i] = pcm[2 * i + 1]; }
@@ -183,6 +205,7 @@ namespace {
 int main() {
     const auto pcm = music(12.0);
     marks_are_read_back(pcm);
+    official_singers_are_named(pcm);
     planar_and_interleaved_agree(pcm);
     older_marks_still_read(pcm);
     a_private_key_hides_the_whole_mark(pcm);

@@ -4,7 +4,7 @@
 
 The GNU General Public License v3.0 (`LICENSE`) included in this repository applies **only to the Wauvio C++ engine source code, libraries, documentation, and build tools**. **The repository's GPL-3.0 licensing terms do NOT apply to any voicebanks.**
 
-All official Wauvio / Yune voicebanks — across **all voicebank formats and generations**, including `.wvc`, `.wvb`, `.mvc`, all voicebank files under `wauvio/vocal/yune-v2/voicebanks/*`, `wauvio/vocal/yune-v3/voicebanks/*`, and `wauvio/vocal/yune-v4/voicebanks/*`, and any future official Wauvio or Melovio voicebank formats, together with their associated character identities (*Yune*, *Akari*, *Itsuki*, *Koharu*, *Mio*, *Reiha*, *Yune-Old*, and any future official voices) (collectively, the **"Voicebanks"**) — are proprietary assets licensed exclusively under this End-User License Agreement (**"EULA"**).
+All official Wauvio / Yune voicebanks — across **all voicebank formats and generations**, including `.wvc`, `.wvb`, `.mvc`, all voicebank files under `wauvio/vocal/yune-v2/voicebanks/*`, `wauvio/vocal/yune-v3/voicebanks/*`, and `wauvio/vocal/yune-v4/voicebanks/*`, and any future official Wauvio or Melovio voicebank formats, together with their associated character identities (*Yune*, *Akari*, *Itsuki*, *Koharu*, *Kyouka*, *Mio*, *Reiha*, *Yune-Old*, and any future official voices) (collectively, the **"Voicebanks"**) — are proprietary assets licensed exclusively under this End-User License Agreement (**"EULA"**).
 
 By downloading, installing, accessing, modifying, or using any Voicebank, you agree to be bound by the terms of this EULA.
 

@@ -20,7 +20,7 @@
 <h3>Voices</h3>
 <ul>
 <li><strong>Voice profiles.</strong> v1 has one hard-wired voice; v2 adds <code>VoiceProfile</code> (model, default look, lyric defaults, personas, recommended <code>natural</code> strength), <code>Singer::set_profile()</code> and a <code>Singer(VoiceProfile)</code> constructor. <code>Singer()</code> defaults to Yune. <code>SingerInstrument</code> gains a <code>profile</code> member (replacing v1’s <code>voice_model</code>). See <a href="vocal-v3-voices">Voices, personas and voicebanks</a>.</li>
-<li><strong>Five bundled <code>.wvc</code> voicebanks:</strong> <code>yune</code>, <code>yune-old</code>, <code>reiha</code>, <code>koharu</code>, <code>itsuki</code> (v3 later adds <code>mio</code> and <code>akari</code>), loaded from disk via <code>make_voice()</code>.</li>
+<li><strong>Five bundled <code>.wvc</code> voicebanks:</strong> <code>yune</code>, <code>yune-old</code>, <code>reiha</code>, <code>koharu</code>, <code>itsuki</code> (v3 later adds <code>mio</code>, <code>akari</code> and <code>kyouka</code>), loaded from disk via <code>make_voice()</code>.</li>
 <li><strong><code>.wvc</code> voicebanks</strong> — export/load voices as text (<code>save_profile</code>, <code>load_profile</code>, <code>make_voice</code>); shipped in <code>yune-v2/voicebanks/</code>.</li>
 <li><strong>Personas</strong> — named, bounded variations of a voice’s look (<code>PersonaLibrary</code>, <code>Singer::persona</code>, <code>persona_blend</code>, <code>persona_lane</code>, per-note <code>persona</code>/<code>persona_morph</code>).</li>
 <li><strong>VoiceModel changes:</strong> <code>name</code> becomes a <code>std::string</code>, and the engine gains per-voice gains in a <code>Tune</code> struct (<code>out_scale</code>, <code>asp_gain</code>, <code>fric_gain</code>, <code>upper_gain</code>, <code>sing_gain</code>, <code>air_gain</code>, <code>pre_gain</code>, <code>f23_gain</code>), so voices tune independently and rendering is thread-safe.</li>
@@ -377,4 +377,4 @@ inline std::vector&lt;SynthNote&gt; expand_event(const SynthNote&amp; par, const
 </section><p class="muted">External voicebanks under <code>wauvio/vocal/yune-v2/voicebanks/</code>: <code>voice-itsuki.wvc</code>, <code>voice-koharu.wvc</code>, <code>voice-reiha.wvc</code>, <code>voice-yune-old.wvc</code>, <code>voice-yune.wvc</code> (licensed separately under <code>VOICEBANK_EULA.md</code>).</p>
 <div class="pager"><a href="vocal-v4"><small>Previous</small>v4 — Hybrid spectral engine (optional)</a><a class="r" href="vocal-v1"><small>Next</small>v1 — the original singer</a></div></div><aside class="toc" id="toc" aria-label="On this page"></aside></main>
 </div>
-<script src="nav.js?v=2.20.0"></script></body></html>
+<script src="nav.js?v=2.20.1"></script></body></html>
