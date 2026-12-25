@@ -1,15 +1,29 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>What’s new (v2.19.0) · Wauvio Docs</title><meta name="description" content="Changes in Wauvio 2.19.0 (composed and hummed songs as scores you can edit), 2.18.0 (Yune 3.11, a vocoder and level panning), 2.17.2 (SoundFont playback, note panning and faster compiling), 2.17.1 (synth, MIDI playback and stem fixes), 2.17.0 (hum a tune and get a whole song, living backgrounds, more realistic drums and instruments), 2.16.2 (stronger audio watermark), 2.16.1 (more realistic emoji sounds), 2.16.0 (more realistic instruments, emoji sound effects in scores, Yune 3.10), 2.15.1 (sing a hummed tune with Yune), 2.15.0 (bug fixes and performance), 2.14.0–2.14.2 (audio analysis &amp; MIR, real-time streaming engine, sidechain/tempo-sync FX, WAV sampler/slicer, .wscore expressive upgrades, and .wscore &lt;-&gt; .mvp/.mid interoperability) and earlier updates.">
+<title>What’s new (v2.20.0) · Wauvio Docs</title><meta name="description" content="Changes in Wauvio 2.20.0 (strums, arpeggios, tuplets and grooves in scores, album effects and smart ducking), 2.19.0 (composed and hummed songs as scores you can edit), 2.18.0 (Yune 3.11, a vocoder and level panning), 2.17.2 (SoundFont playback, note panning and faster compiling), 2.17.1 (synth, MIDI playback and stem fixes), 2.17.0 (hum a tune and get a whole song, living backgrounds, more realistic drums and instruments), 2.16.2 (stronger audio watermark), 2.16.1 (more realistic emoji sounds), 2.16.0 (more realistic instruments, emoji sound effects in scores, Yune 3.10), 2.15.1 (sing a hummed tune with Yune), 2.15.0 (bug fixes and performance), 2.14.0–2.14.2 (audio analysis &amp; MIR, real-time streaming engine, sidechain/tempo-sync FX, WAV sampler/slicer, .wscore expressive upgrades, and .wscore &lt;-&gt; .mvp/.mid interoperability) and earlier updates.">
 <script>try{var t=localStorage.getItem("wauvio-docs:theme");if(t)document.documentElement.setAttribute("data-theme",t)}catch(e){}</script>
 <link rel="stylesheet" href="style.css"></head><body>
 <div class="layout">
 <nav class="side" id="sidebar" aria-label="Documentation"><noscript><a href="./">Documentation index</a></noscript></nav>
-<main><div class="content"><div class="crumbs">Overview</div><h1>What’s new in Wauvio 2.19.0</h1>
+<main><div class="content"><div class="crumbs">Overview</div><h1>What’s new in Wauvio 2.20.0</h1>
 
+<p><strong>Wauvio 2.20.0</strong> lets a <code>.wscore</code> strum and pick its chords, play tuplets and follow a groove. It also adds five album effects and smart ducking, which makes the band give way to Yune. Existing songs, scores and Yune sound exactly as in 2.19.0, with two exceptions: a score that lists several effects on one track line now plays all of them, and three example scores have corrected chords.</p>
+
+<h2 id="v2-20-0">New in 2.20.0</h2>
+<table><thead><tr><th>Area</th><th>Change</th><th>Docs</th></tr></thead><tbody>
+<tr><td><strong>Strums and guitar chords</strong></td><td><code>strum D.DU.UDU 8 30ms</code> plays the chords below it in that rhythm, with down and up strokes. <code>voicing guitar</code> turns chord names into the shapes a guitarist holds. In C++, <code>music::Chord::strum()</code> strums a chord on any instrument.</td><td><a href="score#strums">Strums and arpeggios</a></td></tr>
+<tr><td><strong>Arpeggios</strong></td><td><code>arp updown 16 oct=2 ring</code> plays chords one note at a time: up, down, both ways, at random or in an order you write.</td><td><a href="score#strums">Strums and arpeggios</a></td></tr>
+<tr><td><strong>Tuplets</strong></td><td><code>[C4/8 D4 E4]3:2</code> fits notes into any ratio, nested and in drum grids too.</td><td><a href="score#tuplets">Tuplets</a></td></tr>
+<tr><td><strong>Groove</strong></td><td><code>groove laidback 0.7</code> moves the notes around the beat the way players would, for the whole score or one part. You can write your own.</td><td><a href="score#groove">Groove</a></td></tr>
+<tr><td><strong>Chord names in scores</strong></td><td><code>Gdom7</code>, <code>Gdom9</code>, <code>G7sus4</code>, <code>G7b9</code> and <code>G7#9</code> are new. <code>G7</code> is still the note G in octave 7, which now gives a warning between chords. The example scores <code>demo</code>, <code>vocal_demo</code> and <code>scene_demo</code> had this mistake and now play the chords.</td><td><a href="score">Score DSL (.wscore)</a></td></tr>
+<tr><td><strong>Album effects</strong></td><td><code>fx::Tape</code>, <code>fx::Vinyl</code>, <code>fx::ShimmerReverb</code>, <code>fx::DeEsser</code> and <code>fx::TransientShaper</code>. In scores they are <code>tape</code>, <code>vinyl</code>, <code>shimmer</code>, <code>deess</code> and <code>transient</code>.</td><td><a href="guide-fx#fx_07_album_effects">Example</a>, <a href="fx">FX reference</a></td></tr>
+<tr><td><strong>Smart ducking</strong></td><td><code>smart_duck on</code> in a score, or <code>Mixer::smart_duck()</code>, lowers only the frequencies where the band covers the voice, and only while it sings. It is off by default.</td><td><a href="fx-mixer#smart-duck">Mixer</a></td></tr>
+<tr><td><strong>Several effects on a track line</strong></td><td><code>fx=eq(hp=90) reverb(mix=0.2)</code> now plays both effects. Only the first one was heard before, without a warning, so a score with such a line sounds different.</td><td><a href="score">Score DSL (.wscore)</a></td></tr>
+<tr><td><strong>MIDI to score</strong></td><td>MIDI files with a violin, cello, harp, choir or clavinet became scores that couldn’t be rendered. They now name instruments that exist.</td><td><a href="score">Score DSL (.wscore)</a></td></tr>
+</tbody></table>
+
+<h2 id="v2-19-0">Wauvio 2.19.0</h2>
 <p><strong>Wauvio 2.19.0</strong> saves a composed or hummed song as a <code>.wscore</code>, so you can change single notes, chords and instruments and play it again instead of composing until it fits. Existing songs, scores and Yune sound exactly as in 2.18.0.</p>
-
-<h2 id="v2-19-0">New in 2.19.0</h2>
 <table><thead><tr><th>Area</th><th>Change</th><th>Docs</th></tr></thead><tbody>
 <tr><td><strong>Songs as scores</strong></td><td><code>compose::save_wscore()</code> writes a whole song as text to edit: every note, the instruments, volumes, genre, reverb and limiter, with chord names above each section. What a score can’t hold is listed at the top of the file.</td><td><a href="compose-songs#score">Composer</a>, <a href="guide-compose#compose_07_song_to_score">Example</a></td></tr>
 <tr><td><strong>Hummed songs</strong></td><td><code>hum_to_song --wscore</code> does the same for a tune you hum. With <code>--lyrics</code>, Yune’s notes and words are in the score too, without the slides of your voice.</td><td><a href="compose-tools#hum_to_song">hum_to_song</a></td></tr>
@@ -255,4 +269,4 @@
 
 <div class="pager"><a href="tools"><small>Previous</small>Tools</a><a class="r" href="guide-concepts"><small>Next</small>Concepts for beginners</a></div></div><aside class="toc" id="toc" aria-label="On this page"></aside></main>
 </div>
-<script src="nav.js?v=2.19.0"></script></body></html>
+<script src="nav.js?v=2.20.0"></script></body></html>
