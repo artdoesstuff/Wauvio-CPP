@@ -78,7 +78,7 @@ struct MvcVoice {
     std::string notes = "Derived in Melovio Studio";
     std::vector<std::string> tags;
 
-    /// Built-in Yune V3 base voice ID ("yune", "akari", "itsuki", "koharu", "mio", "reiha", "yune-old").
+    /// Built-in Yune V3 base voice ID ("yune", "akari", "itsuki", "koharu", "kyouka", "mio", "reiha", "yune-old").
     std::string base_voice_id;
     /// Optional embedded .wvc text if derived from a non-builtin external bank.
     std::string embedded_base_wvc;
