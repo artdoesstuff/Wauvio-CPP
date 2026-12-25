@@ -484,6 +484,18 @@ namespace wauvio {
                 return pat;
             }
 
+            /// Every effect name render.hpp's append_fx_specs() understands. Keep the two in step.
+            inline bool is_known_fx(const std::string& name) {
+                static const std::set<std::string> names = {
+                    "reverb", "rev", "delay", "echo", "syncdelay", "tempo_delay", "duck", "pump", "sidechain_duck",
+                    "syncmod", "autofilt", "syncgate", "synctrem", "syncpan", "chorus", "eq", "comp", "compressor",
+                    "limiter", "lim", "gate", "sat", "saturator", "drive", "crush", "bitcrusher", "trem", "tremolo",
+                    "autopan", "width", "imager", "utility", "gain", "room", "softlimit",
+                    "tape", "vinyl", "shimmer", "deess", "deesser", "transient"
+                };
+                return names.count(name) != 0;
+            }
+
             /// Parse FX spec like `reverb(decay=1.8,mix=0.25)` or `comp(-18,4)` or `reverb`.
             inline bool parse_fx_spec(const std::string& raw, FxSpec& out) {
                 std::string s = trim(raw);
@@ -1421,6 +1433,7 @@ namespace wauvio {
 
             inline void parse_track_options(ParseContext& ctx, TrackDef& tr, const std::vector<std::string>& opts, int line_no) {
                 const bool first_time = ctx.first_time(tr, line_no);
+                bool after_fx = false;
                 for (const auto& o : opts) {
                     const std::string lo = lower_ascii(o);
                     if (lo == "mute")     { tr.mute = true; continue; }
@@ -1428,6 +1441,12 @@ namespace wauvio {
                     if (lo == "humanize") { tr.vocal_humanize = true; continue; }
                     if (lo == "reverse")  { tr.sampler_reverse = true; continue; }
                     const size_t eq = o.find('=');
+                    // `fx=eq(hp=90) reverb(mix=0.2)`: the effects after the first one have no `fx=` of their own
+                    if (after_fx && (o.find('(') < eq || (eq == std::string::npos && is_known_fx(lo)))) {
+                        FxSpec fx;
+                        if (parse_fx_spec(o, fx) && first_time) tr.fx.push_back(std::move(fx));
+                        continue;
+                    }
                     if (eq == std::string::npos) continue;
                     const std::string k = lower_ascii(o.substr(0, eq));
                     const std::string v = unquote(o.substr(eq + 1));
@@ -1485,6 +1504,7 @@ namespace wauvio {
                         } else if (k == "fx") {
                             FxSpec fx;
                             if (parse_fx_spec(v, fx) && first_time) tr.fx.push_back(std::move(fx));
+                            after_fx = true;
                         }
                     } catch (const ScoreError&) {
                         throw;
@@ -2070,17 +2090,6 @@ namespace wauvio {
             inline size_t find_at(const std::string& s) { return lower_ascii(s).find(" at "); }
             inline bool is_timed_directive(const std::string& s) { return find_at(s) != std::string::npos; }
 
-            /// Every effect name render.hpp's append_fx_specs() understands. Keep the two in step.
-            inline bool is_known_fx(const std::string& name) {
-                static const std::set<std::string> names = {
-                    "reverb", "rev", "delay", "echo", "syncdelay", "tempo_delay", "duck", "pump", "sidechain_duck",
-                    "syncmod", "autofilt", "syncgate", "synctrem", "syncpan", "chorus", "eq", "comp", "compressor",
-                    "limiter", "lim", "gate", "sat", "saturator", "drive", "crush", "bitcrusher", "trem", "tremolo",
-                    "autopan", "width", "imager", "utility", "gain", "room", "softlimit",
-                    "tape", "vinyl", "shimmer", "deess", "deesser", "transient"
-                };
-                return names.count(name) != 0;
-            }
             /// Every name render.hpp's parse_master_preset() understands. Keep the two in step.
             inline bool is_known_master_preset(const std::string& name) {
                 static const std::set<std::string> names = { "none", "clean", "streaming", "warm", "club", "loud", "gentle", "lofi", "lo-fi" };
