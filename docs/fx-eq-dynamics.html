@@ -6,7 +6,7 @@
 <div class="layout">
 <nav class="side" id="sidebar" aria-label="Documentation"><noscript><a href="./">Documentation index</a></noscript></nav>
 <main><div class="content"><div class="crumbs">FX suite (wauvio/fx)</div><h1>EQ and dynamics</h1>
-<div class="tryit"><strong>See it in action:</strong> <a href="guide-fx#fx_01_effect_chain">An effect chain</a></div>
+<div class="tryit"><strong>See it in action:</strong> <a href="guide-fx#fx_01_effect_chain">An effect chain</a> &middot; <a href="guide-fx#fx_07_album_effects">Album effects</a></div>
 <h2>EQ</h2>
 <p>Multi-band parametric EQ. A <code>Band</code> has <code>type</code>, <code>freq</code>, <code>gain_db</code>, <code>q</code> (0.7071), <code>slope_db_oct</code> (12/24/36/48, for high/low-pass only) and <code>enabled</code>. Chainable builders: <code>highpass(f, slope)</code>, <code>lowpass(f, slope)</code>, <code>low_shelf(f, gain, q)</code>, <code>high_shelf</code>, <code>peak(f, gain, q = 1.0)</code>, <code>notch(f, q = 8)</code>, <code>add(Band)</code>, <code>clear_bands()</code>, <code>bands()</code>. <code>response_db(freq)</code> returns the combined magnitude response.</p>
 <h2>Compressor</h2><table><thead><tr><th>Field</th><th>Default</th><th>Meaning</th></tr></thead><tbody><tr><td><code>threshold_db</code></td><td>−18</td><td></td></tr><tr><td><code>ratio</code></td><td>4</td><td>1 = off, large = limiting</td></tr><tr><td><code>attack_ms</code> / <code>release_ms</code></td><td>10 / 100</td><td></td></tr><tr><td><code>knee_db</code></td><td>6</td><td>0 = hard knee</td></tr><tr><td><code>makeup_db</code></td><td>0</td><td></td></tr><tr><td><code>mix</code></td><td>1</td><td>&lt;1 = parallel compression</td></tr><tr><td><code>stereo_link</code></td><td>1</td><td>1 = same gain reduction on both channels</td></tr><tr><td><code>sidechain_hpf_hz</code></td><td>0</td><td>High-pass the detector; 0 = off</td></tr><tr><td><code>detector</code></td><td>Peak</td><td><code>Detect::Peak</code> or <code>RMS</code></td></tr></tbody></table>
@@ -19,6 +19,12 @@
 <p>Tempo-synced ducking without a kick track: <code>bpm</code> 128, <code>depth</code> 0.8, <code>attack_ms</code>, <code>release_ms</code> 250, <code>shape</code> 1.6, <code>offset_sec</code>, <code>pattern</code> (hit positions in beats) and <code>loop_beats</code>. <code>gain_at(t)</code> exposes the curve. For genuine track-to-track ducking use <code>Compressor::process_sidechain</code> or <code>Mixer::sidechain</code>.</p>
 <h2>MultibandCompressor</h2>
 <p>Three bands split at <code>low_freq</code> (120 Hz) and <code>high_freq</code> (2.5 kHz), each with <code>BandSettings</code> (<code>threshold_db</code> −20, <code>ratio</code> 2, <code>attack_ms</code> 20, <code>release_ms</code> 150, <code>makeup_db</code>, <code>knee_db</code> 6); <code>mix</code>; <code>gain_reduction_db(band)</code>.</p>
+<h2 id="de-esser">DeEsser (<code>effects/deesser.hpp</code>)</h2>
+<p>Turns the highs down only while a voice says a sharp s, sh or ts. It compares the highs with the voice’s own loudness, so quiet and loud vocals need the same settings, and nothing changes between the sharp sounds. Made for a single voice: on a whole mix it also reacts to hi-hats.</p><table><thead><tr><th>Field</th><th>Default</th><th>Meaning</th></tr></thead><tbody><tr><td><code>amount_db</code></td><td>8</td><td>Deepest cut</td></tr><tr><td><code>freq_hz</code></td><td>5000</td><td>Where the sharp sounds begin</td></tr><tr><td><code>threshold_db</code></td><td>−12</td><td>Highs louder than this, compared with the voice, are cut. Lower catches more</td></tr><tr><td><code>attack_ms</code>, <code>release_ms</code></td><td>1, 40</td><td>How fast the cut comes and goes</td></tr><tr><td><code>listen</code></td><td>false</td><td>Plays only what is taken away, to find the other settings by ear</td></tr></tbody></table>
+<p><code>gain_reduction_db()</code> reports the deepest cut in the last call. Yune’s し is softer than her さ and passes at the defaults. To catch it too, set <code>freq_hz = 3500</code> and <code>threshold_db = -18</code>; high, bright い notes are then cut a little as well.</p>
+<h2 id="transient-shaper">TransientShaper (<code>effects/transient.hpp</code>)</h2>
+<p>Makes the start of each hit harder or softer, and what rings after it longer or shorter. It follows the shape of the sound and not its level, so there is no threshold.</p><table><thead><tr><th>Field</th><th>Default</th><th>Meaning</th></tr></thead><tbody><tr><td><code>attack_db</code></td><td>6</td><td>−24..24. More is punchier, less is softer</td></tr><tr><td><code>sustain_db</code></td><td>0</td><td>−24..24. More brings up the ring and the room, less is tighter</td></tr><tr><td><code>speed_ms</code></td><td>20</td><td>How long the start of a hit lasts: 8 for hats, 40 for a big kick</td></tr><tr><td><code>mix</code>, <code>output_db</code></td><td>1, 0</td><td></td></tr></tbody></table>
+<p>A higher <code>attack_db</code> also raises the peaks, so leave room for it or put a <code>Limiter</code> after it.</p>
 <h2>Full API listing</h2><section class="file" id="wauvio-fx-effects-eq-hpp"><h3><code>wauvio/fx/effects/eq.hpp</code></h3>
 <h4 id="wauvio-fx-effects-eq-hpp-wauvio-fx-eq"><span class="ns">wauvio::fx::</span>class EQ</h4>
 <pre><code>class EQ : public Effect
@@ -141,7 +147,38 @@ public:
     using Effect::process;
     void process(float* L, float* R, size_t n) override</code></pre>
 </section>
+<section class="file" id="wauvio-fx-effects-deesser-hpp"><h3><code>wauvio/fx/effects/deesser.hpp</code></h3>
+<h4 id="wauvio-fx-effects-deesser-hpp-wauvio-fx-deesser"><span class="ns">wauvio::fx::</span>class DeEsser</h4>
+<pre><code>class DeEsser : public Effect
+public:
+    double amount_db    = 8.0;      ///&lt; deepest cut
+    double freq_hz      = 5000.0;   ///&lt; where the sharp sounds begin; for a soft sh, use 3500 with threshold_db -18
+    double threshold_db = -12.0;    ///&lt; highs louder than this, compared with the voice, are cut. Lower = catches more
+    double attack_ms    = 1.0;
+    double release_ms   = 40.0;
+    bool   listen       = false;    ///&lt; play only what is taken away, to find freq_hz and threshold_db
+    std::string name() const override { return "DeEsser"; }
+    /// Deepest cut (dB, &gt;= 0) during the last process() call.
+    double gain_reduction_db() const noexcept { return max_cut_; }
+    void reset() override
+    using Effect::process;
+    void process(float* L, float* R, size_t n) override</code></pre>
+</section>
+<section class="file" id="wauvio-fx-effects-transient-hpp"><h3><code>wauvio/fx/effects/transient.hpp</code></h3>
+<h4 id="wauvio-fx-effects-transient-hpp-wauvio-fx-transientshaper"><span class="ns">wauvio::fx::</span>class TransientShaper</h4>
+<pre><code>class TransientShaper : public Effect
+public:
+    double attack_db  = 6.0;     ///&lt; -24..24: more = punchier, less = softer
+    double sustain_db = 0.0;     ///&lt; -24..24: more = more room and ring, less = tighter
+    double speed_ms   = 20.0;    ///&lt; how long the "start" of a hit lasts: 8 for hats, 40 for a big kick
+    double mix        = 1.0;
+    double output_db  = 0.0;
+    std::string name() const override { return "TransientShaper"; }
+    void reset() override { hold_ = 0; peak_ = slow_ = held_ = body_ = gain_ = 0.0; }
+    using Effect::process;
+    void process(float* L, float* R, size_t n) override</code></pre>
+</section>
 <div class="note"><strong>v2.9.0 updates:</strong> <code>EQ::process()</code> dirty-checks band settings before rebuilding biquads; <code>Compressor::process_sidechain()</code> fast-paths <code>stereo_link == 1.0</code> with single-detector <code>std::exp()</code> gain computation; <code>MultibandCompressor</code> reuses member scratch buffers instead of allocating 96 KB per call.</div>
-<div class="pager"><a href="fx-core"><small>Previous</small>Effect, Chain and DSP utilities</a><a class="r" href="fx-saturation"><small>Next</small>Saturation and bitcrushing</a></div></div><aside class="toc" id="toc" aria-label="On this page"></aside></main>
+<div class="pager"><a href="fx-core"><small>Previous</small>Effect, Chain and DSP utilities</a><a class="r" href="fx-saturation"><small>Next</small>Saturation, tape and vinyl</a></div></div><aside class="toc" id="toc" aria-label="On this page"></aside></main>
 </div>
-<script src="nav.js?v=2.19.0"></script></body></html>
+<script src="nav.js?v=2.20.0"></script></body></html>

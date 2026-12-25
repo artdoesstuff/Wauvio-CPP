@@ -119,15 +119,22 @@ inline Note rest(double duration) { return Note(REST_NOTE, duration); }</code></
     double    amount = 0.0;</code></pre>
 <h4 id="wauvio-ext-core-core-hpp-wauvio-music-chord"><span class="ns">wauvio::music::</span>struct Chord</h4>
 <pre><code>struct Chord
+    struct Strike {
+        double delay    = 0.0;    // seconds after the start of the chord
+        double duration = -1.0;   // &lt;0 = until the end of the chord
+        double level    = 1.0;
+    };
     std::vector&lt;int&gt; midi_notes;
     double           duration    = 0.5;
     Dynamics         dynamics    = Dynamics::mf;
     Articulation     articulation = Articulation::Sustain;
     uint32_t         take        = 0;
+    std::vector&lt;Strike&gt; strikes;   // one per note, for strums and rolls; empty = all together
     Chord() = default;
     Chord(std::vector&lt;int&gt; notes, double dur, Dynamics dyn = Dynamics::mf,
           Articulation art = Articulation::Sustain)
         : midi_notes(std::move(notes)), duration(dur), dynamics(dyn), articulation(art) {}
+    Chord&amp; strum(double seconds, bool up = false)   // one note after the other within that time
 using Melody = std::vector&lt;Note&gt;;
     inline std::vector&lt;int&gt; build(int root, const std::vector&lt;int&gt;&amp; steps, int octaves = 1)
     inline std::vector&lt;int&gt; major(int root, int octaves = 1)          { return build(root, {2,2,1,2,2,2,1}, octaves); }
@@ -222,4 +229,4 @@ public:
 </section>
 <div class="pager"><a href="ext"><small>Previous</small>Music layer overview</a><a class="r" href="ext-modeling"><small>Next</small>Modeled instruments</a></div></div><aside class="toc" id="toc" aria-label="On this page"></aside></main>
 </div>
-<script src="nav.js?v=2.19.0"></script></body></html>
+<script src="nav.js?v=2.20.0"></script></body></html>

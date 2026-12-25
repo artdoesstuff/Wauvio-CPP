@@ -8,7 +8,7 @@
 <main><div class="content"><div class="crumbs">FX suite (wauvio/fx)</div><h1>Effect, Chain and DSP utilities</h1>
 <div class="tryit"><strong>See it in action:</strong> <a href="guide-fx#fx_01_effect_chain">An effect chain</a></div>
 <h2>Effect (abstract base)</h2>
-<p>Header <code>fx/core/fx_effect.hpp</code>. Pure virtuals: <code>name()</code>, <code>reset()</code>, <code>process(float* L, float* R, size_t n)</code> (in place, streaming). Overridable: <code>tail_seconds()</code> (how long the output rings after silence), <code>latency_samples()</code> (lookahead delay), <code>on_prepare()</code>.</p>
+<p>Header <code>fx/core/fx_effect.hpp</code>. Pure virtuals: <code>name()</code>, <code>reset()</code>, <code>process(float* L, float* R, size_t n)</code> (in place, streaming). Overridable: <code>tail_seconds()</code> (how long the output rings after silence), <code>latency_samples()</code> (lookahead delay), <code>keeps_watermark()</code> (false for effects that may destroy a mark in a loaded file; the export then writes a new one), <code>on_prepare()</code>.</p>
 <ul>
 <li><code>bypass</code> — honoured by <code>Chain</code>, which then ignores the effect's latency and tail, and by the whole-buffer <code>process()</code>.</li>
 <li><code>prepare(sr)</code> — allocate for a sample rate and reset; mandatory before calling the raw-pointer <code>process()</code>. <code>ensure_prepared(sr)</code>, <code>sample_rate()</code>, <code>prepared()</code>.</li>
@@ -36,6 +36,7 @@ public:
     virtual void process(float* L, float* R, size_t n) = 0;   ///&lt; in place, streaming
     virtual double tail_seconds() const { return 0.0; }       ///&lt; how long the output rings after silence
     virtual size_t latency_samples() const { return 0; }      ///&lt; lookahead / FIR delay in samples
+    virtual bool keeps_watermark() const { return true; }     ///&lt; false if a mark in the input may be unreadable afterwards: export then writes a new one
     /// Allocates for `sr` and resets. Must be called before the raw process().
     void prepare(int sr) { sr_ = sr &gt; 0 ? sr : global_config().sample_rate; prepared_ = true; on_prepare(); reset(); }
     int  sample_rate() const noexcept { return sr_; }
@@ -135,4 +136,4 @@ inline std::vector&lt;float&gt; resample_linear(const std::vector&lt;float&gt;&a
 </section>
 <div class="pager"><a href="fx"><small>Previous</small>FX suite overview</a><a class="r" href="fx-eq-dynamics"><small>Next</small>EQ and dynamics</a></div></div><aside class="toc" id="toc" aria-label="On this page"></aside></main>
 </div>
-<script src="nav.js?v=2.19.0"></script></body></html>
+<script src="nav.js?v=2.20.0"></script></body></html>

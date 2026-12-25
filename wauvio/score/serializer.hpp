@@ -201,6 +201,55 @@ namespace wauvio {
                 return o.str();
             }
 
+            /// `strum ...` or `arp ...` as a line, for a chord at `beat`.
+            inline std::string format_chord_style(const ChordStyle* st, double beat) {
+                if (!st) return "strum off";
+                std::string out;
+                if (st->kind == ChordStyle::Kind::Arp) {
+                    out = "arp " + st->order + " " + format_duration_beats(st->step_beats);
+                    if (st->octaves != 1) out += " oct=" + std::to_string(st->octaves);
+                    if (st->gate != 1.0)  out += " gate=" + number(st->gate);
+                    if (st->ring)         out += " ring";
+                    if (st->seed != 1)    out += " seed=" + std::to_string(st->seed);
+                    return out;
+                }
+                out = "strum";
+                const bool counted = !st->pattern.empty() || st->direction == ChordStyle::Direction::Alternate;
+                if (!st->pattern.empty()) out += " " + st->pattern;
+                else out += st->direction == ChordStyle::Direction::Up ? " up" : st->direction == ChordStyle::Direction::Alternate ? " alt" : " down";
+                if (counted) out += " " + format_duration_beats(st->step_beats);
+                out += " " + number(st->spread_ms) + "ms";
+                if (counted && std::fabs(std::remainder(beat - st->from_beat, st->cycle_beats())) > 1e-6) {
+                    const double from = std::fmod(st->from_beat, st->cycle_beats());
+                    out += " from=" + number(from);
+                }
+                return out;
+            }
+
+            /// What stands after `groove`.
+            inline std::string format_groove(const Groove* g) {
+                if (!g) return "off";
+                if (!g->name.empty()) return g->name + (g->amount != 1.0 ? " " + number(g->amount) : "");
+                std::string out;
+                const auto add = [&](const std::string& key, const std::string& v) { out += (out.empty() ? "" : " ") + key + "=" + v; };
+                const auto list = [&](const std::vector<double>& v) {
+                    std::string text;
+                    for (double x : v) text += (text.empty() ? "" : ",") + number(x);
+                    return text;
+                };
+                if (g->swing != 50.0)       add("swing", number(g->swing));
+                if (g->swing8 != 50.0)      add("swing8", number(g->swing8));
+                if (g->late_ms != 0.0)      add("late", number(g->late_ms));
+                for (const auto& [m, ms] : g->drum_ms) add(drum_name(m), number(ms));
+                if (!g->timing_ms.empty() || !g->level.empty()) add("step", format_duration_beats(g->step_beats));
+                if (!g->timing_ms.empty())  add("timing", list(g->timing_ms));
+                if (!g->level.empty())      add("level", list(g->level));
+                if (g->loose_ms != 0.0)     add("loose", number(g->loose_ms));
+                if (g->loose_level != 0.0)  add("loose_level", number(g->loose_level));
+                if (g->amount != 1.0 && !out.empty()) add("amount", number(g->amount));
+                return out.empty() ? "off" : out;
+            }
+
             inline int guess_gm_program(const std::string& source) {
                 const std::string s = detail::lower_ascii(source);
                 if (s.find("rhodes") != std::string::npos || s.find("epiano") != std::string::npos || s.find("electricpiano") != std::string::npos) return 4;
@@ -240,7 +289,7 @@ namespace wauvio {
                 if (program <= 3)   return "AcousticGrandPiano";
                 if (program <= 5)   return "RhodesMarkI";
                 if (program == 6)   return "Harpsichord";
-                if (program <= 7)   return "Clavinet";
+                if (program <= 7)   return "ClavinetD6";
                 if (program <= 15)  return "Marimba";
                 if (program <= 23)  return "HammondOrgan";
                 if (program <= 25)  return "AcousticGuitar";
@@ -248,11 +297,11 @@ namespace wauvio {
                 if (program == 32)  return "DoubleBass";
                 if (program <= 37)  return "BassGuitar";
                 if (program <= 39)  return "SynthBass";
-                if (program == 40)  return "Violin";
-                if (program == 42)  return "Cello";
-                if (program == 46)  return "ConcertHarp";
+                if (program == 40)  return "SoloViolin";
+                if (program == 42)  return "SoloCello";
+                if (program == 46)  return "Harp";
                 if (program <= 51)  return "StringEnsemble";
-                if (program <= 55)  return "ChoirAahs";
+                if (program <= 55)  return "Choir";
                 if (program == 56)  return "Trumpet";
                 if (program <= 63)  return "BrassSection";
                 if (program <= 67)  return "AltoSaxophone";
@@ -296,8 +345,10 @@ namespace wauvio {
             for (const auto& me : sc.meter_events) o << "meter " << me.num << "/" << me.den << " at " << number(me.beat) << "b\n";
             for (const auto& ke : sc.key_events)   o << "key " << ke.key_name << " at " << number(ke.beat) << "b\n";
             if (sc.swing > 1e-4)      o << "swing " << sc.swing << "\n";
+            if (sc.groove)            o << "groove " << format_groove(sc.groove.get()) << "\n";
             if (!sc.genre.empty())    o << "genre \"" << sc.genre << "\"" << (sc.genre_strength < 1.0 ? " strength=" + number(sc.genre_strength) : "") << "\n";
             if (std::fabs(sc.master_gain - 1.0f) > 1e-3f) o << "master_gain " << sc.master_gain << "\n";
+            if (sc.smart_duck > 0.0) o << "smart_duck " << number(sc.smart_duck) << "\n";
             if (!sc.emoji_sounds) o << "emoji off\n";
             for (const auto& [emoji, rule] : sc.emoji_rules) {
                 o << "emoji " << emoji;
@@ -407,6 +458,16 @@ namespace wauvio {
                 std::stable_sort(evs.begin(), evs.end(),
                                  [](const NoteEvent& a, const NoteEvent& b) { return a.start_beat < b.start_beat; });
 
+                // `groove` lines where it changes, and `[...]1:1` around tuplet notes that the swing would move
+                std::string last_groove = format_groove(sc.groove.get());
+                const auto write_groove = [&](const std::string& groove) {
+                    if (groove != last_groove) o << "    groove " << groove << "\n";
+                    last_groove = groove;
+                };
+                const auto held_straight = [&](const NoteEvent& ev) {
+                    return ev.straight && sc.swung_beat(tr, ev.start_beat, sc.groove_of(ev)) != ev.start_beat;
+                };
+
                 if (tr.kind == TrackKind::Drums) {
                     if (!tr.drum_levels.empty()) {
                         o << "    levels";
@@ -427,27 +488,29 @@ namespace wauvio {
                     };
 
                     const double bar_beats = detail::bar_length_beats(sc.meter_num, sc.meter_den);
-                    std::map<int, std::vector<const NoteEvent*>> bars;
+                    std::map<std::pair<int, std::string>, std::vector<const NoteEvent*>> bars;   // (bar, groove) -> hits
                     for (const auto& ev : evs) {
                         if (ev.is_rest()) continue;
-                        bars[std::max(0, static_cast<int>(std::floor((ev.start_beat + 1e-4) / bar_beats)))].push_back(&ev);
+                        bars[{std::max(0, static_cast<int>(std::floor((ev.start_beat + 1e-4) / bar_beats))), format_groove(sc.groove_of(ev))}].push_back(&ev);
                     }
                     std::string last_step;
                     auto write_step = [&](const std::string& token) {
                         if (token != last_step) o << "    step " << token << "\n";
                         last_step = token;
                     };
-                    for (const auto& [bar_idx, hits] : bars) {
-                        const double bar_start = bar_idx * bar_beats;
+                    for (const auto& [bar, hits] : bars) {
+                        const double bar_start = bar.first * bar_beats;
+                        write_groove(bar.second);
+                        const bool straight = std::any_of(hits.begin(), hits.end(), [&](const NoteEvent* ev) { return held_straight(*ev); });
                         std::vector<double> onsets;
                         for (const NoteEvent* ev : hits) onsets.push_back(ev->start_beat - bar_start);
-                        const DrumStep step = find_drum_step(onsets, bar_beats);
+                        const DrumStep step = straight ? DrumStep{} : find_drum_step(onsets, bar_beats);
                         if (step.beats <= 0.0) {   // free timing: one hit at a time
                             write_step("16");
                             for (const NoteEvent* ev : hits) {
                                 o << "    at " << number(ev->start_beat) << "\n";
                                 for (int m : ev->midi_notes)
-                                    o << "    " << drum_name(m) << " " << lane_dyn(ev->dynamics) << " " << dyn_char(ev->dynamics) << "\n";
+                                    o << "    " << drum_name(m) << " " << lane_dyn(ev->dynamics) << " " << (held_straight(*ev) ? "[" : "") << dyn_char(ev->dynamics) << (held_straight(*ev) ? "]1:1" : "") << "\n";
                             }
                             continue;
                         }
@@ -480,6 +543,7 @@ namespace wauvio {
                     std::ostringstream line_buf;
                     int items_on_line = 0;
                     double gate = 1.0;
+                    std::shared_ptr<const ChordStyle> chord_style;
 
                     auto flush_line = [&]() {
                         if (items_on_line > 0) {
@@ -512,6 +576,18 @@ namespace wauvio {
                             gate = ev.gate;
                         }
 
+                        if (const std::string groove = format_groove(sc.groove_of(ev)); groove != last_groove) {
+                            flush_line();
+                            write_groove(groove);
+                        }
+
+                        if (tr.kind == TrackKind::Instrument && ev.is_chord() && ev.chord_style != chord_style &&
+                            !(ev.chord_style && chord_style && ev.chord_style->same_as(*chord_style))) {
+                            flush_line();
+                            o << "    " << format_chord_style(ev.chord_style.get(), ev.start_beat) << "\n";
+                            chord_style = ev.chord_style;
+                        }
+
                         if (ev.dynamics != last_dyn) {
                             if (items_on_line > 0) line_buf << " ";
                             line_buf << dynamics_token(ev.dynamics);
@@ -520,6 +596,8 @@ namespace wauvio {
                         }
 
                         if (items_on_line > 0) line_buf << " ";
+                        const bool straight = held_straight(ev);
+                        if (straight) line_buf << "[";
                         if (tr.kind == TrackKind::Vocal) {
                             if (ev.glide_from_midi >= 0) {
                                 line_buf << midi_to_note_name(ev.glide_from_midi) << "~" << midi_to_note_name(ev.midi_notes[0]);
@@ -543,7 +621,7 @@ namespace wauvio {
                             }
                             line_buf << "/" << format_duration_beats(ev.duration_beats);
                         }
-                        line_buf << articulation_token(ev.articulation) << format_note_extras(ev, tr.kind == TrackKind::Vocal);
+                        line_buf << articulation_token(ev.articulation) << (straight ? "]1:1" : "") << format_note_extras(ev, tr.kind == TrackKind::Vocal);
                         ++items_on_line;
                         cursor = ev.start_beat + ev.duration_beats;
                         if (items_on_line >= 8) flush_line();
@@ -676,30 +754,29 @@ namespace wauvio {
                 tb.add_control_change(0, ch, 7, std::clamp(static_cast<int>(std::llround(tr.gain * 100.0f)), 0, 127));
                 tb.add_control_change(0, ch, 10, std::clamp(static_cast<int>(std::llround((tr.pan + 1.0f) * 63.5f)), 0, 127));
 
-                // Swing stays out of the file, as before; `timing` and `gate` go in
-                TrackDef straight = tr;
-                straight.swing = 0.0;
-                const auto times = sc.note_times(straight);
+                // `swing` stays out of the file, as before; `timing`, `gate`, `groove`, strums and arpeggios go in
+                TrackDef plain = tr;
+                plain.swing = 0.0;
                 const bool shifted = std::any_of(tr.events.begin(), tr.events.end(),
-                    [](const NoteEvent& e) { return e.gate < 1.0 || e.start_shift_ms != 0.0 || e.end_shift_ms != 0.0; });
-                for (size_t i = 0; i < tr.events.size(); ++i) {
-                    const NoteEvent& ev = tr.events[i];
-                    if (ev.is_rest() || ev.duration_beats <= 0.0) continue;
-                    const uint64_t t0 = beat_to_tick(shifted ? sc.seconds_to_beat(times[i].on) : ev.start_beat);
-                    const uint64_t t1 = std::max(t0 + 1, beat_to_tick(shifted ? sc.seconds_to_beat(times[i].off) : ev.start_beat + ev.duration_beats));
-                    const auto velocity = [&](double level) {
-                        return std::clamp(static_cast<int>(std::llround(wauvio::music::dynamics_to_velocity(ev.dynamics) * ev.expression * level * 127.0)), 1, 127);
-                    };
-
-                    if (tr.kind == TrackKind::Vocal && !ev.lyric.empty()) {
+                    [&](const NoteEvent& e) { return e.gate < 1.0 || e.start_shift_ms != 0.0 || e.end_shift_ms != 0.0 || e.chord_style || sc.groove_of(e); });
+                size_t lyric_of = tr.events.size();
+                for (const Score::Played& p : sc.performance(plain)) {
+                    const NoteEvent& ev = tr.events[p.event];
+                    if (tr.kind == TrackKind::Vocal && !ev.lyric.empty() && lyric_of != p.event) {
+                        lyric_of = p.event;
                         std::vector<uint8_t> lyr{0xFF, 0x05};
                         write_vlq(lyr, static_cast<uint32_t>(ev.lyric.size()));
                         lyr.insert(lyr.end(), ev.lyric.begin(), ev.lyric.end());
-                        tb.add(t0, std::move(lyr));
+                        tb.add(beat_to_tick(shifted ? sc.seconds_to_beat(p.on) : ev.start_beat), std::move(lyr));
                     }
-                    for (int m : ev.midi_notes) {
+                    for (size_t k = 0; k < p.midi_notes.size(); ++k) {
+                        const int m = p.midi_notes[k];
+                        const auto [on, off] = p.time_of(k);
+                        const uint64_t t0 = beat_to_tick(shifted ? sc.seconds_to_beat(on) : ev.start_beat);
+                        const uint64_t t1 = std::max(t0 + 1, beat_to_tick(shifted ? sc.seconds_to_beat(off) : ev.start_beat + ev.duration_beats));
                         const auto level = tr.drum_levels.find(m);
-                        tb.add_note_on(t0, ch, m, velocity(level == tr.drum_levels.end() ? 1.0 : level->second));
+                        const double loud = p.level_of(k) * (level == tr.drum_levels.end() ? 1.0 : level->second);
+                        tb.add_note_on(t0, ch, m, std::clamp(static_cast<int>(std::llround(wauvio::music::dynamics_to_velocity(p.dynamics) * loud * 127.0)), 1, 127));
                         tb.add_note_off(t1, ch, m);
                     }
                 }

@@ -7,7 +7,7 @@ master warm
 
 track piano : AcousticGrandPiano gain=0.72 fx=reverb(decay=2.2,mix=0.28) {
     oct 3
-    Dmaj7/1 | Bm7/1 | Gmaj7/1 | A7/1
+    Dmaj7/1 | Bm7/1 | Gmaj7/1 | Adom7/1
 }
 
 vocal lead : yune gain=0.95 natural=0.65 chain=pop {

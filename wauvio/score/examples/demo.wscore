@@ -19,14 +19,14 @@ pattern bass_riff {
 
 section intro bars=2 {
     track keys : RhodesMarkI gain=0.75 pan=-0.15 fx=reverb(decay=2.0,mix=0.3) {
-        Cm7/1 | Abmaj7/2 G7/2
+        Cm7/1 | Abmaj7/2 Gdom7/2
     }
     sfx riser : "cinematic_impact" at=7.5 dur=1.5 gain=0.45
 }
 
 section main bars=4 {
     track keys : RhodesMarkI gain=0.72 pan=-0.2 fx=chorus(rate=0.6,mix=0.25) {
-        [Cm7/2 Fm7/2 | Abmaj7/2 G7/2]*2
+        [Cm7/2 Fm7/2 | Abmaj7/2 Gdom7/2]*2
     }
     track bass : SynthBass gain=0.85 {
         use bass_riff*2

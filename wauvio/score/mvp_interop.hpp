@@ -358,19 +358,17 @@ namespace wauvio {
                         mt.midi.sf2_bank    = tr.sf2_bank;
                         mt.midi.sf2_program = tr.sf2_program;
                     }
-                    for (size_t i = 0; i < tr.events.size(); ++i) {
-                        const NoteEvent& ev = tr.events[i];
-                        if (ev.is_rest() || ev.duration_beats <= 0.0) continue;
-                        const auto [t0, t1] = times[i];
-                        for (int m : ev.midi_notes) {
+                    for (const Score::Played& p : sc.performance(tr)) {
+                        for (size_t k = 0; k < p.midi_notes.size(); ++k) {
+                            const int m = p.midi_notes[k];
+                            const auto [t0, t1] = p.time_of(k);
                             const auto level = tr.drum_levels.find(m);
-                            const double gain = ev.expression * (level == tr.drum_levels.end() ? 1.0 : level->second);
-                            const float vel = std::clamp(static_cast<float>(wauvio::music::dynamics_to_velocity(ev.dynamics) * gain), 0.05f, 1.0f);
+                            const double gain = p.level_of(k) * (level == tr.drum_levels.end() ? 1.0 : level->second);
                             MvpMidiNote mn;
                             mn.start_sec    = t0;
                             mn.duration_sec = std::max(0.02, t1 - t0);
                             mn.midi_note    = m;
-                            mn.velocity     = vel;
+                            mn.velocity     = std::clamp(static_cast<float>(wauvio::music::dynamics_to_velocity(p.dynamics) * gain), 0.05f, 1.0f);
                             mt.midi.notes.push_back(mn);
                         }
                     }

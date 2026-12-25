@@ -1,5 +1,6 @@
 #pragma once
 #include "../mastering/master.hpp"
+#include "../effects/smart_duck.hpp"
 #include "../effects/vocoder.hpp"
 
 namespace wauvio {
@@ -25,7 +26,7 @@ namespace wauvio {
             explicit Mixer(int sample_rate = 0) : sr_(sample_rate > 0 ? sample_rate : global_config().sample_rate) {}
             int sample_rate() const noexcept { return sr_; }
 
-            size_t add_source(Source s) { srcs_.push_back(Entry{std::move(s), Chain()}); return srcs_.size() - 1; }
+            size_t add_source(Source s) { srcs_.push_back(Entry{std::move(s), Chain(), false}); return srcs_.size() - 1; }
             size_t source_count() const noexcept { return srcs_.size(); }
             Source& source(size_t i) { return srcs_.at(i).src; }
             /// Insert chain for a source (runs on the source before sidechain, fader and sends).
@@ -69,6 +70,15 @@ namespace wauvio {
                 voc_.push_back(Voc{instrument, voice, v});
             }
 
+            /// Make room for a voice: while `voice` sings, everything else dips, only in the frequencies where it covers the
+            /// voice. `amount` 0..1 is the strength (0 = off, 0.5 = up to 6 dB, 1 = up to 12 dB). It listens to the levels after
+            /// the faders. Call it once per voice for several voices: they don't dip under each other, and the last amount counts.
+            void smart_duck(size_t voice, double amount = 0.5) {
+                if (voice >= srcs_.size()) throw std::out_of_range("Mixer::smart_duck: bad index");
+                srcs_[voice].in_front = true;
+                room_.amount = amount;
+            }
+
             struct NamedStem {
                 std::string  name;
                 StereoBuffer audio;
@@ -87,10 +97,10 @@ namespace wauvio {
             bool has_mastering() const noexcept { return do_mastering_; }
             const MasterReport& last_master_report() const noexcept { return report_; }
 
-            /// One-pass stem + master render (inserts -> vocoder -> sidechain -> sends/buses -> bus sidechain -> sum -> master).
+            /// One-pass stem + master render (inserts -> vocoder -> sidechain -> smart ducking -> sends/buses -> bus sidechain -> sum -> master).
             StemMixResult render_stems() { return mix(true); }
 
-            /// Renders the mix (inserts -> vocoder -> sidechain -> sends/buses -> sum -> master chain -> mastering).
+            /// Renders the mix (inserts -> vocoder -> sidechain -> smart ducking -> sends/buses -> sum -> master chain -> mastering).
             /// The result is NOT normalised or clamped; write it with a level-preserving writer
             /// (see fx::write_wav in wauvio/fx/ext.hpp) when mastering to a loudness target.
             StereoBuffer render() { return mix(false).master; }
@@ -143,6 +153,18 @@ namespace wauvio {
                         tgt.sub_flags = static_cast<uint8_t>(tgt.sub_flags | SUB_FX);
                     }
                     buf = std::move(ducked);
+                }
+                // 2b) smart ducking: one set of dips, worked out from the whole band and applied to each part of it
+                if (room_.amount > 0.0) {
+                    StereoBuffer voices, band;
+                    for (size_t i = 0; i < N; ++i) {
+                        StereoBuffer& sum = srcs_[i].in_front ? voices : band;
+                        const size_t off = off_of(i); const float g = srcs_[i].src.gain;
+                        if (sum.size() < off + buf[i].size()) { sum.L.resize(off + buf[i].size(), 0.0f); sum.R.resize(off + buf[i].size(), 0.0f); }
+                        for (size_t j = 0; j < buf[i].size(); ++j) { sum.L[off + j] += g * buf[i].L[j]; sum.R[off + j] += g * buf[i].R[j]; }
+                    }
+                    const SmartDuck::Dips dips = room_.listen(voices, band, sr_);
+                    for (size_t i = 0; i < N; ++i) if (!srcs_[i].in_front) SmartDuck::apply(buf[i], dips, sr_, off_of(i));
                 }
                 // 3) buses
                 std::vector<StereoBuffer> busbuf(buses_.size());
@@ -247,7 +269,7 @@ namespace wauvio {
                 return res;
             }
 
-            struct Entry { Source src; Chain chain; };
+            struct Entry { Source src; Chain chain; bool in_front = false; };
             struct Bus   { std::string name; Chain chain; };
             struct Send  { size_t src, bus; float amount; bool post; };
             struct Sc    { size_t target, trigger; SidechainSettings s; };
@@ -261,6 +283,7 @@ namespace wauvio {
             std::vector<Voc> voc_;
             std::vector<Sc> sc_;
             std::vector<Sc> bus_sc_;
+            SmartDuck room_{ 0.0 };
             Chain master_;
             MasterSettings mastering_; bool do_mastering_ = false; MasterReport report_;
         };

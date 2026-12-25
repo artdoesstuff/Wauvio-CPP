@@ -1,17 +1,26 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Saturation and bitcrushing · Wauvio Docs</title><meta name="description" content="Saturator, Bitcrusher and the oversampler.">
+<title>Saturation, tape and vinyl · Wauvio Docs</title><meta name="description" content="Saturator, Bitcrusher, Tape, Vinyl and the oversampler.">
 <script>try{var t=localStorage.getItem("wauvio-docs:theme");if(t)document.documentElement.setAttribute("data-theme",t)}catch(e){}</script>
 <link rel="stylesheet" href="style.css"></head><body>
 <div class="layout">
 <nav class="side" id="sidebar" aria-label="Documentation"><noscript><a href="./">Documentation index</a></noscript></nav>
-<main><div class="content"><div class="crumbs">FX suite (wauvio/fx)</div><h1>Saturation and bitcrushing</h1>
-<div class="tryit"><strong>See it in action:</strong> <a href="guide-fx#fx_01_effect_chain">An effect chain</a></div>
+<main><div class="content"><div class="crumbs">FX suite (wauvio/fx)</div><h1>Saturation, tape and vinyl</h1>
+<div class="tryit"><strong>See it in action:</strong> <a href="guide-fx#fx_01_effect_chain">An effect chain</a> &middot; <a href="guide-fx#fx_07_album_effects">Album effects</a></div>
 <h2>Oversampler1</h2>
 <p>Single-channel 1×/2×/4×/8× oversampler built from 97-tap Kaiser-windowed half-band stages (≈90 dB stop-band). <code>prepare(factor)</code>, <code>process(in, out, n, fn)</code> up-samples, runs <code>fn</code> at the high rate, then down-samples; <code>latency()</code> and the static <code>latency_for(factor)</code> give the integer round-trip delay.</p>
 <h2>Saturator</h2><table><thead><tr><th>Field</th><th>Default</th><th>Meaning</th></tr></thead><tbody><tr><td><code>mode</code></td><td>Soft</td><td><code>Soft, Tube, Tape, Hard, Fold, Asymmetric</code></td></tr><tr><td><code>drive_db</code></td><td>12</td><td>Input gain into the shaper</td></tr><tr><td><code>bias</code></td><td>0</td><td>−1..1; adds even harmonics (Tube/Asymmetric)</td></tr><tr><td><code>tone_hz</code></td><td>0</td><td>Post low-pass; 0 = off</td></tr><tr><td><code>mix</code></td><td>1</td><td></td></tr><tr><td><code>output_db</code></td><td>0</td><td></td></tr><tr><td><code>oversample</code></td><td>2</td><td>1, 2, 4 or 8; reported via <code>latency_samples()</code></td></tr></tbody></table>
 <h2>Bitcrusher</h2>
 <p><code>bits</code> (8; 2–24, fractional allowed, mid-tread so silence stays silent), <code>downsample</code> (1 = off), <code>dither</code> (TPDF, seeded), <code>mix</code>, <code>seed</code>.</p>
+<h2 id="tape">Tape (<code>effects/tape.hpp</code>)</h2>
+<p>A cassette or an old reel: the pitch drifts, loud and bright sounds get soft and round, the bass thickens, and there is a little hiss. For the drive alone, without the drift, <code>Saturator</code> in <code>Tape</code> mode is lighter.</p><table><thead><tr><th>Field</th><th>Default</th><th>Meaning</th></tr></thead><tbody><tr><td><code>wow_cents</code></td><td>7</td><td>Slow pitch drift, up to this many cents: 3 is subtle, 7 lo-fi, 25 broken. 0 = off</td></tr><tr><td><code>flutter_cents</code></td><td>2.5</td><td>Fast pitch shiver. 0 = off</td></tr><tr><td><code>drive_db</code></td><td>8</td><td>How hard the tape is hit. The loudness stays about the same. −60 or less = no saturation</td></tr><tr><td><code>bump_db</code></td><td>2</td><td>Bass lift around 80 Hz</td></tr><tr><td><code>tone_hz</code></td><td>11000</td><td>The tape loses the highs above this</td></tr><tr><td><code>hiss_db</code></td><td>−62</td><td>Level of the hiss. −120 or less = off</td></tr><tr><td><code>dropouts</code></td><td>0</td><td>0..1. How often worn spots make the sound dip for a moment</td></tr><tr><td><code>mix</code>, <code>output_db</code></td><td>1, 0</td><td>With wow, a lower mix sounds like a chorus</td></tr><tr><td><code>seed</code></td><td>1</td><td>For the hiss and the dropouts</td></tr></tbody></table>
+<h2 id="vinyl">Vinyl (<code>effects/tape.hpp</code>)</h2>
+<p>An old record: crackle, dust pops, surface noise, rumble, and a slight pitch swing once per turn.</p><table><thead><tr><th>Field</th><th>Default</th><th>Meaning</th></tr></thead><tbody><tr><td><code>crackle</code>, <code>pops</code></td><td>0.4, 0.3</td><td>0..1. How much it crackles, and how often there is a louder pop</td></tr><tr><td><code>scratch</code></td><td>0</td><td>0..1. Level of a scratch that ticks once per turn</td></tr><tr><td><code>noise_db</code>, <code>rumble_db</code></td><td>−54, −60</td><td>Surface noise and turntable rumble. −120 or less = off</td></tr><tr><td><code>warp_cents</code></td><td>4</td><td>Pitch swing of a bent record. 0 = off</td></tr><tr><td><code>drive_db</code></td><td>4</td><td>Soft distortion of the needle. −60 or less = none</td></tr><tr><td><code>lowcut_hz</code>, <code>tone_hz</code></td><td>40, 9000</td><td>What the record can’t hold at both ends</td></tr><tr><td><code>width</code></td><td>0.7</td><td>Stereo width of the music. 0 = an old mono record</td></tr><tr><td><code>rpm</code></td><td>33.333</td><td>33.333, 45 or 78</td></tr><tr><td><code>mix</code>, <code>output_db</code></td><td>1, 0</td><td>Lower the mix only with <code>warp_cents = 0</code></td></tr><tr><td><code>seed</code></td><td>1</td><td>Another seed is another record</td></tr></tbody></table>
+<ul>
+<li>Put <code>Vinyl</code> on <code>mix.master()</code>, so that the whole song is on one record. It then runs before the mastering, and the loudness target stays right.</li>
+<li>Hiss and crackle play for as long as the buffer lasts, also under silence, and stop with it. Fade the end of the song if you can hear that.</li>
+<li>Tape and vinyl bend the pitch, so a watermark in a loaded file may not survive them. The export writes a new one.</li>
+</ul>
 <h2>Full API listing</h2><section class="file" id="wauvio-fx-effects-saturation-hpp"><h3><code>wauvio/fx/effects/saturation.hpp</code></h3>
 <h4 id="wauvio-fx-effects-saturation-hpp-wauvio-fx-oversampler1"><span class="ns">wauvio::fx::</span>class Oversampler1</h4>
 <pre><code>//  Oversampler1 - one channel. Each 2x stage is a 97-tap Kaiser-windowed half-band
@@ -65,7 +74,51 @@ public:
     using Effect::process;
     void process(float* L, float* R, size_t n) override</code></pre>
 </section>
+<section class="file" id="wauvio-fx-effects-tape-hpp"><h3><code>wauvio/fx/effects/tape.hpp</code></h3>
+<h4 id="wauvio-fx-effects-tape-hpp-wauvio-fx-tape"><span class="ns">wauvio::fx::</span>class Tape</h4>
+<pre><code>class Tape : public Effect
+public:
+    double wow_cents     = 7.0;      ///&lt; slow pitch drift, up to this many cents: 3 = subtle, 7 = lo-fi, 25 = broken. 0 = off
+    double flutter_cents = 2.5;      ///&lt; fast pitch shiver. 0 = off
+    double drive_db      = 8.0;      ///&lt; how hard the tape is hit; the loudness stays about the same. -60 or less = no saturation
+    double bump_db       = 2.0;      ///&lt; bass lift around 80 Hz
+    double tone_hz       = 11000.0;  ///&lt; the tape loses the highs above this
+    double hiss_db       = -62.0;    ///&lt; level of the hiss. -120 or less = off
+    double dropouts      = 0.0;      ///&lt; 0..1: how often worn spots make the sound dip for a moment
+    double mix           = 1.0;      ///&lt; below 1, the dry sound is blended in; with wow, that sounds like a chorus
+    double output_db     = 0.0;
+    uint64_t seed        = 1;        ///&lt; for the hiss and the dropouts
+    std::string name() const override { return "Tape"; }
+    bool   keeps_watermark() const override { return false; }
+    size_t latency_samples() const override { tape_detail::Medium m; set_drift(m); return m.latency(); }
+    void reset() override
+    using Effect::process;
+    void process(float* L, float* R, size_t n) override</code></pre>
+<h4 id="wauvio-fx-effects-tape-hpp-wauvio-fx-vinyl"><span class="ns">wauvio::fx::</span>class Vinyl</h4>
+<pre><code>class Vinyl : public Effect
+public:
+    double crackle    = 0.4;       ///&lt; 0..1: how much it crackles
+    double pops       = 0.3;       ///&lt; 0..1: how often there is a louder pop
+    double scratch    = 0.0;       ///&lt; 0..1: level of a scratch that ticks once per turn
+    double noise_db   = -54.0;     ///&lt; surface noise. -120 or less = off
+    double rumble_db  = -60.0;     ///&lt; low rumble of the turntable. -120 or less = off
+    double warp_cents = 4.0;       ///&lt; pitch swing of a bent record, once per turn. 0 = off
+    double drive_db   = 4.0;       ///&lt; soft distortion of the needle; the loudness stays about the same. -60 or less = none
+    double lowcut_hz  = 40.0;      ///&lt; 0 = off
+    double tone_hz    = 9000.0;    ///&lt; the record loses the highs above this
+    double width      = 0.7;       ///&lt; stereo width of the music: 0 = an old mono record, 1 = unchanged
+    double rpm        = 33.333;    ///&lt; 33.333, 45 or 78
+    double mix        = 1.0;       ///&lt; below 1, the dry sound is blended in; lower it only with warp_cents = 0
+    double output_db  = 0.0;
+    uint64_t seed     = 1;         ///&lt; another seed is another record
+    std::string name() const override { return "Vinyl"; }
+    bool   keeps_watermark() const override { return false; }
+    size_t latency_samples() const override { tape_detail::Medium m; set_drift(m); return m.latency(); }
+    void reset() override
+    using Effect::process;
+    void process(float* L, float* R, size_t n) override</code></pre>
+</section>
 <div class="note"><strong>v2.9.0 updates:</strong> <code>Oversampler1</code> exploits half-band zero-tap skipping and symmetric pair folding (~4× fewer MACs), reuses an internal scratch buffer, and adds <code>peak_only(const float*, size_t)</code> for fast true-peak measurement. <code>Saturator::process()</code> hoists <code>tanh(tb)</code>, skips dry allocation when <code>mix == 1.0</code>, and runs under <code>ScopedFlushDenormals</code>.</div>
 <div class="pager"><a href="fx-eq-dynamics"><small>Previous</small>EQ and dynamics</a><a class="r" href="fx-modulation-delay-stereo"><small>Next</small>Modulation, delay, stereo and vocoder</a></div></div><aside class="toc" id="toc" aria-label="On this page"></aside></main>
 </div>
-<script src="nav.js?v=2.19.0"></script></body></html>
+<script src="nav.js?v=2.20.0"></script></body></html>

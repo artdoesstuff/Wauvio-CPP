@@ -143,9 +143,25 @@ sfx hit : "whoosh" at=3 dur=1 seed=9)");
             if (x.kind != TrackKind::Drums) for (size_t i = 0; i < std::min(p.size(), q.size()); ++i) CHECK(near(p[i].on, q[i].on) && near(p[i].off, q[i].off));
         }
     }
+
+    void several_effects_on_one_track_line() {
+        const auto fx = [](const std::string& options) {
+            const Score s = parse("track a : Flute " + options + " {\n C4/4\n}\n");
+            std::string names;
+            for (const auto& f : s.tracks.at(0).fx) names += f.name + " ";
+            return names + std::to_string(s.warnings.size());
+        };
+        CHECK(fx("fx=eq(hp=90,high=2) reverb(decay=1.8,mix=0.25)") == "eq reverb 0");
+        CHECK(fx("fx=tape shimmer gain=0.5 mute") == "tape shimmer 0");
+        CHECK(fx("fx=eq(hp=90) gate=0.5") == "eq 0");                 // still the length of the notes
+        CHECK(fx("fx=eq(hp=90) fx=delay(200) wobble(1)") == "eq delay wobble 1");
+        CHECK(fx("gain=0.5") == "0");
+        CHECK(near(parse("track a : Flute fx=eq(hp=90) reverb(mix=0.3) gain=0.5 {\n C4/4\n}\n").tracks.at(0).gain, 0.5));
+    }
 }
 
 int main() {
+    several_effects_on_one_track_line();
     bad_input_names_its_line();
     meter_sets_the_bar_length();
     repeated_sections();

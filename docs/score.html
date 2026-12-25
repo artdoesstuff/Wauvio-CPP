@@ -28,7 +28,7 @@ pattern groove {
 
 section main bars=4 {
     track keys : RhodesMarkI gain=0.72 pan=-0.2 fx=chorus(rate=0.6,mix=0.25) {
-        [Cm7/2 Fm7/2 | Abmaj7/2 G7/2]*2
+        [Cm7/2 Fm7/2 | Abmaj7/2 Gdom7/2]*2
     }
     track lead : SynthLead gain=0.62 pan=0.2 fx=delay(ms=242,fb=0.32,mix=0.22) {
         @mf G4/8 Bb4 C5/4 Eb5/8 D5 C5/4 | Bb4~C5/2 G4/2
@@ -48,7 +48,7 @@ master warm
 
 track piano : AcousticGrandPiano gain=0.72 fx=reverb(decay=2.2,mix=0.28) {
     oct 3
-    Dmaj7/1 | Bm7/1 | Gmaj7/1 | A7/1
+    Dmaj7/1 | Bm7/1 | Gmaj7/1 | Adom7/1
 }
 
 vocal lead : yune gain=0.95 natural=0.65 chain=pop {
@@ -61,15 +61,18 @@ vocal lead : yune gain=0.95 natural=0.65 chain=pop {
 
 <h2>Language reference</h2>
 <table><thead><tr><th>Feature</th><th>Syntax</th><th>Notes</th></tr></thead><tbody>
-<tr><td>Header directives</td><td><code>title</code>, <code>author</code>, <code>tempo</code>/<code>bpm</code>, <code>meter N/D</code>, <code>key</code>, <code>swing 0..1</code>, <code>genre</code>, <code>master</code>, <code>master_fx</code></td><td><code>genre</code> accepts any built-in genre name/alias or a <code>.wgp</code> path, and <code>strength=0..1</code> for how much of its sound the instruments take on. <code>master</code> accepts <code>clean</code>/<code>streaming</code>, <code>warm</code>, <code>club</code>, <code>loud</code>, <code>gentle</code>, <code>lofi</code> plus optional <code>lufs=-14</code>. Changes later in the piece: <code>tempo 90 at 16b [over 8b]</code>, <code>meter 3/4 at 32b</code>, <code>key A at 32b</code>. The meter sets the bar length in quarter-note beats, so a 6/8 bar is 3 beats.</td></tr>
-<tr><td>Tracks</td><td><code>track name : Source ... { }</code><br><code>drums name : Kit ... { }</code><br><code>vocal name : Voice ... { }</code></td><td><code>Source</code> resolves any built-in instrument or alias via <code>wauvio::instruments::registry()</code>, or a <code>.winst</code> file path. Track options: <code>gain=</code>, <code>pan=</code>, <code>oct=</code>, <code>transpose=</code>, <code>swing=</code>, <code>gate=</code>, <code>genre=off</code> (keeps the score’s genre away from this instrument), <code>mute</code>, <code>solo</code>, <code>fx=...</code>.</td></tr>
+<tr><td>Header directives</td><td><code>title</code>, <code>author</code>, <code>tempo</code>/<code>bpm</code>, <code>meter N/D</code>, <code>key</code>, <code>swing 0..1</code>, <code>genre</code>, <code>groove</code>, <code>master</code>, <code>master_fx</code></td><td><code>genre</code> accepts any built-in genre name/alias or a <code>.wgp</code> path, and <code>strength=0..1</code> for how much of its sound the instruments take on. <code>master</code> accepts <code>clean</code>/<code>streaming</code>, <code>warm</code>, <code>club</code>, <code>loud</code>, <code>gentle</code>, <code>lofi</code> plus optional <code>lufs=-14</code>. Changes later in the piece: <code>tempo 90 at 16b [over 8b]</code>, <code>meter 3/4 at 32b</code>, <code>key A at 32b</code>. The meter sets the bar length in quarter-note beats, so a 6/8 bar is 3 beats. <code>smart_duck on</code> (or a strength, <code>smart_duck 0..1</code>) makes the other tracks <a href="fx-mixer#smart-duck">make room</a> for the vocal tracks; it is off without this line.</td></tr>
+<tr><td>Tracks</td><td><code>track name : Source ... { }</code><br><code>drums name : Kit ... { }</code><br><code>vocal name : Voice ... { }</code></td><td><code>Source</code> resolves any built-in instrument or alias via <code>wauvio::instruments::registry()</code>, or a <code>.winst</code> file path. Track options: <code>gain=</code>, <code>pan=</code>, <code>oct=</code>, <code>transpose=</code>, <code>swing=</code>, <code>gate=</code>, <code>voicing=</code>, <code>strum=</code>, <code>arp=</code>, <code>groove=</code>, <code>genre=off</code> (keeps the score’s genre away from this instrument), <code>mute</code>, <code>solo</code>, <code>fx=...</code>.</td></tr>
 <tr><td>Notes &amp; durations</td><td><code>C4/4</code>, <code>F#4/8.</code>, <code>Bb3/4t</code>, <code>m60/1.5b</code>, <code>r/4</code>, <code>-/2</code></td><td><code>/1</code> whole, <code>/2</code> half, <code>/4</code> quarter, <code>/8</code> eighth, <code>/16</code> sixteenth, <code>.</code> dotted, <code>t</code> triplet, <code>b</code> explicit beats. Default duration persists until changed. <code>-</code> ties/extends the previous note; <code>|</code> barlines are ignored.</td></tr>
-<tr><td>Chords &amp; glides</td><td><code>(C4 E4 G4)/2</code>, <code>Cmaj7/2</code>, <code>F#m7b5/4</code>, <code>C/G/2</code>, <code>C4~E4/4</code></td><td>Named chord symbols auto-voice around the track’s current <code>oct</code>. <code>~</code> creates a portamento glide.</td></tr>
+<tr><td>Chords &amp; glides</td><td><code>(C4 E4 G4)/2</code>, <code>Cmaj7/2</code>, <code>F#m7b5/4</code>, <code>C/G/2</code>, <code>C4~E4/4</code></td><td>Named chord symbols auto-voice around the track’s current <code>oct</code>. A letter with only a number is a note: <code>G7</code> is the G in octave 7, and the chord is <code>Gdom7</code> (<code>Gdom9</code>). <code>~</code> creates a portamento glide.</td></tr>
 <tr><td>Repeats &amp; modifiers</td><td><code>[C4/8 E4 G4]*2</code>, <code>@ppp</code>..<code>@fff</code>, <code>!stac</code>, <code>!legato</code>, <code>!accent</code>, <code>!pizz</code>, <code>!mute</code>, <code>!whisper</code>, <code>!hum</code></td><td>Modifiers stand alone to set state or attach to a single note (e.g. <code>C4/4@ff!stac</code>). <code>expr=0..1</code> and <code>pan=-1..1</code> after a note apply to that note. Repeat counts go up to 256.</td></tr>
+<tr><td>Tuplets</td><td><code>[C4/8 D4 E4]3:2</code>, <code>[ ... ]5:4*2</code></td><td>Three notes in the time of two, five in the time of four, and any other ratio, nested or in <a href="#tuplets">drum grids</a> too. Swing leaves them alone.</td></tr>
+<tr><td>Strums &amp; arpeggios</td><td><code>strum D.DU.UDU 8 30ms</code>, <code>arp updown 16 oct=2</code>, <code>voicing guitar</code></td><td><a href="#strums">How the chords after the line are played.</a> <code>strum off</code> or <code>arp off</code> ends it.</td></tr>
+<tr><td>Groove</td><td><code>groove laidback 0.7</code>, <code>groove swing=58 snare=12</code></td><td><a href="#groove">Where the notes sit around the beat</a>, for the whole score or one part.</td></tr>
 <tr><td>Feel under the notes</td><td><code>expr 0.8 1.1 0.9</code>, <code>timing 0 12 -8:-30</code><br><code>timing=12</code>, <code>gate 0.6</code></td><td>A row under a line of notes, with <a href="#rows">one value per note</a>. <code>gate 0..1</code> is how much of its length each following note is held.</td></tr>
 <tr><td>Drum grids &amp; Euclidean rhythms</td><td><code>kick x... x...</code><br><code>hat E(11,16)</code><br><code>clave E(5,16,2)*2</code></td><td><code>X</code>=ff, <code>x</code>=mf, <code>o</code>=p, <code>g</code>=pp, <code>.</code>=rest. Multiple lanes run in parallel; blank lines or <code>---</code> advance to the next phrase. Supports <code>kick</code>, <code>snare</code>, <code>clap</code>, <code>hat</code>, <code>ohat</code>, <code>crash</code>, <code>ride</code>, <code>ltom</code>/<code>mtom</code>/<code>htom</code>, <code>clave</code>, <code>shaker</code>, or GM note numbers. <code>levels snare=0.8 hat=0.4</code> sets the volume of single drums.</td></tr>
 <tr><td>Vocal extras</td><td><code>C4:あ/4</code>, <code>C4:{k a}/8</code>, <code>vib=D,R,DELAY</code>, <code>novib</code>, <code>porta=S</code>, <code>orn=NAME</code>, <code>persona</code>, <code>phrasing</code>, <code>double N</code>, <code>harmony ST [PAN GAIN]</code>, <code>chain pop</code>, <code>say</code>, <code>event</code></td><td>Maps directly onto Yune V3’s <code>Singer</code>, <code>Ensemble</code>, and <code>process_vocal()</code>. <code>say "text" SECONDS [KIND] [PITCH]</code> (or <code>dur= kind= note= vel= accent=</code>) and <code>event KIND PITCH SECONDS</code> happen at the current beat and move it on by their length.</td></tr>
-<tr><td>FX shorthand</td><td><code>reverb</code>, <code>delay</code>, <code>chorus</code>, <code>eq</code>, <code>comp</code>, <code>limiter</code>, <code>gate</code>, <code>sat</code>, <code>crush</code>, <code>trem</code>, <code>autopan</code>, <code>width</code>, <code>utility</code>, <code>room</code>, <code>softlimit</code></td><td>Positional or <code>key=value</code> args, e.g. <code>fx=eq(hp=90,high=2) reverb(decay=1.8,mix=0.25)</code>. <code>room(size=0.45,mix=0.14)</code> and <code>softlimit(0.92)</code> are the plain reverb and limiter that <a href="compose-songs#score">composed songs</a> use.</td></tr>
+<tr><td>FX shorthand</td><td><code>reverb</code>, <code>delay</code>, <code>chorus</code>, <code>eq</code>, <code>comp</code>, <code>limiter</code>, <code>gate</code>, <code>sat</code>, <code>crush</code>, <code>trem</code>, <code>autopan</code>, <code>width</code>, <code>utility</code>, <code>room</code>, <code>softlimit</code>, <code>tape</code>, <code>vinyl</code>, <code>shimmer</code>, <code>deess</code>, <code>transient</code></td><td>Positional or <code>key=value</code> args, e.g. <code>fx=eq(hp=90,high=2) reverb(decay=1.8,mix=0.25)</code>. <code>room(size=0.45,mix=0.14)</code> and <code>softlimit(0.92)</code> are the plain reverb and limiter that <a href="compose-songs#score">composed songs</a> use. Album effects: <code>tape(wow=7,flutter=2.5,drive=8,tone=11000,hiss=-62,dropouts=0)</code>, <code>vinyl(crackle=0.4,pops=0.3,warp=4,tone=9000,noise=-54,scratch=0,width=0.7)</code>, <code>shimmer(amount=0.5,mix=0.35,decay=5,octaves=1)</code>, <code>deess(amount=8,freq=5000,th=-12)</code> and <code>transient(attack=6,sustain=0,speed=20)</code>.</td></tr>
 <tr><td>Patterns &amp; sections</td><td><code>pattern p { ... }</code>, <code>use p*2 transpose=+2</code><br><code>section s [bars=N] { ... }</code>, <code>arrange a b*2 c</code></td><td>Reuse rhythmic or melodic phrases across tracks and assemble multi-track song sections cleanly. Without an <code>arrange</code> line the sections play once, in the order they are written. Track effects and harmonies inside a section are added once, however often it plays.</td></tr>
 <tr><td>SFX triggers</td><td><code>sfx name : "preset_or_path.wsfx" at=8.0 [dur=2.0] [gain=0.6] [pan=0] [seed=1] [param=val]</code></td><td>Places any built-in SFX preset, custom registered preset, external <code>.wsfx</code> file or <a href="#emoji">emoji</a> on the beat (or <code>at=2.5s</code> seconds) timeline.</td></tr>
 <tr><td>Living backgrounds</td><td><code>scene "rainy street at night"[:2] [gain=1] [at=16] [dur=20] [fade=3] [seed=1]</code></td><td>Puts the song in a <a href="#scenes">place</a> that keeps changing and never loops. <code>scene off</code> ends it.</td></tr>
@@ -87,6 +90,67 @@ vocal lead : yune gain=0.95 natural=0.65 chain=pop {
 <li>If you add or remove a note, add or remove its value too: a row with the wrong number of values still plays, and is reported in <code>Score::warnings</code>.</li>
 <li><a href="compose-songs#score"><code>compose::save_wscore()</code></a> writes these rows for the feel of a composed song. Delete them to hear it played straight.</li>
 </ul>
+
+<h2 id="strums">Strums and arpeggios</h2>
+<p>Write the chords as long as they last, and say above them how the hand plays them.</p>
+<pre><code>track guitar : TineGuitar {
+    voicing guitar                  # G, D and Em7 as a guitarist holds them
+    strum D.DU.UDU 8 30ms           # one stroke per eighth, 30 ms from string to string
+    G/1 | D/1 | Em7/1 | Cadd9/1
+    arp 1323 16 ring                # now picked, string by string
+    G/1 | D/1
+    strum 90ms                      # one slow stroke per chord
+    G/1
+}</code></pre>
+<table><thead><tr><th>Line</th><th>What it does</th></tr></thead><tbody>
+<tr><td><code>strum 30ms</code>, <code>strum up 60ms</code></td><td>Each chord is one stroke, from the low to the high notes or back, over that time. <code>strum alt 16</code> goes down on the first 16th and up on the next.</td></tr>
+<tr><td><code>strum D.DU.UDU [8] [30ms]</code></td><td>A rhythm, one character per step (<code>8</code> unless you give another length). <code>D</code> down, <code>U</code> up, <code>d</code> <code>u</code> softer, <code>x</code> muted, <code>.</code> lets the strings ring. Upstrokes catch the four highest strings, and the low ones ring on.</td></tr>
+<tr><td><code>arp ORDER [8] [oct=2] [gate=0.6] [ring]</code></td><td>One note after the other: <code>up</code>, <code>down</code>, <code>updown</code>, <code>downup</code>, <code>random</code> (<code>seed=2</code> for another one) or <code>written</code>. Starts over with every chord. With <code>ring</code> the notes sound on until the chord ends.</td></tr>
+<tr><td><code>arp 1(46)3546(35)3 8 ring</code></td><td>Picking by number, 1 being the lowest note. Numbers past the last note go up an octave, brackets play together, <code>.</code> is a rest.</td></tr>
+<tr><td><code>voicing guitar</code></td><td>Chord names become guitar shapes in standard tuning, such as x32010 for <code>C</code> and 200232 for <code>D/F#</code>. Here <code>G7</code> and <code>G9</code> are chords as well. <code>transpose</code> works like a capo. <code>voicing close</code> goes back. Chords written in brackets stay as they are.</td></tr>
+</tbody></table>
+<ul>
+<li>The pattern is counted from the <code>strum</code> line and runs on over chord changes. A chord that starts on a <code>.</code> is still struck, except in patterns that only play between the beats, such as <code>.U.U</code>.</li>
+<li>For one chord: <code>Am7/2 strum=up,60ms</code> or <code>Am7/2 arp=up,16</code>. On the track line: <code>track g : FunkGuitar voicing=guitar strum=D.xU,16</code>.</li>
+<li>Works with every instrument (a slow <code>strum</code> on a harp or piano is a rolled chord) and with <code>compose progression</code>. Single notes are played as written, and <code>expr</code> and <code>timing</code> rows keep one value per written chord.</li>
+<li>In C++, <code>music::Chord({ 60, 64, 67 }, 1.0).strum(0.03)</code> strums a chord on any instrument.</li>
+</ul>
+
+<h2 id="tuplets">Tuplets</h2>
+<p><code>[ ... ]3:2</code> plays what is inside in 2/3 of its length. Write the notes with the length they would have without the tuplet.</p>
+<pre><code>track lead : ReedGuitar {
+    [G4/8 A4 B4]3:2 D5/4            # an eighth triplet, then a plain quarter
+    [E5/16 D5 B4 A4 G4]5:4*2        # five 16ths per beat, twice
+}
+drums kit : StudioKit {
+    snare x... .... x... [xxxxxx]6:4
+}</code></pre>
+
+<h2 id="groove">Groove</h2>
+<p>A <code>groove</code> line in the header moves every part the way a player would. Inside a track it changes that part from there on, and <code>groove off</code> plays it straight. A number after the name is how much of it: <code>0.5</code> is half.</p>
+<table><thead><tr><th>Name</th><th>Feel</th></tr></thead><tbody>
+<tr><td><code>human</code></td><td>On the beat, with the small differences of a hand</td></tr>
+<tr><td><code>laidback</code></td><td>The kick keeps time, the snare and the other instruments lean back</td></tr>
+<tr><td><code>push</code></td><td>Everything but the kick is a little ahead</td></tr>
+<tr><td><code>shuffle</code></td><td>Swung eighths, the second one softer</td></tr>
+<tr><td><code>funk</code></td><td>Lightly swung 16ths with accents</td></tr>
+<tr><td><code>lofi</code></td><td>Swung 16ths, a late snare, nothing quite on the grid</td></tr>
+<tr><td><code>mpc50</code> to <code>mpc75</code></td><td>16th swing of a drum machine: 50 is straight, 66 is a triplet</td></tr>
+</tbody></table>
+<p>To make your own, name it once and use it like the others:</p>
+<pre><code>groove pocket : swing=56 snare=14 hat=-4 loose=4 level=1,0.75,0.9,0.75
+groove pocket                       # for every track
+
+track keys : RhodesMarkI groove=pocket,0.5 {
+    ...
+}</code></pre>
+<table><thead><tr><th>Setting</th><th>Meaning</th></tr></thead><tbody>
+<tr><td><code>swing=58</code>, <code>swing8=62</code></td><td>Swing of 16ths and of eighths in percent. <code>swing8</code> takes the place of the score’s <code>swing</code>.</td></tr>
+<tr><td><code>late=10</code>, <code>snare=14</code>, <code>hat=-4</code></td><td>Milliseconds late, for the whole part or one drum. Negative is early.</td></tr>
+<tr><td><code>timing=0,8,-3,8</code>, <code>level=1,0.7,0.9,0.7</code></td><td>Milliseconds and loudness by step, starting over with the bar. A step is a 16th, or <code>step=8</code>.</td></tr>
+<tr><td><code>loose=5</code>, <code>loose_level=0.08</code></td><td>Up to this many milliseconds, and this much louder or softer, from note to note. The same score always plays the same way.</td></tr>
+</tbody></table>
+<p>Yune follows the swing and <code>late</code>, but not the steps and the loose timing, so the words stay clear. Strums, arpeggios and grooves are part of the MIDI and Melovio export. Example: <code>wauvio/score/examples/strum_demo.wscore</code>.</p>
 
 <h2 id="emoji">Emoji sound effects</h2>
 <p>An emoji in a track plays the sound it stands for, right where it stands. It is never sung.</p>
@@ -199,4 +263,4 @@ g++ -std=c++17 -O2 -I. wauvio/score/tools/wauvio_score.cpp -o wauvio_score -pthr
 
 <div class="pager"><a href="sfx-examples"><small>Previous</small>SFX examples</a><a class="r" href="analyze"><small>Next</small>Audio Analysis &amp; MIR</a></div></div><aside class="toc" id="toc" aria-label="On this page"></aside></main>
 </div>
-<script src="nav.js?v=2.19.0"></script></body></html>
+<script src="nav.js?v=2.20.0"></script></body></html>

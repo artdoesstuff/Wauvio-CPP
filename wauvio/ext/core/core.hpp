@@ -219,16 +219,33 @@ namespace wauvio {
         };
 
         struct Chord {
+            /// When and how one note of the chord is struck.
+            struct Strike {
+                double delay    = 0.0;    ///< seconds after the start of the chord
+                double duration = -1.0;   ///< seconds from there; <0 = until the end of the chord
+                double level    = 1.0;
+            };
+
             std::vector<int> midi_notes;
             double           duration    = 0.5;
             Dynamics         dynamics    = Dynamics::mf;
             Articulation     articulation = Articulation::Sustain;
             uint32_t         take        = 0;   ///< see Note::take
+            std::vector<Strike> strikes;        ///< one per note, for strums and rolls; empty = all together
 
             Chord() = default;
             Chord(std::vector<int> notes, double dur, Dynamics dyn = Dynamics::mf,
                   Articulation art = Articulation::Sustain)
                 : midi_notes(std::move(notes)), duration(dur), dynamics(dyn), articulation(art) {}
+
+            /// Strikes the notes one after the other within `seconds`: a downstroke from the first to the last, or an upstroke back.
+            Chord& strum(double seconds, bool up = false) {
+                strikes.assign(midi_notes.size(), Strike{});
+                const size_t last = midi_notes.empty() ? 0 : midi_notes.size() - 1;
+                for (size_t i = 0; i < strikes.size() && last > 0; ++i)
+                    strikes[i].delay = std::max(0.0, seconds) * static_cast<double>(up ? last - i : i) / static_cast<double>(last);
+                return *this;
+            }
         };
 
         using Melody = std::vector<Note>;
@@ -315,12 +332,20 @@ namespace wauvio {
             PlayedNote play_chord(const Chord& chord, int sample_rate = 0) const {
                 if (sample_rate <= 0) sample_rate = global_config().sample_rate;
                 StereoBuffer out = make_stereo(chord.duration, sample_rate);
-                for (int m : chord.midi_notes) {
-                    Note n(m, chord.duration, chord.dynamics, chord.articulation);
+                const float share = 1.0f / std::max(1.0f, static_cast<float>(chord.midi_notes.size()) * 0.6f + 0.4f);
+                for (size_t k = 0; k < chord.midi_notes.size(); ++k) {
+                    const Chord::Strike s = k < chord.strikes.size() ? chord.strikes[k] : Chord::Strike{};
+                    const double delay = std::max(0.0, s.delay);
+                    const double length = s.duration >= 0.0 ? s.duration : delay > 0.0 ? std::max(0.01, chord.duration - delay) : chord.duration;
+                    Note n(chord.midi_notes[k], length, chord.dynamics, chord.articulation);
                     n.take = chord.take;
                     StereoBuffer nb = render_note(n, sample_rate);
+                    if (const size_t late = static_cast<size_t>(std::llround(delay * sample_rate)); late > 0) {
+                        nb.L.insert(nb.L.begin(), late, 0.0f);
+                        nb.R.insert(nb.R.begin(), late, 0.0f);
+                    }
                     if (nb.size() > out.size()) out.resize(nb.size());   // strings and bells ring on past the written length
-                    mix_into(out, nb, 1.0f / std::max(1.0f, static_cast<float>(chord.midi_notes.size()) * 0.6f + 0.4f));
+                    mix_into(out, nb, share * static_cast<float>(s.level));
                 }
                 out = apply_fx_chain(std::move(out), sample_rate);
                 apply_gain(out, gain);
