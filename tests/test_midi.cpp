@@ -65,6 +65,27 @@ namespace {
         return music;
     }
 
+    void ports_have_their_own_channels() {
+        // More than 16 channels: a file puts tracks on ports (meta 0x21), and channel 0 of port 1 is another instrument
+        Bytes tracks[2];
+        for (int port = 0; port < 2; ++port) {
+            Bytes& t = tracks[port];
+            after(t, 0, { 0xFF, 0x21, 1, static_cast<uint8_t>(port) }); after(t, 0, { 0xC0, static_cast<uint8_t>(port ? 38 : 73) });
+            after(t, 0, { 0xB0, 7, static_cast<uint8_t>(port ? 50 : 100) }); after(t, 0, { 0x90, 60, 100 }); after(t, 480, { 0x80, 60, 0 });
+        }
+        const auto music = load_tracks({ tracks[0], tracks[1] });
+        CHECK(music.parts.size() == 2);
+        if (music.parts.size() == 2) {
+            CHECK(music.parts[0].gm_program == 73 && music.parts[1].gm_program == 38);
+            CHECK(near(music.parts[0].notes[0].volume, 100 / 127.0) && near(music.parts[1].notes[0].volume, 50 / 127.0));
+        }
+        // a track sets up a channel it never plays: the program of the track that plays it stays
+        Bytes piano; after(piano, 0, { 0xC0, 0 }); after(piano, 0, { 0x90, 60, 100 }); after(piano, 480, { 0x80, 60, 0 });
+        Bytes pad; after(pad, 0, { 0xC1, 88 }); after(pad, 0, { 0xC0, 95 }); after(pad, 0, { 0x91, 60, 100 }); after(pad, 480, { 0x81, 60, 0 });
+        const auto shared = load_tracks({ piano, pad });
+        CHECK(shared.parts.size() == 2 && shared.parts[0].gm_program == 0 && shared.parts[1].gm_program == 88);
+    }
+
     double energy(const Buffer& b, double from, double to) {
         double e = 0.0;
         for (size_t i = static_cast<size_t>(from * 44100); i < std::min(b.size(), static_cast<size_t>(to * 44100)); ++i) e += static_cast<double>(b[i]) * b[i];
@@ -109,7 +130,7 @@ namespace {
                 after(t, 0, { 0x90, 60, 100 }); after(t, 960, { 0x80, 60, 0 });
                 level[k] = energy(first_part(load_tracks({ t })).L, 0.0, 1.0);
             }
-            CHECK(near(level[0] - level[1], 11.97, 0.05));
+            CHECK(near(level[0] - level[1], 23.94, 0.1));   // 40 log10(127 / 32), the General MIDI curve
         }
     }
 
@@ -137,6 +158,19 @@ namespace {
         // messages in the same tick as the note are its starting point, not a move
         Bytes s; after(s, 0, { 0xB0, 11, 64 }); after(s, 0, { 0x90, 60, 100 }); after(s, 960, { 0x80, 60, 0 });
         CHECK(load_tracks({ s }).parts[0].notes[0].level_curve.empty());
+    }
+
+    void breath_control_from_notation_programs() {
+        // velocity 80 with CC 2 at 80: a notation program, its CC 2 is the level. CC 2 unrelated to velocity: ignored, as before
+        for (int start : { 80, 20 }) {
+            Bytes t; after(t, 0, { 0xB0, 2, static_cast<uint8_t>(start) }); after(t, 0, { 0x90, 60, 80 });
+            for (int i = 1; i <= 20; ++i) after(t, 48, { 0xB0, 2, static_cast<uint8_t>(start - i / 2) });
+            after(t, 0, { 0x80, 60, 0 });
+            const auto n = load_tracks({ t }).parts[0].notes[0];
+            CHECK(n.level_curve.empty() == (start == 20));
+            const double velocity = music::dynamics_to_velocity(n.dyn) * n.strength * n.expression;
+            CHECK(near(velocity, (start == 80 ? 75.0 : 80.0) / 127.0, 0.03));
+        }
     }
 
     void reset_and_all_notes_off() {
@@ -282,10 +316,12 @@ namespace {
 
 int main() {
     channel_setup_applies_across_tracks();
+    ports_have_their_own_channels();
     instruments_survive_saving();
     every_velocity_counts();
     volume_is_a_fader();
     controllers_move_held_notes();
+    breath_control_from_notation_programs();
     reset_and_all_notes_off();
     a_closed_hat_stops_an_open_one();
     kits_fill_in_missing_drums();

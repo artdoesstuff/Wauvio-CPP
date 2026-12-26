@@ -2,6 +2,7 @@
 
 #include "../resolution/instrument_resolver.hpp"
 #include "../core/midi_types.hpp"
+#include "../../fx/effects/reverb.hpp"
 
 #include <algorithm>
 #include <cmath>
@@ -60,6 +61,23 @@ namespace wauvio {
                     }
                 }
 
+                /// How far an instrument's own loudness follows velocity: 1 = in step with it, 0 = not at all (an organ).
+                inline double velocity_response(const wauvio::music::Instrument& instrument) {
+                    static const std::pair<const char*, double> flat[] = {
+                        { "Hammond Organ", 0.0 }, { "Church Organ", 0.0 }, { "Reed Organ", 0.3 }, { "Accordion", 0.3 }, { "Bandoneon", 0.4 },
+                        { "Harpsichord", 0.0 }, { "Palm-Muted Electric Guitar", 0.2 }, { "Overdriven Electric Guitar", 0.15 },
+                        { "Distorted Electric Guitar", 0.05 }, { "Electric Guitar Harmonics", 0.25 },
+                    };
+                    for (const auto& f : flat) if (instrument.name == f.first) return f.second;
+                    return 1.0;
+                }
+
+                /// The gain that takes a note to the General MIDI level curve, 40 log10(velocity * expression): twice the
+                /// decibels an instrument gives by itself, which would leave quiet notes and quiet parts too loud in a mix.
+                inline float gm_velocity_gain(double velocity, double response) {
+                    return static_cast<float>(std::pow(std::clamp(velocity, 1e-4, 1.0), 2.0 - response));
+                }
+
                 /// Cuts `b` at `from` with a short fade.
                 inline void fade_out_at(StereoBuffer& b, size_t from, size_t fade) {
                     if (from + fade >= b.size()) return;
@@ -86,6 +104,9 @@ namespace wauvio {
                 midi::InstrumentPtr instrument;
                 std::shared_ptr<wauvio::music::DrumKit> drum_kit;
 
+                /// How much of the part goes to the room, 1 = the usual amount. Set from reverb depth (CC 91).
+                double room_send = 1.0;
+
                 std::vector<ResolvedNote> notes;
             };
 
@@ -97,6 +118,13 @@ namespace wauvio {
                 uint16_t ticks_per_quarter = 480;
                 bool smpte_timing = false;
                 std::string source_path;
+
+                /// Velocity, expression and volume follow the General MIDI curve (40 log10). false = as before 2.21.1, half of it in dB.
+                bool gm_levels = true;
+
+                /// The room all parts stand in, as a share of the dry sound; 0 = dry (default), 0.14 = a small hall. Stems and the Mixer stay dry.
+                double room = 0.0;
+                double room_seconds = 1.5;
 
                 std::vector<midi::TimeSignatureEvent> time_signatures;
                 std::vector<midi::KeySignatureEvent> key_signatures;
@@ -154,15 +182,27 @@ namespace wauvio {
                     size_t       offset = 0;
                     StereoBuffer audio;
 
-                    void add_to(StereoBuffer& mix) const {
+                    void add_to(StereoBuffer& mix, float gain = 1.0f) const {
                         for (size_t i = 0, n = audio.size(); i < n && offset + i < mix.size(); ++i) {
-                            mix.L[offset + i] += audio.L[i];
-                            mix.R[offset + i] += audio.R[i];
+                            mix.L[offset + i] += gain * audio.L[i];
+                            mix.R[offset + i] += gain * audio.R[i];
                         }
                         mix.sub_flags = static_cast<uint8_t>(mix.sub_flags | audio.sub_flags);
                         merge_singers(mix.singers, audio.singers);
                     }
                 };
+
+                /// Adds the reverb of `send`, the parts by their room_send, to `mix`.
+                void add_room(StereoBuffer& mix, StereoBuffer& send, int sample_rate) const {
+                    if (room <= 0.0 || send.size() == 0) return;
+                    wauvio::fx::FdnReverb reverb;
+                    reverb.decay_s = room_seconds; reverb.predelay_ms = 18.0; reverb.size = 0.8;
+                    reverb.lowcut_hz = 200.0; reverb.damping_hz = 5000.0; reverb.mix = 1.0;
+                    reverb.prepare(sample_rate);
+                    reverb.process(send.L.data(), send.R.data(), send.size());
+                    const float wet = static_cast<float>(room);
+                    for (size_t i = 0, n = std::min(mix.size(), send.size()); i < n; ++i) { mix.L[i] += wet * send.L[i]; mix.R[i] += wet * send.R[i]; }
+                }
 
                 StereoBuffer render_part(size_t part_index, int sample_rate, size_t total_len) const {
                     StereoBuffer out(total_len, 0.0f);
@@ -234,8 +274,13 @@ namespace wauvio {
                             note_audio = std::move(pn.audio);
                         }
 
-                        if (!n.level_curve.empty()) detail::apply_curve(note_audio, n.level_curve, sample_rate);
-                        if (n.volume != 1.0) apply_gain(note_audio, static_cast<float>(std::clamp(n.volume, 0.0, 1.0)));
+                        for (int k = gm_levels ? 2 : 1; k > 0; --k) {
+                            if (!n.level_curve.empty()) detail::apply_curve(note_audio, n.level_curve, sample_rate);
+                            if (n.volume != 1.0) apply_gain(note_audio, static_cast<float>(std::clamp(n.volume, 0.0, 1.0)));
+                        }
+                        if (gm_levels)
+                            apply_gain(note_audio, detail::gm_velocity_gain(wauvio::music::dynamics_to_velocity(n.dyn) * n.strength * n.expression,
+                                                                            p.is_percussion ? 1.0 : detail::velocity_response(*p.instrument)));
                         if (n.pan != 0.0) {
                             pan_stereo(note_audio, static_cast<float>(n.pan));
                             apply_gain(note_audio, 1.41421356f);   // a centred note is not turned down, so match it
@@ -261,9 +306,13 @@ namespace wauvio {
                     StereoBuffer mix(total, 0.0f);
                     mix.sub_flags = SUB_MIDI;
 
+                    StereoBuffer send(room > 0.0 ? total : 0, 0.0f);
                     for (size_t pi = 0; pi < parts.size(); ++pi) {
-                        render_part_span(pi, sample_rate, total).add_to(mix);
+                        const PartAudio part = render_part_span(pi, sample_rate, total);
+                        part.add_to(mix);
+                        part.add_to(send, static_cast<float>(parts[pi].room_send));
                     }
+                    add_room(mix, send, sample_rate);
 
                     normalize(mix, 0.92f);
                     clamp_buffer(mix);

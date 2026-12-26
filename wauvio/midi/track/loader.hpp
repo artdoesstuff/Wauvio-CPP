@@ -38,7 +38,9 @@ namespace wauvio {
                     double expression = 1.0;
                     double volume = 1.0;
                     double pan = 0.0;
+                    int reverb = 40;   ///< CC 91; General MIDI starts at 40
                     bool saw_program_change = false;
+                    bool breath = false;
                     std::vector<std::pair<uint64_t,double>> bend_history, expression_history, volume_history;
                     int last_note_on_pitch = -1;
                     int rpn_msb = 0x7F;
@@ -134,18 +136,93 @@ namespace wauvio {
                 music.time_signatures = std::move(time_sigs);
                 music.key_signatures = std::move(key_sigs);
 
+                // Notation programs (MuseScore) draw crescendos and accents with breath control (CC 2), sent as the velocity the
+                // note should have at that moment. When CC 2 keeps matching the velocities it is read like expression; in any
+                // other file it is a wind controller and stays ignored.
+                bool breath_is_level = false;
+                {
+                    size_t notes = 0, same = 0;
+                    for (const auto& tr : parsed.tracks) {
+                        std::array<int, 16> breath; breath.fill(-1);
+                        for (const auto& ev : tr.events) {
+                            if (ev.channel >= 16) continue;
+                            if (ev.type == midi::MidiEventType::ControlChange && ev.data1 == 2) breath[ev.channel] = ev.data2;
+                            else if (ev.type == midi::MidiEventType::NoteOn && breath[ev.channel] >= 0) { ++notes; same += breath[ev.channel] == ev.data2; }
+                        }
+                    }
+                    breath_is_level = notes > 0 && same * 4 >= notes;
+                }
+
                 using PartKey = std::tuple<int,int,int,int>; // channel, bank_msb, bank_lsb, program
 
                 // A MIDI channel is one instrument however many tracks play on it, so program, bank, volume,
-                // pan, pedal and bend set in one track apply to the others. In a format 2 file every track
-                // is a separate piece with its own channels.
+                // pan, pedal and bend set in one track apply to the others. A file with more than 16 channels
+                // spreads its tracks over several ports (meta event 0x21); channel 1 of port A and channel 1 of
+                // port B are different instruments. In a format 2 file every track is a separate piece with its
+                // own channels.
                 using ChannelStates = std::array<detail::ChannelState, 16>;
                 const bool independent_tracks = (parsed.format == 2);
-                std::vector<ChannelStates> channel_states(independent_tracks ? std::max<size_t>(1, parsed.tracks.size()) : 1);
+                std::vector<size_t> track_group(parsed.tracks.size(), 0);   // tracks of one group share their channels
+                size_t group_count = 1;
+                if (independent_tracks) {
+                    for (size_t i = 0; i < track_group.size(); ++i) track_group[i] = i;
+                    group_count = std::max<size_t>(1, parsed.tracks.size());
+                } else {
+                    std::map<int, size_t> group_of_port{ { 0, 0 } };
+                    for (size_t i = 0; i < track_group.size(); ++i) {
+                        int port = 0;
+                        for (const auto& ev : parsed.tracks[i].events) {
+                            if (ev.type == midi::MidiEventType::Meta && ev.meta_type == 0x21 && !ev.meta_data.empty()) { port = ev.meta_data[0]; break; }
+                            if (ev.type == midi::MidiEventType::NoteOn) break;
+                        }
+                        track_group[i] = group_of_port.emplace(port, group_of_port.size()).first->second;
+                    }
+                    group_count = group_of_port.size();
+                }
+                std::vector<ChannelStates> channel_states(group_count);
                 for (auto& states : channel_states)
                     for (auto& cs : states) cs.pitch_bend_range_semitones = opts.pitch_bend_range_semitones;
-                auto channels_for = [&](size_t ti) -> ChannelStates& { return channel_states[independent_tracks ? ti : 0]; };
-                auto shares_channels = [&](size_t a, size_t b) { return !independent_tracks || a == b; };
+                // Exporters set up every channel an instrument could use (pizzicato, mute, slap), also ones it never plays and
+                // another track does. Such setup does not count when the track that plays the channel picks a program itself.
+                std::vector<std::array<bool, 16>> plays(parsed.tracks.size());
+                std::vector<std::array<uint64_t, 16>> first_note(group_count);
+                std::vector<std::array<bool, 16>> player_picks(group_count);
+                for (auto& p : plays) p.fill(false);
+                for (auto& f : first_note) f.fill(UINT64_MAX);
+                for (auto& p : player_picks) p.fill(false);
+                std::vector<std::vector<size_t>> repeats(parsed.tracks.size());   // program changes to skip
+                for (size_t i = 0; i < parsed.tracks.size(); ++i) {
+                    const auto& events = parsed.tracks[i].events;
+                    std::array<uint64_t, 16> picked; picked.fill(UINT64_MAX);
+                    std::array<int, 16> picked_at_port{};
+                    int ports = 0;
+                    for (size_t k = 0; k < events.size(); ++k) {
+                        const auto& ev = events[k];
+                        if (ev.type == midi::MidiEventType::Meta && ev.meta_type == 0x21) ++ports;
+                        if (ev.type == midi::MidiEventType::Meta || ev.channel >= 16) continue;
+                        if (ev.type == midi::MidiEventType::NoteOn) {
+                            plays[i][ev.channel] = true;
+                            first_note[track_group[i]][ev.channel] = std::min(first_note[track_group[i]][ev.channel], ev.abs_tick);
+                        } else if (ev.type == midi::MidiEventType::ProgramChange) {
+                            // the same channel set up again at the same moment under another port message: the instrument's spare sound
+                            if (picked[ev.channel] == ev.abs_tick && picked_at_port[ev.channel] != ports) repeats[i].push_back(k);
+                            else { picked[ev.channel] = ev.abs_tick; picked_at_port[ev.channel] = ports; }
+                        }
+                    }
+                }
+                for (size_t i = 0; i < parsed.tracks.size(); ++i)
+                    for (const auto& ev : parsed.tracks[i].events)
+                        if (ev.type == midi::MidiEventType::ProgramChange && ev.channel < 16 && plays[i][ev.channel] &&
+                            ev.abs_tick <= first_note[track_group[i]][ev.channel])
+                            player_picks[track_group[i]][ev.channel] = true;
+                auto spare_setup = [&](size_t ti, size_t index, const midi::MidiEvent& ev) {
+                    if (ev.type != midi::MidiEventType::ProgramChange && ev.type != midi::MidiEventType::ControlChange) return false;
+                    const size_t g = track_group[ti];
+                    if (!plays[ti][ev.channel] && player_picks[g][ev.channel] && ev.abs_tick <= first_note[g][ev.channel]) return true;
+                    return std::find(repeats[ti].begin(), repeats[ti].end(), index) != repeats[ti].end();
+                };
+                auto channels_for = [&](size_t ti) -> ChannelStates& { return channel_states[track_group[ti]]; };
+                auto shares_channels = [&](size_t a, size_t b) { return track_group[a] == track_group[b]; };
 
                 using HeldKey = std::pair<size_t, int>; // track, note
                 std::array<std::map<HeldKey, detail::HeldNote>, 16> held_notes{};
@@ -235,7 +312,7 @@ namespace wauvio {
                     push_event(current.track, current.index + 1);
                     const size_t ti = current.track;
                     const midi::MidiEvent& ev = parsed.tracks[ti].events[current.index];
-                    if (ev.channel >= 16) continue;
+                    if (ev.channel >= 16 || spare_setup(ti, current.index, ev)) continue;
                     detail::ChannelState& cs = channels_for(ti)[ev.channel];
                     auto& held = held_notes[ev.channel];
                     const HeldKey note_key{ti, ev.data1};
@@ -261,11 +338,17 @@ namespace wauvio {
                             } else if (ev.data1 == 11) {
                                 cs.expression = static_cast<double>(ev.data2) / 127.0;
                                 cs.expression_history.emplace_back(ev.abs_tick, cs.expression);
+                            } else if (ev.data1 == 2 && breath_is_level) {
+                                cs.breath = true;
+                                cs.expression = static_cast<double>(ev.data2) / 127.0;
+                                cs.expression_history.emplace_back(ev.abs_tick, cs.expression);
                             } else if (ev.data1 == 7) {
                                 cs.volume = static_cast<double>(ev.data2) / 127.0;
                                 cs.volume_history.emplace_back(ev.abs_tick, cs.volume);
                             } else if (ev.data1 == 10) {
                                 cs.pan = std::clamp((static_cast<int>(ev.data2) - 64) / 63.0, -1.0, 1.0);
+                            } else if (ev.data1 == 91) {
+                                cs.reverb = ev.data2;
                             } else if (ev.data1 == 98 || ev.data1 == 99) {
                                 cs.rpn_msb = cs.rpn_lsb = 0x7F;   // the data that follows sets something else, not the bend range
                             } else if (ev.data1 == 120) {
@@ -308,7 +391,7 @@ namespace wauvio {
                             }
                             detail::HeldNote hn;
                             hn.start_tick = ev.abs_tick;
-                            hn.velocity = ev.data2;
+                            hn.velocity = cs.breath ? uint8_t(127) : ev.data2;   // breath control carries the level then
                             hn.expression_at_onset = cs.expression;
                             hn.volume_at_onset = cs.volume;
                             hn.pan_at_onset = cs.pan;
@@ -366,6 +449,9 @@ namespace wauvio {
                         part.name = !raw_track.name.empty() ? raw_track.name
                                                              : ("Track" + std::to_string(ti) + "_Ch" + std::to_string(channel));
                         part.program_from_midi_file = channels_for(ti)[static_cast<size_t>(channel)].saw_program_change;
+
+                        // Notation programs write 0 because their own room is not in the file, so nothing gets less than the default
+                        part.room_send = 1.0 + 0.8 * std::max(0, channels_for(ti)[static_cast<size_t>(channel)].reverb - 40) / 87.0;
 
                         if (midi::InstrumentResolver::is_percussion_channel(channel)) {
                             part.is_percussion = true;
