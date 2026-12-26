@@ -50,7 +50,7 @@ namespace {
         track.insert(track.end(), event.begin(), event.end());
     }
 
-    midi::track::MidiMusic load_tracks(const std::vector<Bytes>& tracks) {
+    midi::track::MidiMusic load_tracks(const std::vector<Bytes>& tracks, const midi::track::LoadOptions& options = {}) {
         Bytes f = { 'M','T','h','d', 0,0,0,6, 0,1, 0, static_cast<uint8_t>(tracks.size()), 1,0xE0 };
         for (const Bytes& t : tracks) {
             const size_t n = t.size() + 4;
@@ -60,7 +60,7 @@ namespace {
         }
         const std::string path = temp_file("events.mid");
         std::ofstream(path, std::ios::binary).write(reinterpret_cast<const char*>(f.data()), static_cast<std::streamsize>(f.size()));
-        auto music = midi::track::load_midi(path);
+        auto music = midi::track::load_midi(path, options);
         std::filesystem::remove(path);
         return music;
     }
@@ -84,6 +84,24 @@ namespace {
         Bytes pad; after(pad, 0, { 0xC1, 88 }); after(pad, 0, { 0xC0, 95 }); after(pad, 0, { 0x91, 60, 100 }); after(pad, 480, { 0x81, 60, 0 });
         const auto shared = load_tracks({ piano, pad });
         CHECK(shared.parts.size() == 2 && shared.parts[0].gm_program == 0 && shared.parts[1].gm_program == 88);
+    }
+
+    void a_setup_track_counts() {
+        // volume, pan, expression and bend range from a track that plays nothing, while the playing track picks its program
+        Bytes setup;
+        for (const Bytes& e : { Bytes{ 0xB0, 0, 5 }, { 0xC0, 95 }, { 0xB0, 7, 40 }, { 0xB0, 10, 1 }, { 0xB0, 11, 60 }, { 0xB0, 101, 0 }, { 0xB0, 100, 0 }, { 0xB0, 6, 12 } }) after(setup, 0, e);
+        for (bool own_volume : { false, true })
+            for (bool setup_first : { true, false }) {
+                Bytes t; after(t, 0, { 0xC0, 48 });
+                if (own_volume) after(t, 0, { 0xB0, 7, 90 });
+                after(t, 0, { 0xE0, 127, 127 }); after(t, 0, { 0x90, 60, 100 }); after(t, 480, { 0x80, 60, 0 });
+                const auto music = load_tracks(setup_first ? std::vector<Bytes>{ setup, t } : std::vector<Bytes>{ t, setup });
+                CHECK(music.parts.size() == 1);
+                const auto& n = music.parts.at(0).notes.at(0);
+                CHECK(music.parts[0].gm_program == 48 && music.parts[0].bank_msb == 0);
+                CHECK(near(n.volume, (own_volume ? 90 : 40) / 127.0) && near(n.pan, -1.0) && near(n.expression, 60 / 127.0));
+                if (setup_first) CHECK(near(n.pitch_bend_semitones, 12.0, 0.01));
+            }
     }
 
     double energy(const Buffer& b, double from, double to) {
@@ -173,6 +191,27 @@ namespace {
         }
     }
 
+    double played_velocity(const midi::track::ResolvedNote& n) { return music::dynamics_to_velocity(n.dyn) * n.strength * n.expression * 127.0; }
+
+    void breath_control_ends_with_a_reset() {
+        Bytes t; after(t, 0, { 0xB0, 2, 80 }); after(t, 0, { 0x90, 60, 80 }); after(t, 240, { 0xB0, 121, 0 }); after(t, 240, { 0x80, 60, 0 });
+        after(t, 0, { 0x90, 62, 50 }); after(t, 480, { 0x80, 62, 0 });
+        after(t, 0, { 0xB0, 2, 70 }); after(t, 0, { 0xB0, 11, 64 }); after(t, 0, { 0x90, 64, 70 }); after(t, 480, { 0x80, 64, 0 });
+        const auto notes = load_tracks({ t }).parts.at(0).notes;
+        CHECK(notes.size() == 3);
+        CHECK(near(played_velocity(notes[0]), 80, 0.5) && notes[0].level_curve.empty());   // held over the reset
+        CHECK(near(played_velocity(notes[1]), 50, 0.5));
+        CHECK(near(played_velocity(notes[2]), 70 * 64 / 127.0, 0.5));                      // breath and expression together
+    }
+
+    void breath_control_is_judged_by_channel() {
+        Bytes t; after(t, 0, { 0xB0, 2, 64 }); after(t, 0, { 0x90, 60, 64 }); after(t, 480, { 0x80, 60, 0 });
+        after(t, 0, { 0xB1, 2, 0 }); after(t, 0, { 0x91, 60, 100 }); after(t, 480, { 0x81, 60, 0 });
+        const auto music = load_tracks({ t });
+        CHECK(music.parts.size() == 2);
+        CHECK(near(played_velocity(music.parts.at(0).notes.at(0)), 64, 0.5) && near(played_velocity(music.parts.at(1).notes.at(0)), 100, 0.5));
+    }
+
     void reset_and_all_notes_off() {
         Bytes t; after(t, 0, { 0xB0, 64, 127 }); after(t, 0, { 0x90, 60, 100 }); after(t, 100, { 0x80, 60, 0 });
         after(t, 380, { 0xB0, 120, 0 }); after(t, 9600, { 0xB0, 64, 0 });
@@ -214,6 +253,29 @@ namespace {
         auto quiet = std::make_shared<instruments::RockKit>();
         quiet->map(56, nullptr);
         CHECK(peak(with_kit(56, quiet)) == 0.0);                 // left out on purpose
+    }
+
+    void hats_on_another_port_ring_on() {
+        const auto tail = [](int port) {
+            Bytes open, closed;
+            after(open, 0, { 0x99, 46, 100 }); after(open, 960, { 0x89, 46, 0 });
+            after(closed, 0, { 0xFF, 0x21, 1, static_cast<uint8_t>(port) }); after(closed, 240, { 0x99, 42, 100 }); after(closed, 100, { 0x89, 42, 0 });
+            const auto b = load_tracks({ open, closed }).render_part(0, 44100, 44100).L;
+            return peak(Buffer(b.begin() + 13230, b.end()));
+        };
+        CHECK(tail(0) == 0.0 && tail(1) > 0.001);
+    }
+
+    void filled_in_drums_keep_their_level() {
+        Bytes t; after(t, 0, { 0x99, 42, 100 }); after(t, 480, { 0x89, 42, 0 });
+        for (bool balance : { true, false }) {
+            midi::track::LoadOptions o; o.resolver.set_balance(balance);
+            auto music = load_tracks({ t }, o);
+            const double from_file = energy(first_part(music).L, 0.0, 0.5);
+            auto kit = std::make_shared<music::DrumKit>("kick only"); kit->map(36, midi::make_gm_percussion_instrument(36));
+            music.set_drum_kit(0, kit);
+            CHECK(near(energy(first_part(music).L, 0.0, 0.5), from_file, 0.01));
+        }
     }
 
     void stems_do_not_clip() {
@@ -317,14 +379,19 @@ namespace {
 int main() {
     channel_setup_applies_across_tracks();
     ports_have_their_own_channels();
+    a_setup_track_counts();
     instruments_survive_saving();
     every_velocity_counts();
     volume_is_a_fader();
     controllers_move_held_notes();
     breath_control_from_notation_programs();
+    breath_control_ends_with_a_reset();
+    breath_control_is_judged_by_channel();
     reset_and_all_notes_off();
     a_closed_hat_stops_an_open_one();
     kits_fill_in_missing_drums();
+    hats_on_another_port_ring_on();
+    filled_in_drums_keep_their_level();
     stems_do_not_clip();
     other_paths_keep_velocities();
     a_ringing_end_fades();

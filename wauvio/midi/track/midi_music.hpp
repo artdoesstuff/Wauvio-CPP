@@ -94,6 +94,7 @@ namespace wauvio {
                 std::string name;
                 int source_track_index = -1;
                 int channel = 0;
+                int port = 0;   ///< parts on different ports never share a channel: 0, 1, ... in the order the file uses them
                 int gm_program = 0;
                 int bank_msb = 0;
                 int bank_lsb = 0;
@@ -121,6 +122,9 @@ namespace wauvio {
 
                 /// Velocity, expression and volume follow the General MIDI curve (40 log10). false = as before 2.21.1, half of it in dB.
                 bool gm_levels = true;
+
+                /// Drums that a kit of your own lacks are filled in at their General MIDI level. Set from InstrumentResolver::set_balance.
+                bool gm_balance = true;
 
                 /// The room all parts stand in, as a share of the dry sound; 0 = dry (default), 0.14 = a small hall. Stems and the Mixer stay dry.
                 double room = 0.0;
@@ -228,7 +232,7 @@ namespace wauvio {
                     std::vector<double> hat_times;
                     if (p.is_percussion)
                         for (const auto& other : parts) {
-                            if (!other.is_percussion || other.channel != p.channel) continue;
+                            if (!other.is_percussion || other.channel != p.channel || other.port != p.port) continue;
                             for (const auto& n : other.notes) if (is_hat(n.midi_note) && std::isfinite(n.t) && std::isfinite(n.dur) && n.dur > 0.0) hat_times.push_back(n.t);
                         }
                     std::sort(hat_times.begin(), hat_times.end());
@@ -242,7 +246,8 @@ namespace wauvio {
                             static constexpr int relatives[][2] = { { 35, 36 }, { 38, 40 }, { 42, 44 }, { 49, 57 }, { 51, 59 } };
                             int relative = -1;
                             for (const auto& r : relatives) if (n.midi_note == r[0] || n.midi_note == r[1]) relative = r[0] + r[1] - n.midi_note;
-                            kit->map(n.midi_note, relative >= 0 && p.drum_kit->has(relative) ? p.drum_kit->get(relative) : midi::make_gm_percussion_instrument(n.midi_note));
+                            kit->map(n.midi_note, relative >= 0 && p.drum_kit->has(relative) ? p.drum_kit->get(relative)
+                                                      : midi::at_level(midi::make_gm_percussion_instrument(n.midi_note), gm_balance ? midi::gm_percussion_level_db(n.midi_note) : 0.0f));
                         }
                     uint32_t take = 0;
                     for (const auto& n : p.notes) {

@@ -80,6 +80,7 @@ namespace wauvio {
 
             /// Mix the built-in sounds by the General MIDI level tables above (default). Sounds of your own are never changed.
             void set_balance(bool on) { balance_ = on; }
+            bool balance() const noexcept { return balance_; }
 
             void clear_overrides() {
                 channel_overrides_.clear();
