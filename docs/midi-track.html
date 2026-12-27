@@ -11,13 +11,19 @@
 <p>Header <code>midi/track/midi_music.hpp</code>, namespace <code>wauvio::midi::track</code>.</p>
 <ul>
 <li><code>ResolvedNote</code> — absolute time <code>t</code>, <code>dur</code>, <code>midi_note</code>, <code>dyn</code>, <code>articulation</code>, <code>strength</code> (with <code>dyn</code>, the exact velocity), <code>expression</code> (CC 11), <code>volume</code> (CC 7), <code>level_curve</code> (how both move while the note sounds), <code>pitch_bend_semitones</code>, <code>pitch_bend_curve</code>, <code>glide_from_midi</code>.</li>
-<li><code>MidiPart</code> — one playable part: <code>name</code>, <code>source_track_index</code>, <code>channel</code>, <code>gm_program</code>, <code>bank_msb</code>/<code>bank_lsb</code>, <code>is_percussion</code>, <code>program_from_midi_file</code>, <code>instrument_pinned</code>, <code>instrument</code> or <code>drum_kit</code>, and <code>notes</code>.</li>
-<li><code>MidiMusic</code> — <code>parts</code>, <code>duration_seconds</code>, <code>initial_bpm</code>, <code>ticks_per_quarter</code>, <code>smpte_timing</code>, <code>source_path</code>, <code>time_signatures</code>, <code>key_signatures</code>, <code>raw_midi</code>. Methods: <code>part_count()</code>, <code>part(i)</code>, <code>set_instrument&lt;T&gt;(i)</code> / <code>set_instrument(i, ptr)</code>, <code>set_drum_kit(i, kit)</code>, <code>pin_instrument(i)</code> / <code>unpin_instrument(i)</code> (protects an instrument from genre instrumentation), <code>setGenre(preset[, options])</code>, <code>clearGenre()</code>, <code>has_genre()</code>, <code>current_genre()</code>, <code>total_samples(sr)</code>, <code>render_part(i, sr, total_len)</code>, <code>render(sr)</code>.</li>
+<li><code>MidiPart</code> — one playable part: <code>name</code>, <code>source_track_index</code>, <code>channel</code>, <code>port</code>, <code>gm_program</code>, <code>bank_msb</code>/<code>bank_lsb</code>, <code>is_percussion</code>, <code>program_from_midi_file</code>, <code>instrument_pinned</code>, <code>instrument</code> or <code>drum_kit</code>, <code>room_send</code> (how much of it goes to the room, from CC 91), and <code>notes</code>.</li>
+<li><code>MidiMusic</code> — <code>parts</code>, <code>duration_seconds</code>, <code>initial_bpm</code>, <code>ticks_per_quarter</code>, <code>smpte_timing</code>, <code>source_path</code>, <code>time_signatures</code>, <code>key_signatures</code>, <code>raw_midi</code>, and the sound settings <code>gm_levels</code>, <code>gm_balance</code>, <code>room</code> and <code>room_seconds</code> (see <a href="#rendering">Rendering</a>). Methods: <code>part_count()</code>, <code>part(i)</code>, <code>set_instrument&lt;T&gt;(i)</code> / <code>set_instrument(i, ptr)</code>, <code>set_drum_kit(i, kit)</code>, <code>pin_instrument(i)</code> / <code>unpin_instrument(i)</code> (protects an instrument from genre instrumentation), <code>setGenre(preset[, options])</code>, <code>clearGenre()</code>, <code>has_genre()</code>, <code>current_genre()</code>, <code>total_samples(sr)</code>, <code>render_part(i, sr, total_len)</code>, <code>render(sr)</code>.</li>
 </ul>
 <h2>Loader</h2>
 <p><code>load_midi(path, LoadOptions)</code> in <code>midi/track/loader.hpp</code>.</p><table><thead><tr><th>LoadOptions field</th><th>Default</th><th>Meaning</th></tr></thead><tbody><tr><td><code>resolver</code></td><td>—</td><td><code>InstrumentResolver</code> used to assign instruments</td></tr><tr><td><code>honor_sustain_pedal</code></td><td>true</td><td>CC64 extends held notes until pedal release</td></tr><tr><td><code>honor_portamento</code></td><td>true</td><td>Portamento on/off controller creates glides (<code>glide_from_midi</code>)</td></tr><tr><td><code>pitch_bend_range_semitones</code></td><td>2.0</td><td>Initial bend range (RPN changes update it per channel)</td></tr><tr><td><code>default_glide_time</code></td><td>0.08</td><td>Glide duration in seconds</td></tr><tr><td><code>retain_raw_midi</code></td><td>true</td><td>Keep the <code>ParsedMidiFile</code> in <code>MidiMusic::raw_midi</code></td></tr></tbody></table>
-<p>The loader tracks per-channel state (program, bank select, sustain, portamento, pitch bend, expression and volume CCs, RPN) and splits each velocity into <code>Dynamics</code> and <code>strength</code>, so all 127 levels count. Volume works like a mixer fader; expression changes how hard a note is played. Both can move while a note is held. All sound off (CC 120), reset all controllers (CC 121) and all notes off (CC 123) are followed. On the drum channel, the next closed, pedal or open hi-hat stops an open one that still rings. If a drum kit lacks a drum the file uses, its closest relative in the kit plays, or else the General MIDI sound; map the note to <code>nullptr</code> to keep it silent.</p>
-<h2>Rendering</h2>
+<p>The loader tracks per-channel state (program, bank select, sustain, portamento, pitch bend, expression and volume CCs, RPN) and splits each velocity into <code>Dynamics</code> and <code>strength</code>, so all 127 levels count. A file with more than 16 channels spreads its tracks over ports, and each port has its own 16 channels. Breath control (CC 2) is read like expression on channels where it matches the note velocities, as MuseScore writes it. Volume works like a mixer fader; expression changes how hard a note is played. Both can move while a note is held. All sound off (CC 120), reset all controllers (CC 121) and all notes off (CC 123) are followed. On the drum channel, the next closed, pedal or open hi-hat stops an open one that still rings. If a drum kit lacks a drum the file uses, its closest relative in the kit plays, or else the General MIDI sound; map the note to <code>nullptr</code> to keep it silent.</p>
+<h2 id="rendering">Rendering</h2>
+<p>Set these on <code>MidiMusic</code> before rendering:</p>
+<ul>
+<li><code>gm_levels</code> (true) — velocity, expression and volume follow the General MIDI curve, 40 log10, also with your own instruments. <code>false</code> gives half of it in dB, as before 2.22.0.</li>
+<li><code>gm_balance</code> (true) — drums that your own kit lacks are filled in at their General MIDI level. The loader copies it from <code>resolver.set_balance</code>.</li>
+<li><code>room</code> (0) — reverb shared by all parts, as a share of the dry sound; 0.14 is a small hall. <code>room_seconds</code> (1.5) is its length. Stems and the Mixer stay dry.</li>
+</ul>
 <ul>
 <li><code>MidiMusic::render(sr)</code> mixes all parts to a stereo buffer.</li>
 <li><code>midi::track::render_to_buffer(music, RenderOptions)</code> applies the <a href="ext-render">render options</a>.</li>
@@ -54,6 +60,7 @@ public:
     std::string name;
     int source_track_index = -1;
     int channel = 0;
+    int port = 0;   // parts on different ports never share a channel
     int gm_program = 0;
     int bank_msb = 0;
     int bank_lsb = 0;
@@ -62,6 +69,7 @@ public:
     bool instrument_pinned = false;
     midi::InstrumentPtr instrument;
     std::shared_ptr&lt;wauvio::music::DrumKit&gt; drum_kit;
+    double room_send = 1.0;   // how much of the part goes to the room, 1 = the usual amount
     std::vector&lt;ResolvedNote&gt; notes;</code></pre>
 <h4 id="wauvio-midi-track-midi-music-hpp-wauvio-midi-track-midimusic"><span class="ns">wauvio::midi::track::</span>class MidiMusic</h4>
 <pre><code>class MidiMusic
@@ -72,6 +80,10 @@ public:
     uint16_t ticks_per_quarter = 480;
     bool smpte_timing = false;
     std::string source_path;
+    bool gm_levels = true;
+    bool gm_balance = true;
+    double room = 0.0;
+    double room_seconds = 1.5;
     std::vector&lt;midi::TimeSignatureEvent&gt; time_signatures;
     std::vector&lt;midi::KeySignatureEvent&gt; key_signatures;
     std::shared_ptr&lt;midi::ParsedMidiFile&gt; raw_midi;
@@ -174,4 +186,4 @@ inline PlaybackHandle play_async(const midi::track::MidiMusic&amp; music, int sa
 <div class="note"><strong>v2.9.0 updates:</strong> <code>load_midi()</code> clamps time-signature denominator shift exponents (<code>&lt;= 10</code>); <code>wauvio::render(MidiMusic, ...)</code> resolves <code>opts.sample_rate &lt;= 0</code> before writing WAV; <code>render_to_buffer()</code> and <code>render_stems()</code> restore interpolation quality via RAII and propagate worker thread exceptions via <code>std::exception_ptr</code>.</div>
 <div class="pager"><a href="midi-resolution"><small>Previous</small>Instrument resolution and General MIDI map</a><a class="r" href="midi-genre"><small>Next</small>MIDI genre system</a></div></div><aside class="toc" id="toc" aria-label="On this page"></aside></main>
 </div>
-<script src="nav.js?v=2.21.0"></script></body></html>
+<script src="nav.js?v=2.22.0"></script></body></html>

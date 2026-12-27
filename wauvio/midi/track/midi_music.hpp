@@ -120,7 +120,7 @@ namespace wauvio {
                 bool smpte_timing = false;
                 std::string source_path;
 
-                /// Velocity, expression and volume follow the General MIDI curve (40 log10). false = as before 2.21.1, half of it in dB.
+                /// Velocity, expression and volume follow the General MIDI curve (40 log10). false = as before 2.22.0, half of it in dB.
                 bool gm_levels = true;
 
                 /// Drums that a kit of your own lacks are filled in at their General MIDI level. Set from InstrumentResolver::set_balance.
