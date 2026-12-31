@@ -72,7 +72,7 @@ namespace wauvio {
                 case 23: return make_instrument<Bandoneon>();
                 case 24: return make_instrument<NylonGuitar>();
                 case 25: return make_instrument<SteelStringGuitar>();
-                case 26: return make_instrument<CleanElectricGuitar>();
+                case 26: return make_instrument<JazzGuitar>();
                 case 27: return make_instrument<CleanElectricGuitar>();
                 case 28: return make_instrument<PalmMutedElectricGuitar>();
                 case 29: return make_instrument<OverdrivenElectricGuitar>();
@@ -96,8 +96,12 @@ namespace wauvio {
                 case 47: return make_instrument<Timpani>();
                 case 48: return make_instrument<StringEnsemble>();
                 case 49: return make_instrument<ChamberStrings>();
-                case 50: return make_instrument<StringSynth>();
-                case 51: return make_instrument<StringSynth>();
+                case 50:
+                case 51: {   // quick enough for a melody; the pad attack left short notes 13 dB down
+                    auto strings = std::make_shared<StringSynth>();
+                    strings->recipe.envelope.attack = 0.06;
+                    return strings;
+                }
                 case 52: return make_instrument<VocalAah>();
                 case 53: return make_instrument<VocalOoh>();
                 case 54: return make_instrument<VocalPad>();
@@ -127,7 +131,7 @@ namespace wauvio {
                 case 78: return make_instrument<IrishWhistle>();
                 case 79: return make_instrument<Ocarina>();
                 case 80: return make_instrument<ChiptuneLead>();
-                case 81: return make_instrument<SynthLead>();
+                case 81: return make_instrument<SawLead>();
                 case 82: return make_instrument<OrganSynth>();
                 case 83: return make_instrument<ArpeggioSynth>();
                 case 84: return make_instrument<SynthLead>();
@@ -136,12 +140,12 @@ namespace wauvio {
                 case 87: return make_instrument<SynthBass>();
                 case 88: return make_instrument<AtmosphericSynth>();
                 case 89: return make_instrument<SynthPad>();
-                case 90: return make_instrument<SynthPad>();
+                case 90: return make_instrument<PolySynth>();
                 case 91: return make_instrument<VocalPad>();
                 case 92: return make_instrument<StringSynth>();
                 case 93: return make_instrument<ResonantMetal>();
                 case 94: return make_instrument<AtmosphericSynth>();
-                case 95: return make_instrument<Drone>();
+                case 95: return make_instrument<SweepPad>();
                 case 96: return make_instrument<AeolianHarp>();
                 case 97: return make_instrument<Drone>();
                 case 98: return make_instrument<GlassInstruments>();
@@ -194,7 +198,7 @@ namespace wauvio {
                 case 32: return make_instrument<Woodblock>();
                 case 33: return make_instrument<Claves>();
                 case 34: return make_instrument<Triangle>();
-                case 35: return make_instrument<ConcertBassDrum>();
+                case 35: return kit_piece::tuned<Kick>(0.9);   // an acoustic kit's low kick, not the orchestra's drum
                 case 36: return make_instrument<Kick>();
                 case 37: return make_instrument<Rimshot>();
                 case 38: return make_instrument<Snare>();

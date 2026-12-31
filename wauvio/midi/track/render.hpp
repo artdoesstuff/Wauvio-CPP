@@ -42,6 +42,7 @@ namespace wauvio {
 
                 StereoBuffer mix(total, 0.0f);
                 mix.sub_flags = SUB_MIDI;
+                StereoBuffer send(music.room > 0.0 ? total : 0, 0.0f);
 
                 // Parts are added in order as they finish and freed straight away, so memory use follows
                 // the number of threads, not the number of parts, and the result never depends on timing.
@@ -55,9 +56,11 @@ namespace wauvio {
                     finished[i] = std::move(span);
                     for (; next_to_mix < n_parts && finished[next_to_mix]; ++next_to_mix) {
                         finished[next_to_mix]->add_to(mix);
+                        finished[next_to_mix]->add_to(send, static_cast<float>(music.part(next_to_mix).room_send));
                         finished[next_to_mix].reset();
                     }
                 });
+                music.add_room(mix, send, sample_rate);
 
                 return mix;
             }
