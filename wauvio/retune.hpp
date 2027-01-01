@@ -1,7 +1,7 @@
 #pragma once
 
 // =============================================================================
-//  W A U V I O   R E T U N E  (wauvio/retune.hpp)
+//  W A U V I O   R E T U N E  -  v1.0  (wauvio/retune.hpp)
 //
 //  Automated voice parameter tuning & voicebank (.wvc / .mvc) seeding engine
 //  for Yune V3. Header-only C++17, zero external dependencies.
