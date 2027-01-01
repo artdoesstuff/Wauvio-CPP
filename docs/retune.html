@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Voice Retune &amp; Seeding (wauvio/retune) · Wauvio Docs</title><meta name="description" content="Automated voice parameter tuning, trait-driven .wvc / .mvc voicebank seeding, log-frequency multi-voice morphing, audio-guided LPC/pYIN fitting, closed-loop acoustic calibration, and the wauvio_retune CLI.">
+<script>try{var t=localStorage.getItem("wauvio-docs:theme");if(t)document.documentElement.setAttribute("data-theme",t)}catch(e){}</script>
+<link rel="stylesheet" href="style.css"></head><body>
+<div class="layout">
+<nav class="side" id="sidebar" aria-label="Documentation"><noscript><a href="./">Documentation index</a></noscript></nav>
+<main><div class="content"><div class="crumbs">Voice Retune (wauvio/retune)</div><h1>Voice Retune &amp; Voicebank Seeding (<code>wauvio/retune.hpp</code>)</h1>
+
+<p>Header <code>"wauvio/retune.hpp"</code> (plus optional <code>"wauvio/retune/melovio.hpp"</code> for <code>.mvc</code> interop), namespace <code>wauvio::retune</code>. Automates Yune V3 voice parameter tuning and makes creating custom <code>.wvc</code> and Melovio Studio <code>.mvc</code> voicebanks fast, repeatable, and acoustically safe—purely from vocal-tract &amp; glottal physics, with zero external dependencies.</p>
+
+<h2>Sub-headers</h2>
+<table>
+<thead><tr><th>Header</th><th>Purpose</th></tr></thead>
+<tbody>
+<tr><td><code>wauvio/retune/common.hpp</code></td><td>Deterministic SplitMix64 RNG &amp; string seed hashing (<code>hash_seed()</code>), acoustic invariants sanitizer (<code>sanitize_profile()</code>), and voicebank health auditor (<code>audit_profile()</code>).</td></tr>
+<tr><td><code>wauvio/retune/traits.hpp</code></td><td>12 normalized Melovio-friendly character sliders (<code>VoiceTraits</code>), 10 acoustic archetypes, deterministic seeded generation (<code>seed_voice()</code>), inverse slider readout (<code>estimate_traits()</code>), relative retuning (<code>apply_traits()</code>), persona derivation (<code>derive_personas()</code>), and sibling variation (<code>mutate_voice()</code>).</td></tr>
+<tr><td><code>wauvio/retune/morph.hpp</code></td><td>Perceptually accurate log-frequency N-voice morphing (<code>morph_voices()</code>, <code>blend_voices()</code>) and independent timbre vs. style transplantation (<code>transplant_timbre()</code>, <code>transplant_style()</code>).</td></tr>
+<tr><td><code>wauvio/retune/fit.hpp</code></td><td>Audio-guided voice analysis (<code>analyze_voice_audio()</code>: pYIN tessitura, Levinson-Durbin LPC F1–F3 formants, spectral tilt, breathiness/HNR, vibrato), reference-audio voicebank seeding (<code>seed_from_audio()</code>), and closed-loop 5-vowel acoustic self-calibration (<code>calibrate_voice()</code>).</td></tr>
+<tr><td><code>wauvio/retune/performance.hpp</code></td><td>Melody-aware vocal performance retuner (<code>analyze_singer()</code>, <code>recommend_realism()</code>, <code>retune_style_for_melody()</code>, <code>retune_singer()</code>) dynamically adapting Style, Yune 3.11 <code>Realism</code>, per-note expression, and phrase automation lanes.</td></tr>
+<tr><td><code>wauvio/retune/melovio.hpp</code></td><td>Optional Melovio Studio bridge: <code>to_mvc()</code>, <code>from_mvc()</code>, <code>seed_mvc()</code>, <code>morph_to_mvc()</code>, <code>load_voice_any()</code>, and <code>save_voice_any()</code> for seamless <code>.wvc</code> / <code>.mvc</code> workflows.</td></tr>
+</tbody>
+</table>
+
+<h2>Seeding, calibrating &amp; morphing voicebanks</h2>
+<pre><code>#include "wauvio/retune/melovio.hpp"
+
+int main() {
+    using namespace wauvio::retune;
+
+    SeedOptions opt;
+    opt.id        = "haruka";
+    opt.display   = "Haruka";
+    opt.archetype = Archetype::BrightSoprano;
+    opt.variation = 0.30f;
+
+    auto haruka = seed_voice("haruka-spring", opt);
+    calibrate_voice(haruka); // equalizes /a,i,u,e,o/ loudness &amp; headroom
+
+    // Morph with a second voice and export as both .wvc and Melovio .mvc
+    SeedOptions ten; ten.archetype = Archetype::CrispTenor;
+    auto ren  = seed_voice("ren-autumn", ten);
+    auto sora = blend_voices(haruka, ren, 0.35f);
+    calibrate_voice(sora);
+
+    save_voice_any(sora, "voice-sora.wvc");
+    save_voice_any(sora, "sora.mvc");
+}</code></pre>
+
+<h2>Automated performance retuning &amp; audio fitting</h2>
+<pre><code>#include "wauvio/retune.hpp"
+
+// Dynamically tune Style, Yune 3.11 Realism, notes, and phrase automation lanes
+wauvio::retune::PerformanceOptions popt;
+popt.style            = wauvio::retune::PerformanceStyle::Ballad;
+popt.intensity        = 0.85f;
+popt.realism_strength = 0.80f;
+popt.auto_transpose   = true;
+auto report = wauvio::retune::retune_singer(singer, popt);
+
+// Or seed a starting voicebank directly from a reference recording
+wauvio::retune::AudioVoiceAnalysis analysis;
+auto fitted = wauvio::retune::seed_from_audio(recording_wav, 44100, {}, &amp;analysis);</code></pre>
+
+<h2 id="cli"><code>wauvio_retune</code> CLI tool</h2>
+<p>Build with:</p>
+<pre><code>g++ -std=c++17 -O2 -I. wauvio/retune/tools/wauvio_retune.cpp -o wauvio_retune -pthread</code></pre>
+<table>
+<thead><tr><th>Command</th><th>What it does</th></tr></thead>
+<tbody>
+<tr><td><code>wauvio_retune archetypes</code></td><td>Lists all 10 built-in acoustic archetypes and their default trait sliders.</td></tr>
+<tr><td><code>wauvio_retune seed out.wvc|.mvc [opts]</code></td><td>Seeds a custom voicebank from an archetype or <code>--base</code> voice plus trait sliders (<code>--register</code>, <code>--tract</code>, <code>--brightness</code>, <code>--breathiness</code>, …), optional <code>--calibrate</code> and <code>--demo out.wav</code>.</td></tr>
+<tr><td><code>wauvio_retune morph out.wvc|.mvc A[:w] B[:w] …</code></td><td>Log-frequency morphs two or more voicebanks, with optional <code>--style-from</code>, <code>--rebalance</code>, <code>--calibrate</code>, and <code>--demo</code>.</td></tr>
+<tr><td><code>wauvio_retune mutate base prefix [opts]</code></td><td>Generates <code>--count N</code> distinct sibling variations in <code>.wvc</code> or <code>.mvc</code> format.</td></tr>
+<tr><td><code>wauvio_retune fit audio.wav out.wvc|.mvc</code></td><td>Analyzes a vocal recording (WAV directly, or other formats via FFmpeg) and seeds a matching voicebank.</td></tr>
+<tr><td><code>wauvio_retune calibrate in out.wvc|.mvc</code></td><td>Runs closed-loop 5-vowel acoustic calibration on an existing voicebank and prints before/after metrics.</td></tr>
+<tr><td><code>wauvio_retune audit in</code></td><td>Audits formant ordering, Bark vowel space area, vocal-tract length, personas, and estimated trait sliders.</td></tr>
+<tr><td><code>wauvio_retune tune in.mid out.wav [opts]</code></td><td>Loads a vocal MIDI, runs <code>retune_singer()</code> for the chosen <code>--style</code> and <code>--realism</code>, and renders a tuned vocal WAV.</td></tr>
+</tbody>
+</table>
+
+<p>See full runnable examples in <code>docs/examples/retune_01_seed_and_morph.cpp</code> and <code>docs/examples/retune_02_performance_and_fit.cpp</code>.</p>
+
+<div class="pager"><a href="vocal-tools"><small>Previous</small>Vocal tools</a><a class="r" href="melovio"><small>Next</small>Melovio Studio</a></div></div><aside class="toc" id="toc" aria-label="On this page"></aside></main>
+</div>
+<script src="nav.js?v=2.22.0"></script></body></html>
