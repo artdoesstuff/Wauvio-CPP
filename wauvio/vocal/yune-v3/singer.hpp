@@ -263,6 +263,7 @@ namespace wauvio {
                 void clear() { notes_.clear(); kanji_issues_.clear(); cursor_ = 0.0; phrase_curve_.clear(); lanes_.clear(); }
                 size_t size() const { return notes_.size(); }
                 const std::deque<SynthNote>& notes() const { return notes_; }
+                std::deque<SynthNote>& mutable_notes() { return notes_; }
                 double cursor() const { return cursor_; }
                 double ticks_to_sec(int ticks) const { return static_cast<double>(ticks) / ppq_ * 60.0 / bpm_; }
 
