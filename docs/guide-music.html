@@ -6,7 +6,7 @@
 <div class="layout">
 <nav class="side" id="sidebar" aria-label="Documentation"><noscript><a href="./">Documentation index</a></noscript></nav>
 <main><div class="content"><div class="crumbs">Guides &amp; examples</div><h1>Music layer guide</h1>
-<p>The music layer adds instruments you can write for like a composer: MIDI note numbers, dynamics (<code>p</code>, <code>mf</code>, <code>f</code>…), articulations and 440+ ready-made instruments in <code>wauvio::instruments</code>. Include <code>wauvio/ext.hpp</code>. Browse the <a href="ext-instruments">instrument catalog</a> for names.</p><pre><code>g++ -std=c++17 -O2 -I/path/to/wauvio-repo NAME.cpp -o NAME &amp;&amp; ./NAME</code></pre><h2 id="music_01_melody">1. A melody</h2><p>A <code>Melody</code> is a list of notes <code>{midi, seconds, dynamics, articulation}</code>. Add it to an <code>Arrangement</code> with an instrument, and <code>render</code> writes the WAV. Effects like reverb attach to the instrument.</p><pre><code>// A melody with MIDI note numbers, dynamics and articulations.
+<p>The music layer adds instruments you can write for like a composer: MIDI note numbers, dynamics (<code>p</code>, <code>mf</code>, <code>f</code>…), articulations and 940+ ready-made instruments in <code>wauvio::instruments</code>. Include <code>wauvio/ext.hpp</code>. Browse the <a href="ext-instruments">instrument catalog</a> for names.</p><pre><code>g++ -std=c++17 -O2 -I/path/to/wauvio-repo NAME.cpp -o NAME &amp;&amp; ./NAME</code></pre><h2 id="music_01_melody">1. A melody</h2><p>A <code>Melody</code> is a list of notes <code>{midi, seconds, dynamics, articulation}</code>. Add it to an <code>Arrangement</code> with an instrument, and <code>render</code> writes the WAV. Effects like reverb attach to the instrument.</p><pre><code>// A melody with MIDI note numbers, dynamics and articulations.
 #include &quot;wauvio/ext.hpp&quot;
 using namespace wauvio;
 using music::Dynamics;
@@ -231,4 +231,4 @@ int main() {
 <p>After rendering a WAV with <code>render(arr, "fanfare.wav")</code>, use <a href="ext-files"><code>wauvio::files</code></a> to compress or convert it into MP3, FLAC, AAC/M4A, Ogg, Opus, AIFF, or ALAC via FFmpeg. Download the full runnable example: <a href="examples/music_10_file_conversion.cpp"><code>examples/music_10_file_conversion.cpp</code></a>.</p>
 <div class="pager"><a href="guide-core"><small>Previous</small>Core guide</a><a class="r" href="guide-fx"><small>Next</small>FX guide</a></div></div><aside class="toc" id="toc" aria-label="On this page"></aside></main>
 </div>
-<script src="nav.js?v=2.23.0"></script></body></html>
+<script src="nav.js?v=2.24.0"></script></body></html>
