@@ -4,7 +4,7 @@ emoji ⭐ 🌟 🤩
 category magic
 behavior one-shot
 description "Four rising chimes with a little stardust."
-tags emoji, magic
+tags emoji, magic, star, bells, sparkle, rising, success
 duration 0.9
 tail 0.8
 room size=14 t60=1.5 mix=0.3 damp=0.2

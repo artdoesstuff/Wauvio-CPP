@@ -4,7 +4,7 @@ emoji 💥 🤯
 category action
 behavior one-shot
 description "An explosion with debris coming down."
-tags emoji, action
+tags emoji, action, explosion, blast, debris, loud
 duration 2.2
 punch 1.6
 room size=70 t60=1.4 mix=0.28 damp=0.7

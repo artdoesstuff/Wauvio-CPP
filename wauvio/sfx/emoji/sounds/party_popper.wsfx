@@ -4,7 +4,7 @@ emoji 🎉 🎊 🥳
 category cartoon
 behavior one-shot
 description "A party popper, a blower, and paper raining down."
-tags emoji, cartoon
+tags emoji, cartoon, party, celebration, birthday, paper, blower
 duration 1.7
 punch 2
 room size=9 t60=0.5 mix=0.2 damp=0.45

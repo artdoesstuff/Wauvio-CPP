@@ -4,7 +4,7 @@ emoji 🍎 🍏 🍪 🥕 🍟 🥨 🍘 🥒
 category foley
 behavior one-shot
 description "A big bite of an apple, then chewing."
-tags emoji, foley
+tags emoji, foley, eating, apple, bite, food
 duration 1.4
 punch 1.5
 room size=3 t60=0.15 mix=0.03 damp=0.6

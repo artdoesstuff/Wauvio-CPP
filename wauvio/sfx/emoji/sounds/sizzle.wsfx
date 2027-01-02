@@ -4,7 +4,7 @@ emoji 🍳 🥓 🥩 🍖 🥘
 category foley
 behavior sustained
 description "Something landing in a hot pan."
-tags emoji, foley
+tags emoji, foley, cooking, frying, food, kitchen, hot
 duration 2.2
 room size=4 t60=0.4 mix=0.14 damp=0.4
 

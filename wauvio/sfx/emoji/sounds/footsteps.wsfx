@@ -4,7 +4,7 @@ emoji 🚶 👣 👞 👟 🥾
 category foley
 behavior evolving
 description "Walking on a pavement."
-tags emoji, foley
+tags emoji, foley, walking, steps, pavement, shoes
 duration 2.1
 punch 1.4
 room size=14 t60=0.45 mix=0.09 damp=0.6

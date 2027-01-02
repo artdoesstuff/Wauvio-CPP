@@ -4,7 +4,7 @@ emoji ☕ 🍵 🫖 🍶 🥛
 category foley
 behavior evolving
 description "Pouring a drink. The cup sounds higher as it fills."
-tags emoji, foley
+tags emoji, foley, water, drink, cup, liquid
 duration 2
 punch 1.6
 room size=4 t60=0.35 mix=0.16 damp=0.5

@@ -4,7 +4,7 @@ emoji 🐎 🏇
 category nature
 behavior evolving
 description "A horse at full gallop on packed earth."
-tags emoji, nature
+tags emoji, nature, horse, animal, hooves, running
 duration 1.95
 punch 1.3
 room size=40 t60=0.4 mix=0.06 damp=0.7

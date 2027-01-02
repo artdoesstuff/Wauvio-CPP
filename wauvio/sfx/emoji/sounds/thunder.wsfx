@@ -4,7 +4,7 @@ emoji ⛈ 🌩
 category nature
 behavior one-shot
 description "Lightning close by, then the thunder rolling away."
-tags emoji, nature
+tags emoji, nature, storm, weather, lightning, rumble, loud
 duration 3
 room size=110 t60=1.8 mix=0.4 damp=0.75
 

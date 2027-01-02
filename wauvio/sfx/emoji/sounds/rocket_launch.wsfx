@@ -4,7 +4,7 @@ emoji 🚀
 category machines
 behavior one-shot
 description "A rocket leaving the pad."
-tags emoji, machines
+tags emoji, machines, rocket, space, engine, loud, rumble
 duration 3.6
 room size=140 t60=1.1 mix=0.2 damp=0.75
 

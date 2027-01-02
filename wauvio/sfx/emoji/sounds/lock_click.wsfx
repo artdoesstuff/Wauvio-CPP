@@ -4,7 +4,7 @@ emoji 🔒 🔓 🔐
 category foley
 behavior one-shot
 description "A key turned in a lock."
-tags emoji, foley
+tags emoji, foley, lock, key, door, metal, security
 duration 0.75
 punch 1.3
 room size=5 t60=0.35 mix=0.12 damp=0.45

@@ -4,7 +4,7 @@ emoji 💔
 category cartoon
 behavior one-shot
 description "Something made of glass, breaking."
-tags emoji, cartoon
+tags emoji, cartoon, glass, breaking, sad, shatter, love
 duration 1.5
 tail 0.2
 room size=10 t60=0.9 mix=0.24 damp=0.35

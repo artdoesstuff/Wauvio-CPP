@@ -4,7 +4,7 @@ emoji ✏ 📝 🖊 🖋 ✍ 🖍
 category foley
 behavior evolving
 description "A pencil writing a few words."
-tags emoji, foley
+tags emoji, foley, writing, pencil, paper, drawing
 duration 1.45
 room size=3 t60=0.25 mix=0.1 damp=0.5
 

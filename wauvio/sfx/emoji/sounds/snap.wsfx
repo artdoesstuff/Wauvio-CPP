@@ -4,7 +4,7 @@ emoji 🫰
 category foley
 behavior one-shot
 description "Snapping your fingers."
-tags emoji, foley
+tags emoji, foley, fingers, hand, short, click
 duration 0.35
 punch 3
 room size=7 t60=0.45 mix=0.14 damp=0.4

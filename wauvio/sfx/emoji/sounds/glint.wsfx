@@ -4,7 +4,7 @@ emoji 💎 💍 🔪
 category ear_candy
 behavior one-shot
 description "Light catching an edge."
-tags emoji, ear_candy
+tags emoji, ear_candy, sparkle, shine, light, short
 duration 0.7
 tail 0.5
 room size=12 t60=1.4 mix=0.28 damp=0.15

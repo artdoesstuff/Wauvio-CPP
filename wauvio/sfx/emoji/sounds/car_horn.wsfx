@@ -4,7 +4,7 @@ emoji 🚗 🚙 🚕 🚌 🚚
 category machines
 behavior one-shot
 description "Two honks in traffic."
-tags emoji, machines
+tags emoji, machines, car, honk, traffic, city, vehicle
 duration 0.85
 room size=20 t60=0.6 mix=0.22 damp=0.6
 

@@ -4,7 +4,7 @@ emoji 💸 🤑 🛒 🧾 💳
 category machines
 behavior one-shot
 description "An old till: the lever, the bell, the drawer full of coins."
-tags emoji, machines
+tags emoji, machines, money, coins, shop, bell, drawer
 duration 1.5
 room size=7 t60=0.45 mix=0.18 damp=0.45
 

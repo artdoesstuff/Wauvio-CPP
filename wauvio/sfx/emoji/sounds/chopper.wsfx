@@ -4,7 +4,7 @@ emoji 🚁
 category machines
 behavior sustained
 description "A helicopter flying over."
-tags emoji, machines
+tags emoji, machines, helicopter, aircraft, rotor, vehicle, passing
 duration 3
 room size=60 t60=0.7 mix=0.12 damp=0.7
 pass speed=28 distance=28 at=1.5 width=0.8 air=0.5 fall=0.8

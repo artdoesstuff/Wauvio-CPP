@@ -4,7 +4,7 @@ emoji 🐱 🐈 😺 😸 😻 😿 🐈‍⬛
 category nature
 behavior one-shot
 description "A cat asking for food."
-tags emoji, nature
+tags emoji, nature, animal, cat, pet, cute
 duration 1
 room size=5 t60=0.35 mix=0.12 damp=0.5
 

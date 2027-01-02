@@ -4,7 +4,7 @@ emoji 🔫
 category cartoon
 behavior one-shot
 description "A water pistol: the trigger, the jet, and drops landing."
-tags emoji, cartoon
+tags emoji, cartoon, water, toy, spray, trigger
 duration 0.75
 room size=12 t60=0.35 mix=0.14 damp=0.6
 

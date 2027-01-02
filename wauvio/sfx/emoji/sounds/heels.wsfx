@@ -4,7 +4,7 @@ emoji 👠
 category foley
 behavior one-shot
 description "High heels in a stone hallway."
-tags emoji, foley
+tags emoji, foley, walking, steps, shoes, hallway, echo
 duration 1.9
 punch 2.5
 room size=13 t60=1.1 mix=0.32 damp=0.3

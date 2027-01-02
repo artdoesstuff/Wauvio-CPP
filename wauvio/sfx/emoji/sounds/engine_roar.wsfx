@@ -4,7 +4,7 @@ emoji 🏎 🏍 🏁
 category machines
 behavior one-shot
 description "A race car coming past flat out."
-tags emoji, machines
+tags emoji, machines, car, racing, motor, vehicle, passing
 duration 2.8
 room size=60 t60=0.8 mix=0.14 damp=0.7
 pass speed=48 distance=9 at=1.25 width=0.95 air=0.7 fall=0.85

@@ -4,7 +4,7 @@ emoji ✈ 🛫 🛬 🛩
 category machines
 behavior one-shot
 description "A jet passing overhead."
-tags emoji, machines
+tags emoji, machines, airplane, aircraft, engine, passing, loud
 duration 3.8
 room size=100 t60=1 mix=0.12 damp=0.8
 pass speed=75 distance=75 at=1.7 width=0.8 air=0.35 fall=0.9

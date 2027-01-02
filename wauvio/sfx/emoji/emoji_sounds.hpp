@@ -4,7 +4,9 @@
 #include "emoji_pack.hpp"
 
 #include <map>
+#include <sstream>
 #include <string>
+#include <vector>
 
 namespace wauvio {
     namespace sfx {
@@ -43,6 +45,30 @@ namespace wauvio {
                 for (const std::string& k : { key, wauvio::emoji::base_of(key) })
                     if (custom().count(k) || builtin().count(k)) return k;
                 return {};
+            }
+
+            /// Built-in emoji sounds whose name, category or tags contain every word of `query` ("animal", "party loud").
+            inline std::vector<const PackEntry*> search(const std::string& query) {
+                const auto lower = [](std::string s) {
+                    for (char& c : s) if (c >= 'A' && c <= 'Z') c = static_cast<char>(c - 'A' + 'a');
+                    return s;
+                };
+                std::vector<std::string> words;
+                std::istringstream q(lower(query));
+                for (std::string w; q >> w;) words.push_back(w);
+                std::vector<const PackEntry*> out;
+                for (const PackEntry& e : kPack) {
+                    std::string about = e.id, line;
+                    std::istringstream text(e.text);
+                    while (std::getline(text, line))
+                        for (const char* key : { "name ", "category ", "tags " })
+                            if (line.rfind(key, 0) == 0) about += "\n" + line.substr(std::string(key).size());
+                    about = lower(about);
+                    bool all = !words.empty();
+                    for (const std::string& w : words) all = all && about.find(w) != std::string::npos;
+                    if (all) out.push_back(&e);
+                }
+                return out;
             }
 
         } // namespace emoji_sounds

@@ -4,7 +4,7 @@ emoji 🎐
 category ear_candy
 behavior one-shot
 description "Glass chimes in a light breeze."
-tags emoji, ear_candy
+tags emoji, ear_candy, glass, chimes, breeze, soft, calm
 duration 2.4
 room size=20 t60=0.8 mix=0.16 damp=0.4
 

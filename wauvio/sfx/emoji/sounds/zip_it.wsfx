@@ -4,7 +4,7 @@ emoji 🤐
 category foley
 behavior one-shot
 description "A zip pulled shut."
-tags emoji, foley
+tags emoji, foley, zip, zipper, clothes, mouth, quiet
 duration 0.62
 room size=3 t60=0.25 mix=0.12 damp=0.4
 

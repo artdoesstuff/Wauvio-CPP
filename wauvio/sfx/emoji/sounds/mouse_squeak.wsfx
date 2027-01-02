@@ -4,7 +4,7 @@ emoji 🐭 🐁 🐹 🐀
 category cartoon
 behavior one-shot
 description "A mouse behind the skirting board."
-tags emoji, cartoon
+tags emoji, cartoon, animal, mouse, squeak, cute
 duration 0.75
 room size=3 t60=0.25 mix=0.2 damp=0.4
 

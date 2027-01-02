@@ -4,7 +4,7 @@ emoji 🎈
 category cartoon
 behavior one-shot
 description "A balloon bursting."
-tags emoji, cartoon
+tags emoji, cartoon, pop, burst, party, short
 duration 0.4
 punch 2.5
 room size=7 t60=0.6 mix=0.26 damp=0.35

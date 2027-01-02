@@ -4,7 +4,7 @@ emoji 🦉
 category nature
 behavior one-shot
 description "An owl in the trees at night."
-tags emoji, nature
+tags emoji, nature, animal, bird, owl, night, forest
 duration 2
 room size=32 t60=1.7 mix=0.38 damp=0.55
 

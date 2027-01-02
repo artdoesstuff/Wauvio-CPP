@@ -4,7 +4,7 @@ emoji 🐟 🐠 🐡 🐙 🤿
 category nature
 behavior evolving
 description "Bubbles rising in an aquarium."
-tags emoji, nature
+tags emoji, nature, water, aquarium, bubbling, soft
 duration 1.7
 punch 1.8
 room size=3 t60=0.4 mix=0.2 damp=0.6

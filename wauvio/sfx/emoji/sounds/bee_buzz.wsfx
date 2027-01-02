@@ -4,7 +4,7 @@ emoji 🐝 🪰 🦟
 category nature
 behavior sustained
 description "A bee flying past your ear."
-tags emoji, nature
+tags emoji, nature, insect, bee, buzzing, summer, passing
 duration 1.7
 pass speed=2.6 distance=0.55 at=0.8 width=1 air=0 fall=0.8
 

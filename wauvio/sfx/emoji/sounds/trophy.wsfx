@@ -4,6 +4,6 @@ emoji 🏆 🥇 🏅
 category game
 behavior one-shot
 description "Achievement unlocked."
-tags emoji, game
+tags emoji, game, win, success, achievement, fanfare, celebration
 extends achievement
 room size=24 t60=1.4 mix=0.24 damp=0.35

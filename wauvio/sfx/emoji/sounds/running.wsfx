@@ -4,7 +4,7 @@ emoji 🏃
 category foley
 behavior evolving
 description "Running on a road, out of breath."
-tags emoji, foley
+tags emoji, foley, footsteps, breathing, fast, road
 duration 1.85
 punch 1.5
 room size=18 t60=0.3 mix=0.06 damp=0.65

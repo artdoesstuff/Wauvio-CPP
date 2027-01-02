@@ -4,7 +4,7 @@ emoji 💦 🏊 🤽
 category nature
 behavior one-shot
 description "Someone jumping into a pool."
-tags emoji, nature
+tags emoji, nature, water, pool, jump, swimming
 duration 1.5
 room size=22 t60=0.9 mix=0.22 damp=0.4
 

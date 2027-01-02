@@ -4,7 +4,7 @@ emoji 🚢 ⛴ 🛳 ⚓
 category machines
 behavior one-shot
 description "A ship's horn across the harbour."
-tags emoji, machines
+tags emoji, machines, horn, boat, harbour, low, distant
 duration 2.4
 room size=130 t60=2 mix=0.34 damp=0.7
 

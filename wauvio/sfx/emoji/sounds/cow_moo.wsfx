@@ -4,7 +4,7 @@ emoji 🐮 🐄 🐂 🐃
 category nature
 behavior one-shot
 description "A cow in the field."
-tags emoji, nature
+tags emoji, nature, animal, farm, cow
 duration 2
 room size=35 t60=0.9 mix=0.2 damp=0.7
 

@@ -4,7 +4,7 @@ emoji 📱 📳
 category machines
 behavior one-shot
 description "A phone buzzing on a table."
-tags emoji, machines
+tags emoji, machines, phone, vibration, notification, table
 duration 1.15
 room size=4 t60=0.25 mix=0.12 damp=0.5
 

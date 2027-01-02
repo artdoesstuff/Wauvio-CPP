@@ -4,7 +4,7 @@ emoji 🚿 🛁 🧼
 category foley
 behavior sustained
 description "A shower running in a tiled bathroom."
-tags emoji, foley
+tags emoji, foley, water, bathroom, spray
 duration 2.4
 room size=3.5 t60=0.75 mix=0.34 damp=0.25
 

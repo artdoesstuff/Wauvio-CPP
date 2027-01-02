@@ -4,7 +4,7 @@ emoji ✨ 💫 🌸
 category ear_candy
 behavior one-shot
 description "A handful of glitter."
-tags emoji, ear_candy
+tags emoji, ear_candy, glitter, shine, shimmer, bells
 duration 1.1
 tail 0.3
 room size=12 t60=1.6 mix=0.32 damp=0.15

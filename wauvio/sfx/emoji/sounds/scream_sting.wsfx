@@ -4,7 +4,7 @@ emoji 😱 🧟 🧛
 category cinematic
 behavior one-shot
 description "The moment the door opens."
-tags emoji, cinematic
+tags emoji, cinematic, horror, strings, scare, halloween, tense
 duration 1.5
 room size=30 t60=1.9 mix=0.32 damp=0.45
 

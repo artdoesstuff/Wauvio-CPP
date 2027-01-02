@@ -4,7 +4,7 @@ emoji 💧 🩸
 category nature
 behavior one-shot
 description "Drops falling into a pool in a cave."
-tags emoji, nature
+tags emoji, nature, water, drip, cave, echo
 duration 1
 room size=11 t60=1.5 mix=0.4 damp=0.35
 

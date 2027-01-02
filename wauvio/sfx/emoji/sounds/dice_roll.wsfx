@@ -4,7 +4,7 @@ emoji 🎲
 category game
 behavior one-shot
 description "Two dice shaken and thrown on a table."
-tags emoji, game
+tags emoji, game, dice, board game, table, luck, rattle
 duration 1.35
 punch 1.5
 room size=5 t60=0.35 mix=0.08 damp=0.45

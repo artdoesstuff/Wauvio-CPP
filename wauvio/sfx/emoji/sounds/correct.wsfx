@@ -4,5 +4,5 @@ emoji ✅ ✔ 🆗 ⭕
 category game
 behavior one-shot
 description "Yes."
-tags emoji, game
+tags emoji, game, success, right, answer, positive, chime
 extends confirm

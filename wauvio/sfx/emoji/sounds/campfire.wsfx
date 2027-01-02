@@ -4,7 +4,7 @@ emoji 🔥 🏕 🪵
 category nature
 behavior sustained
 description "A wood fire crackling."
-tags emoji, nature
+tags emoji, nature, fire, crackle, warm, night, outdoor
 duration 3
 punch 2
 room size=30 t60=0.35 mix=0.08 damp=0.7

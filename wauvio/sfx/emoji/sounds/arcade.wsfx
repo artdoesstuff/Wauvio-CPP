@@ -4,5 +4,5 @@ emoji 🎮 🕹 👾
 category game
 behavior one-shot
 description "Power up!"
-tags emoji, game
+tags emoji, game, 8-bit, retro, power up, video game, chiptune
 extends arcade_power_up

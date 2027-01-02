@@ -4,6 +4,6 @@ emoji 🪙 💰 💵 💴
 category game
 behavior one-shot
 description "A coin collected."
-tags emoji, game
+tags emoji, game, coin, pickup, 8-bit, retro, money
 extends coin
 room size=8 t60=0.6 mix=0.12 damp=0.3

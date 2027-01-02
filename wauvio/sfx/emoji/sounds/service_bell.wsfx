@@ -4,7 +4,7 @@ emoji 🛎
 category foley
 behavior one-shot
 description "The bell on a hotel desk."
-tags emoji, foley
+tags emoji, foley, bell, hotel, desk, ding
 duration 1.4
 room size=8 t60=0.7 mix=0.2 damp=0.4
 

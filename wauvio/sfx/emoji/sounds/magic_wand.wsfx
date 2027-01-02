@@ -4,7 +4,7 @@ emoji 🪄 🧙 🧚 🔮
 category magic
 behavior one-shot
 description "A flick of the wand and a shower of sparks."
-tags emoji, magic
+tags emoji, magic, spell, sparkle, fairy, shimmer
 duration 1.3
 tail 0.3
 room size=16 t60=1.7 mix=0.32 damp=0.2

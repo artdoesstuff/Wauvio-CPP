@@ -4,7 +4,7 @@ emoji 🤡
 category cartoon
 behavior one-shot
 description "Two squeezes of a rubber horn."
-tags emoji, cartoon
+tags emoji, cartoon, horn, clown, rubber, funny
 duration 0.85
 room size=8 t60=0.35 mix=0.1 damp=0.5
 
