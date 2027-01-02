@@ -4,7 +4,7 @@ emoji 🐶 🐕 🦮 🐩 🐕‍🦺
 category nature
 behavior one-shot
 description "A dog barking at the door."
-tags emoji, nature
+tags emoji, nature, animal, dog, pet, guard
 duration 0.95
 room size=12 t60=0.45 mix=0.16 damp=0.55
 

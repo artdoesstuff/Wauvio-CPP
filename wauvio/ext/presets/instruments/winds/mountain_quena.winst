@@ -1,0 +1,16 @@
+name "Mountain Quena"
+id mountain_quena
+family woodwinds
+tags wind, flute, andean, folk, breathy, expressive, wide
+description "A wide tremble in every long note."
+extends Quena
+gain 0.982
+
+wind.breath_db += 7.7
+wind.tilt_soft += 0.105
+wind.breath_tone_mod += 0.21
+wind.vib_depth_cents *= 2
+wind.vib_am 0.35
+wind.scoop_cents 45
+wind.scoop_ms 110
+nuance.seed 5697

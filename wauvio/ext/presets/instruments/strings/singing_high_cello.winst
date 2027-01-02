@@ -1,0 +1,17 @@
+name "Singing High Cello"
+id singing_high_cello
+family strings
+tags strings, bowed, solo, cello, expressive, singing, tenor, romantic, bright
+description "The cello as a tenor voice."
+extends SoloCello
+gain 0.907
+
+bowed.vib_depth_cents *= 1.5
+bowed.vib_am *= 1.225
+bowed.tilt_soft += -0.12
+bowed.tilt_loud += -0.15
+bowed.cutoff_hz *= 1.275
+bowed.res4 1900 9 1.4
+bowed.res0 110 -4 1
+bowed.attack_ms *= 0.8
+nuance.seed 8427

@@ -4,7 +4,7 @@ emoji 🎆 🎇
 category action
 behavior one-shot
 description "A rocket climbs, bursts, and crackles down over the crowd."
-tags emoji, action
+tags emoji, action, rocket, explosion, celebration, crowd, new year
 duration 3.4
 punch 1.3
 room size=110 t60=1.3 mix=0.14 damp=0.75

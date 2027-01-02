@@ -1,0 +1,17 @@
+name "Punchy Tuba"
+id punchy_tuba
+family brass
+tags wind, brass, low, bass, round, punchy, short, polka
+description "Short and round on every beat."
+extends Tuba
+gain 0.888
+
+wind.attack_ms *= 0.4
+wind.release_ms *= 0.5
+wind.overshoot 0.3
+wind.tilt_soft += -0.14
+wind.tilt_loud += -0.175
+wind.cutoff_hz *= 1.328
+wind.g_loud 0.9452
+wind.chiff_db += 8
+nuance.seed 992

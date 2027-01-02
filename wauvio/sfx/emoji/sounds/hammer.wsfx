@@ -4,7 +4,7 @@ emoji 🔨 ⚒ 🛠 ⛏
 category foley
 behavior one-shot
 description "Three blows on a nail, going deeper each time."
-tags emoji, foley
+tags emoji, foley, tool, nail, hit, building, wood
 duration 1.25
 punch 3
 room size=12 t60=0.5 mix=0.2 damp=0.5

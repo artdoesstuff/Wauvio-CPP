@@ -1,0 +1,16 @@
+name "Buzzing Hurdy-Gurdy"
+id buzzing_hurdy_gurdy
+family world
+tags world, european, bowed, drone, buzzing, rhythmic, raw, folk
+description "The loose bridge barks on the beat."
+extends HurdyGurdy
+gain 0.849
+
+bowed.bow_noise_db += 8
+bowed.amp_jitter 0.14
+bowed.tilt_soft += -0.2
+bowed.tilt_loud += -0.25
+bowed.cutoff_hz *= 1.5
+bowed.attack_ms *= 0.5
+bowed.overshoot 0.35
+nuance.seed 4215

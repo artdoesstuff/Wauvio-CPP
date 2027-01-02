@@ -4,7 +4,7 @@ emoji 💬 🗨 💭 🫧
 category game
 behavior one-shot
 description "A soap bubble popping."
-tags emoji, game
+tags emoji, game, notification, bubble, chat, pop, phone
 duration 0.3
 punch 2.6
 room size=5 t60=0.35 mix=0.16 damp=0.4

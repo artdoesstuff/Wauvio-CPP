@@ -1,0 +1,16 @@
+name "Sharp Cup Trumpet"
+id sharp_cup_trumpet
+family brass
+tags wind, brass, trumpet, muted, jazz, thin, sharp, latin
+description "Thin and pointed."
+extends MutedTrumpet
+gain 0.903
+
+wind.tilt_soft += -0.24
+wind.tilt_loud += -0.3
+wind.cutoff_hz *= 1.627
+wind.g_loud 0.954
+wind.res1 2600 9 2
+wind.attack_ms *= 0.6
+wind.res2 500 -8 1
+nuance.seed 7848

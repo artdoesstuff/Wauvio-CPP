@@ -1,0 +1,18 @@
+name "Reed Chorus Organ"
+id reed_chorus_organ
+family keyboards
+tags organ, church, big, sacred, brassy, loud, fanfare, majestic
+description "Trumpet pipes that open with a snarl."
+extends ChurchOrgan
+gain 1
+
+organ.stops0 1 1 0.55 0 0 20
+organ.stops1 0.5 0.5 0.7 0 3 18
+organ.stops2 2 0.5 0.7 0 -3 12
+organ.stops3 0 0 0 0 0 1
+organ.stops4 0 0 0 0 0 1
+organ.stops5 0 0 0 0 0 1
+organ.stops6 0 0 0 0 0 1
+organ.res0 1300 8 1
+organ.cutoff_hz *= 1.9
+organ.attack_ms 45

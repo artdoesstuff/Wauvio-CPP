@@ -1,0 +1,12 @@
+name "Squelching Acid Bass"
+id squelching_acid_bass
+family synthesized
+tags synth, electronic, bass, low, acid, 303, techno, squelch, resonant
+description "The resonance goes first."
+extends AcidBass
+gain 0.615
+
+filter_q 13
+filter_cutoff *= 0.7
+filter_env_amount 5200
+envelope 0.001 0.3 0.5 0.04

@@ -1,0 +1,19 @@
+name "Classical Flute"
+id classical_flute
+family woodwinds
+tags wind, flute, clean, classical, orchestral, bright
+description "Clean, focused and even, with a steady orchestral vibrato."
+extends Flute
+gain 0.968
+
+wind.breath_db += -9
+wind.chiff_db += -8
+wind.tilt_soft += -0.3
+wind.tilt_loud += -0.35
+wind.cutoff_hz *= 1.6
+wind.vib_rate_hz 5.9
+wind.vib_depth_cents 20
+wind.vib_am 0.28
+wind.vib_delay_s 0.15
+wind.attack_ms *= 0.75
+wind.scoop_cents 4

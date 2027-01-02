@@ -4,7 +4,7 @@ emoji 🚃 🚄 🚅 🚆 🚇 🚊
 category machines
 behavior one-shot
 description "A train rushing past the platform."
-tags emoji, machines
+tags emoji, machines, train, vehicle, rails, fast, passing
 duration 4
 room size=40 t60=0.9 mix=0.16 damp=0.6
 pass speed=27 distance=6 at=1.9 width=0.9 air=0.6 fall=0.55

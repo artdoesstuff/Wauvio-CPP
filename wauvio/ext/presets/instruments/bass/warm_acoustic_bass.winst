@@ -1,0 +1,18 @@
+name "Warm Acoustic Bass"
+id warm_acoustic_bass
+family guitars
+tags plucked, bass, low, guitar, acoustic, warm, unplugged, soft, folk
+description "Unplugged and gentle."
+extends AcousticBassGuitar
+gain 1.03
+
+plucked.cutoff_hz *= 0.4882
+plucked.exc_tilt += 0.375
+plucked.pick_db += -13.2
+plucked.attack_ms 6
+plucked.pick_hz *= 0.3836
+plucked.res0 82 9 3
+plucked.res1 160 5 3
+plucked.thump_db += 10
+plucked.tau_s *= 1.7
+nuance.seed 5008

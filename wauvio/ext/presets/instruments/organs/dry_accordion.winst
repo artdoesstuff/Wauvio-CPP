@@ -1,0 +1,15 @@
+name "Dry Accordion"
+id dry_accordion
+family keyboards
+tags reed, folk, french, bright, dry, tango, straight
+description "A single reed without any beating."
+extends Accordion
+gain 0.902
+
+organ.stops0 1 1 1 0 0 18
+organ.stops1 2 0.15 1.2 0 0 8
+organ.stops2 0 0 0 0 0 1
+organ.stops3 0 0 0 0 0 1
+organ.attack_ms 35
+organ.cutoff_hz *= 0.85
+stereo_width 0.1

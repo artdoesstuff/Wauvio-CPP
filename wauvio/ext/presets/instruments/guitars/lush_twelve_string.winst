@@ -1,0 +1,13 @@
+name "Lush Twelve String"
+id lush_twelve_string
+family guitars
+tags plucked, guitar, acoustic, bright, shimmering, lush, wide, shimmer, folk
+description "Wider tuning between the pairs and more space."
+extends TwelveStringGuitar
+gain 0.982
+
+plucked.course_detune_cents 13
+stereo_width 0.65
+plucked.tau_s *= 1.5
+plucked.course_mix 0.85
+nuance.seed 2713

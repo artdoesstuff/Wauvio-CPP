@@ -1,0 +1,15 @@
+name "Arcade Arp Lead"
+id arcade_arp_lead
+family synthesized
+tags synth, electronic, lead, chiptune, game, 8-bit, arcade, octave, bright
+description "Jumping octaves and no patience."
+extends ChiptuneLead
+gain 1.67
+
+osc1_shape square
+osc2_shape square
+osc2_ratio 2
+osc_mix 0.5
+envelope 0.001 0.15 0.45 0.04
+pitch_attack_cents 1200
+pitch_attack_time 0.03

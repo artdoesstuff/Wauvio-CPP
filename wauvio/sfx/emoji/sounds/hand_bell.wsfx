@@ -4,7 +4,7 @@ emoji 🔔
 category foley
 behavior one-shot
 description "A brass hand bell, rung twice."
-tags emoji, foley
+tags emoji, foley, bell, brass, school, ring
 duration 1.8
 room size=9 t60=0.8 mix=0.22 damp=0.35
 

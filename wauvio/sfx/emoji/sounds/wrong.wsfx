@@ -4,5 +4,5 @@ emoji ❌ ✖ 🚫 ⛔ 🙅
 category game
 behavior one-shot
 description "No."
-tags emoji, game
+tags emoji, game, error, no, buzzer, negative, fail
 extends error_buzz

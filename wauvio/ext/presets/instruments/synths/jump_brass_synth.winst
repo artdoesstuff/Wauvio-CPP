@@ -1,0 +1,16 @@
+name "Jump Brass Synth"
+id jump_brass_synth
+family synthesized
+tags synth, electronic, brass, 80s, eighties, bright, stadium, chords
+description "For keyboard riffs over big drums."
+extends BrassSynth
+gain 1.76
+
+osc1_shape bl_sawtooth
+osc2_shape bl_sawtooth
+osc2_ratio 1
+detune_cents 14
+filter_cutoff 4200
+filter_env_amount 3500
+envelope 0.015 0.3 0.8 0.2
+stereo_width 0.55

@@ -4,7 +4,7 @@ emoji 🖱 👆 👇
 category foley
 behavior one-shot
 description "A mouse button, down and up."
-tags emoji, foley
+tags emoji, foley, computer, click, button, short
 duration 0.2
 punch 4
 room size=3 t60=0.2 mix=0.12 damp=0.5

@@ -1,0 +1,20 @@
+name "Romantic Solo Violin"
+id romantic_solo_violin
+family strings
+tags strings, bowed, violin, solo, expressive, vibrato, warm, classical
+description "Wide, early vibrato and slides into the notes, for big melodies."
+extends SoloViolin
+gain 0.994
+
+bowed.vib_depth_cents 33
+bowed.vib_rate_hz 6
+bowed.vib_delay_s 0.06
+bowed.vib_onset_s 0.22
+bowed.vib_am 0.12
+bowed.scoop_cents 26
+bowed.scoop_ms 60
+bowed.res2 540 7 5
+bowed.res3 950 4 1.6
+bowed.res4 2500 7 1
+bowed.tilt_loud += 0.08
+nuance.seed 1716

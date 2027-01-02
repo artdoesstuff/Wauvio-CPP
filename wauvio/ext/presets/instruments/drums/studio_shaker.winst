@@ -1,0 +1,20 @@
+name "Studio Shaker"
+id studio_shaker
+family percussion
+tags percussion, shaker, tight, short, pop, clean
+description "Very tidy sixteenths."
+extends Shaker
+gain 0.87
+
+perc.grain_span_ms 55
+perc.grain_n 22
+perc.wash0 *= 1 0.5 1 0.5
+perc.wash1 *= 1 0.5 1 0.5
+perc.wash2 *= 1 0.5 1 0.5
+perc.wash3 *= 1 0.5 1 0.5
+perc.wash4 *= 1 0.5 1 0.5
+perc.wash5 *= 1 0.5 1 0.5
+perc.wash6 *= 1 0.5 1 0.5
+perc.wash7 *= 1 0.5 1 0.5
+perc.wash8 *= 1 0.5 1 0.5
+perc.grain_hz 8500

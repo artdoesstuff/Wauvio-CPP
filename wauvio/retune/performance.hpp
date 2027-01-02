@@ -86,7 +86,7 @@ namespace wauvio {
             double total_duration_sec   = 0.0;
             double notes_per_second     = 0.0;
             double median_note_dur      = 0.4;
-            double longest_note_dur     = 0.4;
+            double longest_note_dur     = 0.0;
             double mean_leap_st         = 2.0;
             double max_leap_st          = 0.0;
             float  tessitura_ratio      = 0.5f; ///< 0 = bottom of comfortable range .. 1 = top
@@ -391,6 +391,8 @@ namespace wauvio {
 
         /// Automatically retunes a Yune V3 Singer's voice parameters, Yune 3.11 Realism,
         /// already-loaded notes, and song-wide expressive automation lanes to fit its melody.
+        /// What the singer already has (a persona, style changes, notes with a look of their own) stays and is moved along.
+        /// With intensity 0 only the optional transposition happens.
         inline PerformanceReport retune_singer(vocal::v3::Singer& singer, const PerformanceOptions& opt = {}) {
             using namespace vocal::v3;
             PerformanceReport rep;
@@ -413,8 +415,17 @@ namespace wauvio {
                                     std::to_string(rep.analysis.recommended_transpose) + " st)");
             }
 
-            // 2. Tune Style & Realism
-            rep.tuned_style   = retune_style_for_melody(singer.profile(), rep.analysis, opt);
+            const Style style_before = singer.style();
+            if (clamp01(opt.intensity) <= 1e-6f) {
+                rep.tuned_style   = style_before;
+                rep.tuned_realism = singer.voice().realism;
+                return rep;
+            }
+
+            // 2. Tune Style & Realism, starting from the style the singer has now
+            VoiceProfile now = singer.profile();
+            now.style = style_before;
+            rep.tuned_style   = retune_style_for_melody(now, rep.analysis, opt);
             rep.tuned_realism = recommend_realism(rep.analysis, opt);
 
             singer.style() = rep.tuned_style;
@@ -444,24 +455,25 @@ namespace wauvio {
                     SynthNote& n = mnotes[i];
                     if (n.kind != NoteKind::Normal || !n.event.empty()) continue;
 
-                    // Blend note style toward the melody-tuned singer baseline
-                    n.style = blend_expressive(n.style, rep.tuned_style, k * 0.85f);
-                    n.style.fast_clarity      = rep.tuned_style.fast_clarity;
-                    n.style.elision           = rep.tuned_style.elision;
-                    n.style.phrase_shaping    = rep.tuned_style.phrase_shaping;
-                    n.style.fricative_polish  = rep.tuned_style.fricative_polish;
-                    n.style.body_warmth       = rep.tuned_style.body_warmth;
-                    n.style.low_reg_identity  = rep.tuned_style.low_reg_identity;
-                    n.style.transition_glue   = rep.tuned_style.transition_glue;
-                    n.style.glottal_realism   = rep.tuned_style.glottal_realism;
-                    n.style.open_tract        = rep.tuned_style.open_tract;
-                    n.style.source_realism    = rep.tuned_style.source_realism;
-                    n.style.coart_bursts      = rep.tuned_style.coart_bursts;
-                    n.style.head_bloom        = rep.tuned_style.head_bloom;
-                    n.style.micro_prosody     = rep.tuned_style.micro_prosody;
-                    n.style.reg_auto          = rep.tuned_style.reg_auto;
-                    n.style.porta_interval    = rep.tuned_style.porta_interval;
-                    n.style.noise_blend       = rep.tuned_style.noise_blend;
+                    // Move the note as far as the singer's own style moved, so a persona or a change on this note is kept
+                    const Style moved = shift_style(n.style, style_before, rep.tuned_style);
+                    n.style = blend_expressive(n.style, moved, k * 0.85f);
+                    n.style.fast_clarity     = moved.fast_clarity;
+                    n.style.elision          = moved.elision;
+                    n.style.phrase_shaping   = moved.phrase_shaping;
+                    n.style.fricative_polish = moved.fricative_polish;
+                    n.style.body_warmth      = moved.body_warmth;
+                    n.style.low_reg_identity = moved.low_reg_identity;
+                    n.style.transition_glue  = moved.transition_glue;
+                    n.style.glottal_realism  = moved.glottal_realism;
+                    n.style.open_tract       = moved.open_tract;
+                    n.style.source_realism   = moved.source_realism;
+                    n.style.coart_bursts     = moved.coart_bursts;
+                    n.style.head_bloom       = moved.head_bloom;
+                    n.style.micro_prosody    = moved.micro_prosody;
+                    if (n.style.reg_auto == style_before.reg_auto) n.style.reg_auto = rep.tuned_style.reg_auto;
+                    n.style.porta_interval   = moved.porta_interval;
+                    n.style.noise_blend      = moved.noise_blend;
 
                     // Per-note duration intelligence: tight articulation on very short notes, lush on long sustains
                     if (n.dur < 0.16) {

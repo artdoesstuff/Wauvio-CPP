@@ -1,0 +1,12 @@
+name "Seasick Vibraphone"
+id seasick_vibraphone
+family percussion
+tags percussion, tuned, mallet, jazz, soft, vibrato, tremolo, dreamy, exotica, wide
+description "The motor on full, for a dream sequence."
+extends Vibraphone
+gain 1.91
+
+nuance.trem_hz 8.5
+nuance.trem_depth 0.75
+nuance.split_cents 9
+stereo_width 0.6

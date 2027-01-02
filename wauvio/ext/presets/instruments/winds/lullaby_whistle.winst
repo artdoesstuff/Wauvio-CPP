@@ -1,0 +1,19 @@
+name "Lullaby Whistle"
+id lullaby_whistle
+family woodwinds
+tags wind, whistle, folk, celtic, high, bright, soft, slow, airy, sad
+description "Slow and airy."
+extends IrishWhistle
+gain 1.02
+
+wind.breath_db += 7.7
+wind.tilt_soft += 0.385
+wind.breath_tone_mod += 0.21
+wind.tilt_loud += 0.35
+wind.cutoff_hz *= 0.72
+wind.g_loud *= 0.95
+wind.attack_ms *= 1.9
+wind.vib_depth_cents *= 2.2
+wind.vib_am *= 1.483
+wind.release_ms *= 2
+nuance.seed 8922

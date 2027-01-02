@@ -4,7 +4,7 @@ emoji 👏 🙌
 category foley
 behavior sustained
 description "A theatre breaking into applause."
-tags emoji, foley
+tags emoji, foley, crowd, clapping, audience, theatre, celebration
 duration 2.8
 room size=22 t60=1.3 mix=0.45 damp=0.45
 

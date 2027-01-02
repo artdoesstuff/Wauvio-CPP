@@ -1,0 +1,16 @@
+name "Chamber Chalumeau"
+id chamber_chalumeau
+family woodwinds
+tags wind, reed, clarinet, baroque, soft, hollow, gentle, woody
+description "Hollow and gentle, the clarinet's grandparent."
+extends Chalumeau
+gain 1.04
+
+wind.tilt_soft += 0.28
+wind.tilt_loud += 0.35
+wind.cutoff_hz *= 0.72
+wind.g_loud *= 0.95
+wind.even_low *= 0.6
+wind.breath_db += 5
+wind.attack_ms *= 1.5
+nuance.seed 2277

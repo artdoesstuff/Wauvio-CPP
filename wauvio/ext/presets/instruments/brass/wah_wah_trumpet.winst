@@ -1,0 +1,14 @@
+name "Wah Wah Trumpet"
+id wah_wah_trumpet
+family brass
+tags wind, brass, trumpet, muted, jazz, thin, cool, wah, comic, vintage, swing
+description "Talking with a hand over the mute."
+extends HarmonMuteTrumpet
+gain 1.1
+
+wind.res0 1050 16 4
+wind.scoop_cents 60
+wind.scoop_ms 170
+wind.vib_depth_cents *= 5
+wind.vib_am 0.35
+nuance.seed 3760

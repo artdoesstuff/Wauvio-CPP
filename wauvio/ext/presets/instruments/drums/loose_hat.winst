@@ -1,0 +1,24 @@
+name "Loose Hat"
+id loose_hat
+family percussion
+tags percussion, drum kit, cymbal, metallic, loose, sloshy, rock, washy
+description "Not really closed."
+extends ClosedHiHat
+gain 1.47
+
+perc.wash0 *= 1 3.6 1 3.6
+perc.wash1 *= 1 3.6 1 3.6
+perc.wash2 *= 1 3.6 1 3.6
+perc.wash3 *= 1 3.6 1 3.6
+perc.wash4 *= 1 3.6 1 3.6
+perc.wash5 *= 1 3.6 1 3.6
+perc.wash6 *= 1 3.6 1 3.6
+perc.wash7 *= 1 3.6 1 3.6
+perc.wash8 *= 1 3.6 1 3.6
+perc.wash3 += -0.5 0 -0.5 0
+perc.wash4 += -1 0 -1 0
+perc.wash5 += -1.5 0 -1.5 0
+perc.wash6 += -2 0 -2 0
+perc.wash7 += -2 0 -2 0
+perc.wash8 += -2 0 -2 0
+stereo_width 0.35

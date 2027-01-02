@@ -1,0 +1,13 @@
+name "Bell Rhodes"
+id bell_rhodes
+family keyboards
+tags electric piano, bell, jazz, soul, bright, clean, eighties
+description "Loud tines and little growl: glassy chords that sit on top of a mix."
+extends RhodesMarkI
+gain 0.811
+
+plucked.modes1 6.27 0.75 0.28
+plucked.modes2 17.55 0.16 0.08
+plucked.pickup_bark 0.16
+plucked.cutoff_hz *= 1.9
+nuance.seed 1888

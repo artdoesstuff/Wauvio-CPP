@@ -4,7 +4,7 @@ emoji 🛡
 category action
 behavior one-shot
 description "A blow stopped by an iron-rimmed shield."
-tags emoji, action
+tags emoji, action, block, metal, medieval, hit, defence
 duration 0.9
 punch 1.8
 room size=18 t60=0.8 mix=0.22 damp=0.5

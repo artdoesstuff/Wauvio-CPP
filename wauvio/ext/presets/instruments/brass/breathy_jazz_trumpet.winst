@@ -1,0 +1,19 @@
+name "Breathy Jazz Trumpet"
+id breathy_jazz_trumpet
+family brass
+tags wind, brass, trumpet, bright, classical, jazz, breathy, soft, intimate
+description "Almost a whisper."
+extends Trumpet
+gain 0.987
+
+wind.breath_db += 18.7
+wind.tilt_soft += 0.507
+wind.breath_tone_mod += 0.51
+wind.tilt_loud += 0.315
+wind.cutoff_hz *= 0.744
+wind.g_loud *= 0.9549
+wind.attack_ms *= 1.9
+wind.scoop_cents 35
+wind.scoop_ms 110
+wind.breath_center_hz 3600
+nuance.seed 5108

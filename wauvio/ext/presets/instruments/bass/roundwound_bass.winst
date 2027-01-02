@@ -1,0 +1,13 @@
+name "Roundwound Bass"
+id roundwound_bass
+family guitars
+tags plucked, bass, low, guitar, electric, round, pop, bright, rock, growl, modern
+description "New strings and a lot of growl."
+extends BassGuitar
+gain 0.906
+
+plucked.cutoff_hz *= 3.008
+plucked.pluck_pos 0.055
+plucked.exc_tilt += -0.494
+plucked.pick_db += 7
+nuance.seed 5787

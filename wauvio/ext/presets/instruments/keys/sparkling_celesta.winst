@@ -1,0 +1,14 @@
+name "Sparkling Celesta"
+id sparkling_celesta
+family keyboards
+tags bell, soft, magical, bright, sparkling, fairy tale, christmas
+description "More glitter on every attack."
+extends Celesta
+gain 0.963
+
+plucked.modes1 2.756 0.22 0.3
+plucked.modes2 7.1 0.14 0.7
+plucked.cutoff_hz *= 1.5
+plucked.pick_db += 4
+plucked.tau_s *= 0.8
+nuance.seed 1114

@@ -1,0 +1,14 @@
+name "Overdriven Bass"
+id overdriven_bass
+family guitars
+tags plucked, bass, low, guitar, electric, round, pop, drive, dirty, rock, aggressive
+description "A stack turned up until it grinds."
+extends BassGuitar
+gain 1.07
+
+plucked.drive 5
+plucked.cab_lp_hz 3600
+plucked.cab_mid_hz 800
+plucked.cab_mid_db 6
+plucked.cutoff_hz *= 2
+nuance.seed 8446

@@ -1,0 +1,17 @@
+name "Epic Horn Section"
+id epic_horn_section
+family brass
+tags wind, brass, horn, section, big, cinematic, epic, huge, loud, trailer
+description "Twelve of them, all at once."
+extends FrenchHornEnsemble
+gain 1.08
+
+wind.ensemble_voices 12
+wind.tilt_soft += -0.28
+wind.tilt_loud += -0.35
+wind.cutoff_hz *= 1.764
+wind.g_loud 0.9808
+wind.overshoot 0.2
+stereo_width 0.7
+wind.ensemble_cents 22
+nuance.seed 751

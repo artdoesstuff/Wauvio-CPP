@@ -1,0 +1,18 @@
+name "Velvet Muted Strings"
+id velvet_muted_strings
+family strings
+tags strings, bowed, section, muted, soft, warm, dark
+description "A softer, slower version of the muted section, with the rasp taken out."
+extends MutedStrings
+gain 1.17
+
+bowed.cutoff_hz *= 0.62
+bowed.tilt_loud += 0.25
+bowed.tilt_soft += 0.15
+bowed.attack_ms 260
+bowed.release_ms 420
+bowed.bow_noise_db += -8
+bowed.scrape_db += -14
+bowed.ensemble_voices 9
+bowed.vib_depth_cents 7
+stereo_width 0.5

@@ -1,0 +1,18 @@
+name "Northern Hardanger"
+id northern_hardanger
+family strings
+tags strings, bowed, solo, violin, folk, norwegian, resonant, nordic, misty
+description "The strings underneath keep ringing."
+extends HardangerFiddle
+gain 1.05
+
+bowed.ensemble_voices 3
+bowed.ensemble_cents 7
+bowed.release_ms *= 3.5
+bowed.vib_depth_cents *= 0.3
+bowed.vib_am *= 0.5477
+bowed.tilt_soft += 0.112
+bowed.tilt_loud += 0.14
+bowed.cutoff_hz *= 0.8769
+stereo_width 0.45
+nuance.seed 5718

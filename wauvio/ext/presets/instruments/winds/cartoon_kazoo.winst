@@ -1,0 +1,18 @@
+name "Cartoon Kazoo"
+id cartoon_kazoo
+family woodwinds
+tags wind, toy, buzzy, comedy, funny, buzzing, loud, silly
+description "A kazoo with even less dignity."
+extends Kazoo
+gain 0.966
+
+wind.tilt_soft += -0.24
+wind.tilt_loud += -0.3
+wind.cutoff_hz *= 1.627
+wind.g_loud 0.9862
+wind.scoop_cents 90
+wind.scoop_ms 110
+wind.vib_depth_cents *= 2
+wind.vib_am *= 1.414
+wind.amp_jitter 0.08
+nuance.seed 137

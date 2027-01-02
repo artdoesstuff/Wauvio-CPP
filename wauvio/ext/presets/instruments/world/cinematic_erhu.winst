@@ -1,0 +1,19 @@
+name "Cinematic Erhu"
+id cinematic_erhu
+family world
+tags world, chinese, bowed, expressive, cinematic, wide, emotional, long
+description "Two layers and a great deal of feeling."
+extends Erhu
+gain 1.15
+
+bowed.vib_depth_cents *= 1.7
+bowed.vib_am *= 1.304
+bowed.ensemble_voices 2
+bowed.ensemble_cents 9
+stereo_width 0.5
+bowed.release_ms *= 3
+bowed.attack_ms *= 1.5
+bowed.tilt_soft += 0.112
+bowed.tilt_loud += 0.14
+bowed.cutoff_hz *= 0.8769
+nuance.seed 4456

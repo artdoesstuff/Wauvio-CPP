@@ -1,0 +1,14 @@
+name "Driven Rhodes"
+id driven_rhodes
+family keyboards
+tags electric piano, bright, bell, pop, dirty, drive, rock, fusion
+description "Plugged into a guitar amp that is a little too small."
+extends RhodesMarkII
+gain 0.74
+
+plucked.drive 3
+plucked.cab_lp_hz 4200
+plucked.cab_mid_hz 900
+plucked.cab_mid_db 4
+plucked.pickup_bark 0.5
+nuance.seed 5972

@@ -1,0 +1,20 @@
+name "Dark Slow Strings"
+id dark_slow_strings
+family strings
+tags strings, bowed, section, dark, slow, pad, cinematic
+description "Takes its time and stays underneath: for held, low chords."
+extends FullStringSection
+gain 1.24
+
+bowed.attack_ms 480
+bowed.attack_vel_exp 0.2
+bowed.release_ms 750
+bowed.cutoff_hz *= 0.36
+bowed.tilt_soft += 0.25
+bowed.tilt_loud += 0.3
+bowed.res0 180 8 3
+bowed.res4 += 0 -6
+bowed.vib_rate_hz 4.4
+bowed.vib_depth_cents 8
+bowed.scrape_db += -14
+bowed.scoop_cents 2

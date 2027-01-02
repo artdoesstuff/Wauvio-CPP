@@ -1,0 +1,16 @@
+name "Heroic Horn"
+id heroic_horn
+family brass
+tags wind, brass, horn, warm, noble, cinematic, heroic, loud, film, brassy
+description "Bells up."
+extends FrenchHorn
+gain 1.01
+
+wind.tilt_soft += -0.3
+wind.tilt_loud += -0.375
+wind.cutoff_hz *= 1.837
+wind.g_loud 0.9831
+wind.overshoot 0.2
+wind.attack_ms *= 0.6
+wind.res1 1300 5 1
+nuance.seed 9968

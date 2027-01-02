@@ -1,0 +1,19 @@
+name "Deep Congas"
+id deep_congas
+family percussion
+tags percussion, drum, latin, deep, round, warm, open
+description "Open tones from a big drum."
+extends Conga
+gain 1.11
+
+perc.f_ref *= 0.74
+perc.modes0 *= 1 1 2
+perc.modes1 *= 1 1 2
+perc.modes2 *= 1 1 2
+perc.modes3 *= 1 1 2
+perc.wash3 += -1.5 0 -1.5 0
+perc.wash4 += -3 0 -3 0
+perc.wash5 += -4.5 0 -4.5 0
+perc.wash6 += -6 0 -6 0
+perc.wash7 += -6 0 -6 0
+perc.wash8 += -6 0 -6 0

@@ -4,7 +4,7 @@ emoji 🍜 🍝 🍲 😋
 category cartoon
 behavior one-shot
 description "Noodles going down."
-tags emoji, cartoon
+tags emoji, cartoon, eating, noodles, ramen, food
 duration 1.05
 room size=3 t60=0.2 mix=0.07 damp=0.5
 

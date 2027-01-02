@@ -1,0 +1,16 @@
+name "Orchestral Trumpet"
+id orchestral_trumpet
+family brass
+tags wind, brass, trumpet, bright, classical, jazz, noble, clear, straight
+description "Clean attacks and no vibrato."
+extends Trumpet
+gain 1.08
+
+wind.vib_depth_cents *= 0.05
+wind.vib_am *= 0.2236
+wind.scoop_cents 2
+wind.res0 1050 5 1
+wind.attack_ms *= 0.75
+wind.jitter_cents 1
+stereo_width 0.3
+nuance.seed 7687

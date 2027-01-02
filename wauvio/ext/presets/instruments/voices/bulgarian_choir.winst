@@ -1,0 +1,22 @@
+name "Bulgarian Choir"
+id bulgarian_choir
+family vocals
+tags voice, choir, section, female, bulgarian, open throat, bright, folk
+description "Open throats and no vibrato."
+extends FemaleChoir
+gain 0.951
+
+vocal.vib_depth_cents *= 0.03
+vocal.vib_am *= 0.1732
+vocal.tilt_soft += -0.375
+vocal.tilt_loud += -0.42
+vocal.cutoff_hz *= 1.657
+vocal.formant_hz0 560
+vocal.formant_hz1 1800
+vocal.formant_hz2 2500
+vocal.formant_db1 -9
+vocal.formant_db2 -17
+vocal.singer_db 7
+vocal.ensemble_cents 6
+vocal.attack_ms *= 0.5
+vocal.scoop_cents 50

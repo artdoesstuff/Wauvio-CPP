@@ -1,0 +1,13 @@
+name "Muted Cimbalom"
+id muted_cimbalom
+family world
+tags world, european, struck, folk, muted, soft, cotton, dark
+description "Dampers down and cotton on the sticks."
+extends Cimbalom
+gain 0.881
+
+plucked.cutoff_hz *= 0.5372
+plucked.exc_tilt += 0.325
+plucked.pick_db += -12.2
+plucked.tau_s *= 0.35
+nuance.seed 5235

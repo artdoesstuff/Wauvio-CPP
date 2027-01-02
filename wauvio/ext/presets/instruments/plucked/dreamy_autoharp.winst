@@ -1,0 +1,16 @@
+name "Dreamy Autoharp"
+id dreamy_autoharp
+family guitars
+tags plucked, folk, zither, chords, country, dreamy, wide
+description "A slow strum across every string."
+extends Autoharp
+gain 0.907
+
+plucked.strum_ms 45
+plucked.tau_s *= 2
+stereo_width 0.7
+plucked.course_detune_cents 6
+plucked.cutoff_hz *= 0.7874
+plucked.exc_tilt += 0.125
+plucked.pick_db += -2
+nuance.seed 8591

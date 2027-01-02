@@ -1,0 +1,13 @@
+name "Dark FM Bell"
+id dark_fm_bell
+family synthesized
+tags synth, electronic, bell, 80s, metallic, dark, gong, low, ominous
+description "Something large was struck in the basement."
+extends FMBell
+gain 1.28
+
+fm_ratio 1.41
+fm_index 4.5
+filter_cutoff *= 0.35
+envelope 0.004 3.5 0.1 1.6
+stereo_width 0.6

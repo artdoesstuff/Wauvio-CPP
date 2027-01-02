@@ -1,0 +1,16 @@
+name "Bright Erhu"
+id bright_erhu
+family world
+tags world, chinese, bowed, expressive, bright, virtuoso, fast, nasal
+description "Quick and bright, like galloping horses."
+extends Erhu
+gain 0.955
+
+bowed.tilt_soft += -0.24
+bowed.tilt_loud += -0.3
+bowed.cutoff_hz *= 1.627
+bowed.attack_ms *= 0.5
+bowed.vib_depth_cents *= 1.3
+bowed.vib_am *= 1.14
+bowed.scrape_db += 6
+nuance.seed 1437

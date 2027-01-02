@@ -4,7 +4,7 @@ emoji 🚪
 category foley
 behavior one-shot
 description "Four knocks on a wooden door."
-tags emoji, foley
+tags emoji, foley, door, knock, wood, visitor
 duration 1.1
 punch 1.4
 room size=6 t60=0.45 mix=0.15 damp=0.5

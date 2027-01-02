@@ -1,0 +1,15 @@
+name "Muted Harp"
+id muted_harp
+family guitars
+tags plucked, classical, soft, magical, muted, short, dry
+description "Stopped with the palm after every note."
+extends Harp
+gain 0.783
+
+plucked.tau_s *= 0.22
+nuance.damp_s 0.06
+plucked.thump_db += 7
+plucked.cutoff_hz *= 0.7156
+plucked.exc_tilt += 0.175
+plucked.pick_db += -2.8
+nuance.seed 621

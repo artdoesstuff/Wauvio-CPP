@@ -1,0 +1,16 @@
+name "Chorus Clean Guitar"
+id chorus_clean_guitar
+family guitars
+tags plucked, guitar, electric, clean, bright, chorus, eighties, wide, shimmer
+description "The wet eighties clean sound."
+extends CleanElectricGuitar
+gain 0.779
+
+plucked.extra_strings 1
+plucked.course_ratio 1
+plucked.course_mix 0.85
+plucked.course_detune_cents 11
+plucked.course_stagger_ms 9
+stereo_width 0.7
+plucked.cutoff_hz *= 1.4
+nuance.seed 7838

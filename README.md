@@ -9,7 +9,7 @@ A header-only C++17 audio engine: synthesis, a large instrument library, effects
 | Module | Include | Purpose |
 |---|---|---|
 | Core | `wauvio.hpp` | Oscillators, envelopes, filters, FM and voices, sequencing, WAV export, playback |
-| Music layer | `wauvio/ext.hpp` | Notes, arrangements, 440+ modeled instruments, sampling, 96 genre presets, `.winst` & `.wgp` preset formats |
+| Music layer | `wauvio/ext.hpp` | Notes, arrangements, 940+ modeled instruments, sampling, 96 genre presets, `.winst` & `.wgp` preset formats |
 | FX suite | `wauvio/fx.hpp` | EQ, dynamics, de-esser, transient shaper, saturation, tape and vinyl, reverb and shimmer, vocoder, mixer, loudness mastering (unified `fx::Effect` / `fx::Chain` with core FX) |
 | MIDI | `wauvio/midi.hpp` | Load, restyle, render and write MIDI files, `.wmgp` MIDI genre presets |
 | SoundFont | `wauvio/sf2.hpp` | Use `.sf2` files as instrument banks |

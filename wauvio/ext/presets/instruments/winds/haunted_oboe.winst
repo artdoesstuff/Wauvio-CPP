@@ -1,0 +1,16 @@
+name "Haunted Oboe"
+id haunted_oboe
+family woodwinds
+tags wind, reed, double reed, oboe, classical, nasal, eerie, thin, cold, horror
+description "Thin, straight and slightly sour."
+extends Oboe
+gain 1
+
+wind.vib_depth_cents *= 0.05
+wind.vib_am *= 0.2236
+wind.res0 1350 13 3
+wind.cutoff_hz *= 0.8
+wind.scoop_cents -25
+wind.scoop_ms 250
+wind.attack_ms *= 1.8
+nuance.seed 9729

@@ -1,0 +1,19 @@
+name "Muted Tubular Bells"
+id muted_tubular_bells
+family percussion
+tags percussion, tuned, orchestral, bell, metallic, muted, short, dark, clock
+description "A hand on the tube."
+extends TubularBells
+gain 1.4
+
+filter_cutoff *= 0.4804
+noise_attack_burst *= 0.3
+modes none
+mode 0.224 0.1 1.1
+mode 0.617 0.25 1.1
+mode 1.21 0.4 0.99
+mode 2 1 0.88
+mode 2.99 0.3454 0.66
+mode 4.17 0.2591 0.484
+mode 5.56 0.1511 0.33
+mode 7.1 0.07772 0.22

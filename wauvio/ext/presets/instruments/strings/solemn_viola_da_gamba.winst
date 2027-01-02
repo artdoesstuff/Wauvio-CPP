@@ -1,0 +1,17 @@
+name "Solemn Viola da Gamba"
+id solemn_viola_da_gamba
+family strings
+tags strings, bowed, solo, early music, baroque, solemn, dark, long
+description "Slow, grave and very still."
+extends ViolaDaGamba
+gain 1.05
+
+bowed.tilt_soft += 0.27
+bowed.tilt_loud += 0.36
+bowed.cutoff_hz *= 0.6598
+bowed.attack_ms *= 1.9
+bowed.vib_depth_cents *= 0.1
+bowed.vib_am *= 0.3162
+bowed.release_ms *= 2
+bowed.res0 120 8 3
+nuance.seed 9572

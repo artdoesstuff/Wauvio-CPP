@@ -1,0 +1,14 @@
+name "Whistling Sine Lead"
+id whistling_sine_lead
+family synthesized
+tags synth, electronic, lead, soft, pure, whistle, vibrato
+description "Somewhere between a whistle and a ghost."
+extends SineLead
+gain 1
+
+vibrato_depth_cents 35
+vibrato_rate_hz 6
+noise_mix 0.14
+envelope 0.1 0.1 0.9 0.35
+pitch_attack_cents -120
+pitch_attack_time 0.1

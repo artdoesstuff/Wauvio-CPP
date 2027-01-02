@@ -1,0 +1,15 @@
+name "Bluegrass Flatpick"
+id bluegrass_flatpick
+family guitars
+tags plucked, guitar, acoustic, bright, folk, bluegrass, loud, fast, percussive
+description "Hard flatpicking that carries without a microphone."
+extends SteelStringGuitar
+gain 0.87
+
+plucked.pick_db += 7
+plucked.twang_cents 16
+plucked.tau_s *= 0.75
+plucked.pluck_pos 0.13
+plucked.res1 230 7 3
+plucked.exc_tilt += -0.15
+nuance.seed 9157

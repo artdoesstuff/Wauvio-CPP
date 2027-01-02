@@ -1,0 +1,18 @@
+name "Shoegaze Guitar"
+id shoegaze_guitar
+family guitars
+tags plucked, guitar, electric, distorted, rock, metal, shoegaze, wide, blurry, dreamy
+description "A wall of detuned, soft-edged noise."
+extends DistortedElectricGuitar
+gain 1.1
+
+plucked.drive 14
+plucked.extra_strings 1
+plucked.course_mix 1
+plucked.course_detune_cents 17
+plucked.cab_lp_hz 3200
+plucked.attack_ms 35
+plucked.pick_db += -16
+stereo_width 0.8
+plucked.tau_s *= 2.2
+nuance.seed 5638

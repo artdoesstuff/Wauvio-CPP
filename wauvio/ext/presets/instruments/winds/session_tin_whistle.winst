@@ -1,0 +1,19 @@
+name "Session Tin Whistle"
+id session_tin_whistle
+family woodwinds
+tags wind, whistle, folk, celtic, high, bright, irish, fast, ornament
+description "Quick tonguing and birdlike highs."
+extends IrishWhistle
+gain 0.978
+
+wind.attack_ms *= 0.35
+wind.chiff_db += 13
+wind.scoop_cents 40
+wind.tilt_soft += -0.26
+wind.tilt_loud += -0.325
+wind.cutoff_hz *= 1.694
+wind.g_loud 0.9129
+wind.breath_db += 7
+wind.vib_depth_cents *= 0.2
+wind.vib_am *= 0.4472
+nuance.seed 8835

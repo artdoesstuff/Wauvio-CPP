@@ -1,0 +1,12 @@
+name "Soft Saw Lead"
+id soft_saw_lead
+family synthesized
+tags synth, electronic, lead, soft, warm, smooth, pop
+description "A saw with its corners sanded off."
+extends SawLead
+gain 0.932
+
+filter_cutoff *= 0.32
+envelope 0.05 0.2 0.8 0.35
+vibrato_depth_cents 12
+detune_cents 5

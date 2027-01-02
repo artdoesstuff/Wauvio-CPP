@@ -1,0 +1,19 @@
+name "House Organ"
+id house_organ
+family keyboards
+tags organ, electric, jazz, gospel, rock, house, dance, punchy, nineties
+description "The organ bass and stab of nineties dance music."
+extends HammondOrgan
+gain 0.861
+
+organ.stops0 0.5 1 5 0 0 3
+organ.stops1 1.5 1 5 0 0 3
+organ.stops2 2 1 5 0 0 3
+organ.perc_ratio 4
+organ.perc_level 0.9
+organ.perc_ms 120
+organ.click_db += 10
+organ.release_ms 18
+organ.leslie_am 0
+organ.leslie_cents 0
+stereo_width 0.1

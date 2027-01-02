@@ -1,0 +1,19 @@
+name "Campfire Guitar"
+id campfire_guitar
+family guitars
+tags plucked, guitar, acoustic, warm, folk, pop, strummed, simple
+description "An old friend with old strings."
+extends AcousticGuitar
+gain 0.993
+
+plucked.hf_damp *= 2.1
+plucked.tau_s *= 0.62
+plucked.cutoff_hz *= 0.5906
+plucked.exc_tilt += 0.125
+plucked.pick_db += 4
+plucked.pick_ms 7
+plucked.res1 230 7 3
+plucked.course_detune_cents 5
+plucked.extra_strings 1
+plucked.course_mix 0.25
+nuance.seed 1462

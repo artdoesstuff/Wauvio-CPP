@@ -1,0 +1,18 @@
+name "Golden Age Strings"
+id golden_age_strings
+family strings
+tags strings, bowed, section, big, orchestral, cinematic, wide, romantic, sweeping, film, vibrato
+description "Broad vibrato and slides for the big kiss."
+extends SymphonicStrings
+gain 0.992
+
+bowed.vib_depth_cents *= 2.3
+bowed.vib_am *= 1.517
+bowed.scoop_cents 40
+bowed.scoop_ms 110
+bowed.tilt_soft += 0.14
+bowed.tilt_loud += 0.175
+bowed.cutoff_hz *= 0.8485
+bowed.res1 420 8 2.5
+bowed.attack_ms *= 1.2
+nuance.seed 6044

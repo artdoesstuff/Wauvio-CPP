@@ -1,0 +1,14 @@
+name "Crisp Rhodes"
+id crisp_rhodes
+family keyboards
+tags electric piano, bright, bell, pop, clean, tight
+description "A well set up piano with quick, even notes."
+extends RhodesMarkII
+gain 0.992
+
+plucked.cutoff_hz *= 1.7
+plucked.attack_ms 5
+plucked.tau_s *= 0.6
+plucked.modes1 6.27 0.42 0.12
+plucked.thump_db += -4
+nuance.seed 7353

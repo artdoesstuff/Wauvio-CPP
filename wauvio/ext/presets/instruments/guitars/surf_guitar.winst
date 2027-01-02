@@ -1,0 +1,15 @@
+name "Surf Guitar"
+id surf_guitar
+family guitars
+tags plucked, guitar, electric, clean, bright, surf, tremolo, sixties
+description "Tremolo picking on the beach."
+extends CleanElectricGuitar
+gain 0.913
+
+modulation lfo1 volume 0.35
+plucked.pluck_pos 0.055
+plucked.exc_tilt += -0.126
+plucked.cutoff_hz *= 1.591
+plucked.twang_cents 14
+plucked.pick_db += 4
+nuance.seed 8051

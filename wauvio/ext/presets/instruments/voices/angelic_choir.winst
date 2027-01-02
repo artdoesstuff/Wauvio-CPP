@@ -1,0 +1,20 @@
+name "Angelic Choir"
+id angelic_choir
+family vocals
+tags voice, choir, section, female, angelic, high, airy, light
+description "High, soft and far too clean."
+extends FemaleChoir
+gain 1.14
+
+vocal.formant_hz0 428.2
+vocal.formant_hz1 952.1
+vocal.formant_hz2 2318
+vocal.formant_db1 -9.28
+vocal.formant_db2 -23.36
+vocal.breath_db += 9.6
+vocal.breath_tone_mod += 0.24
+stereo_width 0.8
+vocal.attack_ms *= 2
+vocal.release_ms *= 3.5
+vocal.vib_depth_cents *= 0.4
+vocal.vib_am *= 0.6325

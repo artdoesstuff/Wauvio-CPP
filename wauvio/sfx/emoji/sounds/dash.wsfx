@@ -4,7 +4,7 @@ emoji 💨 🏃‍➡ 🛹 🛼
 category cartoon
 behavior one-shot
 description "Something rushing past."
-tags emoji, cartoon
+tags emoji, cartoon, whoosh, fast, run, wind
 duration 0.75
 room size=16 t60=0.4 mix=0.12 damp=0.6
 

@@ -1,0 +1,16 @@
+name "Deep Chant"
+id deep_chant
+family vocals
+tags voice, choir, section, male, low, sacred, medieval, dark, chant, slow
+description "Unison, slow and very low."
+extends GregorianChoir
+gain 0.707
+
+vocal.tilt_soft += 0.3
+vocal.tilt_loud += 0.39
+vocal.cutoff_hz *= 0.6598
+vocal.ensemble_voices 10
+vocal.attack_ms *= 1.7
+vocal.release_ms *= 4
+vocal.formant_scale *= 0.93
+stereo_width 0.6

@@ -1,0 +1,15 @@
+name "Trip-Hop Upright"
+id trip_hop_upright
+family guitars
+tags plucked, bass, low, jazz, acoustic, woody, trip-hop, sampled, dusty, lo-fi
+description "A sampled upright bass, one bar at a time."
+extends UprightBassPluck
+gain 1.32
+
+plucked.cutoff_hz *= 0.5
+plucked.cutoff_order 3
+plucked.drive 2
+plucked.thump_db += 8
+plucked.tau_s *= 0.5
+nuance.damp_s 0.03
+nuance.seed 4233

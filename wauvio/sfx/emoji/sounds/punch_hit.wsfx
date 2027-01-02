@@ -4,7 +4,7 @@ emoji 👊 🤜 🤛 🥊
 category action
 behavior one-shot
 description "A fist landing."
-tags emoji, action
+tags emoji, action, punch, fight, hit, impact
 duration 0.5
 punch 1.8
 room size=9 t60=0.3 mix=0.08 damp=0.55

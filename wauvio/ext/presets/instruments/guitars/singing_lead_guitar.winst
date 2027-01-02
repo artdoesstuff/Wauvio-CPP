@@ -1,0 +1,18 @@
+name "Singing Lead Guitar"
+id singing_lead_guitar
+family guitars
+tags plucked, guitar, electric, overdrive, rock, warm, lead, sustain, smooth, solo
+description "Neck pickup and endless sustain."
+extends OverdrivenElectricGuitar
+gain 0.993
+
+plucked.drive 9
+plucked.tau_s *= 3
+plucked.pluck_pos 0.3
+plucked.exc_tilt += 0.15
+plucked.pickup_pos 0.27
+plucked.cab_lp_hz 3000
+plucked.cab_mid_hz 900
+plucked.cab_mid_db 6
+plucked.pick_db += -7
+nuance.seed 1233

@@ -4,7 +4,7 @@ emoji ❄ 🧊 ⛄ ☃ 🥶
 category magic
 behavior one-shot
 description "Ice creaking and splitting."
-tags emoji, magic
+tags emoji, magic, ice, cold, freeze, winter, crackle
 duration 1.2
 tail 0.4
 room size=20 t60=1.6 mix=0.3 damp=0.3

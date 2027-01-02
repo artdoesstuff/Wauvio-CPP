@@ -1,0 +1,19 @@
+name "Pastoral Oboe"
+id pastoral_oboe
+family woodwinds
+tags wind, reed, oboe, folk, reedy, bright, outdoor
+description "Thin, nasal and outdoors, close to a shepherd's pipe."
+extends Oboe
+gain 0.948
+
+wind.res0 1400 14 1.6
+wind.res1 2900 9 1.6
+wind.tilt_soft += -0.3
+wind.tilt_loud += -0.2
+wind.cutoff_hz *= 1.4
+wind.vib_depth_cents 5
+wind.chiff_db += 8
+wind.attack_ms *= 0.5
+wind.scoop_cents 18
+wind.jitter_cents 2.5
+nuance.seed 404

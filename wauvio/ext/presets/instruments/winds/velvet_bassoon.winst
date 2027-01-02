@@ -1,0 +1,17 @@
+name "Velvet Bassoon"
+id velvet_bassoon
+family woodwinds
+tags wind, reed, bassoon, soft, warm, dark, classical
+description "Smooth and dark, for long low lines."
+extends Bassoon
+gain 1.04
+
+wind.tilt_soft += 0.3
+wind.tilt_loud += 0.35
+wind.cutoff_hz *= 0.7
+wind.res0 += 0 -3
+wind.res1 += 0 -5
+wind.attack_ms *= 1.6
+wind.release_ms 170
+wind.breath_db += -5
+wind.vib_depth_cents 13

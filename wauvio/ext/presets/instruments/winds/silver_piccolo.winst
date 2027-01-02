@@ -1,0 +1,16 @@
+name "Silver Piccolo"
+id silver_piccolo
+family woodwinds
+tags wind, flute, high, bright, soft, sweet, classical
+description "A piccolo that is polite about it."
+extends Piccolo
+gain 1
+
+wind.tilt_soft += 0.308
+wind.tilt_loud += 0.385
+wind.cutoff_hz *= 0.6967
+wind.g_loud *= 0.9451
+wind.attack_ms *= 1.4
+wind.chiff_db += -8
+wind.breath_db += 4
+nuance.seed 7310

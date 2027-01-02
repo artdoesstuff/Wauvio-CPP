@@ -1,0 +1,18 @@
+name "Mellow Soprano Sax"
+id mellow_soprano_sax
+family woodwinds
+tags wind, reed, saxophone, smooth, warm, soft, pop
+description "Soprano without the pinch: soft, round and singing."
+extends SopranoSaxophone
+gain 1.09
+
+wind.tilt_soft += 0.45
+wind.tilt_loud += 0.7
+wind.res0 1250 3 1.1
+wind.res1 += 0 -4
+wind.cutoff_hz *= 0.85
+wind.attack_ms *= 1.5
+wind.release_ms 130
+wind.vib_rate_hz 5
+wind.vib_depth_cents 22
+wind.scoop_cents 16

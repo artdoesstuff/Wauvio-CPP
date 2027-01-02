@@ -1,0 +1,24 @@
+name "Long Bright Crash"
+id long_bright_crash
+family percussion
+tags percussion, drum kit, cymbal, metallic, long, bright, big, rock
+description "It is still going."
+extends CrashCymbal
+gain 0.848
+
+perc.wash0 *= 1 2.3 1 2.3
+perc.wash1 *= 1 2.3 1 2.3
+perc.wash2 *= 1 2.3 1 2.3
+perc.wash3 *= 1 2.3 1 2.3
+perc.wash4 *= 1 2.3 1 2.3
+perc.wash5 *= 1 2.3 1 2.3
+perc.wash6 *= 1 2.3 1 2.3
+perc.wash7 *= 1 2.3 1 2.3
+perc.wash8 *= 1 2.3 1 2.3
+perc.wash3 += 1.75 0 1.75 0
+perc.wash4 += 3.5 0 3.5 0
+perc.wash5 += 5.25 0 5.25 0
+perc.wash6 += 7 0 7 0
+perc.wash7 += 7 0 7 0
+perc.wash8 += 7 0 7 0
+stereo_width 0.65

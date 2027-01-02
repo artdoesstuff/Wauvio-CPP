@@ -1,0 +1,19 @@
+name "Screaming Tenor Sax"
+id screaming_tenor_sax
+family woodwinds
+tags wind, saxophone, reed, jazz, warm, screaming, rock, loud, growl
+description "Growled into the microphone at full volume."
+extends TenorSaxophone
+gain 0.88
+
+wind.tilt_soft += -0.3
+wind.tilt_loud += -0.375
+wind.cutoff_hz *= 1.837
+wind.g_loud 0.9948
+wind.amp_jitter 0.13
+wind.jitter_cents 8
+wind.overshoot 0.25
+wind.vib_depth_cents *= 1.3
+wind.vib_am *= 1.14
+wind.res1 2600 7 1.5
+nuance.seed 9525

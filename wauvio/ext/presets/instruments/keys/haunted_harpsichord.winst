@@ -1,0 +1,19 @@
+name "Haunted Harpsichord"
+id haunted_harpsichord
+family keyboards
+tags renaissance, plucked, soft, dark, eerie, old, horror
+description "An old instrument nobody has tuned for a century."
+extends Virginal
+gain 0.905
+
+plucked.cutoff_hz *= 0.62
+plucked.exc_tilt += 0.25
+plucked.pick_db += -4
+plucked.course_mix 0.8
+plucked.course_detune_cents 17
+plucked.tau_s *= 1.9
+plucked.extra_strings 1
+plucked.course_ratio 1
+plucked.twang_cents 10
+plucked.twang_ms 160
+nuance.seed 4031

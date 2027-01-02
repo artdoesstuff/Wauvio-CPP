@@ -1,0 +1,21 @@
+name "Folk Female Voice"
+id folk_female_voice
+family vocals
+tags voice, solo, female, folk, straight, clear, natural
+description "Plain and straight, no stage manners."
+extends SoloFemale
+gain 1.05
+
+vocal.vib_depth_cents *= 0.1
+vocal.vib_am *= 0.3162
+vocal.scoop_cents 45
+vocal.scoop_ms 70
+vocal.singer_db 0
+vocal.tilt_soft += -0.1
+vocal.tilt_loud += -0.112
+vocal.cutoff_hz *= 1.144
+vocal.formant_hz0 560
+vocal.formant_hz1 1800
+vocal.formant_hz2 2500
+vocal.formant_db1 -9
+vocal.formant_db2 -17

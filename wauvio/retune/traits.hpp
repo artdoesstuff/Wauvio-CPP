@@ -297,6 +297,14 @@ namespace wauvio {
             p.personas = std::move(lib);
         }
 
+        /// Derives the persona pack of a changed voice, but keeps the personas `base` came with, moved as far as its Normal style moved.
+        inline void rebuild_personas_from(vocal::v3::VoiceProfile& out, const vocal::v3::VoiceProfile& base, const PersonaPackOptions& opt = {}) {
+            derive_personas(out, opt);
+            for (const std::string& name : base.personas.names())
+                if (const auto* persona = base.personas.find(name); persona && name != "normal")
+                    out.personas.add(name, shift_style(persona->look, base.style, out.style));
+        }
+
         // ---------------------------------------------------------------------
         //  Acoustic Physics Mapping: VoiceTraits <-> VoiceProfile
         // ---------------------------------------------------------------------
@@ -564,6 +572,9 @@ namespace wauvio {
             VoiceProfile out = base;
             VoiceModel& m = out.model;
 
+            // The other values move by the difference the traits make, so traits that stay the same change nothing
+            const auto moved = [](float val, float c0, float c1, float amount) { return val + (c1 - c0) * amount; };
+
             // Apply multiplicative log-ratios on formants & bandwidths so the base voice's unique character stays intact
             for (int v = 0; v < 5; ++v) {
                 auto scale_ratio = [&](float val, float c0, float c1) {
@@ -576,7 +587,7 @@ namespace wauvio {
                 m.vowel[v].b1 = scale_ratio(m.vowel[v].b1, synth_cur.model.vowel[v].b1, synth_tgt.model.vowel[v].b1);
                 m.vowel[v].b2 = scale_ratio(m.vowel[v].b2, synth_cur.model.vowel[v].b2, synth_tgt.model.vowel[v].b2);
                 m.vowel[v].b3 = scale_ratio(m.vowel[v].b3, synth_cur.model.vowel[v].b3, synth_tgt.model.vowel[v].b3);
-                m.vowel[v].f1_track = lerpf(m.vowel[v].f1_track, synth_tgt.model.vowel[v].f1_track, a);
+                m.vowel[v].f1_track = moved(m.vowel[v].f1_track, synth_cur.model.vowel[v].f1_track, synth_tgt.model.vowel[v].f1_track, a);
             }
 
             auto delta_ratio = [&](float val, float c0, float c1) {
@@ -592,42 +603,42 @@ namespace wauvio {
             m.singer_formant_hz = delta_ratio(m.singer_formant_hz, synth_cur.model.singer_formant_hz, synth_tgt.model.singer_formant_hz);
             m.singer_formant_bw = delta_ratio(m.singer_formant_bw, synth_cur.model.singer_formant_bw, synth_tgt.model.singer_formant_bw);
 
-            m.rd_base      = lerpf(m.rd_base,      synth_tgt.model.rd_base,      a);
-            m.aspiration   = lerpf(m.aspiration,   synth_tgt.model.aspiration,   a);
-            m.tilt_hz_min  = log_lerpf(m.tilt_hz_min, synth_tgt.model.tilt_hz_min, a);
-            m.tilt_hz_max  = log_lerpf(m.tilt_hz_max, synth_tgt.model.tilt_hz_max, a);
-            m.vib_depth_st = lerpf(m.vib_depth_st, synth_tgt.model.vib_depth_st, a);
-            m.vib_rate_hz  = lerpf(m.vib_rate_hz,  synth_tgt.model.vib_rate_hz,  a);
-            m.vib_delay    = lerpf(m.vib_delay,    synth_tgt.model.vib_delay,    a);
-            m.vib_fade     = lerpf(m.vib_fade,     synth_tgt.model.vib_fade,     a);
-            m.synthetic    = lerpf(m.synthetic,    synth_tgt.model.synthetic,    a);
+            m.rd_base      = moved(m.rd_base, synth_cur.model.rd_base, synth_tgt.model.rd_base, a);
+            m.aspiration   = moved(m.aspiration, synth_cur.model.aspiration, synth_tgt.model.aspiration, a);
+            m.tilt_hz_min  = delta_ratio(m.tilt_hz_min, synth_cur.model.tilt_hz_min, synth_tgt.model.tilt_hz_min);
+            m.tilt_hz_max  = delta_ratio(m.tilt_hz_max, synth_cur.model.tilt_hz_max, synth_tgt.model.tilt_hz_max);
+            m.vib_depth_st = moved(m.vib_depth_st, synth_cur.model.vib_depth_st, synth_tgt.model.vib_depth_st, a);
+            m.vib_rate_hz  = moved(m.vib_rate_hz, synth_cur.model.vib_rate_hz, synth_tgt.model.vib_rate_hz, a);
+            m.vib_delay    = moved(m.vib_delay, synth_cur.model.vib_delay, synth_tgt.model.vib_delay, a);
+            m.vib_fade     = moved(m.vib_fade, synth_cur.model.vib_fade, synth_tgt.model.vib_fade, a);
+            m.synthetic    = moved(m.synthetic, synth_cur.model.synthetic, synth_tgt.model.synthetic, a);
 
-            m.nasal_zero_q     = lerpf(m.nasal_zero_q,     synth_tgt.model.nasal_zero_q,     a);
-            m.nasal_zero_depth = lerpf(m.nasal_zero_depth, synth_tgt.model.nasal_zero_depth, a);
-            m.nasal_pole_hz    = lerpf(m.nasal_pole_hz,    synth_tgt.model.nasal_pole_hz,    a);
-            m.nasal_pole_gain  = lerpf(m.nasal_pole_gain,  synth_tgt.model.nasal_pole_gain,  a);
-            m.nasal_bw_widen   = lerpf(m.nasal_bw_widen,   synth_tgt.model.nasal_bw_widen,   a);
+            m.nasal_zero_q     = moved(m.nasal_zero_q, synth_cur.model.nasal_zero_q, synth_tgt.model.nasal_zero_q, a);
+            m.nasal_zero_depth = moved(m.nasal_zero_depth, synth_cur.model.nasal_zero_depth, synth_tgt.model.nasal_zero_depth, a);
+            m.nasal_pole_hz    = moved(m.nasal_pole_hz, synth_cur.model.nasal_pole_hz, synth_tgt.model.nasal_pole_hz, a);
+            m.nasal_pole_gain  = moved(m.nasal_pole_gain, synth_cur.model.nasal_pole_gain, synth_tgt.model.nasal_pole_gain, a);
+            m.nasal_bw_widen   = moved(m.nasal_bw_widen, synth_cur.model.nasal_bw_widen, synth_tgt.model.nasal_bw_widen, a);
 
-            m.range_low  = static_cast<int>(std::lround(lerpf(static_cast<float>(m.range_low),  static_cast<float>(synth_tgt.model.range_low),  a)));
-            m.range_high = static_cast<int>(std::lround(lerpf(static_cast<float>(m.range_high), static_cast<float>(synth_tgt.model.range_high), a)));
-            m.hard_low   = static_cast<int>(std::lround(lerpf(static_cast<float>(m.hard_low),   static_cast<float>(synth_tgt.model.hard_low),   a)));
-            m.hard_high  = static_cast<int>(std::lround(lerpf(static_cast<float>(m.hard_high),  static_cast<float>(synth_tgt.model.hard_high),  a)));
+            m.range_low  += static_cast<int>(std::lround(a * static_cast<float>(synth_tgt.model.range_low - synth_cur.model.range_low)));
+            m.range_high += static_cast<int>(std::lround(a * static_cast<float>(synth_tgt.model.range_high - synth_cur.model.range_high)));
+            m.hard_low   += static_cast<int>(std::lround(a * static_cast<float>(synth_tgt.model.hard_low - synth_cur.model.hard_low)));
+            m.hard_high  += static_cast<int>(std::lround(a * static_cast<float>(synth_tgt.model.hard_high - synth_cur.model.hard_high)));
 
             // Blend engine Tune gains gently toward balanced target
-            m.tune.out_scale  = lerpf(m.tune.out_scale,  synth_tgt.model.tune.out_scale,  a * 0.7f);
-            m.tune.asp_gain   = lerpf(m.tune.asp_gain,   synth_tgt.model.tune.asp_gain,   a * 0.8f);
-            m.tune.fric_gain  = lerpf(m.tune.fric_gain,  synth_tgt.model.tune.fric_gain,  a * 0.7f);
-            m.tune.upper_gain = lerpf(m.tune.upper_gain, synth_tgt.model.tune.upper_gain, a * 0.8f);
-            m.tune.sing_gain  = lerpf(m.tune.sing_gain,  synth_tgt.model.tune.sing_gain,  a * 0.8f);
-            m.tune.air_gain   = lerpf(m.tune.air_gain,   synth_tgt.model.tune.air_gain,   a * 0.8f);
-            m.tune.pre_gain   = lerpf(m.tune.pre_gain,   synth_tgt.model.tune.pre_gain,   a * 0.7f);
-            m.tune.f23_gain   = lerpf(m.tune.f23_gain,   synth_tgt.model.tune.f23_gain,   a * 0.8f);
+            m.tune.out_scale  = moved(m.tune.out_scale, synth_cur.model.tune.out_scale, synth_tgt.model.tune.out_scale, a * 0.7f);
+            m.tune.asp_gain   = moved(m.tune.asp_gain, synth_cur.model.tune.asp_gain, synth_tgt.model.tune.asp_gain, a * 0.8f);
+            m.tune.fric_gain  = moved(m.tune.fric_gain, synth_cur.model.tune.fric_gain, synth_tgt.model.tune.fric_gain, a * 0.7f);
+            m.tune.upper_gain = moved(m.tune.upper_gain, synth_cur.model.tune.upper_gain, synth_tgt.model.tune.upper_gain, a * 0.8f);
+            m.tune.sing_gain  = moved(m.tune.sing_gain, synth_cur.model.tune.sing_gain, synth_tgt.model.tune.sing_gain, a * 0.8f);
+            m.tune.air_gain   = moved(m.tune.air_gain, synth_cur.model.tune.air_gain, synth_tgt.model.tune.air_gain, a * 0.8f);
+            m.tune.pre_gain   = moved(m.tune.pre_gain, synth_cur.model.tune.pre_gain, synth_tgt.model.tune.pre_gain, a * 0.7f);
+            m.tune.f23_gain   = moved(m.tune.f23_gain, synth_cur.model.tune.f23_gain, synth_tgt.model.tune.f23_gain, a * 0.8f);
 
-            out.style = blend_expressive(out.style, synth_tgt.style, a);
-            out.natural_amount = lerpf(out.natural_amount, synth_tgt.natural_amount, a);
+            out.style = blend_expressive(out.style, shift_style(out.style, synth_cur.style, synth_tgt.style), a);
+            out.natural_amount = moved(out.natural_amount, synth_cur.natural_amount, synth_tgt.natural_amount, a);
 
             sanitize_profile(out);
-            if (rebuild_personas) derive_personas(out);
+            if (rebuild_personas) rebuild_personas_from(out, base);
             return out;
         }
 
@@ -785,13 +796,17 @@ namespace wauvio {
             s.portamento         *= (1.0f + 0.24f * a * rng.triangular());
             s.scoop              *= (1.0f + 0.26f * a * rng.triangular());
             s.air                += 0.10f * a * rng.triangular();
-            if (s.vibrato_rate  > 0.f) s.vibrato_rate  = m.vib_rate_hz;
-            if (s.vibrato_depth > 0.f) s.vibrato_depth = m.vib_depth_st * 0.92f;
+            if (s.vibrato_rate  > 0.f) s.vibrato_rate  += m.vib_rate_hz - base.model.vib_rate_hz;
+            if (s.vibrato_depth > 0.f && base.model.vib_depth_st > 0.f) s.vibrato_depth *= m.vib_depth_st / base.model.vib_depth_st;
 
-            // Dynamically rebalance engine gains after mutation
-            rebalance_tune(m, estimate_traits(out));
+            // Rebalance the engine gains for what changed, on top of the gains the base voice was tuned with
+            VoiceModel was = base.model, is = m;
+            rebalance_tune(was, estimate_traits(base));
+            rebalance_tune(is, estimate_traits(out));
+            for (float Tune::* g : { &Tune::out_scale, &Tune::asp_gain, &Tune::fric_gain, &Tune::upper_gain, &Tune::sing_gain, &Tune::air_gain, &Tune::pre_gain, &Tune::f23_gain })
+                m.tune.*g *= is.tune.*g / was.tune.*g;
             sanitize_profile(out);
-            derive_personas(out);
+            rebuild_personas_from(out, base);
             return out;
         }
 

@@ -1,0 +1,16 @@
+name "Airy Female Voice"
+id airy_female_voice
+family vocals
+tags voice, solo, female, breathy, soft, intimate, pop
+description "Close, soft and full of air."
+extends SoloFemale
+gain 1.01
+
+vocal.breath_db += 12
+vocal.breath_tone_mod += 0.3
+vocal.tilt_soft += 0.21
+vocal.tilt_loud += 0.28
+vocal.cutoff_hz *= 0.7791
+vocal.vib_depth_cents *= 0.4
+vocal.vib_am *= 0.6325
+vocal.singer_db 0

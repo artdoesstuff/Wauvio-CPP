@@ -1,0 +1,17 @@
+name "Ambient Harp"
+id ambient_harp
+family guitars
+tags plucked, classical, soft, magical, ambient, dark, wide, dreamy
+description "Soft pads of plucked strings."
+extends Harp
+gain 1
+
+plucked.cutoff_hz *= 0.4996
+plucked.exc_tilt += 0.336
+plucked.pick_db += -5.6
+plucked.attack_ms 14
+plucked.tau_s *= 2.2
+stereo_width 0.8
+nuance.ring_s 6
+nuance.damp_s 2.5
+nuance.seed 1187

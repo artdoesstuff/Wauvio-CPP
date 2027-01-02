@@ -14,7 +14,7 @@ emoji 📢 📣 📯
 category cartoon
 behavior one-shot
 description "A long blast of a hand-held air horn."
-tags emoji, cartoon
+tags emoji, cartoon, horn, loud, party, sports, blast
 duration 1.3
 room size=40 t60=0.8 mix=0.12 damp=0.6
 
@@ -62,7 +62,7 @@ emoji ⏰
 category machines
 behavior sustained
 description "A wind-up alarm clock going off."
-tags emoji, machines
+tags emoji, machines, clock, bell, morning, ringing, wake up
 duration 1.9
 room size=5 t60=0.5 mix=0.18 damp=0.45
 
@@ -116,7 +116,7 @@ emoji 🚑 🚒
 category machines
 behavior sustained
 description "An ambulance going past with the two-tone horn."
-tags emoji, machines
+tags emoji, machines, siren, emergency, vehicle, city, passing
 duration 3
 room size=26 t60=0.9 mix=0.22 damp=0.6
 pass speed=17 distance=10 at=1.4 width=0.95 air=0.8 fall=0.8
@@ -159,7 +159,7 @@ emoji 👏 🙌
 category foley
 behavior sustained
 description "A theatre breaking into applause."
-tags emoji, foley
+tags emoji, foley, crowd, clapping, audience, theatre, celebration
 duration 2.8
 room size=22 t60=1.3 mix=0.45 damp=0.45
 
@@ -228,7 +228,7 @@ emoji 🎮 🕹 👾
 category game
 behavior one-shot
 description "Power up!"
-tags emoji, game
+tags emoji, game, 8-bit, retro, power up, video game, chiptune
 extends arcade_power_up
 )wsfx" },
                 { "ball_bounce", "🏀 ⚽ 🏐 ⛹", R"wsfx(name "Bouncing Ball"
@@ -237,7 +237,7 @@ emoji 🏀 ⚽ 🏐 ⛹
 category game
 behavior one-shot
 description "A ball bouncing to a stop."
-tags emoji, game
+tags emoji, game, ball, sports, bouncing, rubber
 duration 1.35
 
 layer thump {
@@ -260,7 +260,7 @@ emoji 🎈
 category cartoon
 behavior one-shot
 description "A balloon bursting."
-tags emoji, cartoon
+tags emoji, cartoon, pop, burst, party, short
 duration 0.4
 punch 2.5
 room size=7 t60=0.6 mix=0.26 damp=0.35
@@ -305,7 +305,7 @@ emoji 💥 🤯
 category action
 behavior one-shot
 description "An explosion with debris coming down."
-tags emoji, action
+tags emoji, action, explosion, blast, debris, loud
 duration 2.2
 punch 1.6
 room size=70 t60=1.4 mix=0.28 damp=0.7
@@ -377,7 +377,7 @@ emoji ⚾ 🏏 🏑 🎾
 category game
 behavior one-shot
 description "A bat meeting the ball."
-tags emoji, game
+tags emoji, game, baseball, sports, hit, wood
 duration 0.75
 punch 3
 room size=60 t60=0.6 mix=0.1 damp=0.7
@@ -419,7 +419,7 @@ emoji 🐝 🪰 🦟
 category nature
 behavior sustained
 description "A bee flying past your ear."
-tags emoji, nature
+tags emoji, nature, insect, bee, buzzing, summer, passing
 duration 1.7
 pass speed=2.6 distance=0.55 at=0.8 width=1 air=0 fall=0.8
 
@@ -456,7 +456,7 @@ emoji 🚲 🚴 🛴
 category machines
 behavior one-shot
 description "A bicycle bell, rung twice."
-tags emoji, machines
+tags emoji, machines, bell, bike, street, ring
 duration 1.3
 room size=22 t60=0.5 mix=0.12 damp=0.5
 
@@ -490,7 +490,7 @@ emoji 🐦 🐤 🐥 🐣 🕊 🦜
 category nature
 behavior evolving
 description "A small bird."
-tags emoji, nature
+tags emoji, nature, bird, chirp, morning, spring, calm
 duration 1
 
 layer tweet {
@@ -519,7 +519,7 @@ emoji 💣 🧨
 category action
 behavior one-shot
 description "A fuse burning down, then the bang."
-tags emoji, action
+tags emoji, action, explosion, fuse, blast, loud
 duration 2.8
 punch 1.6
 room size=60 t60=1.3 mix=0.24 damp=0.7
@@ -599,7 +599,7 @@ emoji 💀 ☠ 🦴 🩻
 category cartoon
 behavior one-shot
 description "A skeleton shaking itself awake."
-tags emoji, cartoon
+tags emoji, cartoon, skeleton, halloween, rattle, spooky, wood
 duration 1.3
 punch 1.6
 room size=16 t60=1.1 mix=0.26 damp=0.4
@@ -648,7 +648,7 @@ emoji 🏹
 category action
 behavior one-shot
 description "An arrow loosed, and hitting the target."
-tags emoji, action
+tags emoji, action, arrow, medieval, weapon, whoosh, hit
 duration 1.15
 punch 1.4
 room size=25 t60=0.4 mix=0.08 damp=0.65
@@ -721,7 +721,7 @@ emoji 🎳
 category game
 behavior one-shot
 description "A ball rolls down the lane and takes all ten."
-tags emoji, game
+tags emoji, game, sports, ball, pins, strike, crash
 duration 2.6
 punch 2
 room size=26 t60=0.8 mix=0.11 damp=0.5
@@ -845,7 +845,7 @@ emoji 🌬 🎏 🪁
 category nature
 behavior one-shot
 description "A gust of wind."
-tags emoji, nature
+tags emoji, nature, wind, air, soft, calm, outdoor
 duration 2.4
 
 layer low {
@@ -890,7 +890,7 @@ emoji 💡
 category cartoon
 behavior one-shot
 description "A light switch, and the idea."
-tags emoji, cartoon
+tags emoji, cartoon, idea, light switch, click, ding
 duration 1.1
 tail 0.5
 room size=8 t60=1 mix=0.24 damp=0.25
@@ -943,7 +943,7 @@ emoji 🐟 🐠 🐡 🐙 🤿
 category nature
 behavior evolving
 description "Bubbles rising in an aquarium."
-tags emoji, nature
+tags emoji, nature, water, aquarium, bubbling, soft
 duration 1.7
 punch 1.8
 room size=3 t60=0.4 mix=0.2 damp=0.6
@@ -986,7 +986,7 @@ emoji 📸 📷 🤳
 category foley
 behavior one-shot
 description "An SLR taking a photo: mirror up, shutter, mirror down, film advance."
-tags emoji, foley
+tags emoji, foley, camera, photo, shutter, click, mechanical
 duration 0.5
 punch 2.5
 room size=5 t60=0.25 mix=0.14 damp=0.4
@@ -1078,7 +1078,7 @@ emoji 🔥 🏕 🪵
 category nature
 behavior sustained
 description "A wood fire crackling."
-tags emoji, nature
+tags emoji, nature, fire, crackle, warm, night, outdoor
 duration 3
 punch 2
 room size=30 t60=0.35 mix=0.08 damp=0.7
@@ -1153,7 +1153,7 @@ emoji 🍺 🥤 🥫 🧃
 category foley
 behavior one-shot
 description "A cold can: tab, crack, hiss, fizz."
-tags emoji, foley
+tags emoji, foley, drink, soda, hiss, fizz, metal
 duration 1.3
 punch 1.6
 room size=5 t60=0.35 mix=0.14 damp=0.45
@@ -1229,7 +1229,7 @@ emoji 🚗 🚙 🚕 🚌 🚚
 category machines
 behavior one-shot
 description "Two honks in traffic."
-tags emoji, machines
+tags emoji, machines, car, honk, traffic, city, vehicle
 duration 0.85
 room size=20 t60=0.6 mix=0.22 damp=0.6
 
@@ -1275,7 +1275,7 @@ emoji 💸 🤑 🛒 🧾 💳
 category machines
 behavior one-shot
 description "An old till: the lever, the bell, the drawer full of coins."
-tags emoji, machines
+tags emoji, machines, money, coins, shop, bell, drawer
 duration 1.5
 room size=7 t60=0.45 mix=0.18 damp=0.45
 
@@ -1351,7 +1351,7 @@ emoji 🐱 🐈 😺 😸 😻 😿 🐈‍⬛
 category nature
 behavior one-shot
 description "A cat asking for food."
-tags emoji, nature
+tags emoji, nature, animal, cat, pet, cute
 duration 1
 room size=5 t60=0.35 mix=0.12 damp=0.5
 
@@ -1385,7 +1385,7 @@ emoji 🥂 🍻 🍷 🍸 🍹
 category foley
 behavior one-shot
 description "Two wine glasses, and the wine settling."
-tags emoji, foley
+tags emoji, foley, glass, toast, drink, clink, party
 duration 1.3
 tail 0.2
 room size=7 t60=0.6 mix=0.18 damp=0.4
@@ -1432,7 +1432,7 @@ emoji 🐔 🐓
 category nature
 behavior one-shot
 description "A hen talking to itself, then making a point."
-tags emoji, nature
+tags emoji, nature, animal, bird, farm, hen
 duration 1.25
 room size=9 t60=0.35 mix=0.18 damp=0.6
 
@@ -1485,7 +1485,7 @@ emoji 🪓
 category foley
 behavior one-shot
 description "An axe going into a log."
-tags emoji, foley
+tags emoji, foley, axe, wood, hit, forest
 duration 1
 punch 2.5
 room size=30 t60=0.6 mix=0.2 damp=0.65
@@ -1556,7 +1556,7 @@ emoji 🚁
 category machines
 behavior sustained
 description "A helicopter flying over."
-tags emoji, machines
+tags emoji, machines, helicopter, aircraft, rotor, vehicle, passing
 duration 3
 room size=60 t60=0.7 mix=0.12 damp=0.7
 pass speed=28 distance=28 at=1.5 width=0.8 air=0.5 fall=0.8
@@ -1623,7 +1623,7 @@ emoji ⛪ 💒
 category ambience
 behavior one-shot
 description "A church bell across the square."
-tags emoji, ambience
+tags emoji, ambience, bell, church, distant, town, wedding
 duration 3
 room size=70 t60=1.7 mix=0.3 damp=0.65
 
@@ -1657,7 +1657,7 @@ emoji 🎬 🎥
 category foley
 behavior one-shot
 description "Take one: the clapper, in a big studio."
-tags emoji, foley
+tags emoji, foley, film, movie, clap, wood, studio
 duration 0.7
 punch 2.4
 room size=22 t60=0.8 mix=0.24 damp=0.45
@@ -1702,7 +1702,7 @@ emoji 🕰 ⏱ ⏲ ⌚ ⏳ ⌛
 category foley
 behavior sustained
 description "An old clock in a quiet room."
-tags emoji, foley
+tags emoji, foley, clock, tick, time, quiet, mechanical
 duration 2.4
 punch 4
 room size=5 t60=0.55 mix=0.26 damp=0.45
@@ -1761,7 +1761,7 @@ emoji 🪙 💰 💵 💴
 category game
 behavior one-shot
 description "A coin collected."
-tags emoji, game
+tags emoji, game, coin, pickup, 8-bit, retro, money
 extends coin
 room size=8 t60=0.6 mix=0.12 damp=0.3
 )wsfx" },
@@ -1771,7 +1771,7 @@ emoji 🍾
 category foley
 behavior one-shot
 description "A champagne cork, then the fizz."
-tags emoji, foley
+tags emoji, foley, champagne, pop, bottle, fizz, celebration
 duration 1.7
 punch 2.2
 room size=8 t60=0.55 mix=0.2 damp=0.45
@@ -1857,7 +1857,7 @@ emoji ✅ ✔ 🆗 ⭕
 category game
 behavior one-shot
 description "Yes."
-tags emoji, game
+tags emoji, game, success, right, answer, positive, chime
 extends confirm
 )wsfx" },
                 { "cow_moo", "🐮 🐄 🐂 🐃", R"wsfx(name "Moo"
@@ -1866,7 +1866,7 @@ emoji 🐮 🐄 🐂 🐃
 category nature
 behavior one-shot
 description "A cow in the field."
-tags emoji, nature
+tags emoji, nature, animal, farm, cow
 duration 2
 room size=35 t60=0.9 mix=0.2 damp=0.7
 
@@ -1893,7 +1893,7 @@ emoji 🦗 🌃
 category nature
 behavior sustained
 description "Crickets on a warm night, near and far."
-tags emoji, nature
+tags emoji, nature, insect, night, summer, quiet
 duration 2.8
 room size=40 t60=0.6 mix=0.2 damp=0.5
 
@@ -1947,7 +1947,7 @@ emoji 🍎 🍏 🍪 🥕 🍟 🥨 🍘 🥒
 category foley
 behavior one-shot
 description "A big bite of an apple, then chewing."
-tags emoji, foley
+tags emoji, foley, eating, apple, bite, food
 duration 1.4
 punch 1.5
 room size=3 t60=0.15 mix=0.03 damp=0.6
@@ -2033,7 +2033,7 @@ emoji 💨 🏃‍➡ 🛹 🛼
 category cartoon
 behavior one-shot
 description "Something rushing past."
-tags emoji, cartoon
+tags emoji, cartoon, whoosh, fast, run, wind
 duration 0.75
 room size=16 t60=0.4 mix=0.12 damp=0.6
 
@@ -2077,7 +2077,7 @@ emoji 🎲
 category game
 behavior one-shot
 description "Two dice shaken and thrown on a table."
-tags emoji, game
+tags emoji, game, dice, board game, table, luck, rattle
 duration 1.35
 punch 1.5
 room size=5 t60=0.35 mix=0.08 damp=0.45
@@ -2140,7 +2140,7 @@ emoji 🐶 🐕 🦮 🐩 🐕‍🦺
 category nature
 behavior one-shot
 description "A dog barking at the door."
-tags emoji, nature
+tags emoji, nature, animal, dog, pet, guard
 duration 0.95
 room size=12 t60=0.45 mix=0.16 damp=0.55
 
@@ -2191,7 +2191,7 @@ emoji 🚪
 category foley
 behavior one-shot
 description "Four knocks on a wooden door."
-tags emoji, foley
+tags emoji, foley, door, knock, wood, visitor
 duration 1.1
 punch 1.4
 room size=6 t60=0.45 mix=0.15 damp=0.5
@@ -2227,7 +2227,7 @@ emoji 💧 🩸
 category nature
 behavior one-shot
 description "Drops falling into a pool in a cave."
-tags emoji, nature
+tags emoji, nature, water, drip, cave, echo
 duration 1
 room size=11 t60=1.5 mix=0.4 damp=0.35
 
@@ -2293,7 +2293,7 @@ emoji 🐘
 category nature
 behavior one-shot
 description "An elephant trumpeting."
-tags emoji, nature
+tags emoji, nature, animal, trumpet, safari, loud
 duration 2
 room size=45 t60=0.9 mix=0.13 damp=0.65
 
@@ -2338,7 +2338,7 @@ emoji 🏎 🏍 🏁
 category machines
 behavior one-shot
 description "A race car coming past flat out."
-tags emoji, machines
+tags emoji, machines, car, racing, motor, vehicle, passing
 duration 2.8
 room size=60 t60=0.8 mix=0.14 damp=0.7
 pass speed=48 distance=9 at=1.25 width=0.95 air=0.7 fall=0.85
@@ -2394,7 +2394,7 @@ emoji 🎺 👑 🎖
 category game
 behavior one-shot
 description "Two trumpets in a throne room."
-tags emoji, game
+tags emoji, game, trumpet, brass, royal, victory, announcement
 duration 1.5
 room size=28 t60=1.5 mix=0.3 damp=0.4
 
@@ -2474,7 +2474,7 @@ emoji 🎆 🎇
 category action
 behavior one-shot
 description "A rocket climbs, bursts, and crackles down over the crowd."
-tags emoji, action
+tags emoji, action, rocket, explosion, celebration, crowd, new year
 duration 3.4
 punch 1.3
 room size=110 t60=1.3 mix=0.14 damp=0.75
@@ -2565,7 +2565,7 @@ emoji 🚽 🧻
 category foley
 behavior one-shot
 description "A toilet flushing, down to the last gurgle."
-tags emoji, foley
+tags emoji, foley, toilet, water, bathroom
 duration 3.2
 room size=3 t60=0.6 mix=0.26 damp=0.3
 
@@ -2635,7 +2635,7 @@ emoji 🚶 👣 👞 👟 🥾
 category foley
 behavior evolving
 description "Walking on a pavement."
-tags emoji, foley
+tags emoji, foley, walking, steps, pavement, shoes
 duration 2.1
 punch 1.4
 room size=14 t60=0.45 mix=0.09 damp=0.6
@@ -2692,7 +2692,7 @@ emoji 🐸
 category nature
 behavior sustained
 description "A frog by the pond, and one answering."
-tags emoji, nature
+tags emoji, nature, animal, pond, croak, night
 duration 1.7
 room size=30 t60=0.7 mix=0.18 damp=0.6
 
@@ -2754,7 +2754,7 @@ emoji ❄ 🧊 ⛄ ☃ 🥶
 category magic
 behavior one-shot
 description "Ice creaking and splitting."
-tags emoji, magic
+tags emoji, magic, ice, cold, freeze, winter, crackle
 duration 1.2
 tail 0.4
 room size=20 t60=1.6 mix=0.3 damp=0.3
@@ -2805,7 +2805,7 @@ emoji 🐎 🏇
 category nature
 behavior evolving
 description "A horse at full gallop on packed earth."
-tags emoji, nature
+tags emoji, nature, horse, animal, hooves, running
 duration 1.95
 punch 1.3
 room size=40 t60=0.4 mix=0.06 damp=0.7
@@ -2863,7 +2863,7 @@ emoji 😮 😲 😯 🫢
 category vocal
 behavior one-shot
 description "A sharp breath in."
-tags emoji, vocal
+tags emoji, vocal, breath, surprise, voice, shock
 duration 0.7
 room size=4 t60=0.3 mix=0.1 damp=0.5
 
@@ -2901,7 +2901,7 @@ emoji 👻 🎃
 category cinematic
 behavior evolving
 description "A ghost in a stone corridor."
-tags emoji, cinematic
+tags emoji, cinematic, spooky, halloween, horror, voice, echo
 duration 2.4
 room size=26 t60=2.1 mix=0.42 damp=0.4
 
@@ -2949,7 +2949,7 @@ emoji 🎁 📦
 category foley
 behavior one-shot
 description "Tearing into the wrapping paper."
-tags emoji, foley
+tags emoji, foley, paper, tearing, present, birthday, christmas
 duration 1.3
 room size=5 t60=0.3 mix=0.12 damp=0.5
 
@@ -2991,7 +2991,7 @@ emoji 💎 💍 🔪
 category ear_candy
 behavior one-shot
 description "Light catching an edge."
-tags emoji, ear_candy
+tags emoji, ear_candy, sparkle, shine, light, short
 duration 0.7
 tail 0.5
 room size=12 t60=1.4 mix=0.28 damp=0.15
@@ -3030,7 +3030,7 @@ emoji 🔨 ⚒ 🛠 ⛏
 category foley
 behavior one-shot
 description "Three blows on a nail, going deeper each time."
-tags emoji, foley
+tags emoji, foley, tool, nail, hit, building, wood
 duration 1.25
 punch 3
 room size=12 t60=0.5 mix=0.2 damp=0.5
@@ -3076,7 +3076,7 @@ emoji 🔔
 category foley
 behavior one-shot
 description "A brass hand bell, rung twice."
-tags emoji, foley
+tags emoji, foley, bell, brass, school, ring
 duration 1.8
 room size=9 t60=0.8 mix=0.22 damp=0.35
 
@@ -3110,7 +3110,7 @@ emoji ❤ 💓 💗 💖 💕 💞 💘 🧡 💛 💚 💙 💜 🩷 🩵 🖤 
 category cinematic
 behavior one-shot
 description "A heart, heard through the chest."
-tags emoji, cinematic
+tags emoji, cinematic, heart, pulse, body, tense, low
 duration 1.7
 
 layer lub {
@@ -3185,7 +3185,7 @@ emoji 💔
 category cartoon
 behavior one-shot
 description "Something made of glass, breaking."
-tags emoji, cartoon
+tags emoji, cartoon, glass, breaking, sad, shatter, love
 duration 1.5
 tail 0.2
 room size=10 t60=0.9 mix=0.24 damp=0.35
@@ -3243,7 +3243,7 @@ emoji 👠
 category foley
 behavior one-shot
 description "High heels in a stone hallway."
-tags emoji, foley
+tags emoji, foley, walking, steps, shoes, hallway, echo
 duration 1.9
 punch 2.5
 room size=13 t60=1.1 mix=0.32 damp=0.3
@@ -3284,7 +3284,7 @@ emoji 🤡
 category cartoon
 behavior one-shot
 description "Two squeezes of a rubber horn."
-tags emoji, cartoon
+tags emoji, cartoon, horn, clown, rubber, funny
 duration 0.85
 room size=8 t60=0.35 mix=0.1 damp=0.5
 
@@ -3345,7 +3345,7 @@ emoji 🐴 🦄
 category nature
 behavior one-shot
 description "A horse whinnying, with a snort at the end."
-tags emoji, nature
+tags emoji, nature, animal, horse, farm
 duration 1.9
 room size=25 t60=0.7 mix=0.2 damp=0.6
 
@@ -3375,7 +3375,7 @@ emoji ✈ 🛫 🛬 🛩
 category machines
 behavior one-shot
 description "A jet passing overhead."
-tags emoji, machines
+tags emoji, machines, airplane, aircraft, engine, passing, loud
 duration 3.8
 room size=100 t60=1 mix=0.12 damp=0.8
 pass speed=75 distance=75 at=1.7 width=0.8 air=0.35 fall=0.9
@@ -3431,7 +3431,7 @@ emoji 🔑 🗝
 category foley
 behavior one-shot
 description "A bunch of keys, shaken."
-tags emoji, foley
+tags emoji, foley, keys, metal, jingle, rattle
 duration 1.05
 tail 0.2
 punch 1.5
@@ -3506,7 +3506,7 @@ emoji ⌨ 💻 🧑‍💻 👩‍💻 👨‍💻
 category foley
 behavior evolving
 description "Quick typing, ending on the big key."
-tags emoji, foley
+tags emoji, foley, typing, computer, keys, office
 duration 1.6
 punch 1.8
 room size=4 t60=0.3 mix=0.14 damp=0.5
@@ -3561,7 +3561,7 @@ emoji 💋 😘 😚 😽
 category cartoon
 behavior one-shot
 description "A quick kiss."
-tags emoji, cartoon
+tags emoji, cartoon, love, lips, short, cute
 duration 0.3
 punch 1.6
 room size=3 t60=0.15 mix=0.04 damp=0.5
@@ -3597,7 +3597,7 @@ emoji 🍃 🍂 🍁 🌿
 category nature
 behavior sustained
 description "Wind moving through dry leaves."
-tags emoji, nature
+tags emoji, nature, wind, autumn, rustle, tree, dry
 duration 2.6
 punch 2
 
@@ -3643,7 +3643,7 @@ emoji ⚡
 category magic
 behavior one-shot
 description "An electric arc, and a crack that rings across the street."
-tags emoji, magic
+tags emoji, magic, electric, thunder, zap, crack, energy
 duration 1.1
 room size=45 t60=1.4 mix=0.26 damp=0.6
 
@@ -3694,7 +3694,7 @@ emoji 🦁 🐯 🐅 🐻 🐉 🐲 🦖
 category nature
 behavior one-shot
 description "A lion roaring, with the grunts that follow."
-tags emoji, nature
+tags emoji, nature, animal, lion, roar, safari, loud
 duration 2.8
 room size=50 t60=1 mix=0.12 damp=0.7
 
@@ -3751,7 +3751,7 @@ emoji 🔒 🔓 🔐
 category foley
 behavior one-shot
 description "A key turned in a lock."
-tags emoji, foley
+tags emoji, foley, lock, key, door, metal, security
 duration 0.75
 punch 1.3
 room size=5 t60=0.35 mix=0.12 damp=0.45
@@ -3810,7 +3810,7 @@ emoji 🪄 🧙 🧚 🔮
 category magic
 behavior one-shot
 description "A flick of the wand and a shower of sparks."
-tags emoji, magic
+tags emoji, magic, spell, sparkle, fairy, shimmer
 duration 1.3
 tail 0.3
 room size=16 t60=1.7 mix=0.32 damp=0.2
@@ -3873,7 +3873,7 @@ emoji 💬 🗨 💭 🫧
 category game
 behavior one-shot
 description "A soap bubble popping."
-tags emoji, game
+tags emoji, game, notification, bubble, chat, pop, phone
 duration 0.3
 punch 2.6
 room size=5 t60=0.35 mix=0.16 damp=0.4
@@ -3918,7 +3918,7 @@ emoji 🖱 👆 👇
 category foley
 behavior one-shot
 description "A mouse button, down and up."
-tags emoji, foley
+tags emoji, foley, computer, click, button, short
 duration 0.2
 punch 4
 room size=3 t60=0.2 mix=0.12 damp=0.5
@@ -3956,7 +3956,7 @@ emoji 🐭 🐁 🐹 🐀
 category cartoon
 behavior one-shot
 description "A mouse behind the skirting board."
-tags emoji, cartoon
+tags emoji, cartoon, animal, mouse, squeak, cute
 duration 0.75
 room size=3 t60=0.25 mix=0.2 damp=0.4
 
@@ -3997,7 +3997,7 @@ emoji ✉ 📧 📨 📩 💌
 category game
 behavior one-shot
 description "A message arriving."
-tags emoji, game
+tags emoji, game, notification, message, phone, chime
 extends notification
 room size=10 t60=1 mix=0.18 damp=0.3
 )wsfx" },
@@ -4007,7 +4007,7 @@ emoji 🦉
 category nature
 behavior one-shot
 description "An owl in the trees at night."
-tags emoji, nature
+tags emoji, nature, animal, bird, owl, night, forest
 duration 2
 room size=32 t60=1.7 mix=0.38 damp=0.55
 
@@ -4058,7 +4058,7 @@ emoji 📖 📄 📃 📜 📰 📚
 category foley
 behavior one-shot
 description "Turning the page of a big book."
-tags emoji, foley
+tags emoji, foley, paper, book, reading, quiet
 duration 0.85
 room size=5 t60=0.3 mix=0.12 damp=0.5
 
@@ -4118,7 +4118,7 @@ emoji 🎉 🎊 🥳
 category cartoon
 behavior one-shot
 description "A party popper, a blower, and paper raining down."
-tags emoji, cartoon
+tags emoji, cartoon, party, celebration, birthday, paper, blower
 duration 1.7
 punch 2
 room size=9 t60=0.5 mix=0.2 damp=0.45
@@ -4189,7 +4189,7 @@ emoji ✏ 📝 🖊 🖋 ✍ 🖍
 category foley
 behavior evolving
 description "A pencil writing a few words."
-tags emoji, foley
+tags emoji, foley, writing, pencil, paper, drawing
 duration 1.45
 room size=3 t60=0.25 mix=0.1 damp=0.5
 
@@ -4233,7 +4233,7 @@ emoji 📱 📳
 category machines
 behavior one-shot
 description "A phone buzzing on a table."
-tags emoji, machines
+tags emoji, machines, phone, vibration, notification, table
 duration 1.15
 room size=4 t60=0.25 mix=0.12 damp=0.5
 
@@ -4286,7 +4286,7 @@ emoji 🐷 🐖 🐽 🐗
 category nature
 behavior one-shot
 description "A pig rooting around."
-tags emoji, nature
+tags emoji, nature, animal, pig, farm
 duration 1.15
 room size=9 t60=0.35 mix=0.18 damp=0.6
 
@@ -4321,7 +4321,7 @@ emoji ☕ 🍵 🫖 🍶 🥛
 category foley
 behavior evolving
 description "Pouring a drink. The cup sounds higher as it fills."
-tags emoji, foley
+tags emoji, foley, water, drink, cup, liquid
 duration 2
 punch 1.6
 room size=4 t60=0.35 mix=0.16 damp=0.5
@@ -4376,7 +4376,7 @@ emoji 👊 🤜 🤛 🥊
 category action
 behavior one-shot
 description "A fist landing."
-tags emoji, action
+tags emoji, action, punch, fight, hit, impact
 duration 0.5
 punch 1.8
 room size=9 t60=0.3 mix=0.08 damp=0.55
@@ -4424,7 +4424,7 @@ emoji 🦆 🪿
 category cartoon
 behavior one-shot
 description "Three quacks, each a little lower."
-tags emoji, cartoon
+tags emoji, cartoon, animal, duck, bird, funny
 duration 1.15
 room size=30 t60=0.6 mix=0.18 damp=0.7
 
@@ -4466,7 +4466,7 @@ emoji 🌧 ☔ ☂ 🌦
 category nature
 behavior sustained
 description "Rain on leaves and pavement, with fat drops close by."
-tags emoji, nature
+tags emoji, nature, rain, water, weather, calm
 duration 3
 room size=16 t60=0.4 mix=0.14 damp=0.6
 
@@ -4529,7 +4529,7 @@ emoji 🔧 🔩 ⚙
 category machines
 behavior one-shot
 description "A ratchet spanner: tighten, swing back, tighten."
-tags emoji, machines
+tags emoji, machines, tool, wrench, clicking, workshop, mechanical
 duration 1.1
 punch 1.8
 room size=9 t60=0.5 mix=0.16 damp=0.45
@@ -4567,7 +4567,7 @@ emoji 🥁
 category percussion
 behavior one-shot
 description "Ba dum tss."
-tags emoji, percussion
+tags emoji, percussion, drums, joke, comedy, ba dum tss
 duration 1.9
 room size=8 t60=0.4 mix=0.12 damp=0.45
 
@@ -4621,7 +4621,7 @@ emoji 🤖
 category scifi
 behavior evolving
 description "Beep boop."
-tags emoji, scifi
+tags emoji, scifi, beep, computer, electronic, voice
 extends computer_beeps
 param duration 1
 room size=7 t60=0.4 mix=0.14 damp=0.4
@@ -4632,7 +4632,7 @@ emoji 🚀
 category machines
 behavior one-shot
 description "A rocket leaving the pad."
-tags emoji, machines
+tags emoji, machines, rocket, space, engine, loud, rumble
 duration 3.6
 room size=140 t60=1.1 mix=0.2 damp=0.75
 
@@ -4705,7 +4705,7 @@ emoji 🏃
 category foley
 behavior evolving
 description "Running on a road, out of breath."
-tags emoji, foley
+tags emoji, foley, footsteps, breathing, fast, road
 duration 1.85
 punch 1.5
 room size=18 t60=0.3 mix=0.06 damp=0.65
@@ -4790,7 +4790,7 @@ emoji 📉 😞
 category cartoon
 behavior one-shot
 description "Womp womp."
-tags emoji, cartoon
+tags emoji, cartoon, trombone, fail, sad, funny, brass
 extends sad_trombone
 param duration 2.2
 room size=16 t60=0.9 mix=0.24 damp=0.45
@@ -4801,7 +4801,7 @@ emoji ✂ 💇
 category foley
 behavior one-shot
 description "Two snips through paper."
-tags emoji, foley
+tags emoji, foley, cutting, snip, paper, metal
 duration 0.85
 punch 1.3
 room size=4 t60=0.25 mix=0.07 damp=0.4
@@ -4911,7 +4911,7 @@ emoji 😱 🧟 🧛
 category cinematic
 behavior one-shot
 description "The moment the door opens."
-tags emoji, cinematic
+tags emoji, cinematic, horror, strings, scare, halloween, tense
 duration 1.5
 room size=30 t60=1.9 mix=0.32 damp=0.45
 
@@ -4974,7 +4974,7 @@ emoji 🌊 🏖 🏄
 category nature
 behavior evolving
 description "A wave breaking on the beach and drawing back over the pebbles."
-tags emoji, nature
+tags emoji, nature, ocean, water, beach, pebbles, calm
 duration 4.2
 
 layer swell {
@@ -5026,7 +5026,7 @@ emoji 🛎
 category foley
 behavior one-shot
 description "The bell on a hotel desk."
-tags emoji, foley
+tags emoji, foley, bell, hotel, desk, ding
 duration 1.4
 room size=8 t60=0.7 mix=0.2 damp=0.4
 
@@ -5067,7 +5067,7 @@ emoji 🐑 🐏 🐐
 category nature
 behavior one-shot
 description "A sheep, and another one further off."
-tags emoji, nature
+tags emoji, nature, animal, sheep, farm
 duration 1.35
 room size=35 t60=0.8 mix=0.16 damp=0.7
 
@@ -5100,7 +5100,7 @@ emoji 🛡
 category action
 behavior one-shot
 description "A blow stopped by an iron-rimmed shield."
-tags emoji, action
+tags emoji, action, block, metal, medieval, hit, defence
 duration 0.9
 punch 1.8
 room size=18 t60=0.8 mix=0.22 damp=0.5
@@ -5150,7 +5150,7 @@ emoji 🚢 ⛴ 🛳 ⚓
 category machines
 behavior one-shot
 description "A ship's horn across the harbour."
-tags emoji, machines
+tags emoji, machines, horn, boat, harbour, low, distant
 duration 2.4
 room size=130 t60=2 mix=0.34 damp=0.7
 
@@ -5203,7 +5203,7 @@ emoji 🌠 ☄
 category magic
 behavior one-shot
 description "A star falling across the sky."
-tags emoji, magic
+tags emoji, magic, star, wish, sparkle, falling, night
 duration 1.6
 tail 0.3
 room size=60 t60=2 mix=0.36 damp=0.3
@@ -5250,7 +5250,7 @@ emoji 🚿 🛁 🧼
 category foley
 behavior sustained
 description "A shower running in a tiled bathroom."
-tags emoji, foley
+tags emoji, foley, water, bathroom, spray
 duration 2.4
 room size=3.5 t60=0.75 mix=0.34 damp=0.25
 
@@ -5302,7 +5302,7 @@ emoji 🤫
 category foley
 behavior one-shot
 description "A finger to the lips."
-tags emoji, foley
+tags emoji, foley, quiet, voice, silence, hush
 duration 1
 room size=5 t60=0.35 mix=0.12 damp=0.5
 
@@ -5343,7 +5343,7 @@ emoji 🚨 🚓 🚔 👮
 category machines
 behavior sustained
 description "A police car going past."
-tags emoji, machines
+tags emoji, machines, police, emergency, vehicle, city, passing
 duration 3
 room size=26 t60=0.9 mix=0.22 damp=0.6
 pass speed=19 distance=10 at=1.4 width=0.95 air=0.8 fall=0.8
@@ -5386,7 +5386,7 @@ emoji 🍳 🥓 🥩 🍖 🥘
 category foley
 behavior sustained
 description "Something landing in a hot pan."
-tags emoji, foley
+tags emoji, foley, cooking, frying, food, kitchen, hot
 duration 2.2
 room size=4 t60=0.4 mix=0.14 damp=0.4
 
@@ -5447,7 +5447,7 @@ emoji 📈 🎢
 category cartoon
 behavior one-shot
 description "Up it goes."
-tags emoji, cartoon
+tags emoji, cartoon, slide whistle, rising, funny
 extends slide_whistle_up
 room size=9 t60=0.6 mix=0.2 damp=0.4
 )wsfx" },
@@ -5457,7 +5457,7 @@ emoji 🍜 🍝 🍲 😋
 category cartoon
 behavior one-shot
 description "Noodles going down."
-tags emoji, cartoon
+tags emoji, cartoon, eating, noodles, ramen, food
 duration 1.05
 room size=3 t60=0.2 mix=0.07 damp=0.5
 
@@ -5514,7 +5514,7 @@ emoji 🐍
 category nature
 behavior one-shot
 description "A snake warning you off."
-tags emoji, nature
+tags emoji, nature, animal, snake, danger
 duration 1.3
 room size=4 t60=0.25 mix=0.12 damp=0.4
 
@@ -5546,7 +5546,7 @@ emoji 🫰
 category foley
 behavior one-shot
 description "Snapping your fingers."
-tags emoji, foley
+tags emoji, foley, fingers, hand, short, click
 duration 0.35
 punch 3
 room size=7 t60=0.45 mix=0.14 damp=0.4
@@ -5581,7 +5581,7 @@ emoji 😴 💤 🥱 🛌
 category cartoon
 behavior evolving
 description "A snore in and a whistle out."
-tags emoji, cartoon
+tags emoji, cartoon, sleep, whistle, funny, night
 duration 2.2
 
 layer snore {
@@ -5614,7 +5614,7 @@ emoji ✨ 💫 🌸
 category ear_candy
 behavior one-shot
 description "A handful of glitter."
-tags emoji, ear_candy
+tags emoji, ear_candy, glitter, shine, shimmer, bells
 duration 1.1
 tail 0.3
 room size=12 t60=1.6 mix=0.32 damp=0.15
@@ -5653,7 +5653,7 @@ emoji 💦 🏊 🤽
 category nature
 behavior one-shot
 description "Someone jumping into a pool."
-tags emoji, nature
+tags emoji, nature, water, pool, jump, swimming
 duration 1.5
 room size=22 t60=0.9 mix=0.22 damp=0.4
 
@@ -5716,7 +5716,7 @@ emoji 🔫
 category cartoon
 behavior one-shot
 description "A water pistol: the trigger, the jet, and drops landing."
-tags emoji, cartoon
+tags emoji, cartoon, water, toy, spray, trigger
 duration 0.75
 room size=12 t60=0.35 mix=0.14 damp=0.6
 
@@ -5781,7 +5781,7 @@ emoji ⭐ 🌟 🤩
 category magic
 behavior one-shot
 description "Four rising chimes with a little stardust."
-tags emoji, magic
+tags emoji, magic, star, bells, sparkle, rising, success
 duration 0.9
 tail 0.8
 room size=14 t60=1.5 mix=0.3 damp=0.2
@@ -5811,7 +5811,7 @@ emoji 📺 📻 📡
 category glitch
 behavior sustained
 description "An old radio between stations."
-tags emoji, glitch
+tags emoji, glitch, radio, noise, tuning, old, electronic
 duration 1.8
 
 layer hiss {
@@ -5867,7 +5867,7 @@ emoji 🚂
 category machines
 behavior one-shot
 description "A steam engine whistling as it pulls away."
-tags emoji, machines
+tags emoji, machines, train, whistle, steam, vehicle, old
 duration 2.8
 room size=50 t60=1.3 mix=0.22 damp=0.6
 
@@ -5949,7 +5949,7 @@ emoji 🌪
 category nature
 behavior sustained
 description "A storm howling around the house."
-tags emoji, nature
+tags emoji, nature, wind, storm, howling, weather, night
 duration 3.4
 room size=14 t60=0.8 mix=0.18 damp=0.6
 
@@ -6016,7 +6016,7 @@ emoji 🧹
 category foley
 behavior one-shot
 description "Two strokes of a stiff broom."
-tags emoji, foley
+tags emoji, foley, broom, cleaning, brush, floor
 duration 1.5
 room size=7 t60=0.45 mix=0.16 damp=0.5
 
@@ -6059,7 +6059,7 @@ emoji 🗡 🥷
 category action
 behavior one-shot
 description "A sword leaving its scabbard."
-tags emoji, action
+tags emoji, action, sword, metal, weapon, medieval
 duration 1.1
 tail 0.35
 room size=12 t60=0.7 mix=0.12 damp=0.4
@@ -6112,7 +6112,7 @@ emoji ⚔ 🤺
 category action
 behavior one-shot
 description "Two blades meeting and sliding apart."
-tags emoji, action
+tags emoji, action, sword, fight, metal, clash, weapon
 duration 1.3
 tail 0.2
 punch 1.5
@@ -6174,7 +6174,7 @@ emoji ☎ 📞
 category machines
 behavior sustained
 description "An old bell telephone, one ring dying away."
-tags emoji, machines
+tags emoji, machines, phone, bell, ringing, old
 duration 2.2
 room size=6 t60=0.6 mix=0.18 damp=0.45
 
@@ -6218,7 +6218,7 @@ emoji ⛈ 🌩
 category nature
 behavior one-shot
 description "Lightning close by, then the thunder rolling away."
-tags emoji, nature
+tags emoji, nature, storm, weather, lightning, rumble, loud
 duration 3
 room size=110 t60=1.8 mix=0.4 damp=0.75
 
@@ -6282,7 +6282,7 @@ emoji 🚃 🚄 🚅 🚆 🚇 🚊
 category machines
 behavior one-shot
 description "A train rushing past the platform."
-tags emoji, machines
+tags emoji, machines, train, vehicle, rails, fast, passing
 duration 4
 room size=40 t60=0.9 mix=0.16 damp=0.6
 pass speed=27 distance=6 at=1.9 width=0.9 air=0.6 fall=0.55
@@ -6347,7 +6347,7 @@ emoji 🏆 🥇 🏅
 category game
 behavior one-shot
 description "Achievement unlocked."
-tags emoji, game
+tags emoji, game, win, success, achievement, fanfare, celebration
 extends achievement
 room size=24 t60=1.4 mix=0.24 damp=0.35
 )wsfx" },
@@ -6357,7 +6357,7 @@ emoji 🛸 👽
 category scifi
 behavior sustained
 description "A flying saucer hovering."
-tags emoji, scifi
+tags emoji, scifi, alien, flying saucer, space, hover, theremin
 duration 1.8
 
 layer hover {
@@ -6382,7 +6382,7 @@ emoji ⚠ ☢ ☣
 category scifi
 behavior one-shot
 description "Three warning beeps."
-tags emoji, scifi
+tags emoji, scifi, alarm, beep, danger, alert
 duration 0.75
 
 layer beep {
@@ -6398,7 +6398,7 @@ emoji 🎐
 category ear_candy
 behavior one-shot
 description "Glass chimes in a light breeze."
-tags emoji, ear_candy
+tags emoji, ear_candy, glass, chimes, breeze, soft, calm
 duration 2.4
 room size=20 t60=0.8 mix=0.16 damp=0.4
 
@@ -6443,7 +6443,7 @@ emoji 🐺
 category nature
 behavior one-shot
 description "A wolf across the valley."
-tags emoji, nature
+tags emoji, nature, animal, wolf, night, distant, full moon
 duration 2.7
 room size=90 t60=2.1 mix=0.42 damp=0.6
 
@@ -6481,7 +6481,7 @@ emoji ❌ ✖ 🚫 ⛔ 🙅
 category game
 behavior one-shot
 description "No."
-tags emoji, game
+tags emoji, game, error, no, buzzer, negative, fail
 extends error_buzz
 )wsfx" },
                 { "zip_it", "🤐", R"wsfx(name "Zip"
@@ -6490,7 +6490,7 @@ emoji 🤐
 category foley
 behavior one-shot
 description "A zip pulled shut."
-tags emoji, foley
+tags emoji, foley, zip, zipper, clothes, mouth, quiet
 duration 0.62
 room size=3 t60=0.25 mix=0.12 damp=0.4
 

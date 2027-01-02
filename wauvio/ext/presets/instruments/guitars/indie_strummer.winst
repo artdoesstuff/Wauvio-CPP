@@ -1,0 +1,15 @@
+name "Indie Strummer"
+id indie_strummer
+family guitars
+tags plucked, guitar, acoustic, chords, pop, indie, thin, bright, rhythm
+description "All pick and no bass, made to sit behind a voice."
+extends StrummedAcousticGuitar
+gain 0.943
+
+plucked.res0 120 -9.8 1
+plucked.res1 260 -4.9 1.5
+plucked.pick_db += 8.2
+plucked.tau_s *= 0.55
+plucked.cutoff_hz *= 1.301
+plucked.exc_tilt += -0.168
+nuance.seed 6122

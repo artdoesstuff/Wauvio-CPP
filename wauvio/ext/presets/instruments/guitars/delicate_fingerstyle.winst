@@ -1,0 +1,17 @@
+name "Delicate Fingerstyle"
+id delicate_fingerstyle
+family guitars
+tags plucked, guitar, acoustic, soft, intimate, finger, close
+description "Fingertips only, a hand away from the microphone."
+extends FingerpickedAcousticGuitar
+gain 1.14
+
+plucked.attack_ms 6.25
+plucked.pick_hz *= 0.3541
+plucked.pick_db += 0.2
+plucked.thump_db += 6
+plucked.tau_s *= 1.7
+plucked.cutoff_hz *= 0.55
+plucked.res1 210 7 3
+stereo_width 0.35
+nuance.seed 8696

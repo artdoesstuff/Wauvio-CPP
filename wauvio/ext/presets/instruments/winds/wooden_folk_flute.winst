@@ -1,0 +1,21 @@
+name "Wooden Folk Flute"
+id wooden_folk_flute
+family woodwinds
+tags wind, flute, folk, wooden, warm, celtic
+description "A simple wooden flute: reedy low notes, quick tonguing, no orchestral vibrato."
+extends Flute
+gain 0.988
+
+wind.even_low 0.25
+wind.even_open_hz 2200
+wind.tilt_soft += -0.1
+wind.res0 850 5 1.5
+wind.cutoff_hz *= 0.85
+wind.breath_db += 4
+wind.chiff_db += 4
+wind.chiff_ms 14
+wind.attack_ms *= 0.5
+wind.vib_depth_cents 3
+wind.vib_am 0.03
+wind.scoop_cents 16
+nuance.seed 1832

@@ -1,0 +1,14 @@
+name "Round Pizzicato"
+id round_pizzicato
+family strings
+tags strings, bowed, section, plucked, short, playful, round, soft, warm, big
+description "Fleshy fingers and a long wooden ring."
+extends PizzicatoStrings
+gain 0.66
+
+bowed.pluck_tau_s *= 2.1
+bowed.pluck_tilt += 0.5
+bowed.pluck_pos 0.24
+bowed.pluck_thump_db += 6
+stereo_width 0.5
+nuance.seed 1160

@@ -1,0 +1,16 @@
+name "Bright Italian Harpsichord"
+id bright_italian_harpsichord
+family keyboards
+tags plucked, baroque, bright, dry, continuo
+description "Dry, quick and percussive, for continuo that has to cut."
+extends Harpsichord
+gain 0.898
+
+plucked.tau_s *= 0.5
+plucked.exc_tilt += -0.3
+plucked.cutoff_hz *= 1.35
+plucked.pluck_pos 0.08
+plucked.pick_db += 5
+plucked.course_mix 0.12
+plucked.res1 950 6 1.6
+nuance.seed 7751

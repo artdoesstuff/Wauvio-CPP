@@ -4,7 +4,7 @@ emoji 🍾
 category foley
 behavior one-shot
 description "A champagne cork, then the fizz."
-tags emoji, foley
+tags emoji, foley, champagne, pop, bottle, fizz, celebration
 duration 1.7
 punch 2.2
 room size=8 t60=0.55 mix=0.2 damp=0.45

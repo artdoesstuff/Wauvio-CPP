@@ -1,0 +1,15 @@
+name "Shimmering Glass Pad"
+id shimmering_glass_pad
+family synthesized
+tags synth, electronic, pad, sustained, bell, cold, bright, shimmer, high, airy
+description "Light on moving water."
+extends GlassPad
+gain 0.515
+
+osc2_ratio 4
+osc_mix 0.6
+modulation lfo1 volume 0.25
+stereo_width 0.85
+filter_cutoff *= 2
+envelope 0.5 1 0.7 2.5
+noise_mix 0.02

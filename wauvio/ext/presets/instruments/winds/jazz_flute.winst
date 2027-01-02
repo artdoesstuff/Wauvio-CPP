@@ -1,0 +1,20 @@
+name "Jazz Flute"
+id jazz_flute
+family woodwinds
+tags wind, flute, jazz, punchy, breathy, latin
+description "Spat attacks, late vibrato and a rough edge when played hard."
+extends Flute
+gain 0.962
+
+wind.chiff_db += 10
+wind.chiff_ms 22
+wind.attack_ms *= 0.45
+wind.breath_db += 6
+wind.g_loud 0.95
+wind.cutoff_hz *= 1.2
+wind.scoop_cents 32
+wind.scoop_ms 65
+wind.vib_delay_s 0.55
+wind.vib_depth_cents 26
+wind.overshoot 0.2
+wind.jitter_cents 3.5

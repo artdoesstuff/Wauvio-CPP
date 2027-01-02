@@ -1,0 +1,19 @@
+name "Dark Cajon"
+id dark_cajon
+family percussion
+tags percussion, drum, acoustic, wood, dark, deep, soft
+description "Played in the middle with a flat hand."
+extends Cajon
+gain 1.2
+
+perc.f_ref *= 0.78
+perc.modes0 *= 1 1 1.7
+perc.modes1 *= 1 1 1.7
+perc.modes2 *= 1 1 1.7
+perc.modes3 *= 1 1 1.7
+perc.wash3 += -2.25 0 -2.25 0
+perc.wash4 += -4.5 0 -4.5 0
+perc.wash5 += -6.75 0 -6.75 0
+perc.wash6 += -9 0 -9 0
+perc.wash7 += -9 0 -9 0
+perc.wash8 += -9 0 -9 0

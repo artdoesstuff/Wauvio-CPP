@@ -1,0 +1,17 @@
+name "Clanky Pick Bass"
+id clanky_pick_bass
+family guitars
+tags plucked, bass, low, electric, bright, rock, clanky, prog, metallic
+description "Steel strings hitting steel frets."
+extends PickBass
+gain 0.659
+
+plucked.pluck_pos 0.055
+plucked.exc_tilt += -0.53
+plucked.cutoff_hz *= 2.52
+plucked.pick_db += 5
+plucked.pickup_res 3000 9 1.5
+plucked.buzz_db 5
+plucked.buzz_hz 3000
+plucked.buzz_tau_s 0.15
+nuance.seed 6413

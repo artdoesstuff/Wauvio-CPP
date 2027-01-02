@@ -4,7 +4,7 @@ emoji 🌧 ☔ ☂ 🌦
 category nature
 behavior sustained
 description "Rain on leaves and pavement, with fat drops close by."
-tags emoji, nature
+tags emoji, nature, rain, water, weather, calm
 duration 3
 room size=16 t60=0.4 mix=0.14 damp=0.6
 

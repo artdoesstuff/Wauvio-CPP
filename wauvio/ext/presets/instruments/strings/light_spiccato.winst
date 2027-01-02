@@ -1,0 +1,15 @@
+name "Light Spiccato"
+id light_spiccato
+family strings
+tags strings, bowed, section, short, rhythmic, tight, light, soft, playful, classical
+description "Bouncing bows at the tip."
+extends SpiccatoStrings
+gain 0.957
+
+bowed.tilt_soft += 0.4
+bowed.tilt_loud += 0.515
+bowed.cutoff_hz *= 0.72
+bowed.scrape_db += -10
+bowed.bow_noise_db += 3
+bowed.ensemble_stagger_ms 5
+nuance.seed 6232

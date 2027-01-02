@@ -1,0 +1,16 @@
+name "Percussive Handpan"
+id percussive_handpan
+family world
+tags world, struck, soft, bell, meditation, percussive, dry, bright, groove
+description "More hand than pan."
+extends Handpan
+gain 1.94
+
+filter_cutoff *= 1.842
+noise_attack_burst 0.5
+modes none
+mode 1 1 0.68
+mode 2 1.354 0.52
+mode 3 0.9849 0.4
+mode 4.1 0.197 0.16
+mode 5.3 0.1231 0.08

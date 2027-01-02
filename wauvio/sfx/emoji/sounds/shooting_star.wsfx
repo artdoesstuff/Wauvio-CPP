@@ -4,7 +4,7 @@ emoji 🌠 ☄
 category magic
 behavior one-shot
 description "A star falling across the sky."
-tags emoji, magic
+tags emoji, magic, star, wish, sparkle, falling, night
 duration 1.6
 tail 0.3
 room size=60 t60=2 mix=0.36 damp=0.3

@@ -1,0 +1,15 @@
+name "Whistle Hammond"
+id whistle_hammond
+family keyboards
+tags organ, electric, jazz, gospel, rock, high, thin, whistling, soul
+description "Fundamental and the very top drawbar."
+extends HammondOrgan
+gain 0.775
+
+organ.stops0 1 1 5 0 0 3
+organ.stops1 8 1 5 0 0 3
+organ.stops2 0 0 0 0 0 1
+organ.leslie_rate_hz 6.8
+organ.leslie_cents 14
+organ.leslie_am 0.25
+organ.perc_level 0

@@ -1,0 +1,14 @@
+name "French Musette"
+id french_musette
+family keyboards
+tags reed, folk, french, bright, detuned, waltz, romantic
+description "Three reeds tuned apart for a wet Paris shimmer."
+extends Accordion
+gain 1.12
+
+organ.stops0 1 1 1 0 0 18
+organ.stops1 1 0.95 1 0 21 18
+organ.stops2 1 0.95 1 0 -20 18
+organ.stops3 0 0 0 0 0 1
+stereo_width 0.35
+organ.cutoff_hz *= 1.1

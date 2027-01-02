@@ -1,0 +1,15 @@
+name "Operatic Female Voice"
+id operatic_female_voice
+family vocals
+tags voice, solo, female, opera, dramatic, vibrato, loud
+description "Ready for the last act."
+extends SoloFemale
+gain 0.931
+
+vocal.singer_db 13
+vocal.vib_depth_cents *= 2.1
+vocal.vib_am 0.14
+vocal.tilt_soft += -0.15
+vocal.tilt_loud += -0.168
+vocal.cutoff_hz *= 1.224
+vocal.attack_ms *= 0.8

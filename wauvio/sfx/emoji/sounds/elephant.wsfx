@@ -4,7 +4,7 @@ emoji 🐘
 category nature
 behavior one-shot
 description "An elephant trumpeting."
-tags emoji, nature
+tags emoji, nature, animal, trumpet, safari, loud
 duration 2
 room size=45 t60=0.9 mix=0.13 damp=0.65
 

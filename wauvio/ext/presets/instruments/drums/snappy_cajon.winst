@@ -1,0 +1,28 @@
+name "Snappy Cajon"
+id snappy_cajon
+family percussion
+tags percussion, drum, acoustic, wood, snappy, bright, snare, flamenco
+description "All corner, with the wires tight."
+extends Cajon
+gain 0.905
+
+perc.f_ref *= 1.2
+perc.modes0 *= 1 1 0.5
+perc.modes1 *= 1 1 0.5
+perc.modes2 *= 1 1 0.5
+perc.modes3 *= 1 1 0.5
+perc.wash3 += 2.5 0 2.5 0
+perc.wash4 += 5 0 5 0
+perc.wash5 += 7.5 0 7.5 0
+perc.wash6 += 10 0 10 0
+perc.wash7 += 10 0 10 0
+perc.wash8 += 10 0 10 0
+perc.wash0 *= 1 1.2 1 1.2
+perc.wash1 *= 1 1.2 1 1.2
+perc.wash2 *= 1 1.2 1 1.2
+perc.wash3 *= 1 1.2 1 1.2
+perc.wash4 *= 1 1.2 1 1.2
+perc.wash5 *= 1 1.2 1 1.2
+perc.wash6 *= 1 1.2 1 1.2
+perc.wash7 *= 1 1.2 1 1.2
+perc.wash8 *= 1 1.2 1 1.2

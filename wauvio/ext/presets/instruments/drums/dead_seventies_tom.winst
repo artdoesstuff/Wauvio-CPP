@@ -1,0 +1,28 @@
+name "Dead Seventies Tom"
+id dead_seventies_tom
+family percussion
+tags percussion, drum, drum kit, dead, dry, seventies, taped
+description "A tea towel taped to the head."
+extends Tom
+gain 0.804
+
+perc.modes0 *= 1 1 0.28
+perc.modes1 *= 1 1 0.28
+perc.modes2 *= 1 1 0.28
+perc.modes3 *= 1 1 0.28
+perc.modes4 *= 1 1 0.28
+perc.wash0 *= 1 0.4 1 0.4
+perc.wash1 *= 1 0.4 1 0.4
+perc.wash2 *= 1 0.4 1 0.4
+perc.wash3 *= 1 0.4 1 0.4
+perc.wash4 *= 1 0.4 1 0.4
+perc.wash5 *= 1 0.4 1 0.4
+perc.wash6 *= 1 0.4 1 0.4
+perc.wash7 *= 1 0.4 1 0.4
+perc.wash8 *= 1 0.4 1 0.4
+perc.wash3 += -2.25 0 -2.25 0
+perc.wash4 += -4.5 0 -4.5 0
+perc.wash5 += -6.75 0 -6.75 0
+perc.wash6 += -9 0 -9 0
+perc.wash7 += -9 0 -9 0
+perc.wash8 += -9 0 -9 0

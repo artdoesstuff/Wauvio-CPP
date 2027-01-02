@@ -1,0 +1,16 @@
+name "Dark Wurlitzer"
+id dark_wurlitzer
+family keyboards
+tags electric piano, bark, soul, rock, dark, warm, ballad
+description "Blanket over the speaker, all body."
+extends Wurlitzer200A
+gain 0.876
+
+plucked.cutoff_hz *= 0.3
+plucked.cutoff_order 2.2
+plucked.pickup_bark *= 0.5
+plucked.attack_ms 22
+plucked.modes1 6.27 0.02 0.1
+plucked.tau_s *= 1.9
+plucked.thump_db += 5
+nuance.seed 2000

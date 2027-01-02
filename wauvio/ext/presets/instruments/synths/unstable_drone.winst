@@ -1,0 +1,15 @@
+name "Unstable Drone"
+id unstable_drone
+family synthesized
+tags synth, electronic, pad, sustained, ambient, dark, low, unstable, horror, noisy
+description "It is not quite holding together."
+extends Drone
+gain 0.798
+
+pitch_instability 26
+noise_mix 0.09
+osc2_ratio 0.5
+detune_cents 23
+modulation lfo2 volume 0.3
+filter_q 3
+stereo_width 0.75

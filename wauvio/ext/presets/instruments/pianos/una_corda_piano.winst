@@ -1,0 +1,18 @@
+name "Una Corda Piano"
+id una_corda_piano
+family keyboards
+tags piano, soft, thin, pure, delicate, modern
+description "One string per note instead of three: a thin, pure, almost harp-like piano."
+extends SoftPedalPiano
+gain 2.36
+
+plucked.extra_strings 0
+plucked.cutoff_hz *= 2.2
+plucked.exc_tilt += 0.45
+plucked.tau_s *= 1.5
+plucked.stage2_mix 0.15
+plucked.comb_depth 0.75
+plucked.pluck_pos 0.29
+plucked.pick_db += 2
+plucked.pick_hz 1500
+stereo_width 0.3

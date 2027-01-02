@@ -1,0 +1,18 @@
+name "Deep Theorbo"
+id deep_theorbo
+family guitars
+tags plucked, baroque, low, long, dark
+description "The long bass strings, left open."
+extends Theorbo
+gain 1.01
+
+plucked.res0 82 11.7 3
+plucked.res1 160 6.5 3
+plucked.thump_db += 5.2
+plucked.tau_s *= 2
+plucked.cutoff_hz *= 0.7874
+plucked.exc_tilt += 0.125
+plucked.pick_db += -2
+nuance.ring_s 4
+nuance.damp_s 0.9
+nuance.seed 1429

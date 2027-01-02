@@ -1,0 +1,17 @@
+name "Dancing Dizi"
+id dancing_dizi
+family world
+tags world, chinese, wind, flute, bright, buzzing, fast, festive
+description "The paper membrane buzzing at full volume."
+extends Dizi
+gain 0.953
+
+wind.tilt_soft += -0.26
+wind.tilt_loud += -0.325
+wind.cutoff_hz *= 1.694
+wind.g_loud 0.9419
+wind.attack_ms *= 0.45
+wind.vib_depth_cents *= 1.7
+wind.vib_am *= 1.304
+wind.chiff_db += 6
+nuance.seed 229

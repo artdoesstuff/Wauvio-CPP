@@ -1,0 +1,17 @@
+name "British Cornet"
+id british_cornet
+family brass
+tags wind, brass, trumpet, warm, round, brass band, sweet, vibrato
+description "The sweet solo cornet of a brass band."
+extends Cornet
+gain 0.988
+
+wind.vib_depth_cents *= 3
+wind.vib_am *= 1.732
+wind.vib_rate_hz 5.8
+wind.tilt_soft += 0.168
+wind.tilt_loud += 0.21
+wind.cutoff_hz *= 0.8211
+wind.g_loud *= 0.9697
+wind.vib_delay_s 0.2
+nuance.seed 8193

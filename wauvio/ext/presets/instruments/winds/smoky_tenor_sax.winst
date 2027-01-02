@@ -1,0 +1,23 @@
+name "Smoky Tenor Sax"
+id smoky_tenor_sax
+family woodwinds
+tags wind, reed, saxophone, jazz, breathy, dark, ballad, noir
+description "Big, dark and full of air, for slow songs after midnight."
+extends TenorSaxophone
+gain 1.05
+
+wind.breath_db += 9
+wind.breath_center_hz 1200
+wind.breath_tone_mod 0.5
+wind.tilt_soft += 0.45
+wind.tilt_loud += 0.6
+wind.res0 750 5 1.2
+wind.chiff_db += 7
+wind.chiff_ms 50
+wind.attack_ms *= 1.7
+wind.scoop_cents 30
+wind.scoop_ms 100
+wind.vib_rate_hz 4.5
+wind.vib_depth_cents 29
+wind.vib_am 0.2
+wind.release_ms 160

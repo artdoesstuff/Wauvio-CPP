@@ -1,0 +1,11 @@
+name "Plucked Supersaw"
+id plucked_supersaw
+family synthesized
+tags synth, electronic, lead, trance, edm, bright, wide, pluck, short
+description "A supersaw for arpeggios."
+extends SupersawLead
+gain 1.95
+
+envelope 0.002 0.22 0.0 0.2
+filter_cutoff *= 0.35
+filter_env_amount 7000

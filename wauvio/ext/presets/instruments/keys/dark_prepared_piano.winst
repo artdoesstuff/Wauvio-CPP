@@ -1,0 +1,18 @@
+name "Dark Prepared Piano"
+id dark_prepared_piano
+family keyboards
+tags piano, acoustic, experimental, percussive, metallic, dark, thuddy, cinematic
+description "Rubber and bolts between the strings, mostly thud."
+extends PreparedPiano
+gain 0.943
+
+plucked.cutoff_hz *= 0.42
+plucked.exc_tilt += 0.42
+plucked.pick_db += -7
+plucked.tau_s *= 0.55
+plucked.thump_db += 10
+plucked.thump_hz 75
+plucked.buzz_db 6
+plucked.buzz_hz 900
+plucked.buzz_tau_s 0.2
+nuance.seed 5823

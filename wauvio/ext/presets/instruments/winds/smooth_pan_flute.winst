@@ -1,0 +1,15 @@
+name "Smooth Pan Flute"
+id smooth_pan_flute
+family woodwinds
+tags wind, flute, breathy, andean, folk, smooth, sweet, vibrato, easy
+description "The one from late night records."
+extends PanFlute
+gain 1
+
+wind.breath_db += -9
+wind.chiff_db += -12
+wind.vib_depth_cents *= 4
+wind.vib_am 0.25
+wind.attack_ms *= 1.3
+wind.release_ms *= 2.2
+nuance.seed 1476

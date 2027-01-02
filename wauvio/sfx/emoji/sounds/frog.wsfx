@@ -4,7 +4,7 @@ emoji 🐸
 category nature
 behavior sustained
 description "A frog by the pond, and one answering."
-tags emoji, nature
+tags emoji, nature, animal, pond, croak, night
 duration 1.7
 room size=30 t60=0.7 mix=0.18 damp=0.6
 

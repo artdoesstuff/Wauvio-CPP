@@ -4,7 +4,7 @@ emoji 🤖
 category scifi
 behavior evolving
 description "Beep boop."
-tags emoji, scifi
+tags emoji, scifi, beep, computer, electronic, voice
 extends computer_beeps
 param duration 1
 room size=7 t60=0.4 mix=0.14 damp=0.4

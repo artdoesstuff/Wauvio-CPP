@@ -1,0 +1,16 @@
+name "Clear Flugelhorn"
+id clear_flugelhorn
+family brass
+tags wind, brass, soft, jazz, clear, bright, agile
+description "Lighter, for faster lines."
+extends Flugelhorn
+gain 0.947
+
+wind.tilt_soft += -0.22
+wind.tilt_loud += -0.275
+wind.cutoff_hz *= 1.562
+wind.g_loud 0.9596
+wind.attack_ms *= 0.65
+wind.vib_depth_cents *= 0.5
+wind.vib_am *= 0.7071
+nuance.seed 4711

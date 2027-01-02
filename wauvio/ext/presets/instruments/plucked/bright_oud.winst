@@ -1,0 +1,13 @@
+name "Bright Oud"
+id bright_oud
+family guitars
+tags plucked, arabic, bright, modern, clear
+description "A modern instrument with carbon strings."
+extends Oud
+gain 1.14
+
+plucked.cutoff_hz *= 1.768
+plucked.exc_tilt += -0.364
+plucked.pick_db -14
+plucked.tau_s *= 1.5
+nuance.seed 3981

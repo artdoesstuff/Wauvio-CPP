@@ -1,0 +1,18 @@
+name "Silk Erhu"
+id silk_erhu
+family world
+tags world, chinese, bowed, expressive, silky, soft, sad, slow
+description "Old silk strings and a slow bow."
+extends Erhu
+gain 1.02
+
+bowed.tilt_soft += 0.28
+bowed.tilt_loud += 0.35
+bowed.cutoff_hz *= 0.72
+bowed.vib_depth_cents *= 0.8
+bowed.vib_am *= 0.8944
+bowed.attack_ms *= 1.9
+bowed.scoop_cents 45
+bowed.scoop_ms 150
+bowed.bow_noise_db += 4
+nuance.seed 3559

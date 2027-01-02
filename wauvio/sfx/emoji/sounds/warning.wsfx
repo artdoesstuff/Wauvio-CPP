@@ -4,7 +4,7 @@ emoji ⚠ ☢ ☣
 category scifi
 behavior one-shot
 description "Three warning beeps."
-tags emoji, scifi
+tags emoji, scifi, alarm, beep, danger, alert
 duration 0.75
 
 layer beep {

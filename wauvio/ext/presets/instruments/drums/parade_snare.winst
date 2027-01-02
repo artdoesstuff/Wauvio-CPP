@@ -1,0 +1,26 @@
+name "Parade Snare"
+id parade_snare
+family percussion
+tags percussion, drum, marching, parade, tight, sharp, loud
+description "Ten metres of street away from you."
+extends MarchingSnare
+gain 0.995
+
+perc.f_ref *= 1.2
+perc.wash0 *= 1 0.55 1 0.55
+perc.wash1 *= 1 0.55 1 0.55
+perc.wash2 *= 1 0.55 1 0.55
+perc.wash3 *= 1 0.55 1 0.55
+perc.wash4 *= 1 0.55 1 0.55
+perc.wash5 *= 1 0.55 1 0.55
+perc.wash6 *= 1 0.55 1 0.55
+perc.wash7 *= 1 0.55 1 0.55
+perc.wash8 *= 1 0.55 1 0.55
+perc.wash3 += 1.5 0 1.5 0
+perc.wash4 += 3 0 3 0
+perc.wash5 += 4.5 0 4.5 0
+perc.wash6 += 6 0 6 0
+perc.wash7 += 6 0 6 0
+perc.wash8 += 6 0 6 0
+perc.click_db -2
+perc.click_hz 3000

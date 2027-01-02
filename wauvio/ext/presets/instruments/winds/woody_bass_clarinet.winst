@@ -1,0 +1,17 @@
+name "Woody Bass Clarinet"
+id woody_bass_clarinet
+family woodwinds
+tags wind, reed, clarinet, low, dark, woody, soft, cinematic
+description "Hollow low register with key noise and air."
+extends BassClarinet
+gain 1.02
+
+wind.breath_db += 9.9
+wind.tilt_soft += 0.359
+wind.breath_tone_mod += 0.27
+wind.tilt_loud += 0.28
+wind.cutoff_hz *= 0.7689
+wind.g_loud *= 0.9598
+wind.chiff_db += 9
+wind.attack_ms *= 1.4
+nuance.seed 7698

@@ -1,0 +1,17 @@
+name "Velvet Tuba"
+id velvet_tuba
+family brass
+tags wind, brass, low, bass, round, velvet, soft, solo, warm
+description "The gentle giant."
+extends Tuba
+gain 0.971
+
+wind.tilt_soft += 0.252
+wind.tilt_loud += 0.315
+wind.cutoff_hz *= 0.744
+wind.g_loud *= 0.9549
+wind.attack_ms *= 1.3
+wind.vib_depth_cents *= 3.5
+wind.vib_am *= 1.871
+wind.breath_db += 5
+nuance.seed 5864

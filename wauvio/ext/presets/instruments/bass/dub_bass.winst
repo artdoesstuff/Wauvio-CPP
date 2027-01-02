@@ -1,0 +1,15 @@
+name "Dub Bass"
+id dub_bass
+family guitars
+tags plucked, bass, low, guitar, electric, round, pop, dub, reggae, deep, dark
+description "Only the weight is left."
+extends BassGuitar
+gain 1.03
+
+plucked.cutoff_hz *= 0.3
+plucked.cutoff_order 2.6
+plucked.exc_tilt += 0.5
+plucked.thump_db += 8
+plucked.thump_hz 60
+plucked.tau_s *= 1.3
+nuance.seed 5127

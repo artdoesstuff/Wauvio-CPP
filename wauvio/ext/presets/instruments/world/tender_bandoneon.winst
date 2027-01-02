@@ -1,0 +1,15 @@
+name "Tender Bandoneon"
+id tender_bandoneon
+family world
+tags world, south american, reed, tango, tender, soft, slow
+description "The last dance."
+extends Bandoneon
+gain 1.33
+
+organ.cutoff_hz *= 0.5
+organ.attack_ms *= 2.6
+organ.release_ms *= 3
+organ.wind_db += 5
+organ.stops0 1 1 1.2 0 0 16
+organ.stops1 2 0.2 1.4 0 0 8
+stereo_width 0.3

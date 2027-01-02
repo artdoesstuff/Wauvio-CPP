@@ -1,0 +1,14 @@
+name "Rain Kora"
+id rain_kora
+family world
+tags world, african, plucked, bright, flowing, west african, wide
+description "Water running over stones."
+extends Kora
+gain 1.19
+
+plucked.cutoff_hz *= 1.55
+plucked.exc_tilt += -0.28
+plucked.pick_db += 7
+plucked.tau_s *= 1.6
+stereo_width 0.7
+nuance.seed 1352

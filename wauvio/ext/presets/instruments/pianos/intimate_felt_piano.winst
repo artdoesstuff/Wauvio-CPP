@@ -1,0 +1,20 @@
+name "Intimate Felt Piano"
+id intimate_felt_piano
+family keyboards
+tags piano, felt, soft, close, intimate, cinematic
+description "Felt between hammer and string with the microphones inside: you hear the action move."
+extends FeltPiano
+gain 1.08
+
+plucked.cutoff_hz *= 1.75
+plucked.exc_tilt += -0.2
+plucked.tau_s *= 0.65
+plucked.attack_ms 5
+plucked.pick_db -13
+plucked.pick_hz 900
+plucked.pick_ms 14
+plucked.thump_db += 9
+plucked.thump_hz 110
+plucked.vel_sens 0.7
+plucked.res1 230 4.5 1.4
+stereo_width 0.38

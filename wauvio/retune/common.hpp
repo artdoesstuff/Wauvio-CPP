@@ -125,10 +125,10 @@ namespace wauvio {
             s.resonance          = clamp01(s.resonance);
             s.femininity         = clamp01(s.femininity);
 
-            if (s.vibrato_depth >= 0.0f) s.vibrato_depth = safe_clamp(s.vibrato_depth, 0.0f, 1.5f, 0.25f);
-            if (s.vibrato_rate  >= 0.0f) s.vibrato_rate  = safe_clamp(s.vibrato_rate,  3.0f, 9.0f, 5.5f);
-            if (s.vibrato_delay >= 0.0f) s.vibrato_delay = safe_clamp(s.vibrato_delay, 0.0f, 1.5f, 0.30f);
-            if (s.vibrato_fade  >= 0.0f) s.vibrato_fade  = safe_clamp(s.vibrato_fade,  0.02f, 1.5f, 0.35f);
+            if (!(s.vibrato_depth < 0.0f)) s.vibrato_depth = safe_clamp(s.vibrato_depth, 0.0f, 1.5f, 0.25f);
+            if (!(s.vibrato_rate < 0.0f)) s.vibrato_rate = safe_clamp(s.vibrato_rate,  3.0f, 9.0f, 5.5f);
+            if (!(s.vibrato_delay < 0.0f)) s.vibrato_delay = safe_clamp(s.vibrato_delay, 0.0f, 1.5f, 0.30f);
+            if (!(s.vibrato_fade < 0.0f)) s.vibrato_fade = safe_clamp(s.vibrato_fade,  0.02f, 1.5f, 0.35f);
 
             s.portamento         = safe_clamp(s.portamento, 0.005f, 0.35f, 0.06f);
             s.pitch_response     = clamp01(s.pitch_response);
@@ -197,6 +197,19 @@ namespace wauvio {
             s.head_bloom         = clamp01(s.head_bloom);
             s.micro_prosody      = clamp01(s.micro_prosody);
             s.noise_blend        = clamp01(s.noise_blend);
+        }
+
+        /// Moves the expressive fields of `s` by the difference between two other styles, so that whatever makes `s` special stays.
+        /// A vibrato field that is a voice default (negative) on any side follows `to` only if `s` had the value of `from`.
+        inline vocal::v3::Style shift_style(vocal::v3::Style s, const vocal::v3::Style& from, const vocal::v3::Style& to) {
+            using vocal::v3::Style;
+            for (float Style::* f : vocal::v3::expressive_fields()) {
+                const bool vibrato = f == &Style::vibrato_depth || f == &Style::vibrato_rate || f == &Style::vibrato_delay || f == &Style::vibrato_fade;
+                if (s.*f == from.*f) s.*f = to.*f;
+                else if (!vibrato || (s.*f >= 0.0f && from.*f >= 0.0f && to.*f >= 0.0f)) s.*f += to.*f - from.*f;
+            }
+            sanitize_style(s);
+            return s;
         }
 
         /// Enforces physical formant ordering, safe bandwidths, valid MIDI ranges,

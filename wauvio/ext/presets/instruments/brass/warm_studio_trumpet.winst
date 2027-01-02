@@ -1,0 +1,16 @@
+name "Warm Studio Trumpet"
+id warm_studio_trumpet
+family brass
+tags wind, brass, trumpet, classical, jazz, warm, soft, pop, smooth
+description "Played across the microphone, not into it."
+extends Trumpet
+gain 0.962
+
+wind.tilt_soft += 0.308
+wind.tilt_loud += 0.385
+wind.cutoff_hz *= 0.6967
+wind.g_loud *= 0.9451
+wind.vib_depth_cents *= 1.6
+wind.vib_am *= 1.265
+wind.attack_ms *= 1.3
+nuance.seed 8723

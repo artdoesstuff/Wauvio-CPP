@@ -1,0 +1,17 @@
+name "Close String Quartet"
+id close_string_quartet
+family strings
+tags strings, bowed, quartet, close, dry, chamber, detailed
+description "Four players an arm's length away, each one easy to hear."
+extends StringQuartet
+gain 1.07
+
+bowed.ensemble_cents 13
+bowed.ensemble_stagger_ms 22
+bowed.ensemble_vib_spread 0.3
+bowed.bow_noise_db += 5
+bowed.scrape_db += 4
+bowed.tilt_loud += -0.08
+bowed.vib_depth_cents 21
+bowed.attack_ms 42
+stereo_width 0.16

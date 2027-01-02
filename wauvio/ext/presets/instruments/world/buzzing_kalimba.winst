@@ -1,0 +1,16 @@
+name "Buzzing Kalimba"
+id buzzing_kalimba
+family world
+tags world, african, struck, soft, bell, buzzing, rough, traditional
+description "With bottle caps, as it should be."
+extends Kalimba
+gain 2.41
+
+noise_attack_burst 0.35
+nuance.split_cents 14
+modes none
+mode 1 1 1.2
+mode 1.02 0.5 0.7
+mode 5.9 0.8 0.45
+mode 6.3 0.6 0.45
+mode 15.5 0.5 0.2

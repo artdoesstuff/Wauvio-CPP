@@ -1,0 +1,17 @@
+name "New Orleans Sousaphone"
+id new_orleans_sousaphone
+family brass
+tags wind, brass, low, marching, new orleans, street, funky, rough
+description "The bass line of a second line parade."
+extends Sousaphone
+gain 0.961
+
+wind.tilt_soft += -0.26
+wind.tilt_loud += -0.325
+wind.cutoff_hz *= 1.694
+wind.g_loud 0.9668
+wind.jitter_cents 8
+wind.overshoot 0.3
+wind.attack_ms *= 0.5
+wind.amp_jitter 0.05
+nuance.seed 4246

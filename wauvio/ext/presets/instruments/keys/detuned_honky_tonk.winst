@@ -1,0 +1,13 @@
+name "Detuned Honky-Tonk"
+id detuned_honky_tonk
+family keyboards
+tags piano, acoustic, honky-tonk, detuned, western, wild, wide
+description "The same bar, one year later."
+extends HonkyTonkPiano
+gain 0.996
+
+plucked.course_detune_cents 24
+stereo_width 0.5
+plucked.tau_s *= 0.8
+plucked.pick_db += 4
+nuance.seed 8753

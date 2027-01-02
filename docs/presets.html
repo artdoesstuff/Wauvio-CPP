@@ -45,6 +45,27 @@ filter_cutoff 2400.0
 filter_env_amount 1400.0
 stereo_width 0.55</code></pre>
 
+<h3>Changing an instrument you like</h3>
+<p>After <code>extends</code>, a line can set a value or move the one it inherits:</p>
+<pre><code>name "My Violin"
+id my_violin
+tags strings, violin, solo, dark
+extends SoloViolin
+
+bowed.vib_depth_cents 30      # set it
+bowed.scoop_cents += 10       # ten more than the SoloViolin has
+bowed.release_ms *= 1.5       # half as long again
+bowed.res4 += 0 -3            # a resonance is frequency, level and width; here 3 dB quieter</code></pre>
+<p>Every setting of a <code>TimbreRecipe</code> can be written this way; <code>wauvio/ext/presets/winst_fields.hpp</code> lists them all. Lines that match no setting are collected in <code>WinstPreset::unknown_keys</code>, which helps with typos. <code>winst::save()</code> writes everything that differs from a plain recipe, so a saved instrument sounds the same when it is loaded again.</p>
+<h3 id="variants">Built-in variants</h3>
+<p>Instruments like <code>romantic_solo_violin</code> or <code>intimate_felt_piano</code> are <code>.winst</code> files in <code>wauvio/ext/presets/instruments/</code>, packed into the library. They work everywhere an instrument name does, and the <a href="ext-instruments#variants">catalog</a> lists them. After editing one, run <code>python3 wauvio/ext/presets/gen_instrument_pack.py</code>. <code>wauvio/ext/tools/check_variants.cpp</code> compares each variant with its parent: it finds unknown settings, silence and variants that sound nearly the same, and with <code>--write</code> it sets their <code>gain</code> so they are as loud as the parent.</p>
+<h3>Finding instruments by tag</h3>
+<pre><code>auto&amp; reg = wauvio::instruments::ensure_builtin_instruments_registered();
+for (auto* e : reg.search("violin warm")) std::cout &lt;&lt; e-&gt;display_name &lt;&lt; "\n"; // every word must match a name, family or tag
+auto solo = reg.by_tag("solo");                                       // exactly this tag
+
+for (auto* e : wauvio::sfx::emoji_sounds::search("animal")) std::cout &lt;&lt; e-&gt;emojis &lt;&lt; "\n";</code></pre>
+
 <h2><code>.wsfx</code> — SFX presets &amp; declarative recipes</h2>
 <p>Supports either tweaking a built-in SFX preset (<code>extends cinematic_impact</code> + parameter overrides) or writing a standalone multi-layer recipe using trajectory expressions (<code>lin(a,b)</code>, <code>exp(a,b)</code>, <code>smooth(a,b)</code>, <code>pitch_hz(a,b,exp)</code>, <code>ar(att,peak,floor)</code>, <code>decay(floor)</code>, <code>keys(...)</code>):</p>
 <pre><code>name "Deep Sci-Fi Boom"
@@ -122,4 +143,4 @@ program 80-81 SynthLead</code></pre>
 
 <div class="pager"><a href="score"><small>Previous</small>Score DSL (.wscore)</a><a class="r" href="ext-instruments"><small>Next</small>Instrument catalog</a></div></div><aside class="toc" id="toc" aria-label="On this page"></aside></main>
 </div>
-<script src="nav.js?v=2.23.0"></script></body></html>
+<script src="nav.js?v=2.24.0"></script></body></html>

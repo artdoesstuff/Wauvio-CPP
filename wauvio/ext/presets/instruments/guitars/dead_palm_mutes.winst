@@ -1,0 +1,14 @@
+name "Dead Palm Mutes"
+id dead_palm_mutes
+family guitars
+tags plucked, guitar, electric, muted, metal, short, tight, percussive
+description "More thud than note."
+extends PalmMutedElectricGuitar
+gain 1.24
+
+plucked.tau_s *= 0.5
+plucked.pick_db += 9
+plucked.thump_db += 16
+plucked.thump_hz 95
+plucked.cutoff_hz *= 0.7
+nuance.seed 6376

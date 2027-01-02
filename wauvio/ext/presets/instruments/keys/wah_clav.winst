@@ -1,0 +1,13 @@
+name "Wah Clav"
+id wah_clav
+family keyboards
+tags electric, funk, percussive, bright, wah, nasal, vocal
+description "A pedal parked halfway, right where it talks."
+extends ClavinetD6
+gain 1.08
+
+plucked.pickup_res 1250 15 3.5
+plucked.cutoff_hz *= 0.55
+plucked.cutoff_vel_gain 1.2
+plucked.tau_s *= 0.8
+nuance.seed 444

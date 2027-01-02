@@ -1,0 +1,28 @@
+name "Tight Funk Snare"
+id tight_funk_snare
+family percussion
+tags percussion, drum, drum kit, funk, tight, high, dry
+description "High, dry and short."
+extends Snare
+gain 0.982
+
+perc.f_ref *= 1.32
+perc.modes0 *= 1 1 0.5
+perc.modes1 *= 1 1 0.5
+perc.modes2 *= 1 1 0.5
+perc.modes3 *= 1 1 0.5
+perc.wash0 *= 1 0.45 1 0.45
+perc.wash1 *= 1 0.45 1 0.45
+perc.wash2 *= 1 0.45 1 0.45
+perc.wash3 *= 1 0.45 1 0.45
+perc.wash4 *= 1 0.45 1 0.45
+perc.wash5 *= 1 0.45 1 0.45
+perc.wash6 *= 1 0.45 1 0.45
+perc.wash7 *= 1 0.45 1 0.45
+perc.wash8 *= 1 0.45 1 0.45
+perc.wash3 += 1 0 1 0
+perc.wash4 += 2 0 2 0
+perc.wash5 += 3 0 3 0
+perc.wash6 += 4 0 4 0
+perc.wash7 += 4 0 4 0
+perc.wash8 += 4 0 4 0

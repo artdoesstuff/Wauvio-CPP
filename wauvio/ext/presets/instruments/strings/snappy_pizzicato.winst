@@ -1,0 +1,13 @@
+name "Snappy Pizzicato"
+id snappy_pizzicato
+family strings
+tags strings, bowed, section, plucked, short, playful, snappy, bright
+description "Short, bright and full of mischief."
+extends PizzicatoStrings
+gain 0.586
+
+bowed.pluck_tau_s *= 0.45
+bowed.pluck_tilt += -0.5
+bowed.pluck_wood_db += 6
+bowed.pluck_hf_damp *= 0.7
+nuance.seed 8219

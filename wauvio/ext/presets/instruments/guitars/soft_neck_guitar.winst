@@ -1,0 +1,16 @@
+name "Soft Neck Guitar"
+id soft_neck_guitar
+family guitars
+tags plucked, guitar, electric, clean, soft, warm, soul, neck
+description "Thumb on the neck pickup, tone half down."
+extends CleanElectricGuitar
+gain 1.06
+
+plucked.pluck_pos 0.3
+plucked.exc_tilt += 0.4
+plucked.pickup_pos 0.27
+plucked.cutoff_hz *= 0.62
+plucked.pick_db += -7.6
+plucked.attack_ms 4.5
+plucked.pick_hz *= 0.6193
+nuance.seed 6999

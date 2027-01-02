@@ -1,0 +1,20 @@
+name "Horror Strings"
+id horror_strings
+family strings
+tags strings, bowed, section, big, orchestral, cinematic, wide, horror, dissonant, eerie, sul ponticello
+description "Everyone near the bridge and nobody in tune."
+extends SymphonicStrings
+gain 0.645
+
+bowed.bow_pos 0.045
+bowed.tilt_soft += -0.25
+bowed.tilt_loud += -0.25
+bowed.cutoff_hz *= 1.4
+bowed.res0 275 -3 2
+bowed.ensemble_cents 75
+bowed.ensemble_drift_cents 24
+bowed.bow_noise_db += 9
+bowed.vib_depth_cents *= 0.1
+bowed.vib_am *= 0.3162
+bowed.attack_ms *= 1.8
+nuance.seed 1611

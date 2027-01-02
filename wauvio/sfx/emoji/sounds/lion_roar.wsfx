@@ -4,7 +4,7 @@ emoji 🦁 🐯 🐅 🐻 🐉 🐲 🦖
 category nature
 behavior one-shot
 description "A lion roaring, with the grunts that follow."
-tags emoji, nature
+tags emoji, nature, animal, lion, roar, safari, loud
 duration 2.8
 room size=50 t60=1 mix=0.12 damp=0.7
 

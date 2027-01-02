@@ -1,0 +1,17 @@
+name "Bossa Nylon"
+id bossa_nylon
+family guitars
+tags plucked, guitar, acoustic, soft, warm, bossa, brazilian
+description "Thumb and fingertips, very relaxed."
+extends NylonGuitar
+gain 0.989
+
+plucked.attack_ms 5.5
+plucked.pick_hz *= 0.45
+plucked.pick_db += -10
+plucked.cutoff_hz *= 0.62
+plucked.exc_tilt += 0.4
+plucked.tau_s *= 0.5
+plucked.thump_db += 9
+plucked.pluck_pos 0.3
+nuance.seed 484

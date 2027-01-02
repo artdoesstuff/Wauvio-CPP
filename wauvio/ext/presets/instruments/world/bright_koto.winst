@@ -1,0 +1,14 @@
+name "Bright Koto"
+id bright_koto
+family world
+tags world, japanese, plucked, bright, modern, fast, clear
+description "Modern strings, for fast pieces."
+extends Koto
+gain 0.947
+
+plucked.cutoff_hz *= 2.016
+plucked.exc_tilt += -0.448
+plucked.pick_db += 11.2
+plucked.tau_s *= 0.55
+plucked.res2 2600 7 1.4
+nuance.seed 2752

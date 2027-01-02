@@ -1,0 +1,21 @@
+name "Gritty Solo Cello"
+id gritty_solo_cello
+family strings
+tags strings, bowed, cello, solo, rough, aggressive, dark, modern
+description "A hard bow that digs in: scrape, rosin and growl."
+extends SoloCello
+gain 0.884
+
+bowed.bow_noise_db += 9
+bowed.scrape_db += 8
+bowed.scrape_ms 75
+bowed.tilt_soft += -0.3
+bowed.tilt_loud += -0.25
+bowed.cutoff_hz *= 1.5
+bowed.bow_pos 0.08
+bowed.attack_ms 45
+bowed.overshoot 0.2
+bowed.jitter_cents 3.5
+bowed.amp_jitter 0.05
+bowed.vib_depth_cents 9
+bowed.res4 1500 9 1.1

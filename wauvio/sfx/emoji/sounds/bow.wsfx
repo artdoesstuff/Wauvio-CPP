@@ -4,7 +4,7 @@ emoji 🏹
 category action
 behavior one-shot
 description "An arrow loosed, and hitting the target."
-tags emoji, action
+tags emoji, action, arrow, medieval, weapon, whoosh, hit
 duration 1.15
 punch 1.4
 room size=25 t60=0.4 mix=0.08 damp=0.65

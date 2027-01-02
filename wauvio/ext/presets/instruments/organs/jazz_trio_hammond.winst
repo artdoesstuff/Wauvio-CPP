@@ -1,0 +1,18 @@
+name "Jazz Trio Hammond"
+id jazz_trio_hammond
+family keyboards
+tags organ, electric, jazz, gospel, rock, warm, smooth
+description "The first three drawbars, percussion on, speaker slow."
+extends HammondOrgan
+gain 0.965
+
+organ.stops0 0.5 1 5 0 0 3
+organ.stops1 1.5 0.5012 5 0 0 3
+organ.stops2 1 1 5 0 0 3
+organ.perc_ratio 2
+organ.perc_level 0.9
+organ.perc_ms 190
+organ.click_db += 4
+organ.cutoff_hz *= 0.4
+organ.leslie_am 0.1
+organ.leslie_rate_hz 0.5

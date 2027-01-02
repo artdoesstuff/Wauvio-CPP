@@ -1,0 +1,23 @@
+name "Short Dark Crash"
+id short_dark_crash
+family percussion
+tags percussion, drum kit, cymbal, metallic, dark, short, trashy, small
+description "In and out."
+extends CrashCymbal
+gain 0.973
+
+perc.wash0 *= 1 0.35 1 0.35
+perc.wash1 *= 1 0.35 1 0.35
+perc.wash2 *= 1 0.35 1 0.35
+perc.wash3 *= 1 0.35 1 0.35
+perc.wash4 *= 1 0.35 1 0.35
+perc.wash5 *= 1 0.35 1 0.35
+perc.wash6 *= 1 0.35 1 0.35
+perc.wash7 *= 1 0.35 1 0.35
+perc.wash8 *= 1 0.35 1 0.35
+perc.wash3 += -2.25 0 -2.25 0
+perc.wash4 += -4.5 0 -4.5 0
+perc.wash5 += -6.75 0 -6.75 0
+perc.wash6 += -9 0 -9 0
+perc.wash7 += -9 0 -9 0
+perc.wash8 += -9 0 -9 0

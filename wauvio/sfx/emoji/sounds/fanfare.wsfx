@@ -4,7 +4,7 @@ emoji 🎺 👑 🎖
 category game
 behavior one-shot
 description "Two trumpets in a throne room."
-tags emoji, game
+tags emoji, game, trumpet, brass, royal, victory, announcement
 duration 1.5
 room size=28 t60=1.5 mix=0.3 damp=0.4
 

@@ -1,0 +1,15 @@
+name "Funky Clav"
+id funky_clav
+family keyboards
+tags electric, funk, percussive, bright, short
+description "Bridge pickup, short notes, lots of finger."
+extends ClavinetD6
+gain 0.936
+
+plucked.pluck_pos 0.055
+plucked.exc_tilt += -0.38
+plucked.cutoff_hz *= 1.2
+plucked.tau_s *= 0.5
+plucked.pick_db += 4
+plucked.pickup_res 4800 7 2
+nuance.seed 6139

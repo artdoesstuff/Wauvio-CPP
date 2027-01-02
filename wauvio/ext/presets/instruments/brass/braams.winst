@@ -1,0 +1,20 @@
+name "Braams"
+id braams
+family brass
+tags wind, brass, low, section, big, dark, cinematic, epic, trailer, huge, distorted
+description "The sound every film trailer made in 2010."
+extends LowBrassSection
+gain 1.56
+
+wind.tilt_soft += -0.4
+wind.tilt_loud += -0.5
+wind.cutoff_hz *= 2.25
+wind.g_loud 0.9
+wind.ensemble_voices 10
+wind.ensemble_cents 30
+wind.attack_ms *= 1.5
+wind.release_ms *= 7
+wind.amp_jitter 0.08
+stereo_width 0.75
+wind.res1 300 9 1.5
+nuance.seed 1215

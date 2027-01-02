@@ -1,0 +1,16 @@
+name "Tape Flutes"
+id tape_flutes
+family keyboards
+tags electric, tape, vintage, flute, sixties
+description "The famous flutes, a bit more worn."
+extends Mellotron
+gain 1.02
+
+organ.stops0 1 1 2.8 0 0 5
+organ.stops1 1 0.3 3 0 9 4
+organ.stops2 0 0 0 0 0 1
+organ.wow_cents 11
+organ.flutter_cents 6
+organ.wind_db += 9
+organ.cutoff_hz *= 0.6
+organ.attack_ms 45

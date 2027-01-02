@@ -1,0 +1,14 @@
+name "Concert Harp"
+id concert_harp
+family guitars
+tags plucked, classical, soft, magical, orchestral, big, long
+description "A full size harp with its soundboard wide open."
+extends Harp
+gain 0.923
+
+plucked.tau_s *= 1.7
+plucked.res0 100 8 3
+plucked.cutoff_hz *= 1.35
+stereo_width 0.55
+nuance.ring_s 5
+nuance.seed 1638

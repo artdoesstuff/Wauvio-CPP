@@ -4,7 +4,7 @@ emoji 🐦 🐤 🐥 🐣 🕊 🦜
 category nature
 behavior evolving
 description "A small bird."
-tags emoji, nature
+tags emoji, nature, bird, chirp, morning, spring, calm
 duration 1
 
 layer tweet {

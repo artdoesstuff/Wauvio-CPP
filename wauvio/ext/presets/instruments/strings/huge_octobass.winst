@@ -1,0 +1,15 @@
+name "Huge Octobass"
+id huge_octobass
+family strings
+tags strings, bowed, solo, bass, low, huge, growl, horror
+description "It shakes the floor."
+extends Octobass
+gain 0.996
+
+bowed.bow_noise_db += 7
+bowed.res0 42 11 3
+bowed.jitter_cents 5
+bowed.amp_jitter 0.06
+bowed.scrape_db += 6
+bowed.tilt_loud += -0.2
+nuance.seed 704

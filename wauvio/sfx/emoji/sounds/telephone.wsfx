@@ -4,7 +4,7 @@ emoji ☎ 📞
 category machines
 behavior sustained
 description "An old bell telephone, one ring dying away."
-tags emoji, machines
+tags emoji, machines, phone, bell, ringing, old
 duration 2.2
 room size=6 t60=0.6 mix=0.18 damp=0.45
 

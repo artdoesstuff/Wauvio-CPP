@@ -1,0 +1,15 @@
+name "Romantic Classical Guitar"
+id romantic_classical_guitar
+family guitars
+tags plucked, guitar, acoustic, classical, soft, romantic, dark, sweet
+description "Played over the sound hole for slow melodies."
+extends ClassicalGuitar
+gain 1.08
+
+plucked.pluck_pos 0.3
+plucked.exc_tilt += 0.36
+plucked.cutoff_hz *= 0.6481
+plucked.pick_db += -3.5
+plucked.tau_s *= 1.4
+plucked.attack_ms 5
+nuance.seed 1667

@@ -1,0 +1,15 @@
+name "Clean Palm Mutes"
+id clean_palm_mutes
+family guitars
+tags plucked, guitar, electric, muted, metal, short, clean, pop, plucky
+description "The little muted line under a pop verse."
+extends PalmMutedElectricGuitar
+gain 0.576
+
+plucked.drive 0
+plucked.cutoff_hz *= 0.8
+plucked.cab_mid_db 0
+plucked.pick_db += -3
+stereo_width 0.35
+plucked.tau_s *= 1.3
+nuance.seed 8278

@@ -1,0 +1,19 @@
+name "Symphonic Trombone"
+id symphonic_trombone
+family brass
+tags wind, brass, trombone, low, orchestral, noble, big, straight
+description "Big, straight and very sure of itself."
+extends Trombone
+gain 0.934
+
+wind.vib_depth_cents *= 0.05
+wind.vib_am *= 0.2236
+wind.scoop_cents 4
+wind.tilt_soft += -0.12
+wind.tilt_loud += -0.15
+wind.cutoff_hz *= 1.275
+wind.g_loud 0.9963
+wind.overshoot 0.12
+wind.res0 420 8 1
+stereo_width 0.3
+nuance.seed 3520

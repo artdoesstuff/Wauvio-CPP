@@ -1,0 +1,14 @@
+name "Concert Classical Guitar"
+id concert_classical_guitar
+family guitars
+tags plucked, guitar, acoustic, classical, soft, concert, clear, long, rich
+description "A cedar top in a good hall."
+extends ClassicalGuitar
+gain 1.12
+
+plucked.tau_s *= 1.7
+plucked.cutoff_hz *= 1.35
+plucked.res0 92 7.5 4
+stereo_width 0.4
+plucked.stage2_mix 0.4
+nuance.seed 906

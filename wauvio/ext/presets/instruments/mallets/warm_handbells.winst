@@ -1,0 +1,15 @@
+name "Warm Handbells"
+id warm_handbells
+family percussion
+tags percussion, tuned, bell, metallic, christmas, pure, warm, soft, sacred, round
+description "Gloved hands and soft clappers."
+extends Handbells
+gain 0.743
+
+filter_cutoff *= 0.4
+noise_attack_burst *= 0.3
+modes none
+mode 1 1 6.75
+mode 3 0.133 3
+mode 6.1 0.035 1.05
+mode 8.6 0.0175 0.6

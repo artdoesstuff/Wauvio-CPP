@@ -1,0 +1,18 @@
+name "Hoover Lead"
+id hoover_lead
+family synthesized
+tags synth, electronic, lead, bright, rave, hoover, nineties, detuned
+description "The vacuum cleaner from the rave."
+extends SynthLead
+gain 1.06
+
+osc1_shape bl_sawtooth
+osc2_shape bl_pulse
+osc2_ratio 0.5
+detune_cents 32
+osc_mix 0.55
+pitch_attack_cents -500
+pitch_attack_time 0.14
+stereo_width 0.8
+vibrato_depth_cents 18
+vibrato_rate_hz 6

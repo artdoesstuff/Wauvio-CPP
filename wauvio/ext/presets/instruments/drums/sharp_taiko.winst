@@ -1,0 +1,32 @@
+name "Sharp Taiko"
+id sharp_taiko
+family percussion
+tags percussion, drum, japanese, cinematic, low, small, sharp, tight, fast
+description "The small one that sets the pace."
+extends Taiko
+gain 0.759
+
+perc.f_ref *= 1.75
+perc.modes0 *= 1 1 0.45
+perc.modes1 *= 1 1 0.45
+perc.modes2 *= 1 1 0.45
+perc.modes3 *= 1 1 0.45
+perc.modes4 *= 1 1 0.45
+perc.modes5 *= 1 1 0.45
+perc.modes6 *= 1 1 0.45
+perc.modes7 *= 1 1 0.45
+perc.wash3 += 2 0 2 0
+perc.wash4 += 4 0 4 0
+perc.wash5 += 6 0 6 0
+perc.wash6 += 8 0 8 0
+perc.wash7 += 8 0 8 0
+perc.wash8 += 8 0 8 0
+perc.wash0 *= 1 0.6 1 0.6
+perc.wash1 *= 1 0.6 1 0.6
+perc.wash2 *= 1 0.6 1 0.6
+perc.wash3 *= 1 0.6 1 0.6
+perc.wash4 *= 1 0.6 1 0.6
+perc.wash5 *= 1 0.6 1 0.6
+perc.wash6 *= 1 0.6 1 0.6
+perc.wash7 *= 1 0.6 1 0.6
+perc.wash8 *= 1 0.6 1 0.6

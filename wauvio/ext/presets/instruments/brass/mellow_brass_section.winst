@@ -1,0 +1,17 @@
+name "Mellow Brass Section"
+id mellow_brass_section
+family brass
+tags wind, brass, section, big, pop, cinematic, mellow, soft, warm, soul
+description "Brass that stays under the singer."
+extends BrassSection
+gain 1.03
+
+wind.tilt_soft += 0.42
+wind.tilt_loud += 0.525
+wind.cutoff_hz *= 0.6109
+wind.g_loud *= 0.9259
+wind.attack_ms *= 1.8
+wind.release_ms *= 1.8
+wind.vib_depth_cents *= 1.5
+wind.vib_am *= 1.225
+nuance.seed 9427

@@ -4,7 +4,7 @@ emoji 🗡 🥷
 category action
 behavior one-shot
 description "A sword leaving its scabbard."
-tags emoji, action
+tags emoji, action, sword, metal, weapon, medieval
 duration 1.1
 tail 0.35
 room size=12 t60=0.7 mix=0.12 damp=0.4

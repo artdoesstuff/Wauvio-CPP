@@ -1,0 +1,17 @@
+name "Smoky Jazz Guitar"
+id smoky_jazz_guitar
+family guitars
+tags plucked, guitar, electric, jazz, warm, round, dark, smoky, soft
+description "Flatwound strings and the tone knob at zero."
+extends JazzGuitar
+gain 1.15
+
+plucked.cutoff_hz *= 0.42
+plucked.exc_tilt += 0.42
+plucked.pick_db += -13
+plucked.attack_ms 5.5
+plucked.pick_hz *= 0.45
+plucked.tau_s *= 1.6
+plucked.res1 190 8 2
+plucked.thump_db += 9
+nuance.seed 532

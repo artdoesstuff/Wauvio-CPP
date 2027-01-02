@@ -1,0 +1,18 @@
+name "Growling Trombone"
+id growling_trombone
+family brass
+tags wind, brass, trombone, low, growl, jungle, dirty, jazz
+description "A plunger and a growl."
+extends Trombone
+gain 0.954
+
+wind.amp_jitter 0.15
+wind.jitter_cents 9
+wind.res1 900 12 2.5
+wind.scoop_cents 55
+wind.scoop_ms 120
+wind.tilt_soft += -0.1
+wind.tilt_loud += -0.125
+wind.cutoff_hz *= 1.225
+wind.g_loud 0.9961
+nuance.seed 2864

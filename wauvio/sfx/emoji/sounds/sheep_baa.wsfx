@@ -4,7 +4,7 @@ emoji 🐑 🐏 🐐
 category nature
 behavior one-shot
 description "A sheep, and another one further off."
-tags emoji, nature
+tags emoji, nature, animal, sheep, farm
 duration 1.35
 room size=35 t60=0.8 mix=0.16 damp=0.7
 

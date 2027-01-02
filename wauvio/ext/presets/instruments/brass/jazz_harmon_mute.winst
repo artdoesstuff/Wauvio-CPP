@@ -1,0 +1,19 @@
+name "Jazz Harmon Mute"
+id jazz_harmon_mute
+family brass
+tags wind, brass, trumpet, muted, jazz, thin, cool, close, lonely, soft
+description "The stem out and the microphone inside the bell."
+extends HarmonMuteTrumpet
+gain 1.04
+
+wind.breath_db += 8.8
+wind.tilt_soft += 0.26
+wind.breath_tone_mod += 0.24
+wind.tilt_loud += 0.175
+wind.cutoff_hz *= 0.8485
+wind.g_loud *= 0.9747
+wind.res0 1800 13 3
+wind.vib_depth_cents *= 2
+wind.vib_am *= 1.414
+wind.attack_ms *= 1.4
+nuance.seed 7041

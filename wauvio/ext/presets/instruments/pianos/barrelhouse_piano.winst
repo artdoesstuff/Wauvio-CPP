@@ -1,0 +1,15 @@
+name "Barrelhouse Piano"
+id barrelhouse_piano
+family keyboards
+tags piano, blues, boogie, bright, percussive, detuned
+description "Loud, hard and a bit sour: a bar piano for boogie and blues."
+extends TackPiano
+gain 1.37
+
+plucked.course_detune_cents 7
+plucked.tau_s *= 0.65
+plucked.res0 110 5 1.8
+plucked.res1 280 4 1.6
+plucked.cutoff_hz *= 0.8
+plucked.thump_db += 5
+plucked.vel_sens 1.25

@@ -1,0 +1,17 @@
+name "Overtone Didgeridoo"
+id overtone_didgeridoo
+family world
+tags world, australian, wind, drone, overtones, growl, rhythmic, bright
+description "The mouth shapes the drone."
+extends Didgeridoo
+gain 0.901
+
+wind.res1 700 16 5
+wind.res2 1900 15 5
+wind.tilt_soft += -0.2
+wind.tilt_loud += -0.25
+wind.cutoff_hz *= 1.5
+wind.g_loud 0.9835
+wind.amp_jitter 0.1
+modulation lfo1 volume 0.25
+nuance.seed 6850

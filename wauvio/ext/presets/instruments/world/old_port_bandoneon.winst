@@ -1,0 +1,13 @@
+name "Old Port Bandoneon"
+id old_port_bandoneon
+family world
+tags world, south american, reed, tango, rough, close, dramatic
+description "Close enough to hear the buttons."
+extends Bandoneon
+gain 0.955
+
+organ.click_db += 15
+organ.wind_db += 9
+organ.attack_ms *= 0.45
+organ.cutoff_hz *= 1.6
+organ.res1 2400 7 1.5

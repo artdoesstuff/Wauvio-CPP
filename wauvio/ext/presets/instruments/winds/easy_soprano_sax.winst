@@ -1,0 +1,19 @@
+name "Easy Soprano Sax"
+id easy_soprano_sax
+family woodwinds
+tags wind, saxophone, reed, jazz, bright, smooth, sweet, easy, vibrato
+description "Very smooth, very sweet."
+extends SopranoSaxophone
+gain 1.06
+
+wind.vib_depth_cents *= 1.9
+wind.vib_am *= 1.378
+wind.tilt_soft += 0.168
+wind.tilt_loud += 0.21
+wind.cutoff_hz *= 0.8211
+wind.g_loud *= 0.9697
+wind.vib_delay_s 0.15
+wind.scoop_cents 30
+wind.scoop_ms 120
+wind.release_ms *= 2.2
+nuance.seed 8902

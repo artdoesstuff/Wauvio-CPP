@@ -1,0 +1,13 @@
+name "Rubber Synth Bass"
+id rubber_synth_bass
+family synthesized
+tags synth, electronic, bass, low, punchy, rubber, funk, bouncy, resonant
+description "Springs back after every note."
+extends SynthBass
+gain 1.31
+
+filter_q 5
+filter_cutoff *= 0.35
+filter_env_amount 2400
+envelope 0.003 0.2 0.3 0.08
+osc2_ratio 1

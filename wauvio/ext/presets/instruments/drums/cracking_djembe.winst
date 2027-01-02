@@ -1,0 +1,24 @@
+name "Cracking Djembe"
+id cracking_djembe
+family percussion
+tags percussion, drum, african, slap, bright, loud, sharp
+description "Only the slaps."
+extends Djembe
+gain 0.983
+
+perc.f_ref *= 1.22
+perc.wash3 += 2.25 0 2.25 0
+perc.wash4 += 4.5 0 4.5 0
+perc.wash5 += 6.75 0 6.75 0
+perc.wash6 += 9 0 9 0
+perc.wash7 += 9 0 9 0
+perc.wash8 += 9 0 9 0
+perc.wash0 *= 1 0.6 1 0.6
+perc.wash1 *= 1 0.6 1 0.6
+perc.wash2 *= 1 0.6 1 0.6
+perc.wash3 *= 1 0.6 1 0.6
+perc.wash4 *= 1 0.6 1 0.6
+perc.wash5 *= 1 0.6 1 0.6
+perc.wash6 *= 1 0.6 1 0.6
+perc.wash7 *= 1 0.6 1 0.6
+perc.wash8 *= 1 0.6 1 0.6

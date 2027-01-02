@@ -1,0 +1,22 @@
+name "Roto Tom"
+id roto_tom
+family percussion
+tags percussion, drum, drum kit, roto, bright, pitched, eighties
+description "All skin and no shell."
+extends Tom
+gain 1.08
+
+perc.f_ref *= 1.6
+perc.modes0 *= 1 1 1.6
+perc.modes1 *= 1 1 1.6
+perc.modes2 *= 1 1 1.6
+perc.modes3 *= 1 1 1.6
+perc.modes4 *= 1 1 1.6
+perc.wash3 += 1 0 1 0
+perc.wash4 += 2 0 2 0
+perc.wash5 += 3 0 3 0
+perc.wash6 += 4 0 4 0
+perc.wash7 += 4 0 4 0
+perc.wash8 += 4 0 4 0
+perc.pitch_drop 0.2
+perc.drop_ms 70

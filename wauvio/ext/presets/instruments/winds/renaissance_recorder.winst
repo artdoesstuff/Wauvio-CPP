@@ -1,0 +1,20 @@
+name "Renaissance Recorder"
+id renaissance_recorder
+family woodwinds
+tags wind, recorder, early music, renaissance, woody, straight, wide
+description "A wider bore with a round low end."
+extends AltoRecorder
+gain 0.994
+
+wind.tilt_soft += 0.336
+wind.tilt_loud += 0.42
+wind.cutoff_hz *= 0.6742
+wind.g_loud *= 0.9403
+wind.vib_depth_cents *= 0.05
+wind.vib_am *= 0.2236
+wind.breath_db += 11
+wind.chiff_db += 13
+wind.chiff_ms 45
+wind.even_low 0.35
+wind.attack_ms *= 0.7
+nuance.seed 2592

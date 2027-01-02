@@ -531,7 +531,7 @@ namespace {
 
     int cmd_calibrate(int argc, char** argv) {
         if (argc < 4) {
-            std::fprintf(stderr, "usage: %s calibrate <in> <out.wvc|.mvc> [--peak -3.5] [--iters 2] [--no-vowels] [--no-level] [--no-spectrum] [--demo out.wav]\n", argv[0]);
+            std::fprintf(stderr, "usage: %s calibrate <in> <out.wvc|.mvc> [--peak -9.0] [--iters 2] [--no-vowels] [--no-level] [--no-spectrum] [--demo out.wav]\n", argv[0]);
             return 1;
         }
         const std::string in_arg   = argv[2];
@@ -627,7 +627,9 @@ namespace {
         }
         if (manual_transpose != 0) {
             for (SynthNote& n : singer.mutable_notes()) {
-                if (n.kind == NoteKind::Normal) n.midi += manual_transpose;
+                if (n.kind != NoteKind::Normal) continue;
+                n.midi += manual_transpose;
+                if (n.glide_from >= 0.0) n.glide_from += manual_transpose;
             }
         }
         // Supply fallback syllable "ら" on lyric-less MIDI notes so plain instrumental melodies still sing

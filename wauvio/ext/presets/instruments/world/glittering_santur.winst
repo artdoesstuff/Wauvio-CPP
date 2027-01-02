@@ -1,0 +1,14 @@
+name "Glittering Santur"
+id glittering_santur
+family guitars
+tags plucked, zither, persian, struck, bright, glittering, fast
+description "Light sticks on very tight strings."
+extends Santur
+gain 0.975
+
+plucked.cutoff_hz *= 1.619
+plucked.exc_tilt += -0.308
+plucked.pick_db += 8.2
+plucked.tau_s *= 0.65
+plucked.course_detune_cents 7
+nuance.seed 6019

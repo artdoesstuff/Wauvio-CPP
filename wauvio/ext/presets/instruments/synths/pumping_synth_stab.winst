@@ -1,0 +1,13 @@
+name "Pumping Synth Stab"
+id pumping_synth_stab
+family synthesized
+tags synth, electronic, short, house, chords, stab, chord, resonant
+description "Made for the off-beat."
+extends SynthStab
+gain 0.681
+
+filter_q 3.5
+filter_cutoff *= 0.55
+detune_cents 16
+stereo_width 0.6
+envelope 0.001 0.3 0.0 0.2

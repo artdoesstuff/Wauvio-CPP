@@ -1,0 +1,20 @@
+name "Distant Church Bell"
+id distant_church_bell
+family percussion
+tags percussion, tuned, bell, metallic, big, sacred, distant, soft, village, morning
+description "Two villages away."
+extends ChurchBell
+gain 0.735
+
+filter_cutoff *= 0.2773
+noise_attack_burst 0
+stereo_width 0.15
+modes none
+mode 0.5 0.7 9.6
+mode 1 1 7.2
+mode 1.2 0.138 4.8
+mode 1.5 0.1035 4
+mode 2 0.207 3.2
+mode 2.5 0.0575 2.4
+mode 3 0.06899 2
+mode 4 0.046 1.2

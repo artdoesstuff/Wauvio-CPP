@@ -1,0 +1,15 @@
+name "Dirty Lap Steel"
+id dirty_lap_steel
+family guitars
+tags plucked, guitar, electric, hawaiian, slide, dirty, blues, drive
+description "The same steel through a hot amp."
+extends LapSteelGuitar
+gain 0.925
+
+plucked.drive 6
+plucked.cab_lp_hz 3800
+plucked.cab_mid_hz 950
+plucked.cab_mid_db 6
+plucked.tau_s *= 1.6
+plucked.twang_cents 20
+nuance.seed 1062

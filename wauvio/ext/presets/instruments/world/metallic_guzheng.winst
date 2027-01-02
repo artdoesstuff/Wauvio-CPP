@@ -1,0 +1,14 @@
+name "Metallic Guzheng"
+id metallic_guzheng
+family world
+tags world, chinese, plucked, metallic, bright, sharp, action
+description "Steel strings, hard nails."
+extends Guzheng
+gain 0.95
+
+plucked.cutoff_hz *= 1.692
+plucked.exc_tilt += -0.336
+plucked.pick_db += 11.4
+plucked.tau_s *= 0.6
+plucked.twang_cents 20
+nuance.seed 168

@@ -1,0 +1,15 @@
+name "Cotton Hammer Dulcimer"
+id cotton_hammer_dulcimer
+family guitars
+tags plucked, zither, struck, celtic, dark, cinematic, metallic, wide
+description "Cotton on the hammers, lid off."
+extends HammeredDulcimer
+gain 1.48
+
+plucked.cutoff_hz *= 0.5372
+plucked.exc_tilt += 0.325
+plucked.pick_db += -13.2
+plucked.tau_s *= 1.8
+plucked.course_detune_cents 8
+stereo_width 0.6
+nuance.seed 2843

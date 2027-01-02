@@ -1,0 +1,25 @@
+name "Big Room Tom"
+id big_room_tom
+family percussion
+tags percussion, drum, drum kit, big, long, rock, wide
+description "The fill before the last chorus."
+extends Tom
+gain 1.27
+
+perc.f_ref *= 0.85
+perc.modes0 *= 1 1 2.6
+perc.modes1 *= 1 1 2.6
+perc.modes2 *= 1 1 2.6
+perc.modes3 *= 1 1 2.6
+perc.modes4 *= 1 1 2.6
+perc.wash0 *= 1 1.8 1 1.8
+perc.wash1 *= 1 1.8 1 1.8
+perc.wash2 *= 1 1.8 1 1.8
+perc.wash3 *= 1 1.8 1 1.8
+perc.wash4 *= 1 1.8 1 1.8
+perc.wash5 *= 1 1.8 1 1.8
+perc.wash6 *= 1 1.8 1 1.8
+perc.wash7 *= 1 1.8 1 1.8
+perc.wash8 *= 1 1.8 1 1.8
+stereo_width 0.45
+perc.pitch_drop 0.16

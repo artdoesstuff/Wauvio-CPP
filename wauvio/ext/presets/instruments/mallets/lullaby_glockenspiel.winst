@@ -1,0 +1,17 @@
+name "Lullaby Glockenspiel"
+id lullaby_glockenspiel
+family percussion
+tags percussion, tuned, mallet, bell, metallic, soft, magical, lullaby, sweet, sleepy
+description "For the last five minutes before sleep."
+extends SoftGlockenspiel
+gain 1.22
+
+filter_cutoff *= 0.16
+noise_attack_burst *= 0.3
+envelope 0.012 0 1 0.1
+stereo_width 0.45
+modes none
+mode 1 1 4.94
+mode 2.756 0.0343 2.47
+mode 5.404 0.0147 1.14
+mode 8.933 0.006125 0.57

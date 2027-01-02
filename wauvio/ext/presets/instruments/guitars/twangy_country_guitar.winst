@@ -1,0 +1,15 @@
+name "Twangy Country Guitar"
+id twangy_country_guitar
+family guitars
+tags plucked, guitar, electric, clean, bright, twang, country, bridge
+description "Bridge pickup, hard pick, snapping strings."
+extends CleanElectricGuitar
+gain 0.973
+
+plucked.pluck_pos 0.055
+plucked.exc_tilt += -0.18
+plucked.cutoff_hz *= 2.04
+plucked.twang_cents 20
+plucked.pick_db += 5
+plucked.tau_s *= 0.75
+nuance.seed 3531

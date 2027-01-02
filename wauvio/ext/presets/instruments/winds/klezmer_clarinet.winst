@@ -1,0 +1,20 @@
+name "Klezmer Clarinet"
+id klezmer_clarinet
+family woodwinds
+tags wind, reed, clarinet, folk, klezmer, bright, expressive
+description "Laughing and crying: hard, nasal, and never straight on the pitch."
+extends EbClarinet
+gain 0.958
+
+wind.scoop_cents 65
+wind.scoop_ms 85
+wind.vib_rate_hz 6.6
+wind.vib_depth_cents 34
+wind.vib_delay_s 0.1
+wind.vib_onset_s 0.2
+wind.vib_wander 0.35
+wind.res0 1500 7 1.6
+wind.tilt_loud += -0.15
+wind.overshoot 0.18
+wind.jitter_cents 3
+wind.chiff_db += 7

@@ -1,0 +1,15 @@
+name "Dub Melodica"
+id dub_melodica
+family keyboards
+tags reed, reggae, dub, playful, lonely, soft
+description "Far East sound: a melodica drifting over the bass."
+extends Melodica
+gain 1.11
+
+organ.cutoff_hz *= 0.55
+organ.vib_depth_cents 14
+organ.am_depth 0.1
+organ.attack_ms 70
+organ.release_ms 260
+organ.wow_cents 5
+stereo_width 0.4

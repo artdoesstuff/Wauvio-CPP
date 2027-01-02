@@ -1,0 +1,12 @@
+name "Soft Combo Organ"
+id soft_combo_organ
+family keyboards
+tags organ, electric, 60s, bright, pop, soft, mellow, sixties, indie
+description "Only the flute tabs."
+extends VoxContinental
+gain 1.05
+
+organ.stops0 1 1 2.8 0.4 0 5
+organ.stops1 2 0.35 2.8 0 3 3
+organ.cutoff_hz *= 0.45
+organ.click_db += -8

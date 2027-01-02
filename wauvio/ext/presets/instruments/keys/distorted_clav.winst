@@ -1,0 +1,14 @@
+name "Distorted Clav"
+id distorted_clav
+family keyboards
+tags electric, funk, percussive, bright, drive, rock, dirty, aggressive
+description "Into an overloaded amp for riffs."
+extends ClavinetD6
+gain 1.04
+
+plucked.drive 6
+plucked.cab_lp_hz 4200
+plucked.cab_mid_hz 800
+plucked.cab_mid_db 5
+plucked.tau_s *= 1.3
+nuance.seed 5676

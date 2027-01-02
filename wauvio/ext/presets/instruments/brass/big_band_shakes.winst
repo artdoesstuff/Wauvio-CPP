@@ -1,0 +1,18 @@
+name "Big Band Shakes"
+id big_band_shakes
+family brass
+tags wind, brass, section, big, bright, pop, cinematic, big band, shake, swing, loud
+description "Every long note ends in a shake."
+extends BrassSection
+gain 0.958
+
+wind.vib_depth_cents *= 12
+wind.vib_am 0.15
+wind.vib_rate_hz 6.2
+wind.vib_delay_s 0.25
+wind.tilt_soft += -0.2
+wind.tilt_loud += -0.25
+wind.cutoff_hz *= 1.5
+wind.g_loud 0.997
+wind.scoop_cents 35
+nuance.seed 2833

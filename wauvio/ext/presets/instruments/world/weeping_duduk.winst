@@ -1,0 +1,19 @@
+name "Weeping Duduk"
+id weeping_duduk
+family world
+tags world, middle eastern, wind, reed, soft, expressive, weeping, slow, deep, film
+description "The saddest wood in the world."
+extends Duduk
+gain 1.03
+
+wind.tilt_soft += 0.224
+wind.tilt_loud += 0.28
+wind.cutoff_hz *= 0.7689
+wind.g_loud *= 0.9598
+wind.vib_depth_cents *= 1.8
+wind.vib_am 0.25
+wind.attack_ms *= 2
+wind.scoop_cents 55
+wind.scoop_ms 200
+wind.release_ms *= 2.5
+nuance.seed 9630

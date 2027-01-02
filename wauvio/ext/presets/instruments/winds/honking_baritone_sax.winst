@@ -1,0 +1,17 @@
+name "Honking Baritone Sax"
+id honking_baritone_sax
+family woodwinds
+tags wind, saxophone, reed, jazz, low, honking, rock and roll, loud, funky
+description "The one that answers the horn section."
+extends BaritoneSaxophone
+gain 0.929
+
+wind.tilt_soft += -0.28
+wind.tilt_loud += -0.35
+wind.cutoff_hz *= 1.764
+wind.g_loud 0.9941
+wind.overshoot 0.35
+wind.attack_ms *= 0.45
+wind.amp_jitter 0.06
+wind.scoop_cents 30
+nuance.seed 1358

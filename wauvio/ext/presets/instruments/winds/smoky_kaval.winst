@@ -1,0 +1,15 @@
+name "Smoky Kaval"
+id smoky_kaval
+family woodwinds
+tags wind, flute, balkan, folk, breathy, dark
+description "Breath and tone in equal parts."
+extends Kaval
+gain 0.949
+
+wind.breath_db += 14.3
+wind.tilt_soft += 0.391
+wind.breath_tone_mod 0.9
+wind.tilt_loud += 0.245
+wind.cutoff_hz *= 0.7946
+wind.g_loud *= 0.9647
+nuance.seed 1904

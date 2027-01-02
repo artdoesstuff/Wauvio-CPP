@@ -1,0 +1,19 @@
+name "Gentle Toy Piano"
+id gentle_toy_piano
+family keyboards
+tags toy, bell, playful, soft, cute, lullaby, music box
+description "Rods struck with a fingertip."
+extends ToyPiano
+gain 1.03
+
+plucked.modes1 6.27 0.2 0.9
+plucked.modes2 17.55 0.0 0.2
+plucked.cutoff_hz *= 0.5
+plucked.pick_db += -12
+plucked.tau_s *= 2.8
+plucked.attack_ms 9
+plucked.course_detune_cents 5
+plucked.extra_strings 1
+plucked.course_ratio 1
+plucked.course_mix 0.6
+nuance.seed 2389

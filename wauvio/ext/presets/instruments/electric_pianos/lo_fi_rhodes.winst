@@ -1,0 +1,17 @@
+name "Lo-Fi Rhodes"
+id lo_fi_rhodes
+family keyboards
+tags electric piano, warm, bell, jazz, soul, lo-fi, chill, dusty, dark
+description "A tired tape copy: dull, short and slightly noisy."
+extends RhodesMarkI
+gain 1.07
+
+plucked.cutoff_hz *= 0.36
+plucked.cutoff_order 1.8
+plucked.tau_s *= 0.6
+plucked.thump_db += 8
+plucked.pick_db += 12
+plucked.pick_hz 900
+plucked.pick_ms 12
+plucked.pickup_bark *= 1.25
+nuance.seed 8542

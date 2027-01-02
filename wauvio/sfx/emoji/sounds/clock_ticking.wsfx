@@ -4,7 +4,7 @@ emoji 🕰 ⏱ ⏲ ⌚ ⏳ ⌛
 category foley
 behavior sustained
 description "An old clock in a quiet room."
-tags emoji, foley
+tags emoji, foley, clock, tick, time, quiet, mechanical
 duration 2.4
 punch 4
 room size=5 t60=0.55 mix=0.26 damp=0.45

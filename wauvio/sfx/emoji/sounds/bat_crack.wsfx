@@ -4,7 +4,7 @@ emoji ⚾ 🏏 🏑 🎾
 category game
 behavior one-shot
 description "A bat meeting the ball."
-tags emoji, game
+tags emoji, game, baseball, sports, hit, wood
 duration 0.75
 punch 3
 room size=60 t60=0.6 mix=0.1 damp=0.7

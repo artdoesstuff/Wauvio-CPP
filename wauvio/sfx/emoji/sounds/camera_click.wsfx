@@ -4,7 +4,7 @@ emoji 📸 📷 🤳
 category foley
 behavior one-shot
 description "An SLR taking a photo: mirror up, shutter, mirror down, film advance."
-tags emoji, foley
+tags emoji, foley, camera, photo, shutter, click, mechanical
 duration 0.5
 punch 2.5
 room size=5 t60=0.25 mix=0.14 damp=0.4

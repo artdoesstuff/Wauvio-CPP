@@ -1,0 +1,13 @@
+name "Handheld Lead"
+id handheld_lead
+family synthesized
+tags synth, electronic, lead, chiptune, game, 8-bit, thin, lo-fi, retro
+description "Through the tiny speaker of a handheld console."
+extends ChiptuneLead
+gain 1.51
+
+filter_cutoff *= 0.45
+filter_q 3.5
+vibrato_depth_cents 22
+vibrato_rate_hz 7
+envelope 0.001 0.25 0.25 0.03

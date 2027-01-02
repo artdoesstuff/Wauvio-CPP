@@ -1,0 +1,16 @@
+name "Heavy Slap Bass"
+id heavy_slap_bass
+family guitars
+tags plucked, bass, low, electric, funk, bright, percussive, slap, heavy, modern, aggressive
+description "The thumb as a hammer."
+extends SlapBass
+gain 1.65
+
+plucked.drive 3
+plucked.cab_lp_hz 6500
+plucked.cab_mid_hz 600
+plucked.cab_mid_db -4
+plucked.pick_db += 6
+plucked.thump_db += 8
+plucked.thump_hz 75
+nuance.seed 8542

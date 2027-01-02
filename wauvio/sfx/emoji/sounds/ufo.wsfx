@@ -4,7 +4,7 @@ emoji 🛸 👽
 category scifi
 behavior sustained
 description "A flying saucer hovering."
-tags emoji, scifi
+tags emoji, scifi, alien, flying saucer, space, hover, theremin
 duration 1.8
 
 layer hover {

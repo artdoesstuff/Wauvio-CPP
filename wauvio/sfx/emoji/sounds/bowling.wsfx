@@ -4,7 +4,7 @@ emoji 🎳
 category game
 behavior one-shot
 description "A ball rolls down the lane and takes all ten."
-tags emoji, game
+tags emoji, game, sports, ball, pins, strike, crash
 duration 2.6
 punch 2
 room size=26 t60=0.8 mix=0.11 damp=0.5

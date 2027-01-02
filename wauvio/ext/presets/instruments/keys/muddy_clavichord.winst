@@ -1,0 +1,14 @@
+name "Muddy Clavichord"
+id muddy_clavichord
+family keyboards
+tags baroque, quiet, plucked, dark, soft, lo-fi
+description "Barely louder than the keys themselves."
+extends Clavichord
+gain 0.97
+
+plucked.cutoff_hz *= 0.42
+plucked.exc_tilt += 0.42
+plucked.pick_db += -2
+plucked.thump_db += 10
+plucked.tau_s *= 0.7
+nuance.seed 4990

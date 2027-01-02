@@ -1,0 +1,16 @@
+name "Cathedral Choir"
+id cathedral_choir
+family vocals
+tags voice, choir, section, classical, cinematic, cathedral, wide, sacred, slow
+description "A large choir in a larger building."
+extends Choir
+gain 1.28
+
+vocal.ensemble_voices 16
+stereo_width 0.8
+vocal.release_ms *= 6
+vocal.attack_ms *= 1.6
+vocal.tilt_soft += 0.15
+vocal.tilt_loud += 0.2
+vocal.cutoff_hz *= 0.8367
+vocal.ensemble_stagger_ms 90

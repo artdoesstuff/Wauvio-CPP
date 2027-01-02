@@ -1,0 +1,14 @@
+name "Night Drive Keys"
+id night_drive_keys
+family keyboards
+tags electric piano, bell, pop, dark, chill, night, wide
+description "Low light, wide and slow to fade."
+extends RhodesMarkII
+gain 1.51
+
+plucked.cutoff_hz *= 0.42
+plucked.tau_s *= 1.5
+stereo_width 0.55
+modulation lfo2 volume 0.15
+plucked.modes1 6.27 0.2 0.35
+nuance.seed 1485

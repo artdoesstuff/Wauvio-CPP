@@ -1,0 +1,13 @@
+name "Tight Pop Bass"
+id tight_pop_bass
+family guitars
+tags plucked, bass, low, guitar, electric, round, pop, tight, short, clean
+description "Even, short and out of the way."
+extends BassGuitar
+gain 0.89
+
+plucked.tau_s *= 0.35
+plucked.cutoff_hz *= 1.4
+nuance.damp_s 0.04
+plucked.vel_sens 0.5
+nuance.seed 7392

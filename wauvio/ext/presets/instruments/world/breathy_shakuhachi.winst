@@ -1,0 +1,17 @@
+name "Breathy Shakuhachi"
+id breathy_shakuhachi
+family world
+tags world, japanese, wind, flute, breathy, zen, slow, airy
+description "The breath matters as much as the note."
+extends Shakuhachi
+gain 0.892
+
+wind.breath_db += 11
+wind.tilt_soft += 0.15
+wind.breath_tone_mod += 0.3
+wind.scoop_cents 80
+wind.scoop_ms 250
+wind.attack_ms *= 1.7
+wind.vib_depth_cents *= 1.4
+wind.vib_am *= 1.183
+nuance.seed 7363

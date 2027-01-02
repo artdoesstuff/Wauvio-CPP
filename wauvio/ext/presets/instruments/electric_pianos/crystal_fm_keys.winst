@@ -1,0 +1,13 @@
+name "Crystal FM Keys"
+id crystal_fm_keys
+family keyboards
+tags electric piano, 80s, digital, bell, ballad, bright, crystal, eighties
+description "Ringing overtones like tapped glass."
+extends FMElectricPiano
+gain 0.634
+
+fm_ratio 7
+fm_index 0.9
+osc_mix 0.8
+filter_cutoff *= 1.7
+envelope *= 1 1 1 1.4 1 1.6

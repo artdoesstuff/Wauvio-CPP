@@ -1,0 +1,17 @@
+name "Modern Metal Guitar"
+id modern_metal_guitar
+family guitars
+tags plucked, guitar, electric, distorted, rock, metal, tight, scooped, modern
+description "Tight lows, scooped mids."
+extends DistortedElectricGuitar
+gain 1.41
+
+plucked.drive 18
+plucked.cab_mid_hz 650
+plucked.cab_mid_db -8
+plucked.cab_lp_hz 6200
+plucked.pick_db += 7
+plucked.pluck_pos 0.055
+plucked.exc_tilt += -0.09
+plucked.cutoff_hz *= 1.095
+nuance.seed 6963

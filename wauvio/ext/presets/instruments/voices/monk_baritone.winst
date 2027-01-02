@@ -1,0 +1,21 @@
+name "Monk Baritone"
+id monk_baritone
+family vocals
+tags voice, solo, male, low, monk, dark, straight, chant
+description "One voice from the back of the chapel."
+extends Baritone
+gain 1.59
+
+vocal.tilt_soft += 0.35
+vocal.tilt_loud += 0.455
+vocal.cutoff_hz *= 0.6156
+vocal.vib_depth_cents *= 0.05
+vocal.vib_am *= 0.2236
+vocal.formant_hz0 480
+vocal.formant_hz1 820
+vocal.formant_hz2 2500
+vocal.formant_db1 -8
+vocal.formant_db2 -24
+vocal.attack_ms *= 1.9
+vocal.release_ms *= 3.5
+stereo_width 0.45

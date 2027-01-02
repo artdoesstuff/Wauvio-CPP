@@ -1,0 +1,15 @@
+name "Bright Positive Organ"
+id bright_positive_organ
+family keyboards
+tags organ, baroque, small, flute, bright, clear
+description "Small high pipes that sparkle over an ensemble."
+extends PositiveOrgan
+gain 0.83
+
+organ.stops0 1 0.8 1.5 0.5 0 6
+organ.stops1 2 0.8 1.5 0 1 6
+organ.stops2 4 0.8 1.5 0 -1 5
+organ.stops3 6 0.45 1.5 0 1 4
+organ.stops4 8 0.4 1.6 0 2 3
+organ.chiff_db += 6
+organ.attack_ms *= 0.6

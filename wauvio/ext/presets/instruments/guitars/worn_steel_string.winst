@@ -1,0 +1,18 @@
+name "Worn Steel String"
+id worn_steel_string
+family guitars
+tags plucked, guitar, acoustic, bright, folk, old, dull, lo-fi, blues
+description "Strings nobody has changed in years."
+extends SteelStringGuitar
+gain 0.909
+
+plucked.hf_damp *= 4.41
+plucked.tau_s *= 0.3844
+plucked.cutoff_hz *= 0.281
+plucked.exc_tilt += 0.336
+plucked.pick_db += -5.6
+plucked.twang_cents 24
+plucked.buzz_db 5
+plucked.buzz_hz 1400
+plucked.buzz_tau_s 0.2
+nuance.seed 2195

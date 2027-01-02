@@ -1,0 +1,13 @@
+name "Dry Sitar"
+id dry_sitar
+family world
+tags world, indian, plucked, buzzy, dry, short, sampled, hip hop
+description "Cut short, ready for a beat."
+extends Sitar
+gain 1.41
+
+plucked.tau_s *= 0.28
+nuance.damp_s 0.05
+plucked.course_mix 0.03
+plucked.buzz_db 8
+nuance.seed 9094

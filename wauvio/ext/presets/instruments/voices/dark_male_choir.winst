@@ -1,0 +1,21 @@
+name "Dark Male Choir"
+id dark_male_choir
+family vocals
+tags voice, choir, section, male, low, dark, epic, ominous
+description "Men in robes, and they know something."
+extends MaleChoir
+gain 1.03
+
+vocal.formant_hz0 480
+vocal.formant_hz1 820
+vocal.formant_hz2 2500
+vocal.formant_db1 -8
+vocal.formant_db2 -24
+vocal.tilt_soft += 0.3
+vocal.tilt_loud += 0.39
+vocal.cutoff_hz *= 0.6598
+vocal.attack_ms *= 1.8
+vocal.ensemble_voices 12
+stereo_width 0.6
+vocal.vib_depth_cents *= 0.3
+vocal.vib_am *= 0.5477

@@ -1,0 +1,17 @@
+name "Warm Solo Viola"
+id warm_solo_viola
+family strings
+tags strings, bowed, viola, solo, warm, dark, mellow
+description "Chocolate-dark viola with slow, generous vibrato."
+extends SoloViola
+gain 1.06
+
+bowed.tilt_soft += 0.2
+bowed.tilt_loud += 0.25
+bowed.cutoff_hz *= 0.62
+bowed.res0 215 11 6
+bowed.res3 720 6 1.8
+bowed.res4 += 0 -4
+bowed.vib_rate_hz 4.7
+bowed.vib_depth_cents 25
+bowed.vib_delay_s 0.12

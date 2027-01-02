@@ -1,0 +1,16 @@
+name "Hawaiian Lap Steel"
+id hawaiian_lap_steel
+family guitars
+tags plucked, guitar, electric, hawaiian, slide, sweet, vintage, warm
+description "Warm, sliding and on holiday."
+extends LapSteelGuitar
+gain 1.04
+
+plucked.cutoff_hz *= 0.62
+plucked.exc_tilt += 0.25
+plucked.pick_db += -4
+plucked.twang_cents -45
+plucked.twang_ms 160
+modulation lfo1 pitch 0.144
+plucked.tau_s *= 1.3
+nuance.seed 1010

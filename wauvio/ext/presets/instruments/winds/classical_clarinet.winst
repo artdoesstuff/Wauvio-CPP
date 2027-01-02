@@ -1,0 +1,17 @@
+name "Classical Clarinet"
+id classical_clarinet
+family woodwinds
+tags wind, reed, clarinet, clean, classical, pure, warm
+description "Pure and covered, with no air and no vibrato."
+extends Clarinet
+gain 1.03
+
+wind.breath_db += -10
+wind.chiff_db += -10
+wind.vib_depth_cents 0
+wind.vib_am 0
+wind.tilt_soft += 0.15
+wind.tilt_loud += 0.35
+wind.cutoff_hz *= 0.85
+wind.g_loud 0.94
+wind.attack_ms *= 1.15

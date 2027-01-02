@@ -1,0 +1,14 @@
+name "Sharp Pipa"
+id sharp_pipa
+family world
+tags world, chinese, plucked, sharp, fast, dramatic, bright
+description "For the battle scene."
+extends Pipa
+gain 0.773
+
+plucked.cutoff_hz *= 1.55
+plucked.exc_tilt += -0.28
+plucked.pick_db += 8
+plucked.tau_s *= 0.5
+plucked.twang_cents 22
+nuance.seed 7775

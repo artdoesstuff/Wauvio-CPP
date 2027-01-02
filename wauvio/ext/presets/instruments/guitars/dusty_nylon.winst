@@ -1,0 +1,15 @@
+name "Dusty Nylon"
+id dusty_nylon
+family guitars
+tags plucked, guitar, acoustic, soft, warm, lo-fi, dusty, chill, dark
+description "A nylon loop from an old sampler."
+extends NylonGuitar
+gain 0.988
+
+plucked.cutoff_hz *= 0.3531
+plucked.exc_tilt += 0.504
+plucked.pick_db += 1.6
+plucked.cutoff_order 3
+plucked.tau_s *= 0.5
+plucked.pick_hz 1200
+nuance.seed 9162

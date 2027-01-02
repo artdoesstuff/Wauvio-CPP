@@ -4,7 +4,7 @@ emoji 📖 📄 📃 📜 📰 📚
 category foley
 behavior one-shot
 description "Turning the page of a big book."
-tags emoji, foley
+tags emoji, foley, paper, book, reading, quiet
 duration 0.85
 room size=5 t60=0.3 mix=0.12 damp=0.5
 

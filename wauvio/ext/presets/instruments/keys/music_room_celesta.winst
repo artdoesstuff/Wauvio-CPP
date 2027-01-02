@@ -1,0 +1,20 @@
+name "Music Room Celesta"
+id music_room_celesta
+family keyboards
+tags bell, soft, magical, warm, orchestral, fairy tale
+description "Felt hammers and a wooden room."
+extends Celesta
+gain 1.21
+
+plucked.cutoff_hz *= 0.28
+plucked.cutoff_order 2
+plucked.modes1 2.756 0.01 0.3
+plucked.modes2 7.1 0 0.3
+plucked.pick_db += -4
+plucked.pick_hz 700
+plucked.pick_ms 14
+plucked.tau_s *= 2
+plucked.thump_db += 10
+plucked.thump_hz 170
+stereo_width 0.35
+nuance.seed 1870

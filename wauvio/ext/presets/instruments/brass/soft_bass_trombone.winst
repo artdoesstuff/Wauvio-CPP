@@ -1,0 +1,14 @@
+name "Soft Bass Trombone"
+id soft_bass_trombone
+family brass
+tags wind, brass, trombone, low, soft, dark, choral
+description "A quiet, wide floor for chords."
+extends BassTrombone
+gain 0.967
+
+wind.tilt_soft += 0.315
+wind.tilt_loud += 0.42
+wind.cutoff_hz *= 0.6156
+wind.attack_ms *= 1.7
+wind.release_ms *= 2
+nuance.seed 3611

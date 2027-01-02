@@ -1,0 +1,12 @@
+name "Metallic FM Keys"
+id metallic_fm_keys
+family keyboards
+tags electric piano, 80s, digital, bell, ballad, metallic, hard, funk
+description "Short and clangy, good for stabs."
+extends FMElectricPiano
+gain 0.891
+
+fm_ratio 3
+fm_index 2.6
+envelope *= 1 1 1 0.45 1 0.5
+noise_attack_burst 0.15

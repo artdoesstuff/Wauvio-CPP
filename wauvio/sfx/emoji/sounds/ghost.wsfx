@@ -4,7 +4,7 @@ emoji 👻 🎃
 category cinematic
 behavior evolving
 description "A ghost in a stone corridor."
-tags emoji, cinematic
+tags emoji, cinematic, spooky, halloween, horror, voice, echo
 duration 2.4
 room size=26 t60=2.1 mix=0.42 damp=0.4
 

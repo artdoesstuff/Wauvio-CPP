@@ -4,7 +4,7 @@ emoji 🎬 🎥
 category foley
 behavior one-shot
 description "Take one: the clapper, in a big studio."
-tags emoji, foley
+tags emoji, foley, film, movie, clap, wood, studio
 duration 0.7
 punch 2.4
 room size=22 t60=0.8 mix=0.24 damp=0.45

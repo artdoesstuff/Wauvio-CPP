@@ -1,0 +1,15 @@
+name "Wide Trance Pluck"
+id wide_trance_pluck
+family synthesized
+tags synth, electronic, short, pop, trance, wide, bright, delay
+description "It wants a delay behind it."
+extends Pluck
+gain 1.46
+
+detune_cents 24
+osc2_shape bl_sawtooth
+osc2_ratio 1
+osc_mix 0.5
+stereo_width 0.8
+filter_cutoff *= 1.5
+envelope 0.001 0.5 0 0.4

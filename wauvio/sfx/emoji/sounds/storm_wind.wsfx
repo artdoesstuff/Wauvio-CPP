@@ -4,7 +4,7 @@ emoji 🌪
 category nature
 behavior sustained
 description "A storm howling around the house."
-tags emoji, nature
+tags emoji, nature, wind, storm, howling, weather, night
 duration 3.4
 room size=14 t60=0.8 mix=0.18 damp=0.6
 

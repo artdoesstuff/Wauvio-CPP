@@ -4,7 +4,7 @@ emoji 🪓
 category foley
 behavior one-shot
 description "An axe going into a log."
-tags emoji, foley
+tags emoji, foley, axe, wood, hit, forest
 duration 1
 punch 2.5
 room size=30 t60=0.6 mix=0.2 damp=0.65

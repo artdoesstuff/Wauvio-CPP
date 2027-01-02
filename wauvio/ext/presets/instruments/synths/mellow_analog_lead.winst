@@ -1,0 +1,15 @@
+name "Mellow Analog Lead"
+id mellow_analog_lead
+family synthesized
+tags synth, electronic, lead, analog, warm, prog, smooth
+description "One oscillator, one filter, one long solo."
+extends SynthLead
+gain 0.968
+
+osc_mix 0.12
+filter_cutoff *= 0.28
+filter_q 2.2
+pitch_instability 7
+vibrato_depth_cents 14
+envelope 0.03 0.3 0.75 0.3
+filter_env_amount 1400

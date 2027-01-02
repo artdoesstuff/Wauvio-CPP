@@ -1,0 +1,16 @@
+name "Mountain Dulcimer Drone"
+id mountain_dulcimer_drone
+family guitars
+tags plucked, folk, zither, american, soft, drone, mellow, appalachian
+description "The open strings drone along."
+extends AppalachianDulcimer
+gain 0.852
+
+plucked.extra_strings 2
+plucked.course_ratio 0.5
+plucked.course_mix 0.7
+plucked.cutoff_hz *= 0.7506
+plucked.exc_tilt += 0.15
+plucked.pick_db += -2.4
+plucked.tau_s *= 1.4
+nuance.seed 5015

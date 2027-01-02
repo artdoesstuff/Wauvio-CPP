@@ -1,0 +1,17 @@
+name "Small Chamber Group"
+id small_chamber_group
+family strings
+tags strings, bowed, chamber, small, warm, classical
+description "Three desks in a wooden room, warm and plain."
+extends ChamberStrings
+gain 1.1
+
+bowed.ensemble_voices 3
+bowed.ensemble_cents 10
+bowed.cutoff_hz *= 0.68
+bowed.tilt_soft += 0.15
+bowed.tilt_loud += 0.18
+bowed.res1 420 7 4
+bowed.res4 += 0 -3
+bowed.vib_depth_cents 9
+bowed.attack_ms 85

@@ -1,0 +1,15 @@
+name "Dusty Pump Organ"
+id dusty_pump_organ
+family keyboards
+tags organ, reed, vintage, home, old, dusty, folk, soft
+description "A parlour organ with moths in the bellows."
+extends ReedOrgan
+gain 1.02
+
+organ.wind_db += 12
+organ.drift_cents 8
+organ.wow_cents 5
+organ.cutoff_hz *= 0.5
+organ.attack_ms 140
+organ.click_db -26
+organ.click_hz 700

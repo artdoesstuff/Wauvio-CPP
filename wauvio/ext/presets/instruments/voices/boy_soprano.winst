@@ -1,0 +1,21 @@
+name "Boy Soprano"
+id boy_soprano
+family vocals
+tags voice, solo, female, high, opera, pure, straight, child, sacred
+description "Clear and still, with no vibrato at all."
+extends Soprano
+gain 1.04
+
+vocal.vib_depth_cents *= 0.03
+vocal.vib_am *= 0.1732
+vocal.formant_scale *= 1.1
+vocal.tilt_soft += 0.15
+vocal.tilt_loud += 0.2
+vocal.cutoff_hz *= 0.8367
+vocal.formant_hz0 468
+vocal.formant_hz1 973.8
+vocal.formant_hz2 2338
+vocal.formant_db1 -8.9
+vocal.formant_db2 -21.8
+vocal.singer_db 0
+vocal.attack_ms *= 1.3

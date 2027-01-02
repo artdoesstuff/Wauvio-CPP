@@ -1,0 +1,18 @@
+name "Silky Flugelhorn"
+id silky_flugelhorn
+family brass
+tags wind, brass, soft, warm, jazz, silky, ballad
+description "A very soft cloth over the whole sound."
+extends Flugelhorn
+gain 0.989
+
+wind.tilt_soft += 0.308
+wind.tilt_loud += 0.385
+wind.cutoff_hz *= 0.6967
+wind.g_loud *= 0.9451
+wind.breath_db += 9
+wind.vib_depth_cents *= 1.7
+wind.vib_am *= 1.304
+wind.attack_ms *= 1.5
+wind.release_ms *= 1.9
+nuance.seed 8103

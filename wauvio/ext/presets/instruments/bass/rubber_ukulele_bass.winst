@@ -1,0 +1,16 @@
+name "Rubber Ukulele Bass"
+id rubber_ukulele_bass
+family guitars
+tags plucked, bass, low, round, soft, rubber, small, deep
+description "Thick rubber strings and a small box."
+extends BassUkulele
+gain 1.01
+
+plucked.cutoff_hz *= 0.5942
+plucked.exc_tilt += 0.252
+plucked.pick_db += -4.2
+plucked.tau_s *= 0.6
+plucked.twang_cents 20
+plucked.twang_ms 110
+plucked.thump_db += 6
+nuance.seed 4154

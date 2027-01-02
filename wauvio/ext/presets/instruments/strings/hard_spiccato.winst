@@ -1,0 +1,16 @@
+name "Hard Spiccato"
+id hard_spiccato
+family strings
+tags strings, bowed, section, short, rhythmic, tight, hard, action, percussive, modern
+description "Trailer music strings: all attack."
+extends SpiccatoStrings
+gain 0.912
+
+bowed.tilt_soft += -0.2
+bowed.tilt_loud += -0.25
+bowed.cutoff_hz *= 1.5
+bowed.scrape_db += 9
+bowed.attack_ms *= 0.5
+bowed.overshoot 0.3
+bowed.release_ms *= 0.5
+nuance.seed 8138

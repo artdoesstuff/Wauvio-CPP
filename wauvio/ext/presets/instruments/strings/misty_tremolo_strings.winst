@@ -1,0 +1,17 @@
+name "Misty Tremolo Strings"
+id misty_tremolo_strings
+family strings
+tags strings, bowed, section, tremolo, tense, cinematic, misty, soft, warm, impressionist
+description "Fog over water."
+extends TremoloStrings
+gain 0.727
+
+bowed.tilt_soft += 0.58
+bowed.tilt_loud += 0.745
+bowed.cutoff_hz *= 0.6109
+bowed.bow_noise_db += 4
+bowed.scrape_db += -4
+bowed.attack_ms *= 3
+stereo_width 0.65
+bowed.release_ms *= 2.5
+nuance.seed 5018

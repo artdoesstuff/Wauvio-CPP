@@ -1,0 +1,14 @@
+name "Bright Harmonium"
+id bright_harmonium
+family keyboards
+tags organ, reed, indian, drone, soft, bright, lively
+description "The high reeds, pumped hard."
+extends Harmonium
+gain 0.948
+
+organ.stops0 1 1 0.7 0 0 18
+organ.stops1 2 0.9 0.8 0 5 14
+organ.stops2 0 0 0 0 0 1
+organ.attack_ms 35
+organ.cutoff_hz *= 1.7
+organ.res1 2300 7 1.6

@@ -1,0 +1,18 @@
+name "Mariachi Trumpet"
+id mariachi_trumpet
+family brass
+tags wind, brass, trumpet, bright, classical, jazz, mariachi, mexican, vibrato
+description "Fast, proud vibrato."
+extends Trumpet
+gain 0.923
+
+wind.tilt_soft += -0.16
+wind.tilt_loud += -0.2
+wind.cutoff_hz *= 1.383
+wind.g_loud 0.9968
+wind.vib_depth_cents *= 3.2
+wind.vib_am 0.12
+wind.vib_rate_hz 6.4
+wind.vib_delay_s 0.1
+wind.attack_ms *= 0.6
+nuance.seed 3625

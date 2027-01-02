@@ -1,0 +1,12 @@
+name "Wobbly Wurlitzer"
+id wobbly_wurlitzer
+family keyboards
+tags electric piano, bark, soul, rock, tremolo, indie, wobbly, dreamy
+description "Deep tremolo for slow verses."
+extends Wurlitzer200A
+gain 0.957
+
+modulation lfo1 volume 0.42
+plucked.cutoff_hz *= 0.7
+plucked.tau_s *= 1.5
+nuance.seed 9254

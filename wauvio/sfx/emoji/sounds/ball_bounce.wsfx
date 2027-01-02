@@ -4,7 +4,7 @@ emoji 🏀 ⚽ 🏐 ⛹
 category game
 behavior one-shot
 description "A ball bouncing to a stop."
-tags emoji, game
+tags emoji, game, ball, sports, bouncing, rubber
 duration 1.35
 
 layer thump {

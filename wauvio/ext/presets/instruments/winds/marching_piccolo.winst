@@ -1,0 +1,21 @@
+name "Marching Piccolo"
+id marching_piccolo
+family woodwinds
+tags wind, flute, high, bright, marching, shrill, loud, military
+description "Meant to be heard across a field."
+extends Piccolo
+gain 1.08
+
+wind.tilt_soft += -0.36
+wind.tilt_loud += -0.45
+wind.cutoff_hz *= 2.075
+wind.g_loud 0.9536
+wind.vib_depth_cents *= 0.05
+wind.vib_am *= 0.2236
+wind.attack_ms *= 0.4
+wind.overshoot 0.3
+wind.chiff_db += 9
+wind.ensemble_voices 3
+wind.ensemble_cents 9
+stereo_width 0.35
+nuance.seed 4507

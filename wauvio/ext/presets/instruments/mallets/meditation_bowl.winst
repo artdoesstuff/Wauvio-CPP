@@ -1,0 +1,17 @@
+name "Meditation Bowl"
+id meditation_bowl
+family percussion
+tags percussion, bell, metallic, meditation, soft, calm, low, long
+description "Struck once, gone in a minute."
+extends SingingBowl
+gain 0.881
+
+filter_cutoff *= 0.365
+noise_attack_burst *= 0.3
+nuance.split_cents 4
+stereo_width 0.5
+modes none
+mode 1 1 15
+mode 1.004 0.5 13.5
+mode 2.71 0.1418 9
+mode 5.15 0.06302 5.25

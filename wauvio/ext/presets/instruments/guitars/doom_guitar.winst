@@ -1,0 +1,17 @@
+name "Doom Guitar"
+id doom_guitar
+family guitars
+tags plucked, guitar, electric, distorted, rock, metal, doom, dark, slow, heavy
+description "Slow, low and as thick as tar."
+extends DistortedElectricGuitar
+gain 0.776
+
+plucked.drive 22
+plucked.cab_lp_hz 1900
+plucked.cab_mid_hz 280
+plucked.cab_mid_db 8
+plucked.tau_s *= 2.4
+plucked.pluck_pos 0.3
+plucked.exc_tilt += 0.09
+plucked.pickup_pos 0.27
+nuance.seed 6821

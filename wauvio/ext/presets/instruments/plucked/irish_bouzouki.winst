@@ -1,0 +1,17 @@
+name "Irish Bouzouki"
+id irish_bouzouki
+family guitars
+tags plucked, folk, greek, irish, warm, rhythm
+description "Rounder, for chords behind a fiddle."
+extends Bouzouki
+gain 1.22
+
+plucked.cutoff_hz *= 0.62
+plucked.exc_tilt += 0.25
+plucked.pick_db += -4
+plucked.res0 82 6.3 3
+plucked.res1 160 3.5 3
+plucked.thump_db += 2.8
+plucked.course_ratio 1
+plucked.tau_s *= 1.2
+nuance.seed 8824

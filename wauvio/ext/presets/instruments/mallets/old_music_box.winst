@@ -1,0 +1,16 @@
+name "Old Music Box"
+id old_music_box
+family percussion
+tags percussion, tuned, bell, metallic, soft, nostalgic, toy, old, detuned, sad, broken
+description "Some of the teeth are bent."
+extends MusicBox
+gain 1.47
+
+nuance.split_cents 17
+noise_attack_burst 0.2
+modes none
+mode 1 1 1.5
+mode 2.03 0.4 1
+mode 4.11 0.25 0.7
+mode 6.1 0.25 0.3
+mode 17.2 0.1 0.1

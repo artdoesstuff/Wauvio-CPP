@@ -1,0 +1,18 @@
+name "Hoedown Fiddle"
+id hoedown_fiddle
+family strings
+tags strings, bowed, solo, violin, folk, country, celtic, dance, bright, double stop
+description "Driving and bright, with a drone string along."
+extends FolkFiddle
+gain 0.931
+
+bowed.tilt_soft += -0.16
+bowed.tilt_loud += -0.2
+bowed.cutoff_hz *= 1.383
+bowed.attack_ms *= 0.55
+bowed.scrape_db += 6
+bowed.vib_depth_cents *= 0.2
+bowed.vib_am *= 0.4472
+bowed.ensemble_voices 2
+bowed.ensemble_cents 5
+nuance.seed 9094

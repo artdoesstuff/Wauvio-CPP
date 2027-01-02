@@ -1,0 +1,14 @@
+name "Veiled Santur"
+id veiled_santur
+family guitars
+tags plucked, zither, persian, struck, bright, veiled, soft, felt, long
+description "Felt on the sticks and nobody in a hurry."
+extends Santur
+gain 0.921
+
+plucked.cutoff_hz *= 0.5448
+plucked.exc_tilt += 0.294
+plucked.pick_db += -14.9
+plucked.tau_s *= 1.8
+stereo_width 0.5
+nuance.seed 3558

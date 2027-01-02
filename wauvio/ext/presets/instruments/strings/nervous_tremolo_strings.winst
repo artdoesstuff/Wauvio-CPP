@@ -1,0 +1,17 @@
+name "Nervous Tremolo Strings"
+id nervous_tremolo_strings
+family strings
+tags strings, bowed, section, tremolo, tense, cinematic, nervous, bright, thriller
+description "Fast bows close to the bridge."
+extends TremoloStrings
+gain 0.595
+
+bowed.bow_pos 0.045
+bowed.tilt_soft += -0.175
+bowed.tilt_loud += -0.175
+bowed.cutoff_hz *= 1.266
+bowed.res0 275 -2.1 2
+bowed.bow_noise_db += 6
+bowed.amp_jitter 0.12
+bowed.attack_ms *= 0.6
+nuance.seed 1343

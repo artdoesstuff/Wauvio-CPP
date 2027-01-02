@@ -1,0 +1,15 @@
+name "Singing Fretless"
+id singing_fretless
+family guitars
+tags plucked, bass, low, electric, smooth, jazz, fretless, singing, vibrato
+description "Every note arrives sliding and stays singing."
+extends FretlessBass
+gain 1.1
+
+modulation lfo1 pitch 0.126
+plucked.twang_cents -38
+plucked.twang_ms 120
+plucked.cutoff_hz *= 1.7
+plucked.tau_s *= 1.7
+plucked.pickup_res 900 8 2
+nuance.seed 6247

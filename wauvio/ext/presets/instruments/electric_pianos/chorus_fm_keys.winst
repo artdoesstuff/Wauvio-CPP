@@ -1,0 +1,13 @@
+name "Chorus FM Keys"
+id chorus_fm_keys
+family keyboards
+tags electric piano, 80s, digital, bell, ballad, chorus, wide, dreamy, eighties
+description "Two slightly different digital pianos at once."
+extends FMElectricPiano
+gain 1.03
+
+osc_mix 0.5
+detune_cents 14
+stereo_width 0.6
+fm_index *= 0.8
+envelope *= 1 1 1 1.3 1 2

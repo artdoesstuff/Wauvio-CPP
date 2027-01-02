@@ -4,7 +4,7 @@ emoji 🐴 🦄
 category nature
 behavior one-shot
 description "A horse whinnying, with a snort at the end."
-tags emoji, nature
+tags emoji, nature, animal, horse, farm
 duration 1.9
 room size=25 t60=0.7 mix=0.2 damp=0.6
 

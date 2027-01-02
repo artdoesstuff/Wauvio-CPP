@@ -1,0 +1,33 @@
+name "Giant Taiko"
+id giant_taiko
+family percussion
+tags percussion, drum, japanese, big, cinematic, low, giant, deep, epic, long
+description "It takes two people to move it."
+extends Taiko
+gain 1.22
+
+perc.f_ref *= 0.68
+perc.modes0 *= 1 1 1.9
+perc.modes1 *= 1 1 1.9
+perc.modes2 *= 1 1 1.9
+perc.modes3 *= 1 1 1.9
+perc.modes4 *= 1 1 1.9
+perc.modes5 *= 1 1 1.9
+perc.modes6 *= 1 1 1.9
+perc.modes7 *= 1 1 1.9
+perc.wash0 *= 1 1.7 1 1.7
+perc.wash1 *= 1 1.7 1 1.7
+perc.wash2 *= 1 1.7 1 1.7
+perc.wash3 *= 1 1.7 1 1.7
+perc.wash4 *= 1 1.7 1 1.7
+perc.wash5 *= 1 1.7 1 1.7
+perc.wash6 *= 1 1.7 1 1.7
+perc.wash7 *= 1 1.7 1 1.7
+perc.wash8 *= 1 1.7 1 1.7
+perc.wash3 += -0.75 0 -0.75 0
+perc.wash4 += -1.5 0 -1.5 0
+perc.wash5 += -2.25 0 -2.25 0
+perc.wash6 += -3 0 -3 0
+perc.wash7 += -3 0 -3 0
+perc.wash8 += -3 0 -3 0
+stereo_width 0.55

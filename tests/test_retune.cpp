@@ -279,6 +279,38 @@ namespace {
         std::filesystem::remove(mvc_path, ec);
     }
 
+
+    void retuning_keeps_what_is_there() {
+        VoiceProfile yune;
+        CHECK(make_voice("yune", yune));
+
+        // the same traits change nothing, a tiny mutation changes little
+        const VoiceProfile same = apply_traits(yune, estimate_traits(yune), 1.0f, false);
+        CHECK(same.model.range_low == yune.model.range_low && same.model.range_high == yune.model.range_high);
+        CHECK(std::fabs(same.model.rd_base - yune.model.rd_base) < 1e-4f && std::fabs(same.style.power - yune.style.power) < 1e-4f);
+        const VoiceProfile sibling = mutate_voice(yune, 7ULL, 0.001f);
+        CHECK(std::fabs(sibling.model.tune.out_scale / yune.model.tune.out_scale - 1.0f) < 0.01f);
+        CHECK(std::fabs(sibling.model.tune.asp_gain / yune.model.tune.asp_gain - 1.0f) < 0.01f);
+        CHECK(std::fabs(sibling.personas.find("soft")->look.breathiness - yune.personas.find("soft")->look.breathiness) < 0.01f);
+
+        const auto sing = [&](float intensity) {
+            Singer s(yune);
+            s.realism();
+            s.style().power = 0.9f;
+            for (int i = 0; i < 12; ++i) s.note_sec(64 + i % 5, 0.12, "ら", 0.8f);
+            s.style().power = 0.5f;
+            PerformanceOptions opt;
+            opt.intensity = intensity;
+            return std::make_pair(retune_singer(s, opt), s);
+        };
+        const auto [none, untouched] = sing(0.0f);
+        CHECK(untouched.style().power == 0.5f && untouched.notes()[0].style.power == 0.9f);
+        CHECK(untouched.voice().realism.inhale == Realism::tuned().inhale);
+        const auto [some, tuned] = sing(0.75f);
+        CHECK(tuned.notes()[0].style.power > 0.8f);                              // the note's own look is still there
+        CHECK(some.analysis.longest_note_dur < 0.13);
+        CHECK(some.tuned_style.vibrato_depth < 0.8f * yune.style.vibrato_depth);  // short notes get less vibrato
+    }
 } // namespace
 
 int main() {
@@ -290,5 +322,6 @@ int main() {
     audio_guided_fit_distinguishes_voices();
     performance_retuner_adapts_to_speed_tessitura_and_range();
     melovio_mvc_roundtrip_and_unified_io();
+    retuning_keeps_what_is_there();
     return finish();
 }

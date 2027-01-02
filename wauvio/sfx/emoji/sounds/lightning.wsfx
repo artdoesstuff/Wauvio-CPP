@@ -4,7 +4,7 @@ emoji ⚡
 category magic
 behavior one-shot
 description "An electric arc, and a crack that rings across the street."
-tags emoji, magic
+tags emoji, magic, electric, thunder, zap, crack, energy
 duration 1.1
 room size=45 t60=1.4 mix=0.26 damp=0.6
 

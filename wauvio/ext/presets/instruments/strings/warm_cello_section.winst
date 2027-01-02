@@ -1,0 +1,17 @@
+name "Warm Cello Section"
+id warm_cello_section
+family strings
+tags strings, bowed, cello, section, warm, low, cinematic
+description "Broad, dark cellos for bass lines and low chords."
+extends CelloSection
+gain 0.852
+
+bowed.cutoff_hz *= 0.58
+bowed.tilt_loud += 0.22
+bowed.tilt_soft += 0.15
+bowed.res0 95 8 4
+bowed.res1 190 8 4
+bowed.ensemble_voices 10
+bowed.attack_ms *= 1.5
+bowed.release_ms 280
+stereo_width 0.5

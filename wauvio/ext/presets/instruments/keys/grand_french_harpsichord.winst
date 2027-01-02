@@ -1,0 +1,15 @@
+name "Grand French Harpsichord"
+id grand_french_harpsichord
+family keyboards
+tags plucked, baroque, bright, big, long, rich
+description "Both manuals coupled, resonant and slow to fade."
+extends Harpsichord
+gain 0.894
+
+plucked.extra_strings 2
+plucked.course_mix 0.8
+plucked.course_detune_cents 2.2
+plucked.tau_s *= 1.8
+plucked.res0 130 7 2
+stereo_width 0.35
+nuance.seed 5805

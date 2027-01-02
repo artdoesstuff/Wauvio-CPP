@@ -1,0 +1,17 @@
+name "Ancient Lyre"
+id ancient_lyre
+family guitars
+tags plucked, ancient, soft, greek, gut
+description "Gut strings on a tortoise shell."
+extends Lyre
+gain 0.976
+
+plucked.cutoff_hz *= 0.5069
+plucked.exc_tilt += 0.25
+plucked.pick_db += -7.6
+plucked.attack_ms 4.5
+plucked.pick_hz *= 0.6193
+plucked.tau_s *= 0.55
+plucked.res0 165 6.4 2.5
+plucked.res1 420 4.9 2
+nuance.seed 3969

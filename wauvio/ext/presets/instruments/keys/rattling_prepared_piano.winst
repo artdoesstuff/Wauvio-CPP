@@ -1,0 +1,15 @@
+name "Rattling Prepared Piano"
+id rattling_prepared_piano
+family keyboards
+tags piano, acoustic, experimental, percussive, metallic, buzzing
+description "Loose screws that buzz after every note."
+extends PreparedPiano
+gain 0.963
+
+plucked.buzz_db 13
+plucked.buzz_hz 5200
+plucked.buzz_tau_s 0.5
+plucked.cutoff_hz *= 1.5
+plucked.tau_s *= 1.5
+plucked.course_detune_cents 9
+nuance.seed 5206

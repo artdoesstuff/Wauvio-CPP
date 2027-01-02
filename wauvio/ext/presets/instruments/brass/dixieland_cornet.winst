@@ -1,0 +1,19 @@
+name "Dixieland Cornet"
+id dixieland_cornet
+family brass
+tags wind, brass, trumpet, round, dixieland, hot, loose, bright
+description "Hot, loose and early in the century."
+extends Cornet
+gain 0.949
+
+wind.tilt_soft += -0.2
+wind.tilt_loud += -0.25
+wind.cutoff_hz *= 1.5
+wind.g_loud 0.956
+wind.scoop_cents 40
+wind.scoop_ms 80
+wind.jitter_cents 6
+wind.attack_ms *= 0.6
+wind.vib_depth_cents *= 1.7
+wind.vib_am *= 1.304
+nuance.seed 4344

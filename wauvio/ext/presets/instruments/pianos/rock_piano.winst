@@ -1,0 +1,17 @@
+name "Rock Piano"
+id rock_piano
+family keyboards
+tags piano, rock, bright, aggressive, percussive
+description "Hammered out over loud guitars: hard attack, clanging top, little bass."
+extends CloseMicGrandPiano
+gain 1.07
+
+plucked.exc_tilt += -0.45
+plucked.cutoff_hz *= 1.5
+plucked.res0 90 -4 1.5
+plucked.res1 250 -1 1.5
+plucked.res3 2700 8 1.1
+plucked.vel_sens 0.5
+plucked.tau_s *= 0.55
+plucked.pick_db += 4
+plucked.course_detune_cents 1.8

@@ -1,0 +1,14 @@
+name "Fuzz Guitar"
+id fuzz_guitar
+family guitars
+tags plucked, guitar, electric, distorted, rock, metal, fuzz, psychedelic, woolly, sixties
+description "Square and woolly, falling apart at the end."
+extends DistortedElectricGuitar
+gain 0.965
+
+plucked.drive 34
+plucked.cab_lp_hz 2300
+plucked.cab_mid_hz 420
+plucked.cab_mid_db 6
+plucked.tau_s *= 0.8
+nuance.seed 6846

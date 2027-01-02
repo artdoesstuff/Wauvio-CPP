@@ -1,0 +1,18 @@
+name "Gravel Shaker"
+id gravel_shaker
+family percussion
+tags percussion, shaker, coarse, dark, wooden, loose
+description "Large seeds in a wooden box."
+extends Shaker
+gain 1.01
+
+perc.grain_hz 3600
+perc.grain_ms 24
+perc.grain_n 20
+perc.grain_span_ms 210
+perc.wash3 += -2.25 0 -2.25 0
+perc.wash4 += -4.5 0 -4.5 0
+perc.wash5 += -6.75 0 -6.75 0
+perc.wash6 += -9 0 -9 0
+perc.wash7 += -9 0 -9 0
+perc.wash8 += -9 0 -9 0

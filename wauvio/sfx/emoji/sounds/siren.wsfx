@@ -4,7 +4,7 @@ emoji 🚨 🚓 🚔 👮
 category machines
 behavior sustained
 description "A police car going past."
-tags emoji, machines
+tags emoji, machines, police, emergency, vehicle, city, passing
 duration 3
 room size=26 t60=0.9 mix=0.22 damp=0.6
 pass speed=19 distance=10 at=1.4 width=0.95 air=0.8 fall=0.8

@@ -1,0 +1,28 @@
+name "Dry Congas"
+id dry_congas
+family percussion
+tags percussion, drum, latin, dry, high, slap
+description "Tuned up and close to the microphone."
+extends Conga
+gain 0.876
+
+perc.f_ref *= 1.2
+perc.modes0 *= 1 1 0.5
+perc.modes1 *= 1 1 0.5
+perc.modes2 *= 1 1 0.5
+perc.modes3 *= 1 1 0.5
+perc.wash0 *= 1 0.5 1 0.5
+perc.wash1 *= 1 0.5 1 0.5
+perc.wash2 *= 1 0.5 1 0.5
+perc.wash3 *= 1 0.5 1 0.5
+perc.wash4 *= 1 0.5 1 0.5
+perc.wash5 *= 1 0.5 1 0.5
+perc.wash6 *= 1 0.5 1 0.5
+perc.wash7 *= 1 0.5 1 0.5
+perc.wash8 *= 1 0.5 1 0.5
+perc.wash3 += 1.5 0 1.5 0
+perc.wash4 += 3 0 3 0
+perc.wash5 += 4.5 0 4.5 0
+perc.wash6 += 6 0 6 0
+perc.wash7 += 6 0 6 0
+perc.wash8 += 6 0 6 0

@@ -1,0 +1,14 @@
+name "Dead Thumb Bass"
+id dead_thumb_bass
+family guitars
+tags plucked, bass, low, electric, short, soul, muted, vintage, thumb
+description "A thumb, a palm and almost no note."
+extends MutedBass
+gain 0.995
+
+plucked.tau_s *= 0.45
+plucked.cutoff_hz *= 0.5942
+plucked.exc_tilt += 0.252
+plucked.pick_db += -4.2
+plucked.thump_db += 7
+nuance.seed 4920

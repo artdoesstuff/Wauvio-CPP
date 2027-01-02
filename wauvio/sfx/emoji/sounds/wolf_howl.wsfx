@@ -4,7 +4,7 @@ emoji 🐺
 category nature
 behavior one-shot
 description "A wolf across the valley."
-tags emoji, nature
+tags emoji, nature, animal, wolf, night, distant, full moon
 duration 2.7
 room size=90 t60=2.1 mix=0.42 damp=0.6
 

@@ -1,0 +1,14 @@
+name "Classic Rock Crunch"
+id classic_rock_crunch
+family guitars
+tags plucked, guitar, electric, overdrive, rock, warm, crunch, seventies, mid
+description "Two big cabinets and a loud room."
+extends OverdrivenElectricGuitar
+gain 0.652
+
+plucked.drive 5
+plucked.cab_mid_hz 1150
+plucked.cab_mid_db 7
+plucked.cab_lp_hz 5400
+plucked.tau_s *= 1.2
+nuance.seed 8852

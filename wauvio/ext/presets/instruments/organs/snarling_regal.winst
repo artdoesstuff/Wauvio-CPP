@@ -1,0 +1,13 @@
+name "Snarling Regal"
+id snarling_regal
+family keyboards
+tags organ, reed, renaissance, buzzy, nasal, harsh, rough
+description "Tiny resonators and a great deal of buzz."
+extends RegalOrgan
+gain 0.941
+
+organ.res0 1150 17 3
+organ.res1 3100 10 2
+organ.cutoff_hz *= 2.2
+organ.attack_ms 12
+organ.drift_cents 9

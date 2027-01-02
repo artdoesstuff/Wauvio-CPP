@@ -1,0 +1,19 @@
+name "Ooh Choir"
+id ooh_choir
+family vocals
+tags voice, choir, section, classical, cinematic, ooh, soft, backing, dreamy
+description "The soft backing everybody knows."
+extends Choir
+gain 1.16
+
+vocal.formant_hz0 300
+vocal.formant_hz1 870
+vocal.formant_hz2 2240
+vocal.formant_db1 -12
+vocal.formant_db2 -26
+vocal.tilt_soft += 0.15
+vocal.tilt_loud += 0.2
+vocal.cutoff_hz *= 0.8367
+vocal.vib_depth_cents *= 0.4
+vocal.vib_am *= 0.6325
+stereo_width 0.65

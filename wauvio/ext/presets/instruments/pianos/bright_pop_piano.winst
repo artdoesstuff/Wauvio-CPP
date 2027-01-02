@@ -1,0 +1,18 @@
+name "Bright Pop Piano"
+id bright_pop_piano
+family keyboards
+tags piano, bright, pop, modern, clear
+description "A grand that cuts through a full mix: hard hammers, lots of air, short low end."
+extends AcousticGrandPiano
+gain 1.13
+
+plucked.cutoff_hz *= 1.75
+plucked.exc_tilt += -0.25
+plucked.res1 += 0 -2
+plucked.res3 3400 5.5 0.9
+plucked.hf_damp *= 0.85
+plucked.tau_s *= 0.8
+plucked.vel_sens 0.75
+plucked.pick_db += 3
+plucked.thump_db += -5
+stereo_width 0.28

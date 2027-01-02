@@ -4,7 +4,7 @@ emoji 🦆 🪿
 category cartoon
 behavior one-shot
 description "Three quacks, each a little lower."
-tags emoji, cartoon
+tags emoji, cartoon, animal, duck, bird, funny
 duration 1.15
 room size=30 t60=0.6 mix=0.18 damp=0.7
 

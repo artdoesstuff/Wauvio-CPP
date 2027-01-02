@@ -1,0 +1,16 @@
+name "Octave Jazz Guitar"
+id octave_jazz_guitar
+family guitars
+tags plucked, guitar, electric, jazz, warm, round, octaves, thumb, soul
+description "Every note doubled an octave lower, with the thumb."
+extends JazzGuitar
+gain 0.816
+
+plucked.extra_strings 1
+plucked.course_ratio 0.5
+plucked.course_mix 0.85
+plucked.course_detune_cents 1
+plucked.attack_ms 5
+plucked.pick_hz *= 0.5279
+plucked.pick_db += -4.8
+nuance.seed 2840

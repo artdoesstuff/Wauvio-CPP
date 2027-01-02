@@ -1,0 +1,16 @@
+name "Close Harmony Group"
+id close_harmony_group
+family vocals
+tags voice, choir, section, classical, cinematic, close, pop, tight, small
+description "Four singers around one microphone."
+extends Choir
+gain 0.869
+
+vocal.ensemble_voices 4
+vocal.ensemble_cents 7
+vocal.ensemble_stagger_ms 9
+vocal.vib_depth_cents *= 0.15
+vocal.vib_am *= 0.3873
+stereo_width 0.35
+vocal.breath_db += 5
+vocal.attack_ms *= 0.45

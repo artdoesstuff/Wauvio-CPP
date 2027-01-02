@@ -1,0 +1,15 @@
+name "Early Fortepiano"
+id early_fortepiano
+family keyboards
+tags piano, acoustic, classical, early music, light, dry, historic
+description "Small leather hammers, quick decay, a clear bass."
+extends Fortepiano
+gain 0.967
+
+plucked.tau_s *= 0.5
+plucked.exc_tilt += -0.25
+plucked.cutoff_hz *= 1.25
+plucked.res0 160 -4 1
+plucked.pick_db += 5
+plucked.stage2_mix 0.15
+nuance.seed 2876

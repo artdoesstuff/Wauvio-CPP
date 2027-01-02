@@ -1,0 +1,17 @@
+name "Swing Alto Clarinet"
+id swing_alto_clarinet
+family woodwinds
+tags wind, reed, clarinet, warm, swing, jazz, vibrato
+description "Big band warmth with a wide vibrato."
+extends AltoClarinet
+gain 0.982
+
+wind.vib_depth_cents *= 3
+wind.vib_am 0.18
+wind.scoop_cents 35
+wind.scoop_ms 80
+wind.tilt_soft += -0.1
+wind.tilt_loud += -0.125
+wind.cutoff_hz *= 1.225
+wind.g_loud 0.9768
+nuance.seed 5503

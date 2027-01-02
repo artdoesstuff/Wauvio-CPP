@@ -1,0 +1,16 @@
+name "Blues Breakup"
+id blues_breakup
+family guitars
+tags plucked, guitar, electric, overdrive, rock, warm, blues, crunch, dynamic
+description "An amp just starting to give in."
+extends OverdrivenElectricGuitar
+gain 1.01
+
+plucked.drive 1.5
+plucked.cab_mid_hz 650
+plucked.cab_mid_db 5
+plucked.pluck_pos 0.3
+plucked.exc_tilt += 0.105
+plucked.pickup_pos 0.27
+plucked.cab_lp_hz 4000
+nuance.seed 9884

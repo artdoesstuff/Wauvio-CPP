@@ -1,0 +1,13 @@
+name "Breathy Chamber Organ"
+id breathy_chamber_organ
+family keyboards
+tags organ, small, soft, baroque, airy, intimate
+description "Close enough to hear the bellows."
+extends ChamberOrgan
+gain 1.01
+
+organ.wind_db += 13
+organ.chiff_db += 9
+organ.chiff_ms 70
+organ.cutoff_hz *= 0.65
+organ.attack_ms *= 1.6

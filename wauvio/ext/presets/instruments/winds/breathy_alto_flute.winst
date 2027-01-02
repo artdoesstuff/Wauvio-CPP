@@ -1,0 +1,18 @@
+name "Breathy Alto Flute"
+id breathy_alto_flute
+family woodwinds
+tags wind, flute, breathy, dark, soft, cinematic
+description "Low, smoky and slow, mostly breath at the start of each note."
+extends AltoFlute
+gain 0.988
+
+wind.breath_db += 9
+wind.breath_center_hz 1300
+wind.chiff_db += 7
+wind.chiff_ms 70
+wind.tilt_loud += 0.2
+wind.attack_ms *= 1.3
+wind.release_ms 200
+wind.vib_rate_hz 4.5
+wind.vib_depth_cents 20
+wind.vib_am 0.25

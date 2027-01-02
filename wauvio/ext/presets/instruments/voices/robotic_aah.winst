@@ -1,0 +1,18 @@
+name "Robotic Aah"
+id robotic_aah
+family vocals
+tags voice, aah, open, robotic, synthetic, straight, electronic
+description "A voice without any of its accidents."
+extends VocalAah
+gain 0.865
+
+vocal.jitter_cents 0
+vocal.shimmer 0
+vocal.vib_depth_cents *= 0
+vocal.vib_am *= 0.1
+vocal.scoop_cents 0
+nuance.motion_db 0
+vocal.attack_ms 8
+vocal.release_ms 25
+vocal.ensemble_voices 2
+vocal.ensemble_cents 12

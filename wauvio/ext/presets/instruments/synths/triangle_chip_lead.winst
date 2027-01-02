@@ -1,0 +1,11 @@
+name "Triangle Chip Lead"
+id triangle_chip_lead
+family synthesized
+tags synth, electronic, lead, chiptune, game, 8-bit, triangle, soft, round
+description "The quiet third channel."
+extends ChiptuneLead
+gain 1.41
+
+osc1_shape triangle
+filter_cutoff *= 0.7
+envelope 0.002 0.05 0.95 0.05

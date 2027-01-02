@@ -1,0 +1,21 @@
+name "Glassy Vocal Pad"
+id glassy_vocal_pad
+family vocals
+tags voice, pad, soft, ambient, glassy, bright, synthetic
+description "Voices turned into light."
+extends VocalPad
+gain 0.927
+
+vocal.formant_hz0 382.5
+vocal.formant_hz1 1810
+vocal.formant_hz2 2787
+vocal.formant_db1 -12.76
+vocal.formant_db2 -19.82
+vocal.tilt_soft += -0.2
+vocal.tilt_loud += -0.224
+vocal.cutoff_hz *= 1.309
+vocal.attack_ms *= 2
+vocal.release_ms *= 4
+vocal.vib_depth_cents *= 0.05
+vocal.vib_am *= 0.2236
+stereo_width 0.8

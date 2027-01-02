@@ -1,0 +1,15 @@
+name "Saloon Piano"
+id saloon_piano
+family keyboards
+tags piano, honky-tonk, detuned, bright, western
+description "Honky-tonk with less wobble and harder hammers, for ragtime that has to stay in tune."
+extends HonkyTonkPiano
+gain 0.843
+
+plucked.course_detune_cents 4.8
+plucked.cutoff_hz *= 1.7
+plucked.exc_tilt += -0.15
+plucked.tau_s *= 0.8
+plucked.pick_db += 5
+plucked.pick_hz 3200
+plucked.res2 1100 4 1.6

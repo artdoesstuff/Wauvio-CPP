@@ -4,7 +4,7 @@ emoji ⌨ 💻 🧑‍💻 👩‍💻 👨‍💻
 category foley
 behavior evolving
 description "Quick typing, ending on the big key."
-tags emoji, foley
+tags emoji, foley, typing, computer, keys, office
 duration 1.6
 punch 1.8
 room size=4 t60=0.3 mix=0.14 damp=0.5

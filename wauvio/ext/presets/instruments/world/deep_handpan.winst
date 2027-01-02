@@ -1,0 +1,18 @@
+name "Deep Handpan"
+id deep_handpan
+family world
+tags world, struck, soft, bell, meditation, deep, calm, long
+description "Low notes with a long bloom."
+extends Handpan
+gain 0.644
+
+filter_cutoff *= 0.4804
+noise_attack_burst *= 0.3
+nuance.split_cents 5
+stereo_width 0.55
+modes none
+mode 1 1 6.12
+mode 2 0.2375 4.68
+mode 3 0.1727 3.6
+mode 4.1 0.03454 1.44
+mode 5.3 0.02159 0.72

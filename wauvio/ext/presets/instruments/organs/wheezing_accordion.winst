@@ -1,0 +1,17 @@
+name "Wheezing Accordion"
+id wheezing_accordion
+family keyboards
+tags reed, folk, french, bright, old, broken, rough, sad
+description "Leaking bellows and a few sour reeds."
+extends Accordion
+gain 1
+
+organ.wind_db += 13
+organ.drift_cents 14
+organ.wow_cents 9
+organ.attack_ms 130
+organ.stops0 1 1 1 0 0 18
+organ.stops1 1 0.7 1 0 31 14
+organ.stops2 0 0 0 0 0 1
+organ.stops3 0 0 0 0 0 1
+organ.click_db += 10

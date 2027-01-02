@@ -1,0 +1,12 @@
+name "Soft FM Keys"
+id soft_fm_keys
+family keyboards
+tags electric piano, 80s, digital, bell, ballad, soft, warm, eighties
+description "The digital ballad piano with the bite turned down."
+extends FMElectricPiano
+gain 1.06
+
+fm_index *= 0.45
+filter_cutoff *= 0.5
+envelope *= 1 2.5 1 1.2 1 1.5
+stereo_width 0.35

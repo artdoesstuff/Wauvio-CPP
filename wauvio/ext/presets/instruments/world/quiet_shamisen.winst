@@ -1,0 +1,16 @@
+name "Quiet Shamisen"
+id quiet_shamisen
+family world
+tags world, japanese, plucked, bright, quiet, soft, old, teahouse
+description "A small room and a small sound."
+extends Shamisen
+gain 1.17
+
+plucked.attack_ms 4.75
+plucked.pick_hz *= 0.5718
+plucked.pick_db += -8.2
+plucked.cutoff_hz *= 0.62
+plucked.exc_tilt += 0.25
+plucked.buzz_db 1
+plucked.tau_s *= 1.7
+nuance.seed 6938

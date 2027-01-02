@@ -1,0 +1,20 @@
+name "Quiet Chapel Organ"
+id quiet_chapel_organ
+family keyboards
+tags organ, church, sacred, soft, warm, small, hymn
+description "One wooden flute rank and a little wind."
+extends ChurchOrgan
+gain 0.987
+
+organ.stops0 1 1 2.4 0.8 0 4
+organ.stops1 2 0.18 2.6 0 1 3
+organ.stops2 0 0 0 0 0 1
+organ.stops3 0 0 0 0 0 1
+organ.stops4 0 0 0 0 0 1
+organ.stops5 0 0 0 0 0 1
+organ.stops6 0 0 0 0 0 1
+organ.cutoff_hz *= 0.55
+organ.wind_db += 7
+organ.chiff_db += 5
+organ.attack_ms 70
+stereo_width 0.2

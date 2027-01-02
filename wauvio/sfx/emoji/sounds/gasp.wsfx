@@ -4,7 +4,7 @@ emoji 😮 😲 😯 🫢
 category vocal
 behavior one-shot
 description "A sharp breath in."
-tags emoji, vocal
+tags emoji, vocal, breath, surprise, voice, shock
 duration 0.7
 room size=4 t60=0.3 mix=0.1 damp=0.5
 
