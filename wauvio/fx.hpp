@@ -25,3 +25,4 @@
 #include "fx/mastering/loudness.hpp"
 #include "fx/mastering/master.hpp"
 #include "fx/mixer/mixer.hpp"
+#include "fx/params.hpp"

@@ -4,6 +4,7 @@
 #include "../core/common.hpp"
 #include "../core/fx_effect.hpp"
 #include "../ext/core/core.hpp"
+#include "automation.hpp"
 #include "ring_buffer.hpp"
 #include "voice_pool.hpp"
 
@@ -61,6 +62,7 @@ namespace wauvio {
             std::vector<ScheduledNote> notes;
             StreamingVoicePool        voices;
             fx::Chain                 fx;
+            TrackAutomation           automation;     ///< set it through StreamEngine::automate()
             analyze::RealTimeMeter    meter;
 
             // Runtime smoothers & playback cursor (owned by audio thread)
@@ -92,6 +94,7 @@ namespace wauvio {
                 for (auto& t : tracks_) {
                     t->voices.prepare(sr_);
                     t->fx.prepare(sr_);
+                    t->automation.prepare(sr_);
                     t->meter.prepare(sr_, spectrum_bands_);
                     t->smooth_gain.reset(t->gain);
                     t->smooth_pan.reset(t->pan);
@@ -115,6 +118,7 @@ namespace wauvio {
                 t->smooth_pan.reset(t->pan);
                 t->voices.prepare(sr_);
                 t->fx.prepare(sr_);
+                t->automation.prepare(sr_);
                 t->meter.prepare(sr_, spectrum_bands_);
                 t->active_sched.reserve(StreamingVoicePool::kMaxVoices);
                 tracks_.push_back(std::move(t));
@@ -148,6 +152,18 @@ namespace wauvio {
                 notes.push_back(n);
                 std::sort(notes.begin(), notes.end(),
                           [](const ScheduledNote& a, const ScheduledNote& b) { return a.start_sec < b.start_sec; });
+            }
+
+            /// Lets a value of a track follow a curve: "gain", "pan", "lowpass", "highpass", or a setting of its effects as
+            /// "fx.<number>.<name>", such as "fx.0.mix" (see fx::automatable_params). A curve without points takes it away.
+            /// Add the effects first. Call it while the engine is set up or paused. False when there is no such value.
+            bool automate(size_t track_idx, const std::string& target, AutomationCurve curve) {
+                auto& t = *tracks_.at(track_idx);
+                if (target.rfind("fx.", 0) != 0) return t.automation.set(target, std::move(curve));
+                const size_t dot = target.find('.', 3);
+                if (dot == std::string::npos || dot == 3 || dot > 8 || target.find_first_not_of("0123456789", 3) != dot) return false;
+                const size_t i = static_cast<size_t>(std::stoul(target.substr(3, dot - 3)));
+                return i < t.fx.size() && t.automation.set(t.fx.at(i), target.substr(dot + 1), std::move(curve));
             }
 
             /// Convenience: load all tracks of a wauvio::music::Arrangement into the streaming engine.
@@ -378,6 +394,7 @@ namespace wauvio {
                     // Release scheduled notes on seek and reposition note cursor
                     for (const auto& an : t->active_sched) t->voices.note_off(an.midi);
                     t->active_sched.clear();
+                    t->automation.reset();
                     size_t idx = 0;
                     while (idx < t->notes.size() && to_samples(t->notes[idx].start_sec) < target_samples) ++idx;
                     t->next_note_idx = idx;
@@ -494,12 +511,16 @@ namespace wauvio {
                     }
 
                     // 3) Per-track streaming FX chain
-                    t->fx.process_block(scratch_l_.data(), scratch_r_.data(), frames);
+                    // While the song stands still, live notes get the values of that moment.
+                    t->automation.process(scratch_l_.data(), scratch_r_.data(), frames, pos0,
+                                          [&](float* l, float* r, size_t n) { t->fx.process_block(l, r, n); });
 
+                    const bool pans = t->automation.pans();
                     // 4) Apply smoothed fader + pan and feed per-track real-time meter
                     for (size_t i = 0; i < frames; ++i) {
                         const float g = audible ? t->smooth_gain.next() : (t->smooth_gain.next(), 0.0f);
-                        const float p = t->smooth_pan.next();
+                        float p = t->smooth_pan.next();
+                        if (pans) p = static_cast<float>(std::clamp(p + t->automation.pan_at(static_cast<double>(pos0 + i) / sr_d), -1.0, 1.0));
                         const double ang = (static_cast<double>(p) + 1.0) * 0.25 * PI;
                         const float gl = g * static_cast<float>(std::cos(ang) * 1.41421356);
                         const float gr = g * static_cast<float>(std::sin(ang) * 1.41421356);

@@ -19,6 +19,7 @@
 <tr><td><code>wauvio/analyze/humming.hpp</code></td><td><code>transcribe_hum()</code>: a hummed tune to notes. Vibrato and slides stay inside a note, repeated “la la la” notes are separated, and the hummer’s own tuning is measured. Keeps the full pitch and level curves, for <a href="vocal-tools#sing_hum">sing_hum</a>.</td></tr>
 <tr><td><code>wauvio/analyze/rhythm.hpp</code></td><td>SuperFlux/HFC log-spectral-flux onset detector, autocorrelation + comb-filterbank tempo (BPM) estimator with perceptual prior, and Ellis-style DP beat tracker.</td></tr>
 <tr><td><code>wauvio/analyze/harmony.hpp</code></td><td>Tuning-aware 8192-point HPCP (parabolic peak-reassigned) chromagram with low-register bass tracking, Viterbi HMM chord detector (13 qualities × 12 roots + <code>N</code>), and Krumhansl-Schmuckler key detection.</td></tr>
+<tr><td><code>wauvio/analyze/take.hpp</code></td><td>Recorded takes: cut to the song, fit to the beat, the starts of notes, and the delay of a sound card. See <a href="#takes">Recorded takes</a>.</td></tr>
 </tbody>
 </table>
 
@@ -62,6 +63,26 @@ for (const auto&amp; n : notes) {
     // n.start_sec, n.duration_sec, n.nearest_midi, n.mean_f0_hz, n.peak_db
 }</code></pre>
 
+<h2 id="takes">Recorded takes</h2>
+<p>A microphone hears the music later than the program plays it, and the recording arrives later still. These functions put a take in its place. They open no device: give them what your program recorded.</p>
+<pre><code>using namespace wauvio::analyze;
+// Once: play latency_click() through the speakers, record it, and measure the delay.
+const auto delay = measure_latency(recorded_click, latency_click(48000), 48000);
+
+// Each take: its first sample arrived when the song was at `song_sec`.
+const double first = song_sec - (delay.found() ? delay.seconds : 0.0);
+auto take = place_take(recorded, 48000, first, /*from_sec=*/8.0);      // nothing from the count-in
+
+// Everything a little late? Only when the notes agree about it.
+const auto fit = fit_to_grid(take.audio.L, 48000, take.start_sec, /*grid_sec=*/60.0 / bpm / 2);
+if (fit.sure()) take.start_sec += fit.shift_sec;</code></pre>
+<table><thead><tr><th>Function</th><th>What it does</th></tr></thead><tbody>
+<tr><td><code>place_take()</code></td><td>Cuts a recording to a part of the song, takes out the constant offset of cheap sound cards, and fades the cut ends over 4 ms.</td></tr>
+<tr><td><code>fit_to_grid()</code></td><td>How far all notes are early or late together, up to half the grid, with a confidence. A loose rhythm gives a low one.</td></tr>
+<tr><td><code>detect_attacks()</code></td><td>The starts of the notes of one voice or instrument, by its level. Finer in time than <code>detect_onsets()</code>, which is for whole mixes.</td></tr>
+<tr><td><code>measure_latency()</code></td><td>When a click is heard in a recording, with a confidence.</td></tr>
+</tbody></table>
+
 <div class="pager"><a href="score"><small>Previous</small>Score DSL (.wscore)</a><a class="r" href="stream"><small>Next</small>Streaming and stem export</a></div></div><aside class="toc" id="toc" aria-label="On this page"></aside></main>
 </div>
-<script src="nav.js?v=2.24.0"></script></body></html>
+<script src="nav.js?v=2.25.0"></script></body></html>

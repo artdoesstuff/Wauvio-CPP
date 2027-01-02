@@ -15,6 +15,7 @@
 <tbody>
 <tr><td><code>wauvio/stream/ring_buffer.hpp</code></td><td>Wait-free <code>SpscQueue&lt;T, Capacity&gt;</code> for UI→audio thread control commands and zipper-free <code>SmoothedValue</code> ramps.</td></tr>
 <tr><td><code>wauvio/stream/voice_pool.hpp</code></td><td>64-voice polyphonic <code>StreamingVoicePool</code> supporting built-in subtractive synth, <code>SamplerInstrument</code>/<code>SampledInstrument</code> streaming, and pre-warmed cached <code>music::Instrument</code> auditioning.</td></tr>
+<tr><td><code>wauvio/stream/automation.hpp</code></td><td><code>AutomationCurve</code> and <code>TrackAutomation</code>: level, pan, filters and settings of effects that change over the song.</td></tr>
 <tr><td><code>wauvio/stream/engine.hpp</code></td><td><code>StreamEngine</code> with lock-free transport (play/pause/stop/seek/loop), live <code>note_on</code>/<code>note_off</code> auditioning (even while paused), audio clip &amp; scheduled note playback, per-track/master streaming <code>fx::Chain</code>, mute/solo/gain/pan, and live <code>analyze::RealTimeMeter</code> taps.</td></tr>
 <tr><td><code>wauvio/stream/stems.hpp</code></td><td>One-pass <code>export_arrangement_stems()</code>, <code>export_mixer_stems()</code>, and <code>save_stems_wav()</code> producing sample-aligned watermarked WAV stems + master.</td></tr>
 </tbody>
@@ -48,6 +49,32 @@ int main() {
     // engine.play();
 }</code></pre>
 
+<h3>Playing a modeled instrument without delay</h3>
+<p>Modeled instruments are too slow to be rendered on the audio thread. Prepare a <code>StreamingVoicePool</code> on another thread, then hand it over:</p>
+<pre><code>wauvio::stream::StreamingVoicePool pool(48000);
+pool.set_instrument(std::make_shared&lt;wauvio::instruments::RhodesMarkI&gt;(), /*render_hold_sec=*/4.0);
+pool.prewarm(21, 108, /*step=*/3);     // every third key
+pool.set_render_missing(false);        // the others play the nearest one, faster or slower</code></pre>
+
+<h2 id="automation">Automation</h2>
+<p>A curve is a list of points: a time in seconds, a value, and the way to the next point (<code>Linear</code>, <code>Smooth</code> or <code>Hold</code>). <code>automate()</code> gives a curve to a value of a track. Set curves while the engine is set up or paused.</p>
+<pre><code>using namespace wauvio::stream;
+size_t pad = engine.add_audio_track("Pad");
+engine.track(pad).fx.add&lt;wauvio::fx::FdnReverb&gt;();
+engine.track(pad).fx.prepare(44100);
+
+engine.automate(pad, "gain",     AutomationCurve({ {0.0, 0.0, CurveShape::Smooth}, {4.0, 1.0} }));   // fade in
+engine.automate(pad, "lowpass",  AutomationCurve({ {0.0, 300.0}, {8.0, 12000.0} }));                 // open the filter
+engine.automate(pad, "fx.0.mix", AutomationCurve({ {7.9, 0.2, CurveShape::Hold}, {8.0, 0.6} }));     // more reverb from second 8
+engine.automate(pad, "gain", {});                                                                    // take a curve away</code></pre>
+<table><thead><tr><th>Target</th><th>Value</th></tr></thead><tbody>
+<tr><td><code>gain</code></td><td>A factor on top of the track’s own gain. 1 changes nothing.</td></tr>
+<tr><td><code>pan</code></td><td>Added to the track’s own pan, −1 to 1.</td></tr>
+<tr><td><code>lowpass</code>, <code>highpass</code></td><td>The cutoff of a filter after the effects, in Hz.</td></tr>
+<tr><td><code>fx.&lt;number&gt;.&lt;name&gt;</code></td><td>A setting of one of the track’s effects, counted from 0. <a href="fx-core#params"><code>fx::automatable_params()</code></a> lists the names. The value takes the place of the setting.</td></tr>
+</tbody></table>
+<p>Values are read every 32 samples, counted from the start of the song. Before the first and after the last point the value stays the same. If you have a mixer of your own, use <code>TrackAutomation</code> directly: call <code>process()</code> with the block, its position and a function that runs your effects.</p>
+
 <h2>One-pass watermarked stem export</h2>
 <pre><code>auto pack  = wauvio::stream::export_arrangement_stems(arr, 44100, /*apply_master_fx=*/true);
 auto files = wauvio::stream::save_stems_wav(pack, "out_stems", 44100, "track");
@@ -55,4 +82,4 @@ auto files = wauvio::stream::save_stems_wav(pack, "out_stems", 44100, "track");
 
 <div class="pager"><a href="analyze"><small>Previous</small>Audio Analysis &amp; MIR</a><a class="r" href="vocal"><small>Next</small>Vocal engine overview</a></div></div><aside class="toc" id="toc" aria-label="On this page"></aside></main>
 </div>
-<script src="nav.js?v=2.24.0"></script></body></html>
+<script src="nav.js?v=2.25.0"></script></body></html>

@@ -96,15 +96,20 @@ namespace wauvio {
                 backend_ = inst_ ? Backend::CachedInstrument : Backend::BuiltinSynth;
             }
 
-            /// Pre-render and cache a MIDI range off the audio thread so `note_on()` is allocation-free.
-            void prewarm(int low_midi = 36, int high_midi = 84) {
+            /// Pre-render and cache a MIDI range off the audio thread so `note_on()` is allocation-free. With a `step`
+            /// above 1, only every so many keys; see set_render_missing().
+            void prewarm(int low_midi = 36, int high_midi = 84, int step = 1) {
                 if (!inst_ || backend_ != Backend::CachedInstrument) return;
                 low_midi  = std::clamp(low_midi, 0, 127);
                 high_midi = std::clamp(high_midi, low_midi, 127);
-                for (int m = low_midi; m <= high_midi; ++m) {
+                for (int m = low_midi; m <= high_midi; m += std::max(1, step)) {
                     ensure_cached_note(m);
                 }
             }
+
+            /// What note_on() does with a key that prewarm() left out. true (as it always was): render it there and then,
+            /// which is too slow for an audio thread. false: play the nearest key there is, faster or slower.
+            void set_render_missing(bool on) noexcept { render_missing_ = on; }
 
             Backend backend() const noexcept { return backend_; }
 
@@ -147,13 +152,14 @@ namespace wauvio {
                 }
 
                 if (backend_ == Backend::CachedInstrument && inst_) {
-                    auto buf = ensure_cached_note(midi);
+                    int  key = midi;
+                    auto buf = render_missing_ ? ensure_cached_note(midi) : nearest_cached_note(midi, key);
                     if (buf && !buf->empty()) {
                         Voice& v      = start_voice(midi, velocity, pan);
                         v.kind        = Backend::CachedInstrument;
                         v.cached_buf  = buf;
                         v.sample_pos  = 0.0;
-                        v.sample_step = 1.0;
+                        v.sample_step = key == midi ? 1.0 : std::pow(2.0, (midi - key) / 12.0);
                         v.env_stage   = EnvStage::Sustain;
                         v.env_level   = 1.0f;
                         v.release_sec = 0.06;
@@ -297,9 +303,11 @@ namespace wauvio {
                                 break;
                             }
                             const float amp = v.velocity * v.env_level;
-                            sl   = v.cached_buf->L[idx] * amp * v.pan_l;
-                            sr_v = v.cached_buf->R[idx] * amp * v.pan_r;
-                            v.sample_pos += 1.0;
+                            const size_t next = std::min(idx + 1, v.cached_buf->size() - 1);
+                            const float  frac = static_cast<float>(v.sample_pos - static_cast<double>(idx));
+                            sl   = (v.cached_buf->L[idx] + (v.cached_buf->L[next] - v.cached_buf->L[idx]) * frac) * amp * v.pan_l;
+                            sr_v = (v.cached_buf->R[idx] + (v.cached_buf->R[next] - v.cached_buf->R[idx]) * frac) * amp * v.pan_r;
+                            v.sample_pos += v.sample_step;
                         }
 
                         L[i] += sl;
@@ -398,6 +406,16 @@ namespace wauvio {
                 return rendered;
             }
 
+            std::shared_ptr<const StereoBuffer> nearest_cached_note(int midi, int& key) const noexcept {
+                for (int off = 0; off < 128; ++off)
+                    for (const int k : { midi - off, midi + off }) {
+                        const auto it = note_cache_.find(k);
+                        if (it != note_cache_.end()) { key = k; return it->second; }
+                    }
+                return nullptr;
+            }
+
+            bool    render_missing_ = true;
             int     sr_ = 44100;
             int     cache_sr_ = 44100;
             Backend backend_ = Backend::BuiltinSynth;

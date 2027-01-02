@@ -11,6 +11,7 @@
 //    - wauvio/analyze/humming.hpp  : Hummed tune -> notes, with its slides, vibrato and dynamics
 //    - wauvio/analyze/rhythm.hpp   : SuperFlux/HFC onset detection, BPM tempo & DP beat tracker
 //    - wauvio/analyze/harmony.hpp  : Tuning-aware chromagram, Viterbi chord detection & K-S key
+//    - wauvio/analyze/take.hpp     : Recorded takes: place in the song, fit to the beat, sound card delay
 // =============================================================================
 
 #include "analyze/fft.hpp"
@@ -19,6 +20,7 @@
 #include "analyze/humming.hpp"
 #include "analyze/rhythm.hpp"
 #include "analyze/harmony.hpp"
+#include "analyze/take.hpp"
 
 namespace wauvio {
     namespace analyze {

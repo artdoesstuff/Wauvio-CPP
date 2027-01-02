@@ -4,6 +4,7 @@
 #include "ext.hpp"
 
 #include "midi/core.hpp"
+#include "midi/live/live_input.hpp"
 
 #include "midi/resolution/gm_program_map.hpp"
 #include "midi/resolution/instrument_resolver.hpp"

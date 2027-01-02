@@ -28,6 +28,22 @@ music.set_instrument&lt;instruments::Harp&gt;(2);      // swap one part
 render(music, "song.wav");                      // RenderOptions defaults
 play(music);                                    // blocking playback (midi/playback.hpp)</code></pre>
 
+<h2 id="live">MIDI keyboards</h2>
+<p><code>midi/live/live_input.hpp</code> turns what a keyboard sends into notes. It opens no device: read the bytes of the system’s MIDI port (ALSA, WinMM, CoreMIDI) and feed them.</p>
+<pre><code>midi::LiveParser   parser;
+midi::TakeRecorder take;
+take.start();
+// for all bytes that arrive, at `song_sec` of the song:
+parser.feed(bytes, count, [&amp;](const midi::LiveMessage&amp; m) {
+    if (m.type == midi::LiveMessage::Type::NoteOn)  engine.note_on(track, m.data1, m.data2 / 127.0f);   // stream::StreamEngine
+    if (m.type == midi::LiveMessage::Type::NoteOff) engine.note_off(track, m.data1);
+    take.feed(song_sec, m);
+});
+// at the end:
+auto notes = take.finish(song_sec);
+midi::quantize(notes, { /*grid_sec=*/0.125, /*origin_sec=*/0.0, /*strength=*/0.8 });</code></pre>
+<p>The parser understands running status and messages that are cut anywhere, and skips clock and system exclusive data. In a take, the sustain pedal holds notes, the same key ends its note before, and the pitch wheel is kept as a bend per note. <code>quantize()</code> keeps notes that were played as one chord together, and can swing.</p>
+
 <div class="pager"><a href="fx-mixer"><small>Previous</small>Mixer and bridges</a><a class="r" href="midi-core"><small>Next</small>MIDI file model</a></div></div><aside class="toc" id="toc" aria-label="On this page"></aside></main>
 </div>
-<script src="nav.js?v=2.24.0"></script></body></html>
+<script src="nav.js?v=2.25.0"></script></body></html>
