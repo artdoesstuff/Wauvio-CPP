@@ -1,0 +1,20 @@
+name "Intimate Solo Violin"
+id intimate_solo_violin
+family strings
+tags strings, bowed, violin, solo, close, soft, intimate, breathy
+description "Played quietly next to the microphone: bow hair, little vibrato, no edge."
+extends SoloViolin
+gain 0.995
+
+bowed.tilt_soft += 0.25
+bowed.tilt_loud += 0.25
+bowed.cutoff_hz *= 0.72
+bowed.bow_noise_db += 6
+bowed.vib_depth_cents 9
+bowed.vib_rate_hz 5
+bowed.vib_delay_s 0.5
+bowed.scrape_db += -6
+bowed.attack_ms 85
+bowed.res4 += 0 -4
+bowed.scoop_cents 4
+stereo_width 0.1

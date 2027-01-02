@@ -27,6 +27,7 @@ namespace wauvio {
             std::string       base_type;    ///< model base (e.g. "PluckedModelInstrument", "Winst")
             bool              is_builtin = true;
             InstrumentFactory factory;
+            std::vector<std::string> tags; ///< words to find it by: kind, character, origin (e.g. "piano", "warm", "soft")
         };
 
         struct DrumKitEntry {
@@ -178,17 +179,42 @@ namespace wauvio {
                 return out;
             }
 
+            /// Instruments whose id, name, family or tags contain the text. With several words ("warm piano", "strings, soft")
+            /// each of them has to be found, in any order.
             std::vector<const InstrumentEntry*> search(const std::string& query) const {
-                const std::string q = registry_detail::normalize_key(query);
+                std::vector<std::string> words;
+                std::string word;
+                for (const char c : query + " ") {
+                    if (c != ' ' && c != ',' && c != '\t') { word.push_back(c); continue; }
+                    if (word = registry_detail::normalize_key(word); !word.empty()) words.push_back(word);
+                    word.clear();
+                }
+                const std::string whole = registry_detail::normalize_key(query);
                 std::vector<const InstrumentEntry*> out;
                 for (const auto& e : instruments_) {
-                    if (registry_detail::normalize_key(e.id).find(q) != std::string::npos ||
-                        registry_detail::normalize_key(e.display_name).find(q) != std::string::npos ||
-                        registry_detail::normalize_key(e.family).find(q) != std::string::npos) {
-                        out.push_back(&e);
-                    }
+                    std::vector<std::string> texts{ registry_detail::normalize_key(e.id), registry_detail::normalize_key(e.display_name), registry_detail::normalize_key(e.family) };
+                    for (const auto& tag : e.tags) texts.push_back(registry_detail::normalize_key(tag));
+                    const auto found = [&](const std::string& q) { return std::any_of(texts.begin(), texts.end(), [&](const std::string& s) { return s.find(q) != std::string::npos; }); };
+                    if (found(whole) || (words.size() > 1 && std::all_of(words.begin(), words.end(), found))) out.push_back(&e);
                 }
                 return out;
+            }
+
+            /// Instruments that carry this exact tag.
+            std::vector<const InstrumentEntry*> by_tag(const std::string& tag) const {
+                const std::string wanted = registry_detail::normalize_key(tag);
+                std::vector<const InstrumentEntry*> out;
+                for (const auto& e : instruments_)
+                    if (std::any_of(e.tags.begin(), e.tags.end(), [&](const std::string& s) { return registry_detail::normalize_key(s) == wanted; })) out.push_back(&e);
+                return out;
+            }
+
+            /// Gives an instrument its tags (replacing any it had). False if there is no such instrument.
+            bool set_tags(const std::string& name_or_id, std::vector<std::string> tags) {
+                const auto it = inst_index_.find(registry_detail::normalize_key(name_or_id));
+                if (it == inst_index_.end()) return false;
+                instruments_[it->second].tags = std::move(tags);
+                return true;
             }
 
             template <class T>

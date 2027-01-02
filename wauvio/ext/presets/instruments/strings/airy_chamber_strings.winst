@@ -1,0 +1,18 @@
+name "Airy Chamber Strings"
+id airy_chamber_strings
+family strings
+tags strings, bowed, chamber, airy, soft, glassy, nordic
+description "Light bows over the fingerboard: more air than string."
+extends ChamberStrings
+gain 1.05
+
+bowed.bow_pos 0.24
+bowed.bow_noise_db += 11
+bowed.bow_noise_center_hz 4800
+bowed.tilt_soft += 0.3
+bowed.tilt_loud += 0.35
+bowed.vib_depth_cents 3
+bowed.attack_ms 190
+bowed.release_ms 380
+bowed.scrape_db += -10
+stereo_width 0.45

@@ -1,0 +1,17 @@
+name "Misty Low Whistle"
+id misty_low_whistle
+family woodwinds
+tags wind, whistle, folk, celtic, breathy, cinematic
+description "A low whistle with slides and a slow shake, for laments."
+extends LowWhistle
+gain 0.979
+
+wind.breath_db += 7
+wind.scoop_cents 45
+wind.scoop_ms 110
+wind.vib_rate_hz 4.6
+wind.vib_depth_cents 15
+wind.vib_am 0.2
+wind.vib_delay_s 0.35
+wind.attack_ms *= 1.5
+wind.release_ms 190

@@ -1,0 +1,19 @@
+name "Ballad Piano"
+id ballad_piano
+family keyboards
+tags piano, ballad, pop, smooth, balanced
+description "Clear but never sharp, even between soft and loud: sits under a voice."
+extends CloseMicGrandPiano
+gain 1.13
+
+plucked.cutoff_hz *= 0.6
+plucked.cutoff_vel_gain 0.6
+plucked.vel_sens 0.65
+plucked.tau_s *= 1.5
+plucked.attack_ms 3.5
+plucked.stage2_mix 0.48
+plucked.pick_db += -10
+plucked.res1 240 1 1.5
+plucked.res2 += 0 -5
+plucked.res3 2600 3.5 0.8
+stereo_width 0.25

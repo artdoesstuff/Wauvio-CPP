@@ -1,0 +1,20 @@
+name "Old Upright"
+id old_upright_piano
+family keyboards
+tags piano, old, vintage, worn, character
+description "A family upright that has not been tuned for years, with worn hammers and a woody box."
+extends UprightPiano
+gain 1.32
+
+plucked.inharm_b *= 2.4
+plucked.course_detune_cents 4.2
+plucked.course_mix 0.75
+plucked.tau_s *= 0.75
+plucked.res1 340 5 2.2
+plucked.res2 950 5 2.5
+plucked.res3 2300 3 1.2
+plucked.thump_db += 4
+plucked.pick_db += 4
+plucked.pick_hz 1800
+nuance.ripple_db += 2
+nuance.seed 1911

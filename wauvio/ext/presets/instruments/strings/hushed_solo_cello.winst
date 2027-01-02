@@ -1,0 +1,19 @@
+name "Hushed Solo Cello"
+id hushed_solo_cello
+family strings
+tags strings, bowed, cello, solo, soft, muted, intimate, slow
+description "With a mute and hardly any bow pressure: a low whisper."
+extends SoloCello
+gain 1.07
+
+bowed.tilt_soft += 0.4
+bowed.tilt_loud += 0.45
+bowed.cutoff_hz *= 0.42
+bowed.bow_noise_db += 7
+bowed.bow_noise_center_hz 1400
+bowed.attack_ms 210
+bowed.release_ms 320
+bowed.scrape_db += -12
+bowed.vib_depth_cents 11
+bowed.vib_rate_hz 4.3
+bowed.res4 += 0 -6

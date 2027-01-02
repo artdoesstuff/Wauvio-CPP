@@ -1,0 +1,22 @@
+name "Classical Alto Sax"
+id classical_alto_sax
+family woodwinds
+tags wind, reed, saxophone, classical, clean, round, orchestral
+description "The concert saxophone: round, centred, with a light even vibrato."
+extends AltoSaxophone
+gain 1.05
+
+wind.tilt_soft += 0.1
+wind.tilt_loud += 0.25
+wind.res0 700 7 1.4
+wind.res1 2400 1 1.5
+wind.fund_drop_db 0
+wind.cutoff_order 1.8
+wind.breath_db += -9
+wind.chiff_db += -8
+wind.vib_rate_hz 5.8
+wind.vib_depth_cents 15
+wind.vib_delay_s 0.15
+wind.vib_am 0.14
+wind.jitter_cents 0.7
+wind.attack_ms *= 1.1

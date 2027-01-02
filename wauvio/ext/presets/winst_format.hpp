@@ -7,6 +7,7 @@
 #  include "../core/builtin_registry.hpp"
 #endif
 #include "../samples/sampler.hpp"
+#include "winst_fields.hpp"
 
 #include <algorithm>
 #include <cctype>
@@ -14,9 +15,13 @@
 #include <cstdio>
 #include <filesystem>
 #include <fstream>
+#include <iomanip>
 #include <memory>
 #include <sstream>
+#include <stdexcept>
 #include <string>
+#include <type_traits>
+#include <unordered_map>
 #include <vector>
 
 namespace wauvio {
@@ -37,6 +42,8 @@ namespace wauvio {
                 std::string  family = "custom";
                 std::string  author;
                 std::string  description;
+                std::vector<std::string> tags;  ///< words to find it by, e.g. piano, warm, soft
+                std::vector<std::string> unknown_keys; ///< lines parse() skipped because no such setting exists (usually a typo)
                 std::string  extends_name;     ///< optional parent instrument name/id to inherit from
                 float        gain = 1.0f;
                 float        pan  = 0.0f;
@@ -156,12 +163,90 @@ namespace wauvio {
                     }
                 }
 
-                inline bool parse_res(const std::string& val, TimbreRecipe::Wind::Res& r) {
-                    double hz = 0, db = 0, q = 2.0;
-                    const int n = std::sscanf(val.c_str(), "%lf %lf %lf", &hz, &db, &q);
-                    if (n < 2) return false;
-                    r.hz = hz; r.gain_db = db; r.q = (n >= 3) ? q : 2.0;
+                inline std::vector<std::string> split_list(const std::string& s) {
+                    std::vector<std::string> out;
+                    std::istringstream in(s);
+                    for (std::string item; std::getline(in, item, ',');) if (item = trim(item); !item.empty()) out.push_back(item);
+                    return out;
+                }
+
+                inline bool parse_articulation(const std::string& raw, Articulation& out) {
+                    for (int i = 0; i <= static_cast<int>(Articulation::Humming); ++i)
+                        if (lower_ascii(to_string(static_cast<Articulation>(i))) == lower_ascii(raw)) { out = static_cast<Articulation>(i); return true; }
+                    return false;
+                }
+
+                /// The numbers at the start of a line; yes/no words count as 1 and 0. Throws if there are none.
+                inline std::vector<double> parse_numbers(const std::string& val) {
+                    std::vector<double> v;
+                    std::istringstream in(val);
+                    for (std::string w; in >> w;) {
+                        const std::string l = lower_ascii(w);
+                        if (l == "true" || l == "yes" || l == "on") { v.push_back(1.0); continue; }
+                        if (l == "false" || l == "no" || l == "off") { v.push_back(0.0); continue; }
+                        try { v.push_back(std::stod(w)); } catch (...) { if (v.empty()) throw; break; }
+                        if (!std::isfinite(v.back())) throw std::invalid_argument(w);
+                    }
+                    if (v.empty()) throw std::invalid_argument(val);
+                    return v;
+                }
+
+                /// Puts a line's numbers into `now`: op '=' sets, '*' multiplies, '+' adds. Numbers the line leaves out stay as they are.
+                inline void apply_numbers(FieldValue& now, const std::string& val, char op) {
+                    const auto given = parse_numbers(val);
+                    if (op == '=' && given.size() < now.needed) throw std::invalid_argument(val);
+                    for (size_t i = 0; i < std::min(given.size(), now.v.size()); ++i) now.v[i] = op == '*' ? now.v[i] * given[i] : op == '+' ? now.v[i] + given[i] : given[i];
+                }
+
+                /// Keys of earlier versions, or shorter ones, and the field they stand for.
+                inline std::string field_alias(const std::string& key) {
+                    for (const auto& [from, to] : { std::pair<const char*, const char*>{ "organ.stop", "organ.stops" }, { "plucked.mode", "plucked.modes" }, { "perc.mode", "perc.modes" } }) {
+                        const std::string f = from;
+                        if (key.size() > f.size() && key.compare(0, f.size(), f) == 0 && std::isdigit(static_cast<unsigned char>(key[f.size()]))) return to + key.substr(f.size());
+                    }
+                    return key;
+                }
+
+                /// Sets the recipe field called `key`. False if there is none.
+                inline bool assign_field(TimbreRecipe& r, const std::string& key, const std::string& val, char op) {
+                    static const auto positions = [] {
+                        std::unordered_map<std::string, size_t> m;
+                        const TimbreRecipe plain;
+                        each_field(plain, [&](const char* group, const char* name, int index, const auto&) { m.emplace(field_key(group, name, index), m.size()); });
+                        return m;
+                    }();
+                    const auto wanted = positions.find(field_alias(key));
+                    if (wanted == positions.end()) return false;
+                    size_t n = 0;
+                    each_field(r, [&](const char*, const char*, int, auto& field) {
+                        if (n++ != wanted->second) return;
+                        FieldValue v = op == '=' ? get_field(std::decay_t<decltype(field)>{}) : get_field(field);
+                        apply_numbers(v, val, op);
+                        set_field(field, v.v);
+                    });
                     return true;
+                }
+
+                inline constexpr const char* MOD_SOURCES[] = { "velocity", "mod_wheel", "aftertouch", "expression", "key_position", "lfo1", "lfo2", "envelope1" };
+                inline constexpr const char* MOD_TARGETS[] = { "pitch", "filter_cutoff", "volume", "vibrato_depth", "tremolo_depth", "pan" };
+
+                inline bool parse_mod_route(const std::string& val, ModRoute& out) {
+                    std::istringstream in(lower_ascii(val));
+                    std::string from, to;
+                    if (!(in >> from >> to >> out.amount)) return false;
+                    int s = -1, t = -1;
+                    for (int i = 0; i < 8; ++i) if (from == MOD_SOURCES[i]) s = i;
+                    for (int i = 0; i < 6; ++i) if (to == MOD_TARGETS[i]) t = i;
+                    if (s < 0 || t < 0) return false;
+                    out.source = static_cast<ModSource>(s); out.target = static_cast<ModTarget>(t);
+                    return true;
+                }
+
+                /// The four per-articulation tables of a recipe and their .winst keys.
+                template <class Recipe, class Fn>
+                void each_articulation_table(Recipe& r, Fn&& fn) {
+                    fn("art_decay_scale", r.art_decay_scale); fn("art_noise_boost", r.art_noise_boost);
+                    fn("art_pitch_shift", r.art_pitch_shift); fn("art_filter_scale", r.art_filter_scale);
                 }
             } // namespace detail
 
@@ -210,6 +295,11 @@ namespace wauvio {
                     } else {
                         key = lower_ascii(line);
                     }
+                    // `key *= 1.2` and `key += 3` change what the parent instrument has; `key = 5` is the same as `key 5`
+                    char op = '=';
+                    if (key.size() > 1 && (key.back() == '*' || key.back() == '+')) { op = key.back(); key = trim(key.substr(0, key.size() - 1)); }
+                    else if (val.size() > 1 && (val[0] == '*' || val[0] == '+') && val[1] == '=') { op = val[0]; val = trim(val.substr(2)); }
+                    else if (!val.empty() && val[0] == '=') val = trim(val.substr(1));
 
                     auto& r = out.recipe;
                     try {
@@ -230,7 +320,11 @@ namespace wauvio {
                                 return fail("unknown parent instrument '" + out.extends_name + "'");
                             }
                         }
-                        else if (key == "gain") out.gain = std::stof(val);
+                        else if (key == "tags") out.tags = split_list(lower_ascii(val));
+                        else if (key == "gain") {
+                            const float g = std::stof(val);
+                            out.gain = op == '*' ? out.gain * g : op == '+' ? out.gain + g : g;
+                        }
                         else if (key == "pan")  out.pan  = std::clamp(std::stof(val), -1.0f, 1.0f);
                         else if (key == "sample" || key == "sample.wav" || key == "sample.path") out.sample_path = unquote(val);
                         else if (key == "sample.root_midi")       out.sample_root_midi       = std::clamp(std::stoi(val), 0, 127);
@@ -259,116 +353,69 @@ namespace wauvio {
                         // Core subtractive/FM/filter/vibrato fields
                         else if (key == "osc1_shape") { if (!parse_wave(val, r.osc1_shape)) return fail("bad osc1_shape"); }
                         else if (key == "osc2_shape") { if (!parse_wave(val, r.osc2_shape)) return fail("bad osc2_shape"); }
-                        else if (key == "osc2_ratio") r.osc2_ratio = std::stod(val);
-                        else if (key == "osc_mix")    r.osc_mix    = std::stod(val);
-                        else if (key == "detune_cents") r.detune_cents = std::stod(val);
-                        else if (key == "use_fm")     r.use_fm     = parse_bool(val);
-                        else if (key == "fm_ratio")   r.fm_ratio   = std::stod(val);
-                        else if (key == "fm_index")   r.fm_index   = std::stod(val);
-                        else if (key == "noise_mix")  r.noise_mix  = std::stod(val);
-                        else if (key == "noise_attack_burst") r.noise_attack_burst = std::stod(val);
-                        else if (key == "pink_noise") r.pink_noise = parse_bool(val);
-                        else if (key == "percussive") r.percussive = parse_bool(val);
                         else if (key == "envelope" || key == "dahdsr") {
-                            double d=0, a=0.015, h=0, dc=0.12, s=0.72, rel=0.18;
-                            const int c = std::sscanf(val.c_str(), "%lf %lf %lf %lf %lf %lf", &d, &a, &h, &dc, &s, &rel);
-                            if (c == 4) r.envelope = wauvio::env::DAHDSR{0.0, d, 0.0, a, h, dc}; // ADSR shorthand
-                            else if (c == 6) r.envelope = wauvio::env::DAHDSR{d, a, h, dc, s, rel};
-                            else return fail("envelope expects 4 (A D S R) or 6 (D A H D S R) numbers");
+                            auto& e = r.envelope;
+                            if (op == '=') {
+                                const auto v = parse_numbers(val);
+                                if (v.size() == 4) e = wauvio::env::DAHDSR{ 0.0, v[0], 0.0, v[1], v[2], v[3] };   // ADSR shorthand
+                                else if (v.size() == 6) e = wauvio::env::DAHDSR{ v[0], v[1], v[2], v[3], v[4], v[5] };
+                                else return fail("envelope expects 4 (A D S R) or 6 (D A H D S R) numbers");
+                            } else {
+                                FieldValue v{ { e.pre_delay, e.attack, e.hold, e.decay, e.sustain, e.release } };
+                                apply_numbers(v, val, op);
+                                e = wauvio::env::DAHDSR{ v.v[0], v.v[1], v.v[2], v.v[3], v.v[4], v.v[5] };
+                            }
                         }
-                        else if (key == "filter_cutoff")     r.filter_cutoff     = std::stod(val);
-                        else if (key == "filter_q")          r.filter_q          = std::stod(val);
-                        else if (key == "filter_env")        r.filter_env        = parse_bool(val);
-                        else if (key == "filter_env_amount") r.filter_env_amount = std::stod(val);
-                        else if (key == "vibrato_rate_hz")     r.vibrato_rate_hz     = std::stod(val);
-                        else if (key == "vibrato_depth_cents") r.vibrato_depth_cents = std::stod(val);
-                        else if (key == "vibrato_delay_sec")   r.vibrato_delay_sec   = std::stod(val);
-                        else if (key == "pitch_attack_cents")  r.pitch_attack_cents  = std::stod(val);
-                        else if (key == "pitch_attack_time")   r.pitch_attack_time   = std::stod(val);
-                        else if (key == "fixed_pitch_hz")      r.fixed_pitch_hz      = std::stod(val);
-                        else if (key == "pitch_instability")   r.pitch_instability   = std::stod(val);
-                        else if (key == "formant1") {
-                            double hz=0, db=0, q=3.0;
-                            if (std::sscanf(val.c_str(), "%lf %lf %lf", &hz, &db, &q) >= 2) { r.formant1_hz=hz; r.formant1_gain_db=db; r.formant1_q=q; }
+                        else if (key == "formant1" || key == "formant2") {
+                            const bool first = key == "formant1";
+                            FieldValue v{ { first ? r.formant1_hz : r.formant2_hz, first ? r.formant1_gain_db : r.formant2_gain_db, op == '=' ? 3.0 : first ? r.formant1_q : r.formant2_q }, 2 };
+                            apply_numbers(v, val, op);
+                            (first ? r.formant1_hz : r.formant2_hz) = v.v[0];
+                            (first ? r.formant1_gain_db : r.formant2_gain_db) = v.v[1];
+                            (first ? r.formant1_q : r.formant2_q) = v.v[2];
                         }
-                        else if (key == "formant2") {
-                            double hz=0, db=0, q=3.0;
-                            if (std::sscanf(val.c_str(), "%lf %lf %lf", &hz, &db, &q) >= 2) { r.formant2_hz=hz; r.formant2_gain_db=db; r.formant2_q=q; }
-                        }
-                        else if (key == "stereo_width") r.stereo_width = std::stod(val);
-                        else if (key == "recipe_gain")  r.gain         = std::stod(val);
+                        else if (key == "modes" && lower_ascii(val) == "none") r.modes.clear();      // drop the parent's before adding others
                         else if (key == "mode") {
-                            double ratio=1, amp=1, t60=1;
-                            if (std::sscanf(val.c_str(), "%lf %lf %lf", &ratio, &amp, &t60) == 3)
-                                r.modes.push_back({ratio, amp, t60});
+                            const auto v = parse_numbers(val);
+                            if (v.size() != 3) return fail("mode expects ratio, level and decay time");
+                            r.modes.push_back({ v[0], v[1], v[2] });
                         }
-                        // Wind physical model
+                        else if (key == "modulation" && lower_ascii(val) == "none") r.modulation.clear();
+                        else if (key == "modulation") {
+                            ModRoute route;
+                            if (!parse_mod_route(val, route)) return fail("modulation expects a source, a target and an amount, e.g. velocity filter_cutoff 0.5");
+                            r.modulation.push_back(route);
+                        }
+                        else if (key == "articulations") {
+                            out.articulations.clear();
+                            for (const auto& word : split_list(val)) {
+                                Articulation a;
+                                if (!parse_articulation(word, a)) return fail("unknown articulation '" + word + "'");
+                                out.articulations.push_back(a);
+                            }
+                        }
+                        else if (key.rfind("art_", 0) == 0) {
+                            bool known = false;
+                            std::string problem;
+                            each_articulation_table(r, [&](const char* name, std::map<Articulation, double>& table) {
+                                if (key != name) return;
+                                known = true;
+                                if (lower_ascii(val) == "none") { table.clear(); return; }
+                                std::istringstream words(val);
+                                std::string word; double x = 0.0; Articulation a;
+                                if (!(words >> word >> x) || !parse_articulation(word, a)) problem = key + " expects an articulation and a number";
+                                else table[a] = x;
+                            });
+                            if (!problem.empty()) return fail(problem);
+                            if (!known) out.unknown_keys.push_back(key);
+                        }
                         else if (key == "wind.kind")          { if (!parse_wind_kind(val, r.wind.kind)) return fail("bad wind.kind"); }
-                        else if (key == "wind.tilt_soft")     r.wind.tilt_soft = std::stod(val);
-                        else if (key == "wind.tilt_loud")     r.wind.tilt_loud = std::stod(val);
-                        else if (key == "wind.g_soft")        r.wind.g_soft = std::stod(val);
-                        else if (key == "wind.g_loud")        r.wind.g_loud = std::stod(val);
-                        else if (key == "wind.cutoff_hz")     r.wind.cutoff_hz = std::stod(val);
-                        else if (key == "wind.bell_hz")       r.wind.bell_hz = std::stod(val);
-                        else if (key == "wind.bell_depth")    r.wind.bell_depth = std::stod(val);
-                        else if (key == "wind.breath_db")     r.wind.breath_db = std::stod(val);
-                        else if (key == "wind.attack_ms")     r.wind.attack_ms = std::stod(val);
-                        else if (key == "wind.release_ms")    r.wind.release_ms = std::stod(val);
-                        else if (key == "wind.scoop_cents")   r.wind.scoop_cents = std::stod(val);
-                        else if (key == "wind.vib_depth_cents") r.wind.vib_depth_cents = std::stod(val);
-                        else if (key == "wind.vib_rate_hz")   r.wind.vib_rate_hz = std::stod(val);
-                        else if (key == "wind.ensemble_voices") r.wind.ensemble_voices = std::stoi(val);
-                        else if (key == "wind.ensemble_cents")  r.wind.ensemble_cents = std::stod(val);
-                        else if (key == "wind.level")         r.wind.level = std::stod(val);
-                        else if (key.rfind("wind.res", 0) == 0 && key.size() == 9) {
-                            const int idx = key[8] - '0';
-                            if (idx >= 0 && idx < 4) parse_res(val, r.wind.res[idx]);
-                        }
-                        // Bowed physical model
                         else if (key == "bowed.enabled")      r.bowed.kind = parse_bool(val) ? TimbreRecipe::Bowed::Kind::Bowed : TimbreRecipe::Bowed::Kind::None;
-                        else if (key == "bowed.tilt_soft")    r.bowed.tilt_soft = std::stod(val);
-                        else if (key == "bowed.tilt_loud")    r.bowed.tilt_loud = std::stod(val);
-                        else if (key == "bowed.bow_pos")      r.bowed.bow_pos = std::stod(val);
-                        else if (key == "bowed.cutoff_hz")    r.bowed.cutoff_hz = std::stod(val);
-                        else if (key == "bowed.bow_noise_db") r.bowed.bow_noise_db = std::stod(val);
-                        else if (key == "bowed.attack_ms")    r.bowed.attack_ms = std::stod(val);
-                        else if (key == "bowed.release_ms")   r.bowed.release_ms = std::stod(val);
-                        else if (key == "bowed.vib_depth_cents") r.bowed.vib_depth_cents = std::stod(val);
-                        else if (key == "bowed.vib_rate_hz")  r.bowed.vib_rate_hz = std::stod(val);
-                        else if (key == "bowed.ensemble_voices") r.bowed.ensemble_voices = std::stoi(val);
-                        else if (key == "bowed.ensemble_cents")  r.bowed.ensemble_cents = std::stod(val);
-                        else if (key == "bowed.level")        r.bowed.level = std::stod(val);
-                        // Plucked physical model
                         else if (key == "plucked.enabled")    r.plucked.kind = parse_bool(val) ? TimbreRecipe::Plucked::Kind::Plucked : TimbreRecipe::Plucked::Kind::None;
-                        else if (key == "plucked.inharm_b")   r.plucked.inharm_B = std::stod(val);
-                        else if (key == "plucked.tau_s")      r.plucked.tau_s = std::stod(val);
-                        else if (key == "plucked.hf_damp")    r.plucked.hf_damp = std::stod(val);
-                        else if (key == "plucked.pluck_pos")  r.plucked.pluck_pos = std::stod(val);
-                        else if (key == "plucked.pickup_pos") r.plucked.pickup_pos = std::stod(val);
-                        else if (key == "plucked.pickup_asym")r.plucked.pickup_asym = std::stod(val);
-                        else if (key == "plucked.pickup_bark")r.plucked.pickup_bark = std::stod(val);
-                        else if (key == "plucked.pickup_offset") r.plucked.pickup_offset = std::stod(val);
-                        else if (key == "plucked.pickup_bark_oct") r.plucked.pickup_bark_oct = std::stod(val);
-                        else if (key == "plucked.struck")     r.plucked.struck = parse_bool(val);
-                        else if (key == "plucked.cutoff_hz")  r.plucked.cutoff_hz = std::stod(val);
-                        else if (key == "plucked.drive")      r.plucked.drive = std::stod(val);
-                        else if (key == "plucked.attack_ms")  r.plucked.attack_ms = std::stod(val);
-                        else if (key == "plucked.level")      r.plucked.level = std::stod(val);
-                        // Organ physical model
                         else if (key == "organ.enabled")      r.organ.kind = parse_bool(val) ? TimbreRecipe::Organ::Kind::Organ : TimbreRecipe::Organ::Kind::None;
-                        else if (key == "organ.cutoff_hz")    r.organ.cutoff_hz = std::stod(val);
-                        else if (key == "organ.attack_ms")    r.organ.attack_ms = std::stod(val);
-                        else if (key == "organ.release_ms")   r.organ.release_ms = std::stod(val);
-                        else if (key == "organ.leslie_rate_hz") r.organ.leslie_rate_hz = std::stod(val);
-                        else if (key == "organ.leslie_cents") r.organ.leslie_cents = std::stod(val);
-                        else if (key == "organ.level")        r.organ.level = std::stod(val);
-                        // Vocal physical model
+                        else if (key == "perc.enabled")       r.perc.kind = parse_bool(val) ? TimbreRecipe::Perc::Kind::Perc : TimbreRecipe::Perc::Kind::None;
                         else if (key == "vocal.enabled")      r.vocal.kind = parse_bool(val) ? TimbreRecipe::Vocal::Kind::Vocal : TimbreRecipe::Vocal::Kind::None;
-                        else if (key == "vocal.formant_scale")r.vocal.formant_scale = std::stod(val);
-                        else if (key == "vocal.breath_db")    r.vocal.breath_db = std::stod(val);
-                        else if (key == "vocal.vib_depth_cents") r.vocal.vib_depth_cents = std::stod(val);
-                        else if (key == "vocal.ensemble_voices") r.vocal.ensemble_voices = std::stoi(val);
-                        else if (key == "vocal.level")        r.vocal.level = std::stod(val);
+                        else if (!assign_field(r, key, val, op)) out.unknown_keys.push_back(key);
                     } catch (...) {
                         return fail("invalid value '" + val + "' for '" + key + "'");
                     }
@@ -398,94 +445,67 @@ namespace wauvio {
                 if (!p.family.empty())      o << "family " << p.family << "\n";
                 if (!p.author.empty())      o << "author \"" << p.author << "\"\n";
                 if (!p.description.empty()) o << "description \"" << p.description << "\"\n";
-                if (!p.extends_name.empty()) o << "extends " << p.extends_name << "\n";
+                if (!p.tags.empty()) {
+                    o << "tags ";
+                    for (size_t i = 0; i < p.tags.size(); ++i) o << (i ? ", " : "") << p.tags[i];
+                    o << "\n";
+                }
+                // Only what differs from the parent is written, or from a plain recipe if there is none
+                TimbreRecipe base;
+                std::vector<Articulation> base_articulations;
+                if (!p.extends_name.empty()) {
+                    o << "extends " << p.extends_name << "\n";
+                    const auto parent = wauvio::instruments::create_by_name(p.extends_name);
+                    if (const auto* mi = dynamic_cast<const ModeledInstrument*>(parent.get())) { base = mi->recipe; base_articulations = mi->supported_articulations(); }
+                }
                 o << "gain " << p.gain << "\n";
-                if (p.pan != 0.0f) o << "pan " << p.pan << "\n";
+                if (p.pan != 0.0f || !p.extends_name.empty()) o << "pan " << p.pan << "\n";
+                o << std::setprecision(10);
 
                 const auto& r = p.recipe;
-                o << "\n# Core synthesis\n";
-                o << "osc1_shape " << wave_name(r.osc1_shape) << "\n";
-                o << "osc2_shape " << wave_name(r.osc2_shape) << "\n";
-                o << "osc2_ratio " << r.osc2_ratio << "\n";
-                o << "osc_mix " << r.osc_mix << "\n";
-                o << "detune_cents " << r.detune_cents << "\n";
-                if (r.use_fm) {
-                    o << "use_fm true\n";
-                    o << "fm_ratio " << r.fm_ratio << "\n";
-                    o << "fm_index " << r.fm_index << "\n";
+                if (!p.articulations.empty() && p.articulations != base_articulations) {
+                    o << "articulations ";
+                    for (size_t i = 0; i < p.articulations.size(); ++i) o << (i ? ", " : "") << lower_ascii(to_string(p.articulations[i]));
+                    o << "\n";
                 }
-                if (r.noise_mix > 0.0) o << "noise_mix " << r.noise_mix << "\n";
-                if (r.percussive) o << "percussive true\n";
-                o << "envelope " << r.envelope.pre_delay << " " << r.envelope.attack << " " << r.envelope.hold
-                  << " " << r.envelope.decay << " " << r.envelope.sustain << " " << r.envelope.release << "\n";
-                o << "filter_cutoff " << r.filter_cutoff << "\n";
-                o << "filter_q " << r.filter_q << "\n";
-                o << "filter_env " << (r.filter_env ? "true" : "false") << "\n";
-                if (r.filter_env_amount != 0.0) o << "filter_env_amount " << r.filter_env_amount << "\n";
-                if (r.vibrato_depth_cents != 0.0) {
-                    o << "vibrato_rate_hz " << r.vibrato_rate_hz << "\n";
-                    o << "vibrato_depth_cents " << r.vibrato_depth_cents << "\n";
-                    o << "vibrato_delay_sec " << r.vibrato_delay_sec << "\n";
+                const auto& e = r.envelope; const auto& be = base.envelope;
+                if (r.osc1_shape != base.osc1_shape) o << "osc1_shape " << wave_name(r.osc1_shape) << "\n";
+                if (r.osc2_shape != base.osc2_shape) o << "osc2_shape " << wave_name(r.osc2_shape) << "\n";
+                if (e.pre_delay != be.pre_delay || e.attack != be.attack || e.hold != be.hold || e.decay != be.decay || e.sustain != be.sustain || e.release != be.release)
+                    o << "envelope " << e.pre_delay << " " << e.attack << " " << e.hold << " " << e.decay << " " << e.sustain << " " << e.release << "\n";
+                if (!std::equal(r.modes.begin(), r.modes.end(), base.modes.begin(), base.modes.end(), [](const auto& x, const auto& y) { return x.ratio == y.ratio && x.amp == y.amp && x.t60 == y.t60; })) {
+                    if (!base.modes.empty()) o << "modes none\n";
+                    for (const auto& m : r.modes) o << "mode " << m.ratio << " " << m.amp << " " << m.t60 << "\n";
                 }
-                o << "stereo_width " << r.stereo_width << "\n";
-                o << "recipe_gain " << r.gain << "\n";
-                for (const auto& m : r.modes) o << "mode " << m.ratio << " " << m.amp << " " << m.t60 << "\n";
+                if (!std::equal(r.modulation.begin(), r.modulation.end(), base.modulation.begin(), base.modulation.end(), [](const auto& x, const auto& y) { return x.source == y.source && x.target == y.target && x.amount == y.amount; })) {
+                    if (!base.modulation.empty()) o << "modulation none\n";
+                    for (const auto& m : r.modulation) o << "modulation " << MOD_SOURCES[static_cast<int>(m.source)] << " " << MOD_TARGETS[static_cast<int>(m.target)] << " " << m.amount << "\n";
+                }
+                std::vector<std::map<Articulation, double>> base_tables;
+                each_articulation_table(base, [&](const char*, const std::map<Articulation, double>& table) { base_tables.push_back(table); });
+                size_t at = 0;
+                each_articulation_table(r, [&](const char* name, const std::map<Articulation, double>& table) {
+                    const auto& before = base_tables[at++];
+                    if (table == before) return;
+                    if (!before.empty()) o << name << " none\n";
+                    for (const auto& [art, x] : table) o << name << " " << lower_ascii(to_string(art)) << " " << x << "\n";
+                });
 
-                if (r.wind.kind != TimbreRecipe::Wind::Kind::None) {
-                    o << "\n# Wind model\n";
-                    o << "wind.kind " << wind_kind_name(r.wind.kind) << "\n";
-                    o << "wind.tilt_soft " << r.wind.tilt_soft << "\n";
-                    o << "wind.tilt_loud " << r.wind.tilt_loud << "\n";
-                    o << "wind.g_soft " << r.wind.g_soft << "\n";
-                    o << "wind.g_loud " << r.wind.g_loud << "\n";
-                    o << "wind.cutoff_hz " << r.wind.cutoff_hz << "\n";
-                    o << "wind.bell_hz " << r.wind.bell_hz << "\n";
-                    o << "wind.breath_db " << r.wind.breath_db << "\n";
-                    o << "wind.attack_ms " << r.wind.attack_ms << "\n";
-                    o << "wind.release_ms " << r.wind.release_ms << "\n";
-                    o << "wind.level " << r.wind.level << "\n";
-                }
-                if (r.bowed.kind != TimbreRecipe::Bowed::Kind::None) {
-                    o << "\n# Bowed model\n";
-                    o << "bowed.enabled true\n";
-                    o << "bowed.tilt_soft " << r.bowed.tilt_soft << "\n";
-                    o << "bowed.tilt_loud " << r.bowed.tilt_loud << "\n";
-                    o << "bowed.bow_pos " << r.bowed.bow_pos << "\n";
-                    o << "bowed.cutoff_hz " << r.bowed.cutoff_hz << "\n";
-                    o << "bowed.attack_ms " << r.bowed.attack_ms << "\n";
-                    o << "bowed.release_ms " << r.bowed.release_ms << "\n";
-                    o << "bowed.level " << r.bowed.level << "\n";
-                }
-                if (r.plucked.kind != TimbreRecipe::Plucked::Kind::None) {
-                    o << "\n# Plucked model\n";
-                    o << "plucked.enabled true\n";
-                    o << "plucked.inharm_b " << r.plucked.inharm_B << "\n";
-                    o << "plucked.tau_s " << r.plucked.tau_s << "\n";
-                    o << "plucked.hf_damp " << r.plucked.hf_damp << "\n";
-                    o << "plucked.pluck_pos " << r.plucked.pluck_pos << "\n";
-                    o << "plucked.pickup_pos " << r.plucked.pickup_pos << "\n";
-                    o << "plucked.pickup_asym " << r.plucked.pickup_asym << "\n";
-                    if (r.plucked.pickup_bark > 0.0) o << "plucked.pickup_bark " << r.plucked.pickup_bark << "\nplucked.pickup_offset " << r.plucked.pickup_offset << "\nplucked.pickup_bark_oct " << r.plucked.pickup_bark_oct << "\n";
-                    if (r.plucked.struck) o << "plucked.struck true\n";
-                    o << "plucked.cutoff_hz " << r.plucked.cutoff_hz << "\n";
-                    o << "plucked.drive " << r.plucked.drive << "\n";
-                    o << "plucked.level " << r.plucked.level << "\n";
-                }
-                if (r.organ.kind != TimbreRecipe::Organ::Kind::None) {
-                    o << "\n# Organ model\n";
-                    o << "organ.enabled true\n";
-                    o << "organ.cutoff_hz " << r.organ.cutoff_hz << "\n";
-                    o << "organ.attack_ms " << r.organ.attack_ms << "\n";
-                    o << "organ.release_ms " << r.organ.release_ms << "\n";
-                    o << "organ.level " << r.organ.level << "\n";
-                }
-                if (r.vocal.kind != TimbreRecipe::Vocal::Kind::None) {
-                    o << "\n# Vocal model\n";
-                    o << "vocal.enabled true\n";
-                    o << "vocal.formant_scale " << r.vocal.formant_scale << "\n";
-                    o << "vocal.breath_db " << r.vocal.breath_db << "\n";
-                    o << "vocal.level " << r.vocal.level << "\n";
-                }
+                if (r.wind.kind != base.wind.kind) o << "wind.kind " << wind_kind_name(r.wind.kind) << "\n";
+                const auto enabled = [&](const char* key, auto now, auto before) { if (now != before) o << key << ".enabled " << (now != decltype(now)::None ? "true" : "false") << "\n"; };
+                enabled("bowed", r.bowed.kind, base.bowed.kind); enabled("plucked", r.plucked.kind, base.plucked.kind);
+                enabled("organ", r.organ.kind, base.organ.kind); enabled("perc", r.perc.kind, base.perc.kind); enabled("vocal", r.vocal.kind, base.vocal.kind);
+
+                std::vector<std::vector<double>> before;
+                each_field(static_cast<const TimbreRecipe&>(base), [&](const char*, const char*, int, const auto& field) { before.push_back(get_field(field).v); });
+                size_t n = 0;
+                each_field(r, [&](const char* group, const char* name, int index, const auto& field) {
+                    const auto v = get_field(field).v;
+                    if (v == before[n++]) return;
+                    o << field_key(group, name, index);
+                    for (const double x : v) o << " " << x;
+                    o << "\n";
+                });
                 if (!p.sample_path.empty()) {
                     o << "\n# WAV Sampler / Loop Slicer\n";
                     o << "sample.wav \"" << p.sample_path << "\"\n";
@@ -548,6 +568,7 @@ namespace wauvio {
                 e.base_type    = p.sample_path.empty() ? "Winst" : "Sampler";
                 e.is_builtin   = false;
                 e.factory      = [p]() -> InstrumentPtr { return instantiate(p); };
+                e.tags         = p.tags;
                 wauvio::instruments::registry().register_instrument(std::move(e));
                 return true;
             }
@@ -567,4 +588,13 @@ namespace wauvio {
 
         } // namespace winst
     } // namespace music
+
+#ifndef WAUVIO_NO_BUILTIN_INSTRUMENTS
+    namespace instruments {
+        inline wauvio::music::InstrumentPtr create_variant(const char* winst_text) {
+            wauvio::music::winst::WinstPreset p;
+            return wauvio::music::winst::parse(winst_text, p) ? wauvio::music::winst::instantiate(p) : nullptr;
+        }
+    } // namespace instruments
+#endif
 } // namespace wauvio

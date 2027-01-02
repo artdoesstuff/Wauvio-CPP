@@ -1,0 +1,15 @@
+name "Dusty Felt Piano"
+id dusty_felt_piano
+family keyboards
+tags piano, felt, lo-fi, soft, dark, nostalgic
+description "A darker, shorter felt piano with a slight waver between the strings."
+extends FeltPiano
+gain 1.16
+
+plucked.cutoff_hz *= 0.62
+plucked.tau_s *= 0.5
+plucked.course_detune_cents 3.2
+plucked.inharm_b *= 1.6
+plucked.res2 520 5 1.8
+nuance.ripple_db += 1.5
+nuance.seed 77

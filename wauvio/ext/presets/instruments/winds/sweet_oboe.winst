@@ -1,0 +1,17 @@
+name "Sweet Oboe"
+id sweet_oboe
+family woodwinds
+tags wind, reed, oboe, soft, warm, sweet, classical
+description "A round oboe with the buzz turned down."
+extends Oboe
+gain 1.03
+
+wind.res0 += 0 -4
+wind.res1 += 0 -6
+wind.tilt_soft += 0.25
+wind.tilt_loud += 0.35
+wind.cutoff_hz *= 0.8
+wind.attack_ms *= 1.3
+wind.vib_depth_cents 16
+wind.vib_rate_hz 5.3
+wind.breath_db += -4

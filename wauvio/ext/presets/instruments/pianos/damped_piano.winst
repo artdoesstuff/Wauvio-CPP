@@ -1,0 +1,15 @@
+name "Damped Piano"
+id damped_piano
+family keyboards
+tags piano, muted, short, percussive, rhythmic
+description "Strings stopped by hand: short, dull thumps with a clear pitch, for patterns."
+extends CloseMicGrandPiano
+gain 0.823
+
+plucked.tau_s *= 0.13
+plucked.stage2_mix 0.1
+plucked.hf_damp *= 2.2
+plucked.cutoff_hz *= 0.55
+plucked.thump_db += 6
+plucked.pick_db += 4
+nuance.ring_s 0.4

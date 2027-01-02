@@ -1,0 +1,20 @@
+name "Cinematic Strings"
+id cinematic_strings
+family strings
+tags strings, bowed, section, big, wide, epic, cinematic
+description "A very large section that swells in and fills the sides."
+extends SymphonicStrings
+gain 0.871
+
+bowed.ensemble_voices 16
+bowed.ensemble_cents 30
+bowed.ensemble_stagger_ms 90
+bowed.ensemble_drift_cents 8
+bowed.attack_ms 200
+bowed.release_ms 420
+bowed.tilt_soft += 0.12
+bowed.tilt_loud += 0.05
+bowed.res0 190 8 3
+bowed.res1 380 6 3
+bowed.res4 2400 6 0.9
+stereo_width 0.65

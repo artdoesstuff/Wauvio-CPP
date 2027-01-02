@@ -1,0 +1,17 @@
+name "Dark Solo Violin"
+id dark_solo_violin
+family strings
+tags strings, bowed, violin, solo, dark, warm, mellow
+description "A broad, viola-like violin with the top rolled off."
+extends SoloViolin
+gain 1.08
+
+bowed.tilt_soft += 0.3
+bowed.tilt_loud += 0.35
+bowed.cutoff_hz *= 0.5
+bowed.res0 260 10 6
+bowed.res1 430 7 5
+bowed.res4 2000 1 1.2
+bowed.bow_pos 0.17
+bowed.attack_ms 75
+nuance.seed 1742

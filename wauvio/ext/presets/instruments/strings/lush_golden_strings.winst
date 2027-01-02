@@ -1,0 +1,18 @@
+name "Lush Golden Strings"
+id lush_golden_strings
+family strings
+tags strings, bowed, section, lush, romantic, vibrato, vintage
+description "Old film strings: everyone uses a lot of vibrato and nobody hurries."
+extends FullStringSection
+gain 0.986
+
+bowed.vib_depth_cents 27
+bowed.vib_rate_hz 6.1
+bowed.vib_delay_s 0.05
+bowed.ensemble_vib_spread 0.25
+bowed.scoop_cents 22
+bowed.scoop_ms 80
+bowed.cutoff_hz *= 0.66
+bowed.res2 620 7 3
+bowed.res4 1900 6 1
+bowed.ensemble_cents *= 1.15

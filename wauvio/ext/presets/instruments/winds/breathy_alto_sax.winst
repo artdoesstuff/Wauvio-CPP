@@ -1,0 +1,24 @@
+name "Breathy Alto Sax"
+id breathy_alto_sax
+family woodwinds
+tags wind, reed, saxophone, breathy, ballad, jazz, soft, intimate
+description "Late-night subtone: air first, then the note, then a slow shake."
+extends AltoSaxophone
+gain 1.08
+
+wind.breath_db += 11
+wind.breath_center_hz 1500
+wind.breath_tone_mod 0.5
+wind.tilt_soft += 0.6
+wind.tilt_loud += 0.8
+wind.g_soft 0.66
+wind.chiff_db += 9
+wind.chiff_ms 45
+wind.attack_ms *= 2
+wind.release_ms 150
+wind.scoop_cents 24
+wind.scoop_ms 90
+wind.vib_rate_hz 4.6
+wind.vib_depth_cents 27
+wind.vib_am 0.18
+wind.vib_delay_s 0.5

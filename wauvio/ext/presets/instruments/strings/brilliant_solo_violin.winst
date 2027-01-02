@@ -1,0 +1,19 @@
+name "Brilliant Solo Violin"
+id brilliant_solo_violin
+family strings
+tags strings, bowed, violin, solo, bright, concert, loud, classical
+description "Near the bridge with a fast bow: carries over an orchestra."
+extends SoloViolin
+gain 0.837
+
+bowed.tilt_soft += -0.25
+bowed.tilt_loud += -0.15
+bowed.cutoff_hz *= 1.35
+bowed.bow_pos 0.085
+bowed.res3 1050 2 2
+bowed.res4 3000 9.5 1.1
+bowed.attack_ms 38
+bowed.vib_depth_cents 24
+bowed.vib_delay_s 0.12
+bowed.overshoot 0.12
+nuance.seed 1715

@@ -1,0 +1,19 @@
+name "Lyrical Solo Cello"
+id lyrical_solo_cello
+family strings
+tags strings, bowed, cello, solo, expressive, vibrato, warm, cinematic
+description "Singing cello: deep vibrato, slides, and a smooth, rich middle."
+extends SoloCello
+gain 0.995
+
+bowed.vib_depth_cents 31
+bowed.vib_rate_hz 5.3
+bowed.vib_delay_s 0.08
+bowed.vib_onset_s 0.25
+bowed.vib_am 0.1
+bowed.scoop_cents 28
+bowed.scoop_ms 70
+bowed.res3 420 6 1.6
+bowed.res4 1000 4 1
+bowed.bow_noise_db += -4
+bowed.attack_ms 85

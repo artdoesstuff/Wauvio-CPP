@@ -1,0 +1,16 @@
+name "Open Pedal Piano"
+id open_pedal_piano
+family keyboards
+tags piano, sustained, impressionist, dreamy, resonant
+description "The pedal stays down, so every note rings into the next."
+extends AcousticGrandPiano
+gain 1.23
+
+plucked.cutoff_hz *= 0.88
+plucked.exc_tilt += 0.1
+plucked.tau_s *= 1.2
+plucked.stage2_mix 0.5
+nuance.ring_s 9
+nuance.damp_s 0
+plucked.course_detune_cents 1.3
+stereo_width 0.35

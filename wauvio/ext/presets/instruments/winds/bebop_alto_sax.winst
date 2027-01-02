@@ -1,0 +1,21 @@
+name "Bebop Alto Sax"
+id bebop_alto_sax
+family woodwinds
+tags wind, reed, saxophone, jazz, bright, fast, edgy
+description "Lean, edgy and quick, for fast lines."
+extends AltoSaxophone
+gain 0.931
+
+wind.cutoff_hz *= 1.6
+wind.tilt_soft += -0.2
+wind.res0 1650 7 1.3
+wind.res1 3300 5 1.4
+wind.attack_ms *= 0.5
+wind.overshoot 0.2
+wind.overshoot_ms 60
+wind.release_ms 42
+wind.vib_delay_s 0.6
+wind.vib_depth_cents 13
+wind.scoop_cents 20
+wind.scoop_ms 35
+wind.chiff_db += 5

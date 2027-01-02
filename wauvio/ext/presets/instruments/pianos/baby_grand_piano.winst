@@ -1,0 +1,18 @@
+name "Baby Grand"
+id baby_grand_piano
+family keyboards
+tags piano, small, home, balanced
+description "Short strings: a thinner bass and a little more clang than the full-size grand."
+extends AcousticGrandPiano
+gain 0.904
+
+plucked.inharm_b *= 2.6
+plucked.inharm_b_oct 0.6
+plucked.tau_s *= 0.6
+plucked.res0 150 6 2
+plucked.res1 330 4 1.7
+plucked.res2 900 4 1.4
+plucked.cutoff_hz *= 1.3
+plucked.exc_tilt += -0.2
+plucked.comb_depth 0.62
+nuance.seed 155

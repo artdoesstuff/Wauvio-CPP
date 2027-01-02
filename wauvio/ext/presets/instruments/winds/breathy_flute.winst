@@ -1,0 +1,18 @@
+name "Breathy Flute"
+id breathy_flute
+family woodwinds
+tags wind, flute, breathy, airy, soft, intimate, modern
+description "More air than tone: close, quiet and a little husky."
+extends Flute
+gain 1.01
+
+wind.breath_db += 12
+wind.breath_tone_mod 0.6
+wind.breath_center_mult 4
+wind.chiff_db += 5
+wind.chiff_ms 45
+wind.tilt_soft += 0.25
+wind.tilt_loud += 0.3
+wind.vib_depth_cents 9
+wind.attack_ms *= 1.2
+wind.amp_jitter 0.035

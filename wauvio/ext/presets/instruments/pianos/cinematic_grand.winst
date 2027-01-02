@@ -1,0 +1,20 @@
+name "Cinematic Grand"
+id cinematic_grand
+family keyboards
+tags piano, cinematic, dark, wide, slow, ambient
+description "Huge, soft and far away, with notes that hang on after the key comes up."
+extends AcousticGrandPiano
+gain 1.12
+
+plucked.cutoff_hz *= 0.48
+plucked.exc_tilt += 0.1
+plucked.attack_ms 7
+plucked.tau_s *= 1.8
+plucked.stage2_mix 0.6
+plucked.stage2_tau_mult 6
+plucked.res0 65 6 1.4
+plucked.pick_db += -14
+plucked.thump_db += -3
+nuance.ring_s 7
+nuance.damp_s 0.9
+stereo_width 0.5

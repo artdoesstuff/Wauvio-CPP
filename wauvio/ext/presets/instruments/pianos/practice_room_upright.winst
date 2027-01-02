@@ -1,0 +1,17 @@
+name "Practice Room Upright"
+id practice_room_upright
+family keyboards
+tags piano, upright, bright, dry, school
+description "A plain, bright, slightly tinny upright in a small dry room."
+extends UprightPiano
+gain 0.932
+
+plucked.cutoff_hz *= 1.7
+plucked.res0 120 -2 2
+plucked.res2 1300 6 1.8
+plucked.res3 3600 4 1
+plucked.thump_db += -4
+plucked.hf_damp *= 1.4
+nuance.damp_s 0.05
+nuance.seed 12
+stereo_width 0.06

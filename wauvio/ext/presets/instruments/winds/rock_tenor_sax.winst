@@ -1,0 +1,22 @@
+name "Rock Tenor Sax"
+id rock_tenor_sax
+family woodwinds
+tags wind, reed, saxophone, rock, bright, aggressive, loud
+description "A screaming solo sax: hard edge, rough tone, bends up into everything."
+extends TenorSaxophone
+gain 0.897
+
+wind.cutoff_hz *= 2
+wind.tilt_soft += -0.45
+wind.res0 1350 8 1.1
+wind.res1 2900 8 1.2
+wind.jitter_cents 6
+wind.amp_jitter 0.09
+wind.breath_db += 5
+wind.breath_tone_mod 0.7
+wind.scoop_cents 55
+wind.scoop_ms 70
+wind.overshoot 0.22
+wind.attack_ms *= 0.6
+wind.vib_rate_hz 6.1
+wind.vib_depth_cents 30

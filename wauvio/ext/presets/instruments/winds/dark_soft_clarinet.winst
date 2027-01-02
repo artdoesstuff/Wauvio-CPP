@@ -1,0 +1,16 @@
+name "Dark Soft Clarinet"
+id dark_soft_clarinet
+family woodwinds
+tags wind, reed, clarinet, soft, dark, warm, intimate
+description "Nearly a sine wave: the hushed low register, everywhere."
+extends Clarinet
+gain 1.07
+
+wind.tilt_soft += 0.7
+wind.tilt_loud += 1.1
+wind.cutoff_hz *= 0.5
+wind.breath_db += 5
+wind.breath_center_hz 1300
+wind.attack_ms *= 1.7
+wind.release_ms 160
+wind.chiff_db += -6

@@ -1,0 +1,19 @@
+name "Jazz Club Piano"
+id jazz_club_piano
+family keyboards
+tags piano, jazz, close, dry, expressive
+description "A smaller grand in a small room: dry, mid-heavy and very sensitive to touch."
+extends AcousticGrandPiano
+gain 0.892
+
+plucked.inharm_b *= 1.6
+plucked.cutoff_hz *= 1.15
+plucked.cutoff_vel_gain 1.7
+plucked.vel_sens 1.25
+plucked.tau_s *= 0.62
+plucked.res1 290 4 1.6
+plucked.res2 850 5.5 1.1
+plucked.thump_db += 3
+nuance.damp_s 0.06
+nuance.seed 1959
+stereo_width 0.1

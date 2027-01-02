@@ -1,0 +1,18 @@
+name "Glassy Strings"
+id glassy_strings
+family strings
+tags strings, bowed, violin, section, cold, glassy, thin, tense
+description "Hard by the bridge, no vibrato, hardly any fundamental: cold and uneasy."
+extends ViolinSection
+gain 0.667
+
+bowed.bow_pos 0.04
+bowed.tilt_soft += -0.55
+bowed.tilt_loud += -0.45
+bowed.res1 += 0 -6
+bowed.res2 += 0 -5
+bowed.res4 3600 10 1
+bowed.vib_depth_cents 0
+bowed.bow_noise_db += 4
+bowed.bow_noise_center_hz 5500
+bowed.attack_ms 160

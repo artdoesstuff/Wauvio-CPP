@@ -1,0 +1,20 @@
+name "Bright Pop Strings"
+id bright_pop_strings
+family strings
+tags strings, bowed, violin, section, bright, pop, disco, tight
+description "Tight, quick violins for hooks and runs, from disco to J-pop."
+extends ViolinSection
+gain 0.774
+
+bowed.attack_ms 48
+bowed.onset_ms 18
+bowed.release_ms 75
+bowed.ensemble_stagger_ms 14
+bowed.ensemble_cents 15
+bowed.tilt_soft += -0.3
+bowed.tilt_loud += -0.28
+bowed.cutoff_hz *= 1.5
+bowed.res1 += 0 -3
+bowed.overshoot 0.16
+bowed.vib_depth_cents 17
+stereo_width 0.4

@@ -1,0 +1,20 @@
+name "Smooth Alto Sax"
+id smooth_alto_sax
+family woodwinds
+tags wind, reed, saxophone, smooth, pop, warm, mellow
+description "Polished and even, with the reed edge taken off."
+extends AltoSaxophone
+gain 1.04
+
+wind.tilt_soft += 0.35
+wind.tilt_loud += 0.45
+wind.cutoff_hz *= 1.35
+wind.res0 1450 2 0.9
+wind.res1 += 0 -1
+wind.breath_db += -3
+wind.chiff_db += -6
+wind.attack_ms *= 1.3
+wind.vib_depth_cents 21
+wind.vib_rate_hz 5.1
+wind.scoop_cents 14
+wind.scoop_ms 60
