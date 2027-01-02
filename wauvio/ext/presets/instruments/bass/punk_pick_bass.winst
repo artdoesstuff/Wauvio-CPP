@@ -1,0 +1,15 @@
+name "Punk Pick Bass"
+id punk_pick_bass
+family guitars
+tags plucked, bass, low, electric, bright, rock, punk, pick, aggressive, fast
+description "Down-strokes only."
+extends PickBass
+gain 1.16
+
+plucked.pick_db += 6
+plucked.drive 3.5
+plucked.cab_lp_hz 4500
+plucked.cab_mid_hz 1200
+plucked.cab_mid_db 5
+plucked.tau_s *= 0.8
+nuance.seed 5633

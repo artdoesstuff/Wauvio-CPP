@@ -1,0 +1,14 @@
+name "Heroic Tenor"
+id heroic_tenor
+family vocals
+tags voice, solo, male, low, opera, heroic, bright, loud
+description "The high note everybody paid for."
+extends Tenor
+gain 0.944
+
+vocal.singer_db 15
+vocal.tilt_soft += -0.225
+vocal.tilt_loud += -0.252
+vocal.cutoff_hz *= 1.354
+vocal.vib_depth_cents *= 1.5
+vocal.vib_am 0.15

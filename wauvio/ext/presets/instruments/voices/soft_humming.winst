@@ -1,0 +1,16 @@
+name "Soft Humming"
+id soft_humming
+family vocals
+tags voice, hum, soft, lullaby, close, warm
+description "Hummed to somebody who is almost asleep."
+extends VocalHumming
+gain 1.03
+
+vocal.tilt_soft += 0.24
+vocal.tilt_loud += 0.32
+vocal.cutoff_hz *= 0.7518
+vocal.breath_db += 12
+vocal.vib_depth_cents *= 0.3
+vocal.vib_am *= 0.5477
+vocal.attack_ms *= 1.9
+vocal.release_ms *= 2

@@ -1,0 +1,16 @@
+name "Lo-Fi Trumpet"
+id lo_fi_trumpet
+family brass
+tags wind, brass, trumpet, bright, classical, jazz, lo-fi, vintage, thin, twenties
+description "Straight off a shellac record."
+extends Trumpet
+gain 0.881
+
+wind.cutoff_hz *= 0.5
+wind.cutoff_order 3
+wind.res0 1400 13 1.4
+wind.res1 300 -10 0.8
+wind.vib_depth_cents *= 2.6
+wind.vib_am *= 1.612
+stereo_width 0.03
+nuance.seed 7581

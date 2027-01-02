@@ -1,0 +1,24 @@
+name "Dark Ride"
+id dark_ride
+family percussion
+tags percussion, drum kit, cymbal, metallic, dark, jazz, dry, old
+description "A thin old cymbal with a low hum."
+extends RideCymbal
+gain 1.13
+
+perc.wash3 += -2.5 0 -2.5 0
+perc.wash4 += -5 0 -5 0
+perc.wash5 += -7.5 0 -7.5 0
+perc.wash6 += -10 0 -10 0
+perc.wash7 += -10 0 -10 0
+perc.wash8 += -10 0 -10 0
+perc.wash_tone_db += 2.279
+perc.wash0 *= 1 1.4 1 1.4
+perc.wash1 *= 1 1.4 1 1.4
+perc.wash2 *= 1 1.4 1 1.4
+perc.wash3 *= 1 1.4 1 1.4
+perc.wash4 *= 1 1.4 1 1.4
+perc.wash5 *= 1 1.4 1 1.4
+perc.wash6 *= 1 1.4 1 1.4
+perc.wash7 *= 1 1.4 1 1.4
+perc.wash8 *= 1 1.4 1 1.4

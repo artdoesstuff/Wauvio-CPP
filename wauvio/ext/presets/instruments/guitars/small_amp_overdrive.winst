@@ -1,0 +1,14 @@
+name "Small Amp Overdrive"
+id small_amp_overdrive
+family guitars
+tags plucked, guitar, electric, overdrive, rock, warm, lo-fi, boxy, garage, indie
+description "A tiny practice amp asked for too much."
+extends OverdrivenElectricGuitar
+gain 0.578
+
+plucked.drive 5
+plucked.cab_lp_hz 2700
+plucked.cab_mid_hz 1500
+plucked.cab_mid_db 10
+plucked.res0 150 -10 0.8
+nuance.seed 5369

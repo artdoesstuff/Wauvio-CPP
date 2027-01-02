@@ -1,0 +1,16 @@
+name "Baritone Ukulele"
+id baritone_ukulele
+family guitars
+tags plucked, folk, small, happy, hawaiian, low, warm, soft, mellow
+description "Bigger, lower and calmer."
+extends Ukulele
+gain 1.11
+
+plucked.cutoff_hz *= 0.6504
+plucked.exc_tilt += 0.225
+plucked.pick_db += 1.4
+plucked.res0 150 9 4
+plucked.res1 300 5 3
+plucked.tau_s *= 2.4
+plucked.stage2_mix 0.5
+nuance.seed 346

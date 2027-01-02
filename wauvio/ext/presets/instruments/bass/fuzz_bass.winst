@@ -1,0 +1,14 @@
+name "Fuzz Bass"
+id fuzz_bass
+family guitars
+tags plucked, bass, low, guitar, electric, round, pop, fuzz, distorted, stoner, synth
+description "Torn speaker, endless note."
+extends BassGuitar
+gain 0.93
+
+plucked.drive 24
+plucked.cab_lp_hz 2400
+plucked.cab_mid_hz 1000
+plucked.cab_mid_db 5
+plucked.tau_s *= 2.2
+nuance.seed 3419

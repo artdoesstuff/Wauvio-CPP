@@ -1,0 +1,13 @@
+name "Clean Wurlitzer"
+id clean_wurlitzer
+family keyboards
+tags electric piano, bark, soul, rock, clean, soft, bright
+description "Played gently, before the reed starts to bite."
+extends Wurlitzer200A
+gain 0.806
+
+plucked.pickup_bark 0.14
+plucked.pickup_offset 0.5
+plucked.cutoff_hz *= 1.35
+plucked.modes1 6.27 0.3 0.16
+nuance.seed 2281

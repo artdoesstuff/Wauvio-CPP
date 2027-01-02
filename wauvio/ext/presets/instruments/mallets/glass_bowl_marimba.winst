@@ -1,0 +1,17 @@
+name "Glass Bowl Marimba"
+id glass_bowl_marimba
+family percussion
+tags percussion, tuned, mallet, glass, soft, pure, ambient
+description "Water glasses struck with a cork."
+extends GlassMarimba
+gain 0.975
+
+filter_cutoff *= 0.2773
+noise_attack_burst *= 0.3
+nuance.split_cents 9
+stereo_width 0.55
+envelope 0.03 0 1 0.2
+modes none
+mode 1 1 2.7
+mode 2.756 0.08049 1.2
+mode 5.404 0.0276 0.45

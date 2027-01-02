@@ -1,0 +1,15 @@
+name "Soft Brass Synth"
+id soft_brass_synth
+family synthesized
+tags synth, electronic, brass, 80s, soft, warm, analog, noble
+description "A slow swell in every chord."
+extends BrassSynth
+gain 1.65
+
+filter_cutoff 1100
+filter_env_amount 900
+envelope 0.16 0.4 0.75 0.5
+pitch_attack_cents 10
+detune_cents 10
+osc1_shape bl_sawtooth
+osc2_ratio 1

@@ -1,0 +1,13 @@
+name "Stopped Horn"
+id stopped_horn
+family brass
+tags wind, brass, horn, warm, noble, cinematic, stopped, nasal, buzzing, cold
+description "A hand jammed into the bell."
+extends FrenchHorn
+gain 1.09
+
+wind.res0 405 -9 1.2
+wind.res1 1900 15 2
+wind.cutoff_hz *= 1.9
+wind.attack_ms *= 0.6
+nuance.seed 6475

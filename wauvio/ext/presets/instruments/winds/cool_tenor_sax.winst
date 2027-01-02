@@ -1,0 +1,18 @@
+name "Cool Tenor Sax"
+id cool_tenor_sax
+family woodwinds
+tags wind, saxophone, reed, jazz, warm, cool, light, straight
+description "Light, dry and never in a hurry."
+extends TenorSaxophone
+gain 1.04
+
+wind.vib_depth_cents *= 0.15
+wind.vib_am *= 0.3873
+wind.tilt_soft += 0.168
+wind.tilt_loud += 0.21
+wind.cutoff_hz *= 0.8211
+wind.g_loud *= 0.9697
+wind.breath_db += 5
+wind.attack_ms *= 1.2
+wind.res0 950 -4 1.2
+nuance.seed 3211

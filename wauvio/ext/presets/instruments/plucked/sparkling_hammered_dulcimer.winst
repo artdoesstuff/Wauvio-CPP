@@ -1,0 +1,14 @@
+name "Sparkling Hammered Dulcimer"
+id sparkling_hammered_dulcimer
+family guitars
+tags plucked, zither, struck, bright, celtic, sparkling, folk, wooden
+description "Bare wooden hammers."
+extends HammeredDulcimer
+gain 0.932
+
+plucked.cutoff_hz *= 1.619
+plucked.exc_tilt += -0.308
+plucked.pick_db += 9.2
+plucked.tau_s *= 0.6
+plucked.pluck_pos 0.05
+nuance.seed 6995

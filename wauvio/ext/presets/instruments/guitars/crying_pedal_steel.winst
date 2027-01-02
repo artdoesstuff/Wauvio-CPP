@@ -1,0 +1,15 @@
+name "Crying Pedal Steel"
+id crying_pedal_steel
+family guitars
+tags plucked, guitar, electric, country, slide, smooth, slow, crying, swelling
+description "Volume pedal swells and endless sustain."
+extends PedalSteelGuitar
+gain 1.21
+
+plucked.attack_ms 110
+plucked.tau_s *= 2.6
+plucked.pick_db += -20
+plucked.cutoff_hz *= 0.75
+modulation lfo1 pitch 0.09
+stereo_width 0.45
+nuance.seed 4588

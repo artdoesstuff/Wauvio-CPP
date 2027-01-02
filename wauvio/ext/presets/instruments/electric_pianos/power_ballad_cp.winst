@@ -1,0 +1,14 @@
+name "Power Ballad CP"
+id power_ballad_cp
+family keyboards
+tags electric piano, bright, 80s, pop, chorus, eighties, ballad, wide
+description "The electric grand with its chorus wide open."
+extends CPElectricPiano
+gain 1.2
+
+plucked.course_detune_cents 7
+plucked.cutoff_hz *= 1.5
+stereo_width 0.6
+plucked.pick_db += 5
+plucked.exc_tilt += -0.25
+nuance.seed 7895

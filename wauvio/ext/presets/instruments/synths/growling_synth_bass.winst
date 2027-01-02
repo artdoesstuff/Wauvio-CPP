@@ -1,0 +1,16 @@
+name "Growling Synth Bass"
+id growling_synth_bass
+family synthesized
+tags synth, electronic, bass, low, punchy, growl, aggressive, dubstep, moving
+description "It has something to say."
+extends SynthBass
+gain 0.966
+
+osc1_shape bl_sawtooth
+osc2_shape bl_square
+osc2_ratio 1
+osc_mix 0.5
+filter_q 6
+filter_cutoff *= 0.7
+modulation lfo1 filter_cutoff 1100
+detune_cents 11

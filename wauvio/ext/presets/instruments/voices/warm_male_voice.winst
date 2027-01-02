@@ -1,0 +1,20 @@
+name "Warm Male Voice"
+id warm_male_voice
+family vocals
+tags voice, solo, male, low, warm, soft, crooner, close
+description "A crooner two centimetres from the microphone."
+extends SoloMale
+gain 1.04
+
+vocal.tilt_soft += 0.3
+vocal.tilt_loud += 0.4
+vocal.cutoff_hz *= 0.7
+vocal.breath_db += 6
+vocal.vib_depth_cents *= 1.3
+vocal.vib_am *= 1.14
+vocal.singer_db 0
+vocal.formant_hz0 480
+vocal.formant_hz1 820
+vocal.formant_hz2 2500
+vocal.formant_db1 -8
+vocal.formant_db2 -24

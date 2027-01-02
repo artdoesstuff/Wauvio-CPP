@@ -1,0 +1,13 @@
+name "Warm Seventies Rhodes"
+id warm_seventies_rhodes
+family keyboards
+tags electric piano, warm, bell, jazz, soul, dark, seventies
+description "A mellow stage piano with the treble rolled off."
+extends RhodesMarkI
+gain 0.931
+
+plucked.cutoff_hz *= 0.55
+plucked.pickup_bark *= 0.7
+plucked.modes1 6.27 0.14 0.2
+plucked.tau_s *= 1.2
+nuance.seed 3780

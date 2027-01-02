@@ -1,0 +1,13 @@
+name "Square Acid Bass"
+id square_acid_bass
+family synthesized
+tags synth, electronic, bass, low, acid, 303, techno, hollow, dark
+description "The square wave setting, further down."
+extends AcidBass
+gain 0.816
+
+osc1_shape bl_square
+filter_cutoff *= 0.6
+filter_env_amount 1700
+filter_q 8
+envelope 0.001 0.1 0.2 0.05

@@ -1,0 +1,12 @@
+name "Wide Reese Bass"
+id wide_reese_bass
+family synthesized
+tags synth, electronic, bass, low, drum and bass, dark, detuned, wide, moving
+description "Two saws turning slowly around each other."
+extends ReeseBass
+gain 1.02
+
+detune_cents 38
+filter_cutoff *= 1.9
+stereo_width 0.75
+osc_mix 0.5

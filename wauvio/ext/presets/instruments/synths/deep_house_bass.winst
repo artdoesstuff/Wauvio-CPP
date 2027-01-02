@@ -1,0 +1,15 @@
+name "Deep House Bass"
+id deep_house_bass
+family synthesized
+tags synth, electronic, bass, low, punchy, house, deep, round, short
+description "Short, round and under everything."
+extends SynthBass
+gain 2.37
+
+osc1_shape triangle
+osc2_ratio 0.5
+osc_mix 0.3
+filter_cutoff *= 0.5
+envelope 0.002 0.16 0.35 0.06
+filter_env_amount 500
+stereo_width 0.02

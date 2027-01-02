@@ -1,0 +1,19 @@
+name "Lonesome Fiddle"
+id lonesome_fiddle
+family strings
+tags strings, bowed, solo, violin, folk, country, celtic, lonely, old-time, rough, sad
+description "Alone on a porch, a little out of tune."
+extends FolkFiddle
+gain 1.02
+
+bowed.bow_noise_db += 8
+bowed.jitter_cents 5
+bowed.tilt_soft += 0.252
+bowed.tilt_loud += 0.315
+bowed.cutoff_hz *= 0.744
+bowed.scoop_cents 28
+bowed.scoop_ms 130
+bowed.attack_ms *= 1.7
+bowed.vib_depth_cents *= 1.3
+bowed.vib_am *= 1.14
+nuance.seed 8293

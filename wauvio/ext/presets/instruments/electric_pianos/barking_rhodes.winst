@@ -1,0 +1,14 @@
+name "Barking Rhodes"
+id barking_rhodes
+family keyboards
+tags electric piano, warm, bell, jazz, soul, funk, aggressive, dirty
+description "Turned up until hard notes growl."
+extends RhodesMarkI
+gain 1.17
+
+plucked.pickup_bark 0.62
+plucked.pickup_offset 0.26
+plucked.cutoff_hz *= 1.45
+plucked.attack_ms 7
+plucked.vel_sens 1.15
+nuance.seed 5023

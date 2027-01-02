@@ -1,0 +1,15 @@
+name "Plucky Ukulele"
+id plucky_ukulele
+family guitars
+tags plucked, folk, small, happy, hawaiian, bright, short, cute
+description "Short and cheerful."
+extends Ukulele
+gain 0.933
+
+plucked.cutoff_hz *= 1.359
+plucked.exc_tilt += -0.196
+plucked.pick_db += 7.7
+plucked.attack_ms 1
+plucked.pick_hz *= 1.202
+plucked.tau_s *= 0.55
+nuance.seed 6931

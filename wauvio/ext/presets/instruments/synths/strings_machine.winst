@@ -1,0 +1,16 @@
+name "Strings Machine"
+id strings_machine
+family synthesized
+tags synth, electronic, pad, sustained, strings, vintage, string machine, seventies, disco, chorus
+description "The thin, swirling string machine of the seventies."
+extends StringSynth
+gain 1.2
+
+osc2_ratio 2
+osc2_shape bl_sawtooth
+osc_mix 0.5
+detune_cents 26
+filter_cutoff *= 1.5
+envelope 0.08 0.1 0.95 0.7
+stereo_width 0.75
+filter_env_amount 0

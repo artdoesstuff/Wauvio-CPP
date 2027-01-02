@@ -1,0 +1,14 @@
+name "Woody Marimba"
+id woody_marimba
+family percussion
+tags percussion, tuned, mallet, wood, soft, woody, bright, hard, dry
+description "Hard mallets and short wooden notes."
+extends Marimba
+gain 1.47
+
+filter_cutoff *= 1.6
+noise_attack_burst += 0.18
+modes none
+mode 1 1 0.99
+mode 4 0.9 0.33
+mode 10 0.3 0.11

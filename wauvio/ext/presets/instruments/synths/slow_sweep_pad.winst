@@ -1,0 +1,12 @@
+name "Slow Sweep Pad"
+id slow_sweep_pad
+family synthesized
+tags synth, electronic, pad, sustained, evolving, wide, sweeping, resonant, trance
+description "The filter opens over the whole chord."
+extends SweepPad
+gain 0.653
+
+filter_q 4.5
+filter_cutoff *= 0.5
+modulation lfo2 filter_cutoff 1500
+stereo_width 0.75

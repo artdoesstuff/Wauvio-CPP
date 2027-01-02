@@ -1,0 +1,16 @@
+name "Celtic Fingerstyle"
+id celtic_fingerstyle
+family guitars
+tags plucked, guitar, acoustic, soft, intimate, celtic, open, ringing, long
+description "Open tuning, every string left to ring."
+extends FingerpickedAcousticGuitar
+gain 0.966
+
+plucked.tau_s *= 2
+nuance.ring_s 5
+nuance.damp_s 1.2
+plucked.cutoff_hz *= 1.301
+plucked.exc_tilt += -0.168
+plucked.pick_db += 1.2
+stereo_width 0.4
+nuance.seed 7315

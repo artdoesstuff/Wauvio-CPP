@@ -1,0 +1,17 @@
+name "Cinematic Zither"
+id cinematic_zither
+family guitars
+tags plucked, zither, alpine, bright, cinematic, spy, eerie, metallic
+description "Thin wire strings in a big dark room."
+extends Zither
+gain 0.909
+
+plucked.pluck_pos 0.055
+plucked.exc_tilt += -0.044
+plucked.cutoff_hz *= 0.9557
+plucked.tau_s *= 2
+plucked.course_detune_cents 8
+modulation lfo1 pitch 0.063
+stereo_width 0.5
+plucked.pick_db += -1.6
+nuance.seed 8919

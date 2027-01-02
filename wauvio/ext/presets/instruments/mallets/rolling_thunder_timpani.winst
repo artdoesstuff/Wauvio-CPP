@@ -1,0 +1,18 @@
+name "Rolling Thunder Timpani"
+id rolling_thunder_timpani
+family percussion
+tags percussion, tuned, drum, orchestral, big, cinematic, deep, soft, long
+description "Soft sticks and a long, dark ring."
+extends Timpani
+gain 0.871
+
+filter_cutoff *= 0.4384
+noise_attack_burst *= 0.3
+stereo_width 0.5
+modes none
+mode 0.85 0.55 0.63
+mode 1 1 4.68
+mode 1.504 0.311 3.96
+mode 1.98 0.1749 2.88
+mode 2.44 0.1088 1.98
+mode 2.9 0.0622 1.44

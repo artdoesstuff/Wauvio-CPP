@@ -1,0 +1,17 @@
+name "Soft Ballad Rhodes"
+id soft_ballad_rhodes
+family keyboards
+tags electric piano, bright, bell, pop, soft, ballad, smooth, long
+description "Slow, round and long, for chords that only need to be felt."
+extends RhodesMarkII
+gain 0.901
+
+plucked.attack_ms 32
+plucked.cutoff_hz *= 0.8
+plucked.tau_s *= 2.4
+plucked.pickup_bark *= 0.3
+plucked.modes1 6.27 0.18 0.45
+plucked.vel_sens 0.7
+plucked.thump_db += -10
+stereo_width 0.45
+nuance.seed 9695

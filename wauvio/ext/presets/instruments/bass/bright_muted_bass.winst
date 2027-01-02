@@ -1,0 +1,12 @@
+name "Bright Muted Bass"
+id bright_muted_bass
+family guitars
+tags plucked, bass, low, electric, short, soul, muted, bright, disco, tight
+description "Muted, but with the click left in."
+extends MutedBass
+gain 1.04
+
+plucked.cutoff_hz *= 2.6
+plucked.pick_db += 10
+plucked.exc_tilt += -0.3
+nuance.seed 2982

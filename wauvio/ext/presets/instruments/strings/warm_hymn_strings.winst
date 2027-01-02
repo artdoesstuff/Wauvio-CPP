@@ -1,0 +1,16 @@
+name "Warm Hymn Strings"
+id warm_hymn_strings
+family strings
+tags strings, bowed, section, big, orchestral, warm, calm, hymn, straight
+description "Still, round chords without vibrato."
+extends FullStringSection
+gain 0.773
+
+bowed.tilt_soft += 0.336
+bowed.tilt_loud += 0.42
+bowed.cutoff_hz *= 0.6742
+bowed.vib_depth_cents *= 0.1
+bowed.vib_am *= 0.3162
+bowed.attack_ms *= 1.5
+bowed.ensemble_cents 9
+nuance.seed 415

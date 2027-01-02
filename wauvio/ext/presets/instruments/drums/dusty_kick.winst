@@ -1,0 +1,21 @@
+name "Dusty Kick"
+id dusty_kick
+family percussion
+tags percussion, drum, drum kit, low, lo-fi, dusty, hip hop, dark
+description "Sampled from the third copy of a record."
+extends Kick
+gain 1.11
+
+perc.cutoff_hz 1800
+perc.cutoff_order 2.6
+perc.f_ref *= 1.12
+perc.wash0 *= 1 1.8 1 1.8
+perc.wash1 *= 1 1.8 1 1.8
+perc.wash2 *= 1 1.8 1 1.8
+perc.wash3 *= 1 1.8 1 1.8
+perc.wash4 *= 1 1.8 1 1.8
+perc.wash5 *= 1 1.8 1 1.8
+perc.wash6 *= 1 1.8 1 1.8
+perc.wash7 *= 1 1.8 1 1.8
+perc.wash8 *= 1 1.8 1 1.8
+perc.pitch_drop 0.25

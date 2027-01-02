@@ -1,0 +1,17 @@
+name "Bowed Jazz Bass"
+id bowed_jazz_bass
+family strings
+tags strings, bowed, solo, bass, low, jazz, raw, growl
+description "Arco solo: rough, close and nasal."
+extends DoubleBass
+gain 0.867
+
+bowed.tilt_soft += -0.26
+bowed.tilt_loud += -0.325
+bowed.cutoff_hz *= 1.694
+bowed.bow_noise_db += 8
+bowed.res4 850 11 1.5
+bowed.vib_depth_cents *= 1.3
+bowed.vib_am *= 1.14
+bowed.scrape_db += 5
+nuance.seed 3792

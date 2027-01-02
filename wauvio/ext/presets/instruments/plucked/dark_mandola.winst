@@ -1,0 +1,14 @@
+name "Dark Mandola"
+id dark_mandola
+family guitars
+tags plucked, folk, bluegrass, low, dark, warm
+description "More body and less bite."
+extends Mandolin
+gain 0.933
+
+plucked.cutoff_hz *= 0.4996
+plucked.exc_tilt += 0.336
+plucked.pick_db += -12.6
+plucked.res0 220 8 3
+plucked.tau_s *= 1.5
+nuance.seed 2081

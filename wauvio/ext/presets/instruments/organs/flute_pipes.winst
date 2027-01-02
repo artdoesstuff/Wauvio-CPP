@@ -1,0 +1,15 @@
+name "Flute Pipes"
+id flute_pipes
+family keyboards
+tags organ, church, big, classical, soft, flute, airy, sweet
+description "Stopped pipes with a clear chiff."
+extends PipeOrgan
+gain 1.15
+
+organ.stops0 1 1 3 0.9 0 5
+organ.stops1 4 0.2 3 0 2 2
+organ.stops2 0 0 0 0 0 1
+organ.chiff_db += 10
+organ.chiff_ms 55
+organ.wind_db += 6
+organ.cutoff_hz *= 0.7

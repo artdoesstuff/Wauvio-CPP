@@ -1,0 +1,16 @@
+name "Distant Horn"
+id distant_horn
+family brass
+tags wind, brass, horn, warm, noble, cinematic, distant, soft, misty, nature
+description "From the other side of the valley."
+extends FrenchHorn
+gain 1.28
+
+wind.tilt_soft += 0.315
+wind.tilt_loud += 0.42
+wind.cutoff_hz *= 0.6156
+wind.attack_ms *= 1.9
+wind.release_ms *= 4
+wind.breath_db += 8
+stereo_width 0.45
+nuance.seed 3518

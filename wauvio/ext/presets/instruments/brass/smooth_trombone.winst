@@ -1,0 +1,19 @@
+name "Smooth Trombone"
+id smooth_trombone
+family brass
+tags wind, brass, trombone, low, smooth, ballad, jazz, warm
+description "One long line without a seam."
+extends Trombone
+gain 0.957
+
+wind.tilt_soft += 0.224
+wind.tilt_loud += 0.28
+wind.cutoff_hz *= 0.7689
+wind.g_loud *= 0.9598
+wind.vib_depth_cents *= 1.9
+wind.vib_am *= 1.378
+wind.attack_ms *= 1.6
+wind.scoop_cents 35
+wind.scoop_ms 130
+wind.release_ms *= 1.8
+nuance.seed 6305

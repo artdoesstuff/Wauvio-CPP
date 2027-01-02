@@ -1,0 +1,16 @@
+name "Dark Fretless"
+id dark_fretless
+family guitars
+tags plucked, bass, low, electric, smooth, jazz, fretless, dark, soft, ambient
+description "Deep and smooth, with no edge anywhere."
+extends FretlessBass
+gain 1.11
+
+plucked.cutoff_hz *= 0.4581
+plucked.exc_tilt += 0.378
+plucked.pick_db += -20.3
+plucked.attack_ms 18
+plucked.tau_s *= 2.4
+plucked.pickup_res 420 7 1.5
+modulation lfo1 pitch 0.054
+nuance.seed 7292

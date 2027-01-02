@@ -1,0 +1,25 @@
+name "Pingy Ride"
+id pingy_ride
+family percussion
+tags percussion, drum kit, cymbal, metallic, ping, clear, bright, fusion
+description "Clear stick and very little wash."
+extends RideCymbal
+gain 0.81
+
+perc.wash0 *= 1 0.35 1 0.35
+perc.wash1 *= 1 0.35 1 0.35
+perc.wash2 *= 1 0.35 1 0.35
+perc.wash3 *= 1 0.35 1 0.35
+perc.wash4 *= 1 0.35 1 0.35
+perc.wash5 *= 1 0.35 1 0.35
+perc.wash6 *= 1 0.35 1 0.35
+perc.wash7 *= 1 0.35 1 0.35
+perc.wash8 *= 1 0.35 1 0.35
+perc.wash3 += 1.25 0 1.25 0
+perc.wash4 += 2.5 0 2.5 0
+perc.wash5 += 3.75 0 3.75 0
+perc.wash6 += 5 0 5 0
+perc.wash7 += 5 0 5 0
+perc.wash8 += 5 0 5 0
+perc.click_db 4
+perc.click_hz 5200

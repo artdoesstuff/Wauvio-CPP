@@ -1,0 +1,16 @@
+name "Soft Pick Bass"
+id soft_pick_bass
+family guitars
+tags plucked, bass, low, electric, rock, soft, muted, vintage, warm
+description "A felt pick and a resting palm."
+extends PickBass
+gain 0.946
+
+plucked.cutoff_hz *= 0.3851
+plucked.exc_tilt += 0.462
+plucked.pick_db += 0.3
+plucked.tau_s *= 0.4
+plucked.pick_hz 700
+plucked.pick_ms 9
+plucked.attack_ms 4
+nuance.seed 7799

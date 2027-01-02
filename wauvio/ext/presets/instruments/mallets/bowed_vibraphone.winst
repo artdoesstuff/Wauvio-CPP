@@ -1,0 +1,15 @@
+name "Bowed Vibraphone"
+id bowed_vibraphone
+family percussion
+tags percussion, tuned, mallet, jazz, soft, bowed, ambient, glassy, slow
+description "The bar starts to sing under a bow."
+extends VibraphoneWithoutMotor
+gain 0.773
+
+envelope 0.35 0 1 0.5
+noise_attack_burst 0
+stereo_width 0.55
+modes none
+mode 1 1 15
+mode 4 0.098 7.2
+mode 10 0.0245 2.7

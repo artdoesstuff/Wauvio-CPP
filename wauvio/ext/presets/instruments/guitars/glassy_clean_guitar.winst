@@ -1,0 +1,14 @@
+name "Glassy Clean Guitar"
+id glassy_clean_guitar
+family guitars
+tags plucked, guitar, electric, clean, bright, glassy, funk
+description "In between two pickups: hollow and clear."
+extends CleanElectricGuitar
+gain 1.03
+
+plucked.pickup_pos 0.32
+plucked.pickup_depth 1
+plucked.pickup_res 4200 7 1.8
+plucked.cutoff_hz *= 1.9
+plucked.exc_tilt += -0.3
+nuance.seed 5548

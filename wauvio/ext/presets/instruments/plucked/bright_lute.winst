@@ -1,0 +1,14 @@
+name "Bright Lute"
+id bright_lute
+family guitars
+tags plucked, renaissance, soft, bright, baroque, clear
+description "Plucked near the bridge, crisp and clear."
+extends Lute
+gain 0.806
+
+plucked.pluck_pos 0.055
+plucked.exc_tilt += -0.312
+plucked.cutoff_hz *= 1.505
+plucked.pick_db += 8.2
+plucked.tau_s *= 1.3
+nuance.seed 9155

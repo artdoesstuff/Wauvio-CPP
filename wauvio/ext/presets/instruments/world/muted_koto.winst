@@ -1,0 +1,14 @@
+name "Muted Koto"
+id muted_koto
+family world
+tags world, japanese, plucked, muted, short, soft, percussive
+description "The left hand resting on the strings."
+extends Koto
+gain 1.03
+
+plucked.tau_s *= 0.2
+plucked.cutoff_hz *= 0.7506
+plucked.exc_tilt += 0.15
+plucked.pick_db += -2.4
+plucked.thump_db += 8
+nuance.seed 6841

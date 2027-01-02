@@ -1,0 +1,16 @@
+name "Nasal Wurlitzer"
+id nasal_wurlitzer
+family keyboards
+tags electric piano, bark, soul, rock, nasal, funk, bright
+description "The small speaker in the lid does the talking."
+extends Wurlitzer200A
+gain 0.496
+
+plucked.cab_lp_hz 2600
+plucked.cab_mid_hz 1500
+plucked.cab_mid_db 15
+plucked.drive 1.2
+plucked.pickup_bark 0.6
+plucked.tau_s *= 0.6
+plucked.thump_db += -10
+nuance.seed 2133

@@ -1,0 +1,15 @@
+name "Deep Rubber Marimba"
+id deep_rubber_marimba
+family percussion
+tags percussion, tuned, mallet, wood, warm, soft, deep, round, rubber
+description "Yarn on rosewood, all fundamental."
+extends Marimba
+gain 0.763
+
+filter_cutoff *= 0.35
+noise_attack_burst 0.3
+stereo_width 0.4
+modes none
+mode 1 1 2.6
+mode 2 0.22 1
+mode 4 0.06 0.4

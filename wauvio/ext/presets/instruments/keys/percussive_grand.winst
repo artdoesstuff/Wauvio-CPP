@@ -1,0 +1,14 @@
+name "Percussive Grand"
+id percussive_grand
+family keyboards
+tags piano, acoustic, close, bright, detailed, percussive, short, staccato, modern, minimal
+description "Dampers half down: mostly attack, hardly any ring."
+extends CloseMicGrandPiano
+gain 0.875
+
+plucked.tau_s *= 0.16
+plucked.pick_db += 10
+plucked.thump_db += 8
+plucked.exc_tilt += -0.15
+nuance.damp_s 0.03
+nuance.seed 5763

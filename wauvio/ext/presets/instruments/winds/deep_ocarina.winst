@@ -1,0 +1,16 @@
+name "Deep Ocarina"
+id deep_ocarina
+family woodwinds
+tags wind, soft, round, folk, game, low
+description "Larger and rounder, like blowing over a jug."
+extends Ocarina
+gain 1.01
+
+wind.tilt_soft += 0.336
+wind.tilt_loud += 0.42
+wind.cutoff_hz *= 0.6742
+wind.g_loud *= 0.9403
+wind.breath_db += 13
+wind.attack_ms *= 1.5
+wind.breath_center_hz 900
+nuance.seed 1431

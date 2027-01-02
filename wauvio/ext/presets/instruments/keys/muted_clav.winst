@@ -1,0 +1,13 @@
+name "Muted Clav"
+id muted_clav
+family keyboards
+tags electric, funk, percussive, bright, muted, short, disco
+description "The mute slider pushed all the way up."
+extends ClavinetD6
+gain 1.03
+
+plucked.tau_s *= 0.17
+plucked.cutoff_hz *= 0.75
+plucked.pick_db += 6
+plucked.thump_db += 6
+nuance.seed 5690

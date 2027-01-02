@@ -1,0 +1,18 @@
+name "Renaissance Lute"
+id renaissance_lute
+family guitars
+tags plucked, renaissance, soft, courtly, gut
+description "Gut strings and fingertips."
+extends Lute
+gain 0.93
+
+plucked.attack_ms 4.75
+plucked.pick_hz *= 0.5718
+plucked.pick_db += -6.2
+plucked.cutoff_hz *= 0.7874
+plucked.exc_tilt += 0.125
+plucked.course_detune_cents 5
+plucked.extra_strings 1
+plucked.course_mix 0.7
+plucked.tau_s *= 0.8
+nuance.seed 3027

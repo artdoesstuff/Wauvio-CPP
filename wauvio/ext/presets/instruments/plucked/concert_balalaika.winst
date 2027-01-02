@@ -1,0 +1,15 @@
+name "Concert Balalaika"
+id concert_balalaika
+family guitars
+tags plucked, folk, russian, bright, tremble, fast
+description "Three strings at full speed."
+extends Balalaika
+gain 0.892
+
+plucked.cutoff_hz *= 1.42
+plucked.exc_tilt += -0.224
+plucked.pick_db += 1.6
+plucked.tau_s *= 0.6
+plucked.twang_cents 14
+plucked.res1 900 8 2
+nuance.seed 4877

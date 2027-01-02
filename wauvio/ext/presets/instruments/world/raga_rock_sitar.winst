@@ -1,0 +1,15 @@
+name "Raga Rock Sitar"
+id raga_rock_sitar
+family world
+tags world, indian, plucked, buzzy, rock, sixties, buzzing, bright
+description "One summer in 1966."
+extends Sitar
+gain 0.641
+
+plucked.buzz_db 20
+plucked.buzz_hz 8000
+plucked.cutoff_hz *= 1.359
+plucked.exc_tilt += -0.196
+plucked.pick_db += 5.4
+plucked.tau_s *= 0.55
+nuance.seed 8926

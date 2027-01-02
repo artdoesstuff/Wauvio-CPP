@@ -1,0 +1,13 @@
+name "Harmonic Sub Bass"
+id harmonic_sub_bass
+family synthesized
+tags synth, electronic, bass, low, deep, pure, sub, audible, trap, warm
+description "A sub you can still hear on a phone."
+extends SubBass
+gain 2.01
+
+osc2_shape triangle
+osc2_ratio 2
+osc_mix 0.35
+filter_cutoff *= 4
+envelope 0.004 0.5 0.7 0.25

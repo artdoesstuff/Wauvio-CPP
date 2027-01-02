@@ -1,0 +1,14 @@
+name "Fierce Shamisen"
+id fierce_shamisen
+family world
+tags world, japanese, plucked, bright, fierce, loud, percussive, tsugaru
+description "The plectrum hits string and skin together."
+extends Shamisen
+gain 0.655
+
+plucked.pick_db += 6.4
+plucked.thump_db += 6
+plucked.buzz_db 11
+plucked.cutoff_hz *= 1.359
+plucked.exc_tilt += -0.196
+nuance.seed 6748

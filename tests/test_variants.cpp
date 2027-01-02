@@ -49,7 +49,11 @@ namespace {
             if (!good) std::printf("  %s %s\n", p.id.c_str(), err.c_str());
             CHECK(good);
         }
-        CHECK(registry.by_tag("variant").size() == ids.size());
+        CHECK(ids.size() == 500 && registry.by_tag("variant").size() == ids.size());
+        for (const auto& t : instruments::kInstrumentTags) {                 // no variant took the place of an instrument class
+            const auto* e = registry.find_instrument(t.name);
+            CHECK(e && e->class_name == t.name);
+        }
     }
 
     void instruments_survive_saving() {

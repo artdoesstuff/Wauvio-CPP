@@ -43,6 +43,9 @@ namespace {
         if (has("contra") || has("doublebass") || has("octobass")) return { 31, 38, 45 };
         if (has("cello") || has("bass") || has("bariton") || has("tuba")) return { 41, 50, 57 };
         if (has("viola") || has("tenor") || has("altosax") || has("altoflute") || has("lowwhistle") || has("english")) return { 52, 60, 67 };
+        if (has("male") && !has("female")) return { 45, 52, 60 };
+        if (has("baritone") || has("trombone") || has("horn") || has("euphonium")) return { 46, 53, 62 };
+        if (family == "guitars") return { 48, 57, 67 };
         if (has("string") || has("quartet") || has("clarinet")) return { 55, 64, 72 };
         return { 62, 69, 77 };
     }
@@ -87,7 +90,7 @@ namespace {
         }
         s.lufs = fx::measure_loudness(phrase, sr).integrated_lufs;
         if (const auto* m = dynamic_cast<const music::ModeledInstrument*>(s.instrument.get()))
-            s.vibrato = m->recipe.wind.kind != music::TimbreRecipe::Wind::Kind::None ? m->recipe.wind.vib_depth_cents : m->recipe.bowed.kind != music::TimbreRecipe::Bowed::Kind::None ? m->recipe.bowed.vib_depth_cents : 0.0;
+            s.vibrato = m->recipe.vocal.kind != music::TimbreRecipe::Vocal::Kind::None ? m->recipe.vocal.vib_depth_cents : m->recipe.wind.kind != music::TimbreRecipe::Wind::Kind::None ? m->recipe.wind.vib_depth_cents : m->recipe.bowed.kind != music::TimbreRecipe::Bowed::Kind::None ? m->recipe.bowed.vib_depth_cents : 0.0;
     }
 
     double distance(const Sound& a, const Sound& b) {

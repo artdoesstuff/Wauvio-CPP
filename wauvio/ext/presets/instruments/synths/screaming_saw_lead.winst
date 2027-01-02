@@ -1,0 +1,13 @@
+name "Screaming Saw Lead"
+id screaming_saw_lead
+family synthesized
+tags synth, electronic, lead, bright, aggressive, resonant, trance
+description "Filter wide open and resonant."
+extends SawLead
+gain 0.804
+
+filter_cutoff *= 1.9
+filter_q 5
+osc_mix 0.5
+detune_cents 16
+filter_env_amount 5000

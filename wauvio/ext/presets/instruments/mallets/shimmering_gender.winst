@@ -1,0 +1,14 @@
+name "Shimmering Gender"
+id shimmering_gender
+family percussion
+tags percussion, tuned, mallet, gamelan, indonesian, metallic, shimmer, beating, balinese
+description "Paired bars tuned apart so that they beat."
+extends Gender
+gain 1.31
+
+nuance.split_cents 28
+stereo_width 0.5
+modes none
+mode 1 1 6.3
+mode 2.756 0.35 2.8
+mode 5.404 0.1 1.12

@@ -1,0 +1,14 @@
+name "Soft Mallet Pluck"
+id soft_mallet_pluck
+family synthesized
+tags synth, electronic, short, pop, mallet, soft, round, tropical
+description "Half marimba, half computer."
+extends Pluck
+gain 1.36
+
+osc1_shape sine
+osc2_shape sine
+osc2_ratio 4
+osc_mix 0.2
+envelope 0.002 0.35 0 0.2
+filter_cutoff *= 0.6

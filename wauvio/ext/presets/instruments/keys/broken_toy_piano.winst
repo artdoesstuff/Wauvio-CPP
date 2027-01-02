@@ -1,0 +1,16 @@
+name "Broken Toy Piano"
+id broken_toy_piano
+family keyboards
+tags toy, bell, playful, broken, eerie, lo-fi, detuned
+description "Found in an attic: bent rods and loose keys."
+extends ToyPiano
+gain 0.919
+
+plucked.modes1 5.7 0.6 0.4
+plucked.modes2 11.3 0.4 0.4
+plucked.thump_db += 9
+plucked.tau_s *= 0.6
+plucked.twang_cents 28
+plucked.twang_ms 90
+plucked.pick_db += 5
+nuance.seed 5342

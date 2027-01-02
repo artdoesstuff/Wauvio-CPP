@@ -1,0 +1,17 @@
+name "Jangly Twelve String"
+id jangly_twelve_string
+family guitars
+tags plucked, guitar, electric, rock, pop, twelve string, jangle, sixties, bright
+description "The electric twelve-string of sixties pop."
+extends ElectricGuitar
+gain 0.817
+
+plucked.extra_strings 1
+plucked.course_ratio 2
+plucked.course_mix 0.75
+plucked.course_detune_cents 5
+plucked.pluck_pos 0.055
+plucked.exc_tilt += -0.108
+plucked.cutoff_hz *= 1.673
+plucked.pickup_res 3600 7 1.6
+nuance.seed 4836

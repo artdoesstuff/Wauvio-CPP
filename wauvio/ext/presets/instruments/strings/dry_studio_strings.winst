@@ -1,0 +1,17 @@
+name "Dry Studio Strings"
+id dry_studio_strings
+family strings
+tags strings, bowed, section, classical, balanced, dry, tight, pop, disco
+description "Close, tight and quick, as on seventies records."
+extends StringEnsemble
+gain 0.78
+
+bowed.attack_ms *= 0.45
+bowed.release_ms *= 0.4
+bowed.ensemble_stagger_ms 8
+bowed.ensemble_cents 12
+bowed.tilt_soft += -0.12
+bowed.tilt_loud += -0.15
+bowed.cutoff_hz *= 1.275
+stereo_width 0.25
+nuance.seed 9349

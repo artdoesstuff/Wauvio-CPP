@@ -1,0 +1,16 @@
+name "Spy Guitar"
+id spy_guitar
+family guitars
+tags plucked, guitar, electric, low, dark, western, twang, spy, sixties
+description "Low twang for car chases."
+extends BaritoneGuitar
+gain 1.01
+
+plucked.pluck_pos 0.055
+plucked.exc_tilt += -0.144
+plucked.cutoff_hz *= 1.157
+plucked.twang_cents 24
+plucked.twang_ms 90
+plucked.pick_db += 6
+modulation lfo1 volume 0.22
+nuance.seed 6856

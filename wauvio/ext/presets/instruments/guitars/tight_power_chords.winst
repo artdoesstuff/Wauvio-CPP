@@ -1,0 +1,15 @@
+name "Tight Power Chords"
+id tight_power_chords
+family guitars
+tags plucked, guitar, electric, distorted, chords, metal, tight, punk, short, rhythm
+description "Fast down-strokes, stopped short."
+extends ElectricGuitarPowerChords
+gain 0.741
+
+plucked.tau_s *= 0.35
+plucked.pick_db += 7
+plucked.drive *= 1.4
+nuance.damp_s 0.03
+plucked.cab_mid_hz 1200
+plucked.cab_mid_db 6
+nuance.seed 892

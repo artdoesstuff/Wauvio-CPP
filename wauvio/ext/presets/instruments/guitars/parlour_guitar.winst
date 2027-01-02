@@ -1,0 +1,14 @@
+name "Parlour Guitar"
+id parlour_guitar
+family guitars
+tags plucked, guitar, acoustic, warm, folk, pop, small, boxy, blues, old
+description "A small body with a big middle."
+extends AcousticGuitar
+gain 0.963
+
+plucked.res0 165 7 2.5
+plucked.res1 420 7 2
+plucked.cutoff_hz *= 0.75
+plucked.tau_s *= 0.6
+plucked.hf_damp *= 1.3
+nuance.seed 4968

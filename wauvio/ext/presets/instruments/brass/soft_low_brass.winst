@@ -1,0 +1,15 @@
+name "Soft Low Brass"
+id soft_low_brass
+family brass
+tags wind, brass, low, section, big, dark, cinematic, epic, soft, choral, solemn
+description "A slow chorale in the low register."
+extends LowBrassSection
+gain 0.989
+
+wind.tilt_soft += 0.36
+wind.tilt_loud += 0.48
+wind.cutoff_hz *= 0.5743
+wind.attack_ms *= 1.7
+wind.ensemble_cents 8
+wind.release_ms *= 2
+nuance.seed 6835

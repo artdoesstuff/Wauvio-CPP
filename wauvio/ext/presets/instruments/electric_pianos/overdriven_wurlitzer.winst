@@ -1,0 +1,15 @@
+name "Overdriven Wurlitzer"
+id overdriven_wurlitzer
+family keyboards
+tags electric piano, bark, soul, rock, dirty, drive, blues
+description "Angry reeds through a cranked amp."
+extends Wurlitzer200A
+gain 0.695
+
+plucked.drive 4.5
+plucked.cab_lp_hz 3600
+plucked.cab_mid_hz 750
+plucked.cab_mid_db 5
+plucked.pickup_bark 0.55
+plucked.attack_ms 3
+nuance.seed 28

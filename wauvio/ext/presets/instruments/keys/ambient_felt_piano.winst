@@ -1,0 +1,17 @@
+name "Ambient Felt Piano"
+id ambient_felt_piano
+family keyboards
+tags piano, acoustic, felt, soft, dark, intimate, ambient, long, dreamy
+description "Slow felt hammers and a pedal that never comes up."
+extends FeltPiano
+gain 0.954
+
+plucked.cutoff_hz *= 0.42
+plucked.exc_tilt += 0.42
+plucked.pick_db += -17
+plucked.attack_ms 22
+plucked.tau_s *= 2
+nuance.ring_s 6
+nuance.damp_s 2.5
+stereo_width 0.6
+nuance.seed 6280

@@ -1,0 +1,17 @@
+name "Solemn Bass Section"
+id solemn_bass_section
+family strings
+tags strings, bowed, bass, low, section, dark, solemn, slow
+description "Slow low strings for bad news."
+extends DoubleBassSection
+gain 1.31
+
+bowed.tilt_soft += 0.27
+bowed.tilt_loud += 0.36
+bowed.cutoff_hz *= 0.6598
+bowed.attack_ms *= 1.8
+bowed.release_ms *= 2.2
+stereo_width 0.5
+bowed.vib_depth_cents *= 0.4
+bowed.vib_am *= 0.6325
+nuance.seed 7343

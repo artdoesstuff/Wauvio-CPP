@@ -1,0 +1,17 @@
+name "Bright Soprano Sax"
+id bright_soprano_sax
+family woodwinds
+tags wind, saxophone, reed, jazz, bright, nasal, modern
+description "Narrow and piercing, for modal solos."
+extends SopranoSaxophone
+gain 0.966
+
+wind.tilt_soft += -0.22
+wind.tilt_loud += -0.275
+wind.cutoff_hz *= 1.562
+wind.g_loud 0.9919
+wind.res0 1700 9 2
+wind.vib_depth_cents *= 0.4
+wind.vib_am *= 0.6325
+wind.attack_ms *= 0.7
+nuance.seed 8002

@@ -1,0 +1,17 @@
+name "Straight Baroque Cello"
+id straight_baroque_cello
+family strings
+tags strings, bowed, solo, cello, early music, baroque, straight, dry, gut
+description "Gut strings, no vibrato, light bow."
+extends BaroqueCello
+gain 1.03
+
+bowed.vib_depth_cents *= 0.05
+bowed.vib_am *= 0.2236
+bowed.tilt_soft += 0.112
+bowed.tilt_loud += 0.14
+bowed.cutoff_hz *= 0.8769
+bowed.attack_ms *= 0.6
+bowed.release_ms *= 0.5
+bowed.scrape_db += 4
+nuance.seed 500

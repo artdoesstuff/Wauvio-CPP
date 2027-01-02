@@ -1,0 +1,15 @@
+name "FM Slap Bass"
+id fm_slap_bass
+family synthesized
+tags synth, electronic, bass, low, punchy, fm, slap, digital, eighties
+description "The digital bass of every eighties sitcom."
+extends SynthBass
+gain 2.02
+
+use_fm 1
+fm_ratio 2
+fm_index 3.2
+osc_mix 0.9
+filter_cutoff 5200
+envelope 0.001 0.3 0.25 0.06
+filter_env_amount 0

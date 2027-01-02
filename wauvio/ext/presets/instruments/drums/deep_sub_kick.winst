@@ -1,0 +1,18 @@
+name "Deep Sub Kick"
+id deep_sub_kick
+family percussion
+tags percussion, drum, drum kit, low, deep, sub, long, electronic
+description "Long and low, felt before it is heard."
+extends Kick
+gain 1.6
+
+perc.f_ref *= 0.72
+perc.modes0 *= 1 1 3.4
+perc.wash3 += -2.25 0 -2.25 0
+perc.wash4 += -4.5 0 -4.5 0
+perc.wash5 += -6.75 0 -6.75 0
+perc.wash6 += -9 0 -9 0
+perc.wash7 += -9 0 -9 0
+perc.wash8 += -9 0 -9 0
+perc.pitch_drop 0.9
+perc.drop_ms 26

@@ -1,0 +1,15 @@
+name "Wide String Ensemble"
+id wide_string_ensemble
+family strings
+tags strings, bowed, section, classical, balanced, wide, lush, pop, slow
+description "Everybody a little late, in the nicest way."
+extends StringEnsemble
+gain 0.938
+
+bowed.ensemble_voices 12
+bowed.ensemble_cents 34
+bowed.ensemble_stagger_ms 85
+stereo_width 0.75
+bowed.attack_ms *= 1.6
+bowed.release_ms *= 2
+nuance.seed 6746

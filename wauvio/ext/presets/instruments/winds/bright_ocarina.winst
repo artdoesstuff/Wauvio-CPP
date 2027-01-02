@@ -1,0 +1,17 @@
+name "Bright Ocarina"
+id bright_ocarina
+family woodwinds
+tags wind, soft, round, folk, game, bright, clear, adventure
+description "Clear enough to open a temple door."
+extends Ocarina
+gain 0.985
+
+wind.g_soft += 0.32
+wind.g_loud += 0.35
+wind.cutoff_hz *= 2.4
+wind.tilt_soft += -0.5
+wind.tilt_loud += -0.5
+wind.vib_depth_cents *= 2
+wind.vib_am *= 1.414
+wind.attack_ms *= 0.6
+nuance.seed 4949

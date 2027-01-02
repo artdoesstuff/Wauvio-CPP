@@ -1,0 +1,20 @@
+name "Soft Finger Bongos"
+id soft_finger_bongos
+family percussion
+tags percussion, drum, latin, soft, finger, warm, quiet
+description "Fingertips, late in the evening."
+extends Bongo
+gain 1.03
+
+perc.wash3 += -2.25 0 -2.25 0
+perc.wash4 += -4.5 0 -4.5 0
+perc.wash5 += -6.75 0 -6.75 0
+perc.wash6 += -9 0 -9 0
+perc.wash7 += -9 0 -9 0
+perc.wash8 += -9 0 -9 0
+perc.f_ref *= 0.85
+perc.modes0 *= 1 1 1.8
+perc.modes1 *= 1 1 1.8
+perc.modes2 *= 1 1 1.8
+perc.modes3 *= 1 1 1.8
+perc.modes4 *= 1 1 1.8

@@ -1,0 +1,14 @@
+name "Motown Bass"
+id motown_bass
+family guitars
+tags plucked, bass, low, guitar, electric, round, pop, motown, soul, warm, vintage
+description "Old flatwounds, a bit of foam and one finger."
+extends BassGuitar
+gain 0.97
+
+plucked.cutoff_hz *= 0.4996
+plucked.exc_tilt += 0.336
+plucked.pick_db += -5.6
+plucked.tau_s *= 0.5
+plucked.thump_db += 6
+nuance.seed 4744

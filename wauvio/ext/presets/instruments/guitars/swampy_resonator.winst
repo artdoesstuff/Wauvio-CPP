@@ -1,0 +1,17 @@
+name "Swampy Resonator"
+id swampy_resonator
+family guitars
+tags plucked, guitar, acoustic, blues, metallic, slide, dark, swamp, rough
+description "Low tuned and a little rattly."
+extends ResonatorGuitar
+gain 0.984
+
+plucked.cutoff_hz *= 0.5942
+plucked.exc_tilt += 0.252
+plucked.pick_db += -4.2
+plucked.buzz_db 6
+plucked.buzz_hz 2200
+plucked.buzz_tau_s 0.2
+plucked.res0 130 8 3
+plucked.twang_cents 18
+nuance.seed 585

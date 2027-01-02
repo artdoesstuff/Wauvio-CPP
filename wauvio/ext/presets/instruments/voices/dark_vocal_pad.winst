@@ -1,0 +1,21 @@
+name "Dark Vocal Pad"
+id dark_vocal_pad
+family vocals
+tags voice, pad, soft, ambient, dark, low, cinematic
+description "Hardly recognisable as people."
+extends VocalPad
+gain 0.808
+
+vocal.formant_hz0 300
+vocal.formant_hz1 870
+vocal.formant_hz2 2240
+vocal.formant_db1 -12
+vocal.formant_db2 -26
+vocal.tilt_soft += 0.36
+vocal.tilt_loud += 0.48
+vocal.cutoff_hz *= 0.6518
+vocal.attack_ms *= 2.6
+vocal.release_ms *= 5
+vocal.formant_scale *= 0.84
+vocal.ensemble_cents 34
+stereo_width 0.7

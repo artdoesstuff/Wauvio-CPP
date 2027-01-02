@@ -1,0 +1,14 @@
+name "Psychedelic Farfisa"
+id psychedelic_farfisa
+family keyboards
+tags organ, electric, 60s, bright, rock, psychedelic, vibrato, sixties, wobbly
+description "Deep vibrato and a slow swirl."
+extends FarfisaOrgan
+gain 1.06
+
+organ.vib_depth_cents 38
+organ.vib_rate_hz 6.6
+organ.am_depth 0.2
+organ.cutoff_hz *= 0.7
+stereo_width 0.5
+organ.wow_cents 7

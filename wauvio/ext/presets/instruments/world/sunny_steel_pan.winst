@@ -1,0 +1,18 @@
+name "Sunny Steel Pan"
+id sunny_steel_pan
+family world
+tags world, caribbean, struck, bright, sunny, calypso, lively
+description "The beach bar at four in the afternoon."
+extends SteelPan
+gain 1.28
+
+filter_cutoff *= 2.223
+noise_attack_burst += 0.306
+nuance.split_cents 12
+modes none
+mode 1 1 1.76
+mode 2 2.437 1.43
+mode 3 0.9747 0.88
+mode 4 0.8123 0.66
+mode 5.1 0.3249 0.33
+mode 6.2 0.2274 0.22

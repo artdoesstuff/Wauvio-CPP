@@ -1,0 +1,14 @@
+name "Singing Clavichord"
+id singing_clavichord
+family keyboards
+tags baroque, quiet, plucked, expressive, vibrato, intimate
+description "The finger stays on the key and lets the note swell."
+extends Clavichord
+gain 1.27
+
+modulation lfo1 pitch 0.09
+plucked.tau_s *= 1.7
+plucked.cutoff_hz *= 1.4
+stereo_width 0.3
+plucked.exc_tilt += -0.25
+nuance.seed 8136

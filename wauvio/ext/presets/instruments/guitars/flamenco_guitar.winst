@@ -1,0 +1,18 @@
+name "Flamenco Guitar"
+id flamenco_guitar
+family guitars
+tags plucked, guitar, acoustic, soft, flamenco, spanish, bright, percussive
+description "Close to the bridge, with fast nails."
+extends NylonGuitar
+gain 1.02
+
+plucked.pick_db += 9
+plucked.attack_ms 1
+plucked.pick_hz *= 1.3
+plucked.pluck_pos 0.055
+plucked.exc_tilt += -0.18
+plucked.cutoff_hz *= 1.2
+plucked.tau_s *= 0.55
+plucked.res2 520 7 2
+plucked.thump_db += 5
+nuance.seed 2876

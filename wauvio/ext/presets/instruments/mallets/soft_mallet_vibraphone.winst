@@ -1,0 +1,16 @@
+name "Soft Mallet Vibraphone"
+id soft_mallet_vibraphone
+family percussion
+tags percussion, tuned, mallet, jazz, soft, vibrato, warm, mellow
+description "Cord mallets and a slow motor."
+extends Vibraphone
+gain 0.817
+
+filter_cutoff *= 0.1754
+noise_attack_burst *= 0.3
+nuance.trem_hz 2.4
+nuance.trem_depth 0.55
+modes none
+mode 1 1 7.65
+mode 4 0.0381 3.74
+mode 10 0.009524 1.36

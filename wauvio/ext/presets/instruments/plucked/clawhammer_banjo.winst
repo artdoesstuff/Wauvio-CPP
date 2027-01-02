@@ -1,0 +1,17 @@
+name "Clawhammer Banjo"
+id clawhammer_banjo
+family guitars
+tags plucked, folk, bright, bluegrass, country, old-time, soft, round
+description "No picks, a skin head and no hurry."
+extends Banjo
+gain 1.13
+
+plucked.attack_ms 5
+plucked.pick_hz *= 0.5279
+plucked.pick_db += -8.8
+plucked.cutoff_hz *= 0.62
+plucked.exc_tilt += 0.25
+plucked.res0 340 8 2.5
+plucked.tau_s *= 1.3
+plucked.thump_db += 7
+nuance.seed 8745

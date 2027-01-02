@@ -1,0 +1,14 @@
+name "Clear Bass Flute"
+id clear_bass_flute
+family woodwinds
+tags wind, flute, low, dark, breathy, clear, round, soft
+description "All tone and hardly any air."
+extends BassFlute
+gain 1.01
+
+wind.breath_db += -12
+wind.chiff_db += -8
+wind.g_soft += -0.12
+wind.vib_depth_cents *= 0.4
+wind.vib_am *= 0.6325
+nuance.seed 6674

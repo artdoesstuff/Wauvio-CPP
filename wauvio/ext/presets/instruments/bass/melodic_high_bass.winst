@@ -1,0 +1,17 @@
+name "Melodic High Bass"
+id melodic_high_bass
+family guitars
+tags plucked, bass, low, guitar, electric, round, pop, melodic, chorus, post-punk, bright
+description "High up the neck with a chorus on."
+extends BassGuitar
+gain 0.884
+
+plucked.extra_strings 1
+plucked.course_mix 0.7
+plucked.course_detune_cents 9
+plucked.cutoff_hz *= 2
+stereo_width 0.45
+plucked.pluck_pos 0.3
+plucked.exc_tilt += 0.075
+plucked.pickup_pos 0.27
+nuance.seed 8135

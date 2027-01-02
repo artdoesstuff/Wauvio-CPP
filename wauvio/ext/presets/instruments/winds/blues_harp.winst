@@ -1,0 +1,16 @@
+name "Blues Harp"
+id blues_harp
+family woodwinds
+tags wind, reed, blues, folk, dirty, bent, amplified
+description "A harmonica cupped in both hands over a cheap microphone."
+extends Harmonica
+gain 0.957
+
+wind.scoop_cents -90
+wind.scoop_ms 140
+wind.res0 1500 11 1.6
+wind.vib_depth_cents *= 5
+wind.vib_am 0.35
+wind.cutoff_hz *= 0.75
+wind.amp_jitter 0.05
+nuance.seed 7678

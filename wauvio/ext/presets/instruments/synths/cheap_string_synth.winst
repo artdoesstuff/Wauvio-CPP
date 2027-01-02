@@ -1,0 +1,15 @@
+name "Cheap String Synth"
+id cheap_string_synth
+family synthesized
+tags synth, electronic, pad, sustained, strings, vintage, cheap, lo-fi, new wave, mono
+description "Charmingly bad strings."
+extends StringSynth
+gain 0.579
+
+osc1_shape pulse
+filter_cutoff *= 0.6
+detune_cents 9
+vibrato_depth_cents 10
+vibrato_rate_hz 6
+stereo_width 0.05
+envelope 0.1 0.1 0.9 0.2

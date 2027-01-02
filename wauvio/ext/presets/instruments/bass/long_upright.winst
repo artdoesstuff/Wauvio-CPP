@@ -1,0 +1,14 @@
+name "Long Upright"
+id long_upright
+family guitars
+tags plucked, bass, low, jazz, acoustic, woody, modern, sustained, amplified, clear
+description "A modern pickup that lets notes sing."
+extends UprightBassPluck
+gain 1.07
+
+plucked.tau_s *= 2.6
+plucked.stage2_mix 0.6
+plucked.cutoff_hz *= 1.6
+plucked.res1 95 1 4
+plucked.pickup_res 1500 6 1.5
+nuance.seed 5229

@@ -1,0 +1,15 @@
+name "Ska Organ"
+id ska_organ
+family keyboards
+tags organ, electric, 60s, bright, pop, ska, short, lively
+description "Thin, quick and bouncing."
+extends VoxContinental
+gain 0.831
+
+organ.release_ms 10
+organ.cutoff_hz *= 1.6
+organ.res0 2100 10 1.6
+organ.click_db += 8
+organ.stops0 1 0.8 0.8 1 0 14
+organ.stops1 2 1 0.9 0 0 12
+organ.stops2 4 0.6 1 0 2 8

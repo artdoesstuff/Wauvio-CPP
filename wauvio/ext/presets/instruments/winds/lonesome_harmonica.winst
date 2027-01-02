@@ -1,0 +1,19 @@
+name "Lonesome Harmonica"
+id lonesome_harmonica
+family woodwinds
+tags wind, reed, blues, folk, western, lonely, tremolo, slow
+description "Somewhere a train is leaving."
+extends Harmonica
+gain 1.19
+
+wind.vib_depth_cents *= 3
+wind.vib_am 0.5
+wind.vib_rate_hz 4.3
+wind.attack_ms *= 2.3
+wind.release_ms *= 4
+wind.tilt_soft += 0.224
+wind.tilt_loud += 0.28
+wind.cutoff_hz *= 0.7689
+wind.g_loud *= 0.9598
+stereo_width 0.35
+nuance.seed 2358

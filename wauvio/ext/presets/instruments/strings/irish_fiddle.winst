@@ -1,0 +1,16 @@
+name "Irish Fiddle"
+id irish_fiddle
+family strings
+tags strings, bowed, solo, violin, folk, country, celtic, irish, sweet, ornament
+description "Lilting, with little slides into the notes."
+extends FolkFiddle
+gain 1.02
+
+bowed.scoop_cents 38
+bowed.scoop_ms 75
+bowed.vib_depth_cents *= 0.6
+bowed.vib_am *= 0.7746
+bowed.res4 2200 9 1.5
+bowed.attack_ms *= 0.8
+bowed.bow_noise_db += -3
+nuance.seed 8368

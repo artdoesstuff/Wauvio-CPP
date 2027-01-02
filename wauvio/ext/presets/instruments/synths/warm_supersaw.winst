@@ -1,0 +1,12 @@
+name "Warm Supersaw"
+id warm_supersaw
+family synthesized
+tags synth, electronic, lead, trance, edm, wide, warm, chords, future bass
+description "The same wall of saws with a blanket over it."
+extends SupersawLead
+gain 1.19
+
+filter_cutoff *= 0.26
+detune_cents 16
+envelope 0.05 0.3 0.8 0.5
+filter_env_amount 900

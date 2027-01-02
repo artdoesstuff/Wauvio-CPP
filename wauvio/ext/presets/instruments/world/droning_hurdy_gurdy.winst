@@ -1,0 +1,16 @@
+name "Droning Hurdy-Gurdy"
+id droning_hurdy_gurdy
+family world
+tags world, european, bowed, drone, dark, medieval, dense
+description "The wheel never stops."
+extends HurdyGurdy
+gain 1.04
+
+bowed.ensemble_voices 5
+bowed.ensemble_cents 14
+bowed.tilt_soft += 0.252
+bowed.tilt_loud += 0.315
+bowed.cutoff_hz *= 0.744
+stereo_width 0.45
+bowed.release_ms *= 3
+nuance.seed 9300

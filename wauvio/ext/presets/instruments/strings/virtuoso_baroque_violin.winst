@@ -1,0 +1,17 @@
+name "Virtuoso Baroque Violin"
+id virtuoso_baroque_violin
+family strings
+tags strings, bowed, solo, violin, early music, baroque, bright, fast, clear
+description "Crisp bow strokes for fast passages."
+extends BaroqueViolin
+gain 0.941
+
+bowed.tilt_soft += -0.2
+bowed.tilt_loud += -0.25
+bowed.cutoff_hz *= 1.5
+bowed.attack_ms *= 0.5
+bowed.scrape_db += 6
+bowed.release_ms *= 0.45
+bowed.vib_depth_cents *= 0.2
+bowed.vib_am *= 0.4472
+nuance.seed 8731

@@ -1,0 +1,17 @@
+name "Andean Charango"
+id andean_charango
+family guitars
+tags plucked, folk, latin, bright, andean, high, sparkling
+description "Ten strings of pure altitude."
+extends Charango
+gain 1.23
+
+plucked.course_detune_cents 9
+plucked.course_stagger_ms 5
+plucked.cutoff_hz *= 1.484
+plucked.exc_tilt += -0.252
+plucked.pick_db += 1.8
+plucked.res0 120 -7 1
+plucked.res1 260 -3.5 1.5
+stereo_width 0.45
+nuance.seed 4858

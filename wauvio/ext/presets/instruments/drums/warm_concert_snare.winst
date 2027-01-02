@@ -1,0 +1,24 @@
+name "Warm Concert Snare"
+id warm_concert_snare
+family percussion
+tags percussion, drum, orchestral, soft, warm, long
+description "Gut wires and a soft stick."
+extends ConcertSnare
+gain 1.07
+
+perc.wash3 += -2 0 -2 0
+perc.wash4 += -4 0 -4 0
+perc.wash5 += -6 0 -6 0
+perc.wash6 += -8 0 -8 0
+perc.wash7 += -8 0 -8 0
+perc.wash8 += -8 0 -8 0
+perc.wash0 *= 1 1.7 1 1.7
+perc.wash1 *= 1 1.7 1 1.7
+perc.wash2 *= 1 1.7 1 1.7
+perc.wash3 *= 1 1.7 1 1.7
+perc.wash4 *= 1 1.7 1 1.7
+perc.wash5 *= 1 1.7 1 1.7
+perc.wash6 *= 1 1.7 1 1.7
+perc.wash7 *= 1 1.7 1 1.7
+perc.wash8 *= 1 1.7 1 1.7
+perc.f_ref *= 0.88

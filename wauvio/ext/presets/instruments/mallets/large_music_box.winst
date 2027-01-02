@@ -1,0 +1,15 @@
+name "Large Music Box"
+id large_music_box
+family percussion
+tags percussion, tuned, bell, metallic, soft, nostalgic, toy, large, rich, antique, long
+description "A cabinet sized box with a wooden base."
+extends MusicBox
+gain 1.08
+
+stereo_width 0.5
+modes none
+mode 0.5 0.35 3.8
+mode 1 1 4.56
+mode 2 0.45 3.42
+mode 4 0.1 1.9
+mode 6.267 0.06 0.57

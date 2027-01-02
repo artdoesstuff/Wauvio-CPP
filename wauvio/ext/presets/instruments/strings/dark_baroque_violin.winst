@@ -1,0 +1,16 @@
+name "Dark Baroque Violin"
+id dark_baroque_violin
+family strings
+tags strings, bowed, solo, violin, early music, baroque, dark, soft, gut
+description "A covered, gentle sound for slow movements."
+extends BaroqueViolin
+gain 1.03
+
+bowed.tilt_soft += 0.315
+bowed.tilt_loud += 0.42
+bowed.cutoff_hz *= 0.6156
+bowed.attack_ms *= 1.6
+bowed.scrape_db += -8
+bowed.vib_depth_cents *= 0.5
+bowed.vib_am *= 0.7071
+nuance.seed 1733

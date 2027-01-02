@@ -1,0 +1,13 @@
+name "Bluegrass Mandolin"
+id bluegrass_mandolin
+family guitars
+tags plucked, folk, bright, bluegrass, chop, loud, dry
+description "Short, woody and fast."
+extends Mandolin
+gain 1.19
+
+plucked.tau_s *= 0.5
+plucked.res0 420 8 3
+plucked.pick_db += 4
+plucked.hf_damp *= 1.4
+nuance.seed 4890

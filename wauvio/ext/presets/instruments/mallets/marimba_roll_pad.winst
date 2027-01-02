@@ -1,0 +1,17 @@
+name "Marimba Roll Pad"
+id marimba_roll_pad
+family percussion
+tags percussion, tuned, mallet, wood, low, long, soft, ambient
+description "Bass bars that refuse to stop."
+extends BassMarimba
+gain 0.933
+
+filter_cutoff *= 0.4804
+noise_attack_burst *= 0.3
+stereo_width 0.6
+nuance.split_cents 16
+envelope 0.05 0 1 0.4
+modes none
+mode 1 1 8.16
+mode 4 0.1727 2.38
+mode 10 0.05181 0.68

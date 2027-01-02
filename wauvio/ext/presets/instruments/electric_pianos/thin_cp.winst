@@ -1,0 +1,14 @@
+name "Thin CP"
+id thin_cp
+family keyboards
+tags electric piano, bright, 80s, pop, thin, cold, art rock
+description "Hollow and wiry, like a line input with no low end."
+extends CPElectricPiano
+gain 1.18
+
+plucked.res0 110 -9 0.8
+plucked.pickup_res 3600 9 2
+plucked.cutoff_hz *= 1.3
+plucked.tau_s *= 0.6
+plucked.course_detune_cents 2.5
+nuance.seed 4125

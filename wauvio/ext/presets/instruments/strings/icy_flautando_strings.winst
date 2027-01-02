@@ -1,0 +1,17 @@
+name "Icy Flautando Strings"
+id icy_flautando_strings
+family strings
+tags strings, bowed, section, big, orchestral, icy, airy, soft, cinematic
+description "Bows that barely touch the strings."
+extends FullStringSection
+gain 1.18
+
+bowed.bow_noise_db += 10
+bowed.tilt_soft += 0.4
+bowed.tilt_loud += 0.55
+bowed.scrape_db += -10
+bowed.vib_depth_cents *= 0.1
+bowed.vib_am *= 0.3162
+bowed.attack_ms *= 1.8
+stereo_width 0.6
+nuance.seed 3718

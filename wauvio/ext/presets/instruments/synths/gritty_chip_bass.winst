@@ -1,0 +1,14 @@
+name "Gritty Chip Bass"
+id gritty_chip_bass
+family synthesized
+tags synth, electronic, bass, low, chiptune, game, 8-bit, gritty, loud, retro
+description "Every byte of it."
+extends ChiptuneBass
+gain 1.92
+
+osc1_shape pulse
+filter_cutoff *= 3.4
+osc2_shape sawtooth
+osc2_ratio 1
+osc_mix 0.45
+detune_cents 3

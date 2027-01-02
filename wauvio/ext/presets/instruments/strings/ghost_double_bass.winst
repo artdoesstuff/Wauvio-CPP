@@ -1,0 +1,17 @@
+name "Ghost Double Bass"
+id ghost_double_bass
+family strings
+tags strings, bowed, solo, bass, low, soft, eerie, airy, cinematic
+description "More bow hair than string."
+extends DoubleBass
+gain 1.11
+
+bowed.bow_noise_db += 10
+bowed.tilt_soft += 0.4
+bowed.tilt_loud += 0.55
+bowed.scrape_db += -10
+bowed.vib_depth_cents *= 0.2
+bowed.vib_am *= 0.4472
+bowed.attack_ms *= 2
+stereo_width 0.45
+nuance.seed 8179

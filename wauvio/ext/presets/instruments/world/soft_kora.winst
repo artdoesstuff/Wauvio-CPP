@@ -1,0 +1,16 @@
+name "Soft Kora"
+id soft_kora
+family world
+tags world, african, plucked, soft, warm, close, calm
+description "Thumbs only."
+extends Kora
+gain 0.946
+
+plucked.attack_ms 5.5
+plucked.pick_hz *= 0.45
+plucked.pick_db += -9.2
+plucked.cutoff_hz *= 0.6822
+plucked.exc_tilt += 0.2
+plucked.tau_s *= 0.8
+plucked.thump_db += 4
+nuance.seed 1814

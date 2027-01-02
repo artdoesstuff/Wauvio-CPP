@@ -1,0 +1,29 @@
+name "Fat Ballad Snare"
+id fat_ballad_snare
+family percussion
+tags percussion, drum, drum kit, fat, low, eighties, ballad
+description "Tuned low, with half a second of room."
+extends Snare
+gain 1.21
+
+perc.f_ref *= 0.72
+perc.modes0 *= 1 1 1.9
+perc.modes1 *= 1 1 1.9
+perc.modes2 *= 1 1 1.9
+perc.modes3 *= 1 1 1.9
+perc.wash0 *= 1 2.2 1 2.2
+perc.wash1 *= 1 2.2 1 2.2
+perc.wash2 *= 1 2.2 1 2.2
+perc.wash3 *= 1 2.2 1 2.2
+perc.wash4 *= 1 2.2 1 2.2
+perc.wash5 *= 1 2.2 1 2.2
+perc.wash6 *= 1 2.2 1 2.2
+perc.wash7 *= 1 2.2 1 2.2
+perc.wash8 *= 1 2.2 1 2.2
+perc.wash3 += -1 0 -1 0
+perc.wash4 += -2 0 -2 0
+perc.wash5 += -3 0 -3 0
+perc.wash6 += -4 0 -4 0
+perc.wash7 += -4 0 -4 0
+perc.wash8 += -4 0 -4 0
+stereo_width 0.35

@@ -1,0 +1,16 @@
+name "Celtic Harp"
+id celtic_harp
+family guitars
+tags plucked, classical, soft, magical, celtic, folk, small, clear
+description "Small, clear and nearly nylon."
+extends Harp
+gain 0.925
+
+plucked.res0 120 -4.2 1
+plucked.res1 260 -2.1 1.5
+plucked.tau_s *= 0.6
+plucked.res1 420 7 2.5
+plucked.pick_db += 8.8
+plucked.cutoff_hz *= 1.192
+plucked.exc_tilt += -0.112
+nuance.seed 5597

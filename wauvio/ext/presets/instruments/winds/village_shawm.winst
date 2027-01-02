@@ -1,0 +1,16 @@
+name "Village Shawm"
+id village_shawm
+family woodwinds
+tags wind, reed, double reed, medieval, loud, outdoor, harsh
+description "For weddings, outdoors."
+extends Shawm
+gain 0.93
+
+wind.tilt_soft += -0.26
+wind.tilt_loud += -0.325
+wind.cutoff_hz *= 1.694
+wind.g_loud 0.9959
+wind.jitter_cents 5
+wind.attack_ms *= 0.5
+wind.overshoot 0.2
+nuance.seed 8379

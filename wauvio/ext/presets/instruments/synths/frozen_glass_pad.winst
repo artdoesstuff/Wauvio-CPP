@@ -1,0 +1,14 @@
+name "Frozen Glass Pad"
+id frozen_glass_pad
+family synthesized
+tags synth, electronic, pad, sustained, bell, cold, bright, still, thin, ambient
+description "No movement at all."
+extends GlassPad
+gain 1.83
+
+osc2_ratio 3
+osc_mix 0.55
+detune_cents 3
+envelope 1.6 0.5 0.95 3
+filter_cutoff *= 0.7
+noise_mix 0.03

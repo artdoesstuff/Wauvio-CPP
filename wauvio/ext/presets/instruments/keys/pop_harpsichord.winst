@@ -1,0 +1,15 @@
+name "Pop Harpsichord"
+id pop_harpsichord
+family keyboards
+tags plucked, baroque, bright, pop, sixties, chorus, baroque pop
+description "A harpsichord recorded close and slightly out of tune, as sixties pop liked it."
+extends Harpsichord
+gain 0.903
+
+plucked.course_ratio 1
+plucked.course_mix 0.9
+plucked.course_detune_cents 8
+plucked.res1 1400 6 1.5
+plucked.pick_db += 4
+stereo_width 0.4
+nuance.seed 1348

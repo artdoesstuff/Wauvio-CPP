@@ -1,0 +1,17 @@
+name "Hard Timpani"
+id hard_timpani
+family percussion
+tags percussion, tuned, drum, orchestral, big, cinematic, hard, dry, baroque, clear
+description "Wooden sticks on calfskin."
+extends Timpani
+gain 1.2
+
+filter_cutoff *= 1.677
+noise_attack_burst += 0.198
+modes none
+mode 0.85 0.55 0.1575
+mode 1 1 1.17
+mode 1.504 1.715 0.99
+mode 1.98 0.9646 0.72
+mode 2.44 0.6002 0.495
+mode 2.9 0.343 0.36

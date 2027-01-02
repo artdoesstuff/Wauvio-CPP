@@ -1,0 +1,19 @@
+name "Comic Bassoon"
+id comic_bassoon
+family woodwinds
+tags wind, reed, double reed, bassoon, low, classical, playful, comic, staccato, dry
+description "It is always tiptoeing somewhere."
+extends Bassoon
+gain 0.987
+
+wind.attack_ms *= 0.4
+wind.release_ms *= 0.4
+wind.chiff_db += 10
+wind.tilt_soft += -0.12
+wind.tilt_loud += -0.15
+wind.cutoff_hz *= 1.275
+wind.g_loud 0.9416
+wind.vib_depth_cents *= 0.1
+wind.vib_am *= 0.3162
+wind.overshoot 0.25
+nuance.seed 886

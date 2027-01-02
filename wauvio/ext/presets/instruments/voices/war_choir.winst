@@ -1,0 +1,17 @@
+name "War Choir"
+id war_choir
+family vocals
+tags voice, choir, section, male, low, epic, loud, shouted, battle
+description "More shouting than singing."
+extends MaleChoir
+gain 0.972
+
+vocal.tilt_soft += -0.35
+vocal.tilt_loud += -0.392
+vocal.cutoff_hz *= 1.602
+vocal.attack_ms *= 0.3
+vocal.overshoot 0.3
+vocal.scoop_cents 80
+vocal.scoop_ms 60
+vocal.jitter_cents 9
+vocal.ensemble_cents 45

@@ -1,0 +1,14 @@
+name "Clear Shakuhachi"
+id clear_shakuhachi
+family world
+tags world, japanese, wind, flute, breathy, clear, soft, melodic
+description "Mostly tone, for simple melodies."
+extends Shakuhachi
+gain 1
+
+wind.breath_db += -12
+wind.chiff_db += -10
+wind.vib_depth_cents *= 0.6
+wind.vib_am *= 0.7746
+wind.attack_ms *= 0.7
+nuance.seed 9823

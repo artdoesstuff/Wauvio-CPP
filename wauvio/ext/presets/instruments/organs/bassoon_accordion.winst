@@ -1,0 +1,15 @@
+name "Bassoon Accordion"
+id bassoon_accordion
+family keyboards
+tags reed, folk, french, dark, low, warm
+description "The low reed on its own, woody and melancholic."
+extends Accordion
+gain 1.17
+
+organ.stops0 0.5 1 1.3 0 0 20
+organ.stops1 1 0.2 1.6 0 2 10
+organ.stops2 0 0 0 0 0 1
+organ.stops3 0 0 0 0 0 1
+organ.cutoff_hz *= 0.5
+organ.res0 700 7 1.3
+organ.attack_ms 80

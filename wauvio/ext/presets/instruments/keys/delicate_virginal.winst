@@ -1,0 +1,14 @@
+name "Delicate Virginal"
+id delicate_virginal
+family keyboards
+tags renaissance, plucked, soft, small, intimate
+description "Small and sweet, heard from very close by."
+extends Virginal
+gain 1.06
+
+plucked.exc_tilt += 0.3
+plucked.pick_db += -6
+plucked.tau_s *= 0.7
+plucked.res0 330 6 2
+plucked.pluck_pos 0.3
+nuance.seed 1766

@@ -1,0 +1,16 @@
+name "Gliding Saw Lead"
+id gliding_saw_lead
+family synthesized
+tags synth, electronic, lead, bright, west coast, high, thin, hip hop
+description "The high, whining lead of nineties hip hop."
+extends SawLead
+gain 1.06
+
+osc_mix 0.5
+osc2_shape sine
+osc2_ratio 1
+pitch_attack_cents -300
+pitch_attack_time 0.09
+vibrato_depth_cents 18
+filter_cutoff *= 0.7
+stereo_width 0.05

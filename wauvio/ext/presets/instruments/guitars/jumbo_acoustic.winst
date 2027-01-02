@@ -1,0 +1,15 @@
+name "Jumbo Acoustic"
+id jumbo_acoustic
+family guitars
+tags plucked, guitar, acoustic, warm, folk, pop, big, loud, country, deep
+description "A very large body: deep bass and long chords."
+extends AcousticGuitar
+gain 0.978
+
+plucked.res0 82 9 3
+plucked.res1 160 5 3
+plucked.thump_db += 4
+plucked.tau_s *= 1.5
+plucked.pick_db += 2
+stereo_width 0.35
+nuance.seed 79

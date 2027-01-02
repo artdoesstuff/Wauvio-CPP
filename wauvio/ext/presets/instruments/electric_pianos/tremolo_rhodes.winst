@@ -1,0 +1,13 @@
+name "Tremolo Rhodes"
+id tremolo_rhodes
+family keyboards
+tags electric piano, warm, bell, jazz, soul, wobbly, dreamy
+description "The suitcase model with its tremolo left on."
+extends RhodesMarkI
+gain 1.09
+
+modulation lfo1 volume 0.3
+plucked.cutoff_hz *= 0.8
+plucked.tau_s *= 1.3
+stereo_width 0.45
+nuance.seed 9124

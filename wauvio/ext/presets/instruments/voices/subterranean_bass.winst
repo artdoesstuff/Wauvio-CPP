@@ -1,0 +1,21 @@
+name "Subterranean Bass"
+id subterranean_bass
+family vocals
+tags voice, solo, male, low, deep, orthodox, dark, huge
+description "Lower than seems reasonable."
+extends BassVoice
+gain 1.09
+
+vocal.formant_scale *= 0.9
+vocal.tilt_soft += 0.21
+vocal.tilt_loud += 0.28
+vocal.cutoff_hz *= 0.7791
+vocal.formant_hz0 480
+vocal.formant_hz1 820
+vocal.formant_hz2 2500
+vocal.formant_db1 -8
+vocal.formant_db2 -24
+vocal.vib_depth_cents *= 0.3
+vocal.vib_am *= 0.5477
+vocal.jitter_cents 5
+vocal.shimmer 0.07

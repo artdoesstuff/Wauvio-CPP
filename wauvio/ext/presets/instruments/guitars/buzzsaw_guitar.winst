@@ -1,0 +1,16 @@
+name "Buzzsaw Guitar"
+id buzzsaw_guitar
+family guitars
+tags plucked, guitar, electric, distorted, rock, metal, punk, harsh, buzzing, raw
+description "All top end, with no manners."
+extends DistortedElectricGuitar
+gain 0.558
+
+plucked.drive 26
+plucked.cab_lp_hz 8000
+plucked.cab_mid_hz 2100
+plucked.cab_mid_db 9
+plucked.pluck_pos 0.055
+plucked.exc_tilt += -0.18
+plucked.cutoff_hz *= 1.2
+nuance.seed 2937

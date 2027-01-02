@@ -1,0 +1,17 @@
+name "Singing Euphonium"
+id singing_euphonium
+family brass
+tags wind, brass, low, warm, round, singing, vibrato, brass band, sweet
+description "Lyrical, with a generous vibrato."
+extends Euphonium
+gain 0.953
+
+wind.vib_depth_cents *= 3.2
+wind.vib_am 0.1
+wind.tilt_soft += -0.08
+wind.tilt_loud += -0.1
+wind.cutoff_hz *= 1.176
+wind.g_loud 0.9344
+wind.vib_delay_s 0.2
+wind.release_ms *= 1.7
+nuance.seed 7397

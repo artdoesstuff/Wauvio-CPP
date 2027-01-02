@@ -1,0 +1,14 @@
+name "Bebop Jazz Guitar"
+id bebop_jazz_guitar
+family guitars
+tags plucked, guitar, electric, jazz, warm, round, clear, acoustic, quick
+description "More wood and pick, for fast lines."
+extends JazzGuitar
+gain 0.977
+
+plucked.cutoff_hz *= 1.9
+plucked.pick_db += 9
+plucked.res1 260 7 3
+plucked.tau_s *= 0.65
+plucked.exc_tilt += -0.15
+nuance.seed 6173

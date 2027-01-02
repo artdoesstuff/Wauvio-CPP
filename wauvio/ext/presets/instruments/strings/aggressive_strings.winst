@@ -1,0 +1,16 @@
+name "Aggressive Strings"
+id aggressive_strings
+family strings
+tags strings, bowed, section, big, orchestral, aggressive, action, modern, loud
+description "Biting section for chases."
+extends FullStringSection
+gain 0.907
+
+bowed.tilt_soft += -0.22
+bowed.tilt_loud += -0.275
+bowed.cutoff_hz *= 1.562
+bowed.attack_ms *= 0.35
+bowed.scrape_db += 9
+bowed.overshoot 0.25
+bowed.release_ms *= 0.6
+nuance.seed 1496

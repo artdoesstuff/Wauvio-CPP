@@ -1,0 +1,15 @@
+name "School Recorder"
+id school_recorder
+family woodwinds
+tags wind, recorder, early music, school, plastic, shrill, funny
+description "Everyone remembers this one."
+extends SopranoRecorder
+gain 1.01
+
+wind.jitter_cents 14
+wind.pressure_pitch_cents 55
+wind.scoop_cents 45
+wind.chiff_db += 14
+wind.breath_db += 9
+wind.amp_jitter 0.08
+nuance.seed 2072

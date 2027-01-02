@@ -1,0 +1,13 @@
+name "Sync Screamer"
+id sync_screamer
+family synthesized
+tags synth, electronic, lead, aggressive, bright, sync, harsh, metallic
+description "It tears rather than sings."
+extends SyncLead
+gain 0.779
+
+fm_index *= 2.2
+filter_cutoff *= 1.5
+filter_q 3
+pitch_attack_cents 250
+pitch_attack_time 0.12

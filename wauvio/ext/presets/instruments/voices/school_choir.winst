@@ -1,0 +1,14 @@
+name "School Choir"
+id school_choir
+family vocals
+tags voice, choir, section, high, pure, school, loose, innocent, unpolished
+description "They practised twice."
+extends ChildrensChoir
+gain 1.05
+
+vocal.ensemble_cents 48
+vocal.ensemble_stagger_ms 120
+vocal.jitter_cents 6
+vocal.vib_depth_cents *= 0.1
+vocal.vib_am *= 0.3162
+vocal.breath_db += 6

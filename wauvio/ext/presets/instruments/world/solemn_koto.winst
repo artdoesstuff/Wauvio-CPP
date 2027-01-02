@@ -1,0 +1,15 @@
+name "Solemn Koto"
+id solemn_koto
+family world
+tags world, japanese, plucked, solemn, slow, dark, traditional
+description "One note, then a silence."
+extends Koto
+gain 1.16
+
+plucked.cutoff_hz *= 0.5942
+plucked.exc_tilt += 0.252
+plucked.pick_db += -8.2
+plucked.tau_s *= 2
+plucked.twang_cents 18
+plucked.twang_ms 170
+nuance.seed 1248

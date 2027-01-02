@@ -1,0 +1,17 @@
+name "Smoky Upright"
+id smoky_upright
+family guitars
+tags plucked, bass, low, jazz, acoustic, woody, dark, smoky, soft
+description "Gut strings in a small club."
+extends UprightBassPluck
+gain 0.945
+
+plucked.cutoff_hz *= 0.42
+plucked.exc_tilt += 0.42
+plucked.pick_db += -7
+plucked.tau_s *= 0.5
+plucked.attack_ms 6
+plucked.thump_db += 10
+plucked.thump_hz 70
+plucked.res1 95 9 4
+nuance.seed 3951

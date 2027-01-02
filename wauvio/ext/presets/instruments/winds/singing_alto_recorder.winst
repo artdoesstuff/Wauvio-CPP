@@ -1,0 +1,16 @@
+name "Singing Alto Recorder"
+id singing_alto_recorder
+family woodwinds
+tags wind, recorder, early music, baroque, expressive, vibrato, sweet
+description "Breath vibrato for slow baroque airs."
+extends AltoRecorder
+gain 1.01
+
+wind.vib_depth_cents 16
+wind.vib_am 0.2
+wind.attack_ms *= 1.5
+wind.tilt_soft += -0.1
+wind.tilt_loud += -0.125
+wind.cutoff_hz *= 1.225
+wind.g_loud 0.6512
+nuance.seed 8130

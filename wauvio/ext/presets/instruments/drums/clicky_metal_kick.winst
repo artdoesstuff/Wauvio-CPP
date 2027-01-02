@@ -1,0 +1,27 @@
+name "Clicky Metal Kick"
+id clicky_metal_kick
+family percussion
+tags percussion, drum, drum kit, low, metal, clicky, tight, fast
+description "Made for two pedals at once."
+extends Kick
+gain 0.956
+
+perc.f_ref *= 1.08
+perc.modes0 *= 1 1 0.55
+perc.click_db 2
+perc.click_hz 4200
+perc.wash3 += 3 0 3 0
+perc.wash4 += 6 0 6 0
+perc.wash5 += 9 0 9 0
+perc.wash6 += 12 0 12 0
+perc.wash7 += 12 0 12 0
+perc.wash8 += 12 0 12 0
+perc.wash0 *= 1 0.6 1 0.6
+perc.wash1 *= 1 0.6 1 0.6
+perc.wash2 *= 1 0.6 1 0.6
+perc.wash3 *= 1 0.6 1 0.6
+perc.wash4 *= 1 0.6 1 0.6
+perc.wash5 *= 1 0.6 1 0.6
+perc.wash6 *= 1 0.6 1 0.6
+perc.wash7 *= 1 0.6 1 0.6
+perc.wash8 *= 1 0.6 1 0.6

@@ -1,0 +1,14 @@
+name "Bright Bluegrass Banjo"
+id bright_bluegrass_banjo
+family guitars
+tags plucked, folk, bright, bluegrass, country, metallic, fast
+description "Metal picks and a tight head."
+extends Banjo
+gain 0.978
+
+plucked.cutoff_hz *= 1.484
+plucked.exc_tilt += -0.252
+plucked.pick_db += 4.8
+plucked.res1 1400 10 2.4
+plucked.tau_s *= 0.75
+nuance.seed 4612

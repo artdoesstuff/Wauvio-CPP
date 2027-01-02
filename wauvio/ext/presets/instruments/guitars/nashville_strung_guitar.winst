@@ -1,0 +1,18 @@
+name "Nashville Strung Guitar"
+id nashville_strung_guitar
+family guitars
+tags plucked, guitar, acoustic, bright, folk, high, shimmer, country, thin
+description "The high strings of a twelve-string on their own."
+extends SteelStringGuitar
+gain 0.529
+
+plucked.extra_strings 1
+plucked.course_ratio 2
+plucked.course_mix 1
+plucked.course_detune_cents 3
+plucked.res0 120 -7 1
+plucked.res1 260 -3.5 1.5
+plucked.cutoff_hz *= 1.245
+plucked.exc_tilt += -0.14
+plucked.pick_db += 1
+nuance.seed 9023

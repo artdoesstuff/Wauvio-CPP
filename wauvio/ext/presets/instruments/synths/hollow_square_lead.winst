@@ -1,0 +1,12 @@
+name "Hollow Square Lead"
+id hollow_square_lead
+family synthesized
+tags synth, electronic, lead, hollow, retro, round, soft
+description "Half clarinet, half calculator."
+extends SquareLead
+gain 0.822
+
+filter_cutoff *= 0.42
+vibrato_depth_cents 16
+vibrato_delay_sec 0.25
+envelope 0.03 0.1 0.9 0.2

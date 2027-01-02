@@ -1,0 +1,33 @@
+name "Brushed Snare"
+id brushed_snare
+family percussion
+tags percussion, drum, drum kit, brush, jazz, soft, quiet
+description "More brush than drum."
+extends Snare
+gain 0.976
+
+perc.wash_rise_ms 30
+perc.modes0 *= 1 1 0.3
+perc.modes1 *= 1 1 0.3
+perc.modes2 *= 1 1 0.3
+perc.modes3 *= 1 1 0.3
+perc.modes0 *= 1 0.25 1
+perc.modes1 *= 1 0.25 1
+perc.modes2 *= 1 0.25 1
+perc.modes3 *= 1 0.25 1
+perc.wash0 *= 1 2.2 1 2.2
+perc.wash1 *= 1 2.2 1 2.2
+perc.wash2 *= 1 2.2 1 2.2
+perc.wash3 *= 1 2.2 1 2.2
+perc.wash4 *= 1 2.2 1 2.2
+perc.wash5 *= 1 2.2 1 2.2
+perc.wash6 *= 1 2.2 1 2.2
+perc.wash7 *= 1 2.2 1 2.2
+perc.wash8 *= 1 2.2 1 2.2
+perc.wash_attack_ms 22
+perc.wash3 += 0.75 0 0.75 0
+perc.wash4 += 1.5 0 1.5 0
+perc.wash5 += 2.25 0 2.25 0
+perc.wash6 += 3 0 3 0
+perc.wash7 += 3 0 3 0
+perc.wash8 += 3 0 3 0

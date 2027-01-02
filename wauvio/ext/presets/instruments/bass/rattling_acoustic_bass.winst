@@ -1,0 +1,16 @@
+name "Rattling Acoustic Bass"
+id rattling_acoustic_bass
+family guitars
+tags plucked, bass, low, guitar, acoustic, bright, buzzing, loud, folk
+description "Played too hard, which is the point."
+extends AcousticBassGuitar
+gain 0.951
+
+plucked.cutoff_hz *= 1.55
+plucked.exc_tilt += -0.28
+plucked.pick_db += 8
+plucked.buzz_db 7
+plucked.buzz_hz 2600
+plucked.buzz_tau_s 0.25
+plucked.twang_cents 18
+nuance.seed 4969

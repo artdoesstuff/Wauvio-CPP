@@ -1,0 +1,14 @@
+name "Ghostly Celesta"
+id ghostly_celesta
+family keyboards
+tags bell, soft, magical, eerie, long, horror, ambient
+description "It rings far too long."
+extends Celesta
+gain 1.03
+
+plucked.tau_s *= 3.8
+plucked.modes1 2.756 0.3 0.6
+plucked.attack_ms 14
+plucked.pick_db += -16
+stereo_width 0.6
+nuance.seed 2398

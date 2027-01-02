@@ -1,0 +1,15 @@
+name "Rockabilly Upright"
+id rockabilly_upright
+family guitars
+tags plucked, bass, low, jazz, acoustic, woody, rockabilly, slap, percussive, fifties
+description "The string slaps back on the fingerboard."
+extends UprightBassPluck
+gain 0.961
+
+plucked.pick_db += 19
+plucked.pick_hz 2600
+plucked.pick_ms 7
+plucked.thump_db += 7
+plucked.tau_s *= 0.6
+plucked.twang_cents 20
+nuance.seed 7748

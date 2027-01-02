@@ -1,0 +1,17 @@
+name "Ballad Viola"
+id ballad_viola
+family strings
+tags strings, bowed, solo, viola, warm, dark, romantic, vibrato, slow
+description "Wide vibrato and a slow bow."
+extends SoloViola
+gain 1.04
+
+bowed.vib_depth_cents *= 1.4
+bowed.vib_am *= 1.183
+bowed.tilt_soft += 0.14
+bowed.tilt_loud += 0.175
+bowed.cutoff_hz *= 0.8485
+bowed.attack_ms *= 1.7
+bowed.scoop_cents 22
+bowed.scoop_ms 70
+nuance.seed 1546

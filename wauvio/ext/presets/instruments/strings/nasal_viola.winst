@@ -1,0 +1,14 @@
+name "Nasal Viola"
+id nasal_viola
+family strings
+tags strings, bowed, solo, viola, warm, dark, nasal, folk, raw, chamber
+description "The reedy side of the viola."
+extends SoloViola
+gain 1.01
+
+bowed.res4 1250 13 2
+bowed.vib_depth_cents *= 0.3
+bowed.vib_am *= 0.5477
+bowed.bow_noise_db += 5
+bowed.tilt_loud += -0.15
+nuance.seed 4385

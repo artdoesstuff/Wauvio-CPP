@@ -1,0 +1,14 @@
+name "Dark Ocean Pad"
+id dark_ocean_pad
+family synthesized
+tags synth, electronic, pad, sustained, warm, soft, dark, deep, slow, ambient
+description "Very low light."
+extends WarmPad
+gain 1.79
+
+filter_cutoff *= 0.3
+envelope 2 1 0.85 3
+osc2_ratio 0.5
+osc_mix 0.45
+stereo_width 0.8
+modulation lfo2 filter_cutoff 200

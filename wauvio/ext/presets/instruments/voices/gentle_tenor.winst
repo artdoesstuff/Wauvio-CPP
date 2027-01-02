@@ -1,0 +1,20 @@
+name "Gentle Tenor"
+id gentle_tenor
+family vocals
+tags voice, solo, male, low, opera, soft, choral, straight, english
+description "A light choir tenor."
+extends Tenor
+gain 1.05
+
+vocal.tilt_soft += 0.3
+vocal.tilt_loud += 0.4
+vocal.cutoff_hz *= 0.7
+vocal.singer_db 0
+vocal.vib_depth_cents *= 0.25
+vocal.vib_am *= 0.5
+vocal.breath_db += 5
+vocal.formant_hz0 468
+vocal.formant_hz1 973.8
+vocal.formant_hz2 2338
+vocal.formant_db1 -8.9
+vocal.formant_db2 -21.8

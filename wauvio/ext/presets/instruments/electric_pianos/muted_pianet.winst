@@ -1,0 +1,13 @@
+name "Muted Pianet"
+id muted_pianet
+family keyboards
+tags electric piano, 60s, soft, pluck, muted, short, dry, indie
+description "Sticky pads that let go late: short and dry."
+extends Pianet
+gain 1.05
+
+plucked.tau_s *= 0.35
+plucked.cutoff_hz *= 0.7
+plucked.pick_db += 8
+plucked.thump_db += 6
+nuance.seed 9460

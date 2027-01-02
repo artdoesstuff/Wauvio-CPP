@@ -1,0 +1,16 @@
+name "Serenade Mandolins"
+id serenade_mandolins
+family guitars
+tags plucked, folk, bright, bluegrass, italian, sweet, wide
+description "Two players, slightly apart."
+extends Mandolin
+gain 0.75
+
+plucked.course_detune_cents 12
+plucked.course_stagger_ms 9
+plucked.extra_strings 3
+stereo_width 0.5
+plucked.cutoff_hz *= 0.826
+plucked.exc_tilt += 0.1
+plucked.pick_db += -1.6
+nuance.seed 1135

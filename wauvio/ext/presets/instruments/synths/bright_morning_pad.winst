@@ -1,0 +1,14 @@
+name "Bright Morning Pad"
+id bright_morning_pad
+family synthesized
+tags synth, electronic, pad, sustained, soft, bright, open, hopeful, wide
+description "Curtains open."
+extends WarmPad
+gain 0.584
+
+osc1_shape bl_sawtooth
+filter_cutoff *= 3.2
+detune_cents 20
+stereo_width 0.8
+envelope 0.5 0.5 0.85 1.6
+osc2_ratio 2

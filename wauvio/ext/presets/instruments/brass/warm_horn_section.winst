@@ -1,0 +1,17 @@
+name "Warm Horn Section"
+id warm_horn_section
+family brass
+tags wind, brass, horn, section, big, cinematic, epic, warm, wide, calm, film
+description "Four horns playing a sunrise."
+extends FrenchHornEnsemble
+gain 1.21
+
+wind.tilt_soft += 0.252
+wind.tilt_loud += 0.315
+wind.cutoff_hz *= 0.744
+wind.g_loud *= 0.9549
+wind.attack_ms *= 1.9
+wind.ensemble_stagger_ms 45
+stereo_width 0.65
+wind.release_ms *= 2.2
+nuance.seed 8965

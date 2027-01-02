@@ -1,0 +1,17 @@
+name "Mountain Alphorn"
+id mountain_alphorn
+family brass
+tags wind, brass, horn, folk, swiss, mountain, distant, wide, nature
+description "Echoing between two hillsides."
+extends Alphorn
+gain 1.36
+
+wind.tilt_soft += 0.252
+wind.tilt_loud += 0.315
+wind.cutoff_hz *= 0.744
+wind.g_loud *= 0.9549
+wind.release_ms *= 7
+wind.attack_ms *= 1.7
+stereo_width 0.7
+wind.breath_db += 10
+nuance.seed 949

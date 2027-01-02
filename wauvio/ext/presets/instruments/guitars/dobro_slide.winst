@@ -1,0 +1,14 @@
+name "Dobro Slide"
+id dobro_slide
+family guitars
+tags plucked, guitar, acoustic, blues, metallic, slide, country
+description "The cone rings louder than the strings."
+extends ResonatorGuitar
+gain 1.08
+
+plucked.res1 1250 10 3
+plucked.res2 2800 8 1.8
+plucked.twang_cents 32
+plucked.twang_ms 150
+plucked.tau_s *= 1.4
+nuance.seed 5998

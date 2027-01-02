@@ -1,0 +1,16 @@
+name "Romantic Fortepiano"
+id romantic_fortepiano
+family keyboards
+tags piano, acoustic, classical, early music, light, romantic, warm, long, historic
+description "A later, heavier instrument that can sing."
+extends Fortepiano
+gain 1.18
+
+plucked.cutoff_hz *= 0.62
+plucked.exc_tilt += 0.25
+plucked.pick_db += -4
+plucked.tau_s *= 1.6
+plucked.course_detune_cents 1.4
+plucked.res0 90 6 1.5
+plucked.stage2_mix 0.45
+nuance.seed 5390

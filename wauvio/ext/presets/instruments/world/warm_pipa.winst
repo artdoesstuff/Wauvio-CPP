@@ -1,0 +1,13 @@
+name "Warm Pipa"
+id warm_pipa
+family world
+tags world, chinese, plucked, warm, soft, old, silk
+description "Silk strings and bare nails."
+extends Pipa
+gain 1.1
+
+plucked.cutoff_hz *= 0.5911
+plucked.exc_tilt += 0.275
+plucked.pick_db += -11.4
+plucked.tau_s *= 1.4
+nuance.seed 1438

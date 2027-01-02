@@ -1,0 +1,16 @@
+name "Distant Room Piano"
+id distant_room_piano
+family keyboards
+tags piano, acoustic, distant, roomy, soft, room, cinematic
+description "Somebody playing two rooms away."
+extends RoomMicGrandPiano
+gain 0.962
+
+plucked.cutoff_hz *= 0.35
+plucked.cutoff_order 2.2
+plucked.attack_ms 9
+plucked.pick_db += -12
+plucked.thump_db += -6
+plucked.res1 320 6 1.2
+stereo_width 0.5
+nuance.seed 1005

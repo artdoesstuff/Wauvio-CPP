@@ -1,0 +1,18 @@
+name "Smoky Bass Flute"
+id smoky_bass_flute
+family woodwinds
+tags wind, flute, low, dark, breathy, smoky, cinematic
+description "Mostly air, then a tone."
+extends BassFlute
+gain 1.06
+
+wind.breath_db += 11
+wind.tilt_soft += 0.29
+wind.breath_tone_mod += 0.3
+wind.tilt_loud += 0.175
+wind.cutoff_hz *= 0.8485
+wind.g_loud *= 0.9747
+wind.chiff_db += 8
+wind.attack_ms *= 1.4
+stereo_width 0.3
+nuance.seed 4544

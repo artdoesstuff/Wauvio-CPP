@@ -1,0 +1,23 @@
+name "Tight Closed Hat"
+id tight_closed_hat
+family percussion
+tags percussion, drum kit, cymbal, metallic, tight, short, crisp, pop
+description "Almost only a tick."
+extends ClosedHiHat
+gain 1.02
+
+perc.wash0 *= 1 0.35 1 0.35
+perc.wash1 *= 1 0.35 1 0.35
+perc.wash2 *= 1 0.35 1 0.35
+perc.wash3 *= 1 0.35 1 0.35
+perc.wash4 *= 1 0.35 1 0.35
+perc.wash5 *= 1 0.35 1 0.35
+perc.wash6 *= 1 0.35 1 0.35
+perc.wash7 *= 1 0.35 1 0.35
+perc.wash8 *= 1 0.35 1 0.35
+perc.wash3 += 0.75 0 0.75 0
+perc.wash4 += 1.5 0 1.5 0
+perc.wash5 += 2.25 0 2.25 0
+perc.wash6 += 3 0 3 0
+perc.wash7 += 3 0 3 0
+perc.wash8 += 3 0 3 0

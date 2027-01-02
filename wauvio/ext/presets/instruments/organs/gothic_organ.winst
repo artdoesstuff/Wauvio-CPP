@@ -1,0 +1,19 @@
+name "Gothic Organ"
+id gothic_organ
+family keyboards
+tags organ, church, big, classical, dark, gothic, horror, minor
+description "Heavy, slightly sour and full of threat."
+extends PipeOrgan
+gain 1.36
+
+organ.stops0 0.5 1 1 0 0 14
+organ.stops1 1 1 0.9 0 14 14
+organ.stops2 1 0.8 0.9 0 -13 14
+organ.stops3 2 0.5 1.2 0 6 8
+organ.vib_depth_cents 9
+organ.am_depth 0.14
+organ.vib_rate_hz 5.2
+organ.attack_ms 90
+organ.release_ms 600
+organ.res0 420 7 1.2
+stereo_width 0.55

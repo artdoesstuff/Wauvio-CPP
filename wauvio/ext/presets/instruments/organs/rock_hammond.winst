@@ -1,0 +1,19 @@
+name "Rock Hammond"
+id rock_hammond
+family keyboards
+tags organ, electric, jazz, gospel, rock, aggressive, bright
+description "Growling middle drawbars with a hard click."
+extends HammondOrgan
+gain 0.897
+
+organ.stops0 0.5 1 5 0 0 3
+organ.stops1 1.5 1 5 0 0 3
+organ.stops2 1 1 5 0 0 3
+organ.stops3 2 0.5012 5 0 0 3
+organ.stops4 8 1 5 0 0 3
+organ.click_db += 12
+organ.leslie_rate_hz 6.2
+organ.leslie_cents 9
+organ.cutoff_hz *= 1.4
+organ.perc_level 0.15
+organ.res0 1100 7 1

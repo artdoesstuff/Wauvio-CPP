@@ -1,0 +1,17 @@
+name "Velvet Basset Horn"
+id velvet_basset_horn
+family woodwinds
+tags wind, reed, clarinet, low, dark, mozart, velvet, classical, soft
+description "As dark and soft as the repertoire asks."
+extends BassetHorn
+gain 1.02
+
+wind.tilt_soft += 0.308
+wind.tilt_loud += 0.385
+wind.cutoff_hz *= 0.6967
+wind.g_loud *= 0.9451
+wind.attack_ms *= 1.5
+wind.breath_db += -5
+wind.vib_depth_cents *= 0.2
+wind.vib_am *= 0.4472
+nuance.seed 708

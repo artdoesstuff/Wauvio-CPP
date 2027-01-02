@@ -1,0 +1,12 @@
+name "Detuned Square Lead"
+id detuned_square_lead
+family synthesized
+tags synth, electronic, lead, hollow, retro, detuned, wide, thick
+description "Two squares that disagree."
+extends SquareLead
+gain 1.12
+
+osc_mix 0.5
+osc2_ratio 1
+detune_cents 22
+stereo_width 0.55

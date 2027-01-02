@@ -1,0 +1,15 @@
+name "Lute Stop Harpsichord"
+id lute_stop_harpsichord
+family keyboards
+tags plucked, baroque, bright, muted, soft, short
+description "Buff leather on the strings: short, plucky and dark."
+extends Harpsichord
+gain 1.1
+
+plucked.cutoff_hz *= 0.62
+plucked.exc_tilt += 0.25
+plucked.pick_db += -11
+plucked.tau_s *= 0.28
+plucked.course_mix 0.05
+plucked.pluck_pos 0.24
+nuance.seed 7984

@@ -1,0 +1,17 @@
+name "Folk Harmonica"
+id folk_harmonica
+family woodwinds
+tags wind, reed, blues, folk, bright, simple, singer-songwriter
+description "On a neck rack, between two verses."
+extends Harmonica
+gain 0.94
+
+wind.tilt_soft += -0.16
+wind.tilt_loud += -0.2
+wind.cutoff_hz *= 1.383
+wind.g_loud 0.9808
+wind.attack_ms *= 0.6
+wind.breath_db += 8
+wind.vib_depth_cents *= 0.3
+wind.vib_am *= 0.5477
+nuance.seed 4727

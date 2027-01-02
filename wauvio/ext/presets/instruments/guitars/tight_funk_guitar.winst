@@ -1,0 +1,13 @@
+name "Tight Funk Guitar"
+id tight_funk_guitar
+family guitars
+tags plucked, guitar, electric, funk, percussive, tight, scratchy, disco
+description "Sixteenth notes you feel more than hear."
+extends FunkGuitar
+gain 1.03
+
+plucked.tau_s *= 0.3
+plucked.pick_db += 6
+plucked.res0 120 -5.6 1
+plucked.res1 260 -2.8 1.5
+nuance.seed 1862

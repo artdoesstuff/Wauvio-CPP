@@ -1,0 +1,13 @@
+name "Singing Pianet"
+id singing_pianet
+family keyboards
+tags electric piano, 60s, soft, pluck, bright, long, sixties, pop
+description "Open and ringing, with more edge than usual."
+extends Pianet
+gain 1.16
+
+plucked.tau_s *= 2.4
+plucked.cutoff_hz *= 1.9
+plucked.pickup_bark 0.45
+plucked.modes1 6.27 0.3 0.2
+nuance.seed 2747

@@ -1,0 +1,17 @@
+name "Huge Power Chords"
+id huge_power_chords
+family guitars
+tags plucked, guitar, electric, distorted, chords, metal, huge, wide, arena, rock
+description "Many layers, wide and slow."
+extends ElectricGuitarPowerChords
+gain 0.91
+
+plucked.extra_strings 1
+plucked.course_mix 0.9
+plucked.course_detune_cents 9
+stereo_width 0.75
+plucked.tau_s *= 2
+plucked.cab_mid_hz 500
+plucked.cab_mid_db 4
+plucked.strum_ms 18
+nuance.seed 995

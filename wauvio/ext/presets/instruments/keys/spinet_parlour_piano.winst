@@ -1,0 +1,15 @@
+name "Spinet Parlour Piano"
+id spinet_parlour_piano
+family keyboards
+tags piano, acoustic, small, home, dark, old
+description "A little piano behind a closed living room door."
+extends SpinetPiano
+gain 0.986
+
+plucked.cutoff_hz *= 0.42
+plucked.exc_tilt += 0.42
+plucked.pick_db += -7
+plucked.res0 210 6 1.5
+plucked.tau_s *= 0.7
+plucked.thump_db += 6
+nuance.seed 2474

@@ -1,0 +1,15 @@
+name "Zydeco Accordion"
+id zydeco_accordion
+family keyboards
+tags reed, folk, french, bright, loud, cajun, dance
+description "Loud, quick and a bit rude."
+extends Accordion
+gain 0.88
+
+organ.stops0 1 1 0.7 0 0 20
+organ.stops1 1 0.8 0.7 0 10 20
+organ.stops2 2 0.9 0.8 0 -6 16
+organ.stops3 0.5 0.6 1 0 0 16
+organ.attack_ms 18
+organ.cutoff_hz *= 1.7
+organ.click_db += 6

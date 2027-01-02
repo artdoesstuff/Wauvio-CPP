@@ -1,0 +1,19 @@
+name "Airy Tenor Recorder"
+id airy_tenor_recorder
+family woodwinds
+tags wind, recorder, early music, airy, soft, misty, folk
+description "Soft and hazy around the edges."
+extends TenorRecorder
+gain 1.01
+
+wind.breath_db += 15.4
+wind.tilt_soft += 0.322
+wind.breath_tone_mod += 0.42
+wind.attack_ms *= 2.2
+wind.tilt_loud += 0.14
+wind.cutoff_hz *= 0.8769
+wind.g_loud *= 0.9797
+wind.vib_depth_cents *= 0.4
+wind.vib_am *= 0.6325
+wind.release_ms *= 2.2
+nuance.seed 1365

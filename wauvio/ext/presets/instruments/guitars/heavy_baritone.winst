@@ -1,0 +1,15 @@
+name "Heavy Baritone"
+id heavy_baritone
+family guitars
+tags plucked, guitar, electric, low, dark, western, heavy, distorted, metal
+description "Tuned down and driven hard."
+extends BaritoneGuitar
+gain 1.39
+
+plucked.drive 11
+plucked.cab_lp_hz 4300
+plucked.cab_mid_hz 650
+plucked.cab_mid_db -3
+plucked.pick_db += 6
+plucked.tau_s *= 1.4
+nuance.seed 4447

@@ -1,0 +1,14 @@
+name "Dry Bones Xylophone"
+id dry_bones_xylophone
+family percussion
+tags percussion, tuned, mallet, orchestral, wood, bright, short, playful, dry, spooky, bones, comic
+description "Skeletons, obviously."
+extends Xylophone
+gain 1.94
+
+filter_cutoff *= 1.527
+noise_attack_burst += 0.162
+modes none
+mode 1 1 0.36
+mode 3 1.306 0.12
+mode 6 0.7464 0.048

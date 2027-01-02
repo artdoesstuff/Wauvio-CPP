@@ -1,0 +1,16 @@
+name "Gravelly Nyckelharpa"
+id gravelly_nyckelharpa
+family strings
+tags strings, bowed, solo, folk, swedish, resonant, nordic, rough, medieval, dark
+description "Keys, rosin and wood."
+extends Nyckelharpa
+gain 1.05
+
+bowed.bow_noise_db += 8
+bowed.tilt_soft += 0.28
+bowed.tilt_loud += 0.35
+bowed.cutoff_hz *= 0.72
+bowed.scrape_db += 6
+bowed.res4 1400 9 1.5
+bowed.jitter_cents 4
+nuance.seed 9960
