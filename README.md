@@ -55,4 +55,4 @@ g++ -std=c++17 -O2 -I/path/to/wauvio my_program.cpp -o my_program
 ## License
 
 - **Wauvio engine source code:** GPL-3.0. See [LICENSE](LICENSE).
-- **Voicebanks (all generations — `.wvc`, `.wvb`, `.mvc`, and all external voicebank files):** Licensed separately under a **proprietary End-User License Agreement**. See [VOICEBANK_EULA.md](VOICEBANK_EULA.md). **The repository's GPL-3.0 license does not apply to the voicebanks.**
+- **Voicebanks (all generations — `.wvc`, `.wvb`, `.mvc`, and all external voicebank files):** Licensed separately under a **proprietary End-User License Agreement**. See the [VOICEBANK EULA](VOICEBANK_EULA.md). **The repository's GPL-3.0 license does not apply to the voicebanks.**
